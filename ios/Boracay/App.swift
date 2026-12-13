@@ -83,7 +83,12 @@ final class GameViewController: UIViewController, WKNavigationDelegate {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        web.load(URLRequest(url: URL(string: "app://game/index.html?app")!))
+        var query = "app"
+        #if DEBUG
+        // debug builds only: extra game options for screenshots, e.g. GAMEQ=night
+        if let extra = ProcessInfo.processInfo.environment["GAMEQ"], !extra.isEmpty { query += "&" + extra }
+        #endif
+        web.load(URLRequest(url: URL(string: "app://game/index.html?" + query)!))
     }
 
     // Links (like the map credits) open in Safari instead of replacing the game.
