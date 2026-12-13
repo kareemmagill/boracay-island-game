@@ -41,14 +41,13 @@ Your high scores are kept in your own browser only.
 
 ## How it's made
 
-One HTML file plus the island data (boracay.json) and a ground texture, written in plain JavaScript with [three.js](https://threejs.org/) (r128). There's no build step: to run it locally, serve the folder with any static web server, for example `python3 -m http.server`, and open `index.html`.
+One HTML file plus the island data (boracay.json) and a tree map (boracay_trees.png, drawn from the OpenStreetMap land use by `tools/make_tree_map.py`), written in plain JavaScript with [three.js](https://threejs.org/) (r128). There's no build step: to run it locally, serve the folder with any static web server, for example `python3 -m http.server`, and open `index.html`.
 
 ## Credits
 
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL)
 - Places from Overture Maps (CDLA-Permissive-2.0)
 - Terrain from AWS Open Data Terrain Tiles
-- Satellite imagery © Esri, Maxar, Earthstar Geographics and the GIS user community
 - three.js © three.js authors (MIT)
 
 Real place and business names come from the map data. Everything else, including the people, vehicles and events, is fictional. This is an original game and isn't affiliated with any other game or company.

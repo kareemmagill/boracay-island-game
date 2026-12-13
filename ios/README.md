@@ -5,7 +5,7 @@ This is the App Store version of the game: a small native app that holds the who
 ## How it works
 
 - `Boracay/App.swift` is a full-screen web view. It serves the bundled files from the app's own `app://game/` address, and it hides the status bar and home indicator.
-- `Boracay/Game/` holds the game: `index.html`, `boracay.json`, `boracay_ground.jpg`, and a local copy of `three.min.js` (r128, MIT licence), so the game needs no internet connection.
+- `Boracay/Game/` holds the game: `index.html`, `boracay.json`, `boracay_trees.png`, and a local copy of `three.min.js` (r128, MIT licence), so the game needs no internet connection.
 - `sync-game.sh` copies the latest game from the repository root into the app and points it at the bundled three.js. Run it after every game update.
 - `project.yml` describes the Xcode project. If you change it, regenerate the project with `xcodegen generate` (install with `brew install xcodegen`).
 
@@ -34,6 +34,6 @@ Then raise the version in `project.yml` (`MARKETING_VERSION` for what players se
 
 ## Before submitting: three review risks
 
-- **Satellite ground image.** `boracay_ground.jpg` is built from Esri/Maxar satellite imagery. Its licence does not cover selling or distributing it inside an app, so replace it with a self-drawn ground before submitting.
+- **Map data only.** The game uses no satellite imagery: the tree map (`boracay_trees.png`) is drawn from OpenStreetMap land use by `tools/make_tree_map.py`. The in-game credits name OpenStreetMap (ODbL), Overture Maps and the AWS terrain tiles, which allow use in an app.
 - **Resemblance to an existing game.** Apple rejects apps that look like copies of famous games. Keep the name, icon and screenshots clearly original. The comic-panel poster used for the icon will be looked at closely.
 - **Too much like a website.** Apple rejects apps that are just a website in a frame. This app is self-contained and works offline, which is the usual way past that rule. Mention that in the review notes.
