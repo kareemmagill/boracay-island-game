@@ -39,7 +39,7 @@ Your high scores are kept in your own browser only.
 
 ## How it's made
 
-One HTML file plus one ground texture, written in plain JavaScript with [three.js](https://threejs.org/) (r128). There's no build step: to run it locally, serve the folder with any static web server, for example `python3 -m http.server`, and open `index.html`.
+One HTML file plus the island data (boracay.json) and a ground texture, written in plain JavaScript with [three.js](https://threejs.org/) (r128). There's no build step: to run it locally, serve the folder with any static web server, for example `python3 -m http.server`, and open `index.html`.
 
 ## Credits
 
