@@ -24,7 +24,9 @@ No install, no account. It works on desktop and on phones (landscape is best).
 
 ## Controls
 
-| Desktop | Phone |
+Everything works with just a mouse or a finger. Drag in the lower-left half of the screen for the move stick, click or tap the round buttons on the right, drag on the right side to turn the camera, and use the mouse wheel or a pinch to zoom. Keyboard keys also work on a computer:
+
+| Keyboard | On screen |
 |---|---|
 | W A S D: walk or drive | Move stick (left thumb) |
 | E: get in or out, use | Context button (yellow) |
