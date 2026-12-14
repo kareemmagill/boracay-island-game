@@ -91,7 +91,9 @@ html.app #hud{top:calc(88px + env(safe-area-inset-top));left:calc(14px + env(saf
 #gover .sum,#gover ol{min-width:min(86vw,400px);background:rgba(27,16,40,.92);border:3px solid #1b1028;border-radius:8px;padding:8px 12px;margin:0}
 #gover .sum div,#gover li{display:flex;gap:8px;padding:2px 0}#gover span{flex:1}#gover em{font-style:normal;color:#ffd34d}
 #gover .fin{border-top:2px solid #ffd34d;margin-top:4px;padding-top:5px!important;font-size:18px}#gover .fin em{color:#7dff8a;font-size:22px}
-#gover p{margin:6px 0 0;color:#ff9a8a;font-size:13px;text-align:center}#gover ol{list-style:none;min-width:min(80vw,320px)}#gover li.me{color:#7dff8a}#gover li.me em{color:#7dff8a}
+#gover p{margin:6px 0 0;color:#ff9a8a;font-size:13px;text-align:center}#gover ol{list-style:none;min-width:min(80vw,320px)}#gover li.me{color:#7dff8a}
+#gover .tabs{display:flex;gap:6px}#gover .tabs button{font-size:12px;padding:4px 10px;background:#3a2a4e;color:#fff;box-shadow:none}#gover .tabs button.on{background:#ffd34d;color:#1b1622}
+#gover p.ok{color:#7dff8a}#gover p.dim{color:#cfc4dc;font-weight:700}#gover li.me em{color:#7dff8a}
 #gover form{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}#gover label{width:100%;text-align:center;color:#7dff8a}
 #gover input{font:800 16px system-ui;width:13ch;padding:6px 8px;border:3px solid #1b1028;border-radius:6px;background:#fffaf0;color:#1b1622;text-transform:uppercase}
 #gover button{font:900 15px system-ui;padding:7px 16px;border:3px solid #1b1028;border-radius:6px;background:#ffd34d;color:#1b1622;cursor:pointer;box-shadow:2px 3px 0 #1b1028}
@@ -3062,7 +3064,17 @@ function stepCrime(dt){
 // cash counter, Heat sirens and the floating +₱ numbers; called every frame before the render
 // ---------- a game is 3 lives: Heat resets every life, the bank carries over, and at the end
 // FINAL SCORE = score from all lives x pesos banked over all lives. Top 10 kept in localStorage with a name.
-const GAME={lives:3,max:3,score:0,fin:0,done:false,started:false,told:false,saved:false,me:-1,intro:0,
+/* NET: the shared island scoreboard and play counter on freedom-kitesurfing.com (Netlify functions). A name and score
+   are sent only when the player saves one; a play is an anonymous count. Offline, everything stays on this device. */
+const NET={base:'https://freedom-kitesurfing.com/.netlify/functions/',plat:location.protocol==='app:'?'ios':'web',top:null,plays:null,err:false,at:0,
+ init(){const q=new URLSearchParams(location.search).get('scorebase'),loc=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);if(q&&loc)this.base=q.replace(/\/?$/,'/');this.off=loc&&!q},
+ post(path,body){return fetch(this.base+path,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({game:'boracay',platform:this.plat},body)),keepalive:true})},
+ play(){if(this.off)return;try{this.post('game-play',{}).catch(()=>{})}catch(_){}},
+ load(force){if(this.off){this.err=true;return}if(!force&&this.at&&performance.now()-this.at<(this.top?30000:60000))return;   /* at most every 30 s, a minute after a failure */this.at=performance.now();
+  fetch(this.base+'game-scores?game=boracay').then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{this.top=Array.isArray(j.scores)?j.scores:[];this.plays=j.plays||null;this.err=false;GAME.refresh()}).catch(()=>{this.err=true;GAME.refresh()})},
+ submit(name,score,dur){if(this.off)return Promise.reject('off');return this.post('game-scores',{name,score,duration_s:dur}).then(r=>r.ok?r.json():r.json().catch(()=>({})).then(j=>Promise.reject(r.status===429?'busy':j&&j.error==='name'?'name':'bad')))}};
+NET.init();
+const GAME={lives:3,max:3,score:0,tab:'all',t0:0,net:null,fin:0,done:false,started:false,told:false,saved:false,me:-1,intro:0,
  fmt:n=>Math.round(n).toLocaleString('en-US'),
  esc:t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
  hi(){try{const L=JSON.parse(localStorage.getItem('boracay.hiscores2')||'[]');return Array.isArray(L)?L.filter(e=>e&&typeof e.n==='string'&&isFinite(e.s)).sort((a,b)=>b.s-a.s).slice(0,10):[]}catch(_){return []}},
@@ -3078,28 +3090,38 @@ const GAME={lives:3,max:3,score:0,fin:0,done:false,started:false,told:false,save
    '<em class="'+(this.lives<=1?'last':'')+'">'+(this.lives?this.lives+(this.lives>1?' LIVES LEFT':' LIFE LEFT'):'NO LIVES LEFT')+'</em>';
   f.insertBefore(lx,sm);
   setTimeout(()=>{if(!lx.isConnected)return;const fr=document.getElementById('frame');if(fr){fr.classList.remove('shake','shakeB');void fr.offsetWidth;fr.classList.add('shakeB');setTimeout(()=>fr.classList.remove('shakeB'),700)}},1000)},
- tick(dt){if(!this.started&&where==='island'){this.started=true;if(typeof SHOPS!=='undefined'){SHOPS.bank=0;SHOPS.save()}this.hud()}
+ tick(dt){if(!this.started&&where==='island'){this.started=true;this.t0=performance.now();NET.play();NET.load();if(typeof SHOPS!=='undefined'){SHOPS.bank=0;SHOPS.save()}this.hud()}
   if(this.started&&!this.told){this.intro+=dt;if(this.intro>14&&!CRIME.state){this.told=true}}},
  end(){if(this.done)return;this.done=true;this.saved=false;this.me=-1;this.fin=Math.round(this.score*(1+this.banked()/100));   // multiplier = 1 + pesos banked ÷ 100
   const f=document.getElementById('fate');if(f)f.hidden=true;this.show(true)},
- show(final){const g=document.getElementById('gover');if(!g)return;const L=this.hi(),b=this.banked(),f=this.fin,F=this.fmt;
-  const qual=final&&!this.saved&&f>0&&(L.length<10||f>L[L.length-1].s);let h='';
+ refresh(){const g=document.getElementById('gover');if(g&&!g.hidden&&!(g.querySelector('#hiName')&&document.activeElement===g.querySelector('#hiName')))this.show(this.done)},
+ show(final){const g=document.getElementById('gover');if(!g)return;const L=this.hi(),b=this.banked(),f=this.fin,F=this.fmt,T=NET.top;NET.load();
+  const qual=final&&!this.saved&&f>0&&(L.length<10||f>L[L.length-1].s||!T||T.length<10||f>T[T.length-1].score);let h='';
   if(final){h+='<b>HOLIDAY OVER</b><div class="sum"><div><span>Score, all '+this.max+' lives</span><em>'+F(this.score)+'</em></div><div><span>× Bank multiplier (1 + ₱'+F(b)+' ÷ 100)</span><em>×'+(1+b/100).toLocaleString(undefined,{maximumFractionDigits:2})+'</em></div>'
-    +'<div class="fin"><span>FINAL SCORE</span><em>'+F(f)+'</em></div>'+(b?'':'<p>Nothing banked, so it all multiplies by 0. Bank your cash to multiply your score!</p>')+'</div>';
+    +'<div class="fin"><span>FINAL SCORE</span><em>'+F(f)+'</em></div>'+(b?'':'<p>Nothing banked, so no bonus. Bank your cash to multiply your score!</p>')+'</div>';
    if(qual)h+='<form id="hiForm"><label>New high score! Type your name</label><input id="hiName" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="NAME"><button type="submit">SAVE</button></form>'}
   else h+='<b class="hs">HIGH SCORES</b>';
-  h+='<ol>'+(L.length?L.map((e,i)=>'<li class="'+(i===this.me?'me':'')+'"><span>'+(i+1)+'. '+this.esc(e.n)+'</span><em>'+F(e.s)+'</em></li>').join(''):'<li><span>No scores yet</span></li>')+'</ol>';
+  const N=this.net;if(final&&N){if(N.sending)h+='<p class="dim">Sending to the island scoreboard…</p>';else if(N.rank)h+='<p class="ok">You\'re #'+F(N.rank)+' on the island scoreboard!</p>';else if(N.err)h+='<p>'+(N.err==='name'?'That name isn\'t allowed on the island scoreboard':N.err==='busy'?'Too many scores sent, try again later':'Couldn\'t reach the island scoreboard: saved on this device')+'</p>'}
+  h+='<div class="tabs"><button type="button" data-t="all" class="'+(this.tab==='all'?'on':'')+'">EVERYONE</button><button type="button" data-t="me" class="'+(this.tab==='me'?'on':'')+'">THIS DEVICE</button></div>';
+  if(this.tab==='all'){const mine=N&&N.rank&&N.rank<=10?N.rank-1:-1;
+   h+='<ol>'+(T?(T.length?T.map((e,i)=>'<li class="'+(i===mine?'me':'')+'"><span>'+(i+1)+'. '+this.esc(e.name)+'</span><em>'+F(e.score)+'</em></li>').join(''):'<li><span>No scores yet: be the first</span></li>'):'<li><span>'+(NET.err?'Scoreboard offline':'Loading…')+'</span></li>')+'</ol>';
+   if(NET.plays&&NET.plays.total)h+='<p class="dim">Holidays played: '+F(NET.plays.total)+(NET.plays.today?' · today '+F(NET.plays.today):'')+'</p>'}
+  else h+='<ol>'+(L.length?L.map((e,i)=>'<li class="'+(i===this.me?'me':'')+'"><span>'+(i+1)+'. '+this.esc(e.n)+'</span><em>'+F(e.s)+'</em></li>').join(''):'<li><span>No scores yet</span></li>')+'</ol>';
   h+=final?'<button id="hiAgain" type="button">PLAY AGAIN</button>':'<button id="hiClose" type="button">CLOSE</button>';
   g.innerHTML=h;g.hidden=false;this.open=!final;
   const fm=g.querySelector('#hiForm');if(fm){const inp=fm.querySelector('input');
    for(const ev of ['keydown','keyup','keypress'])inp.addEventListener(ev,e=>e.stopPropagation());
    fm.addEventListener('submit',e=>{e.preventDefault();this.save(inp.value)});if(!(APP||typeof usedTouch!=='undefined'&&usedTouch))setTimeout(()=>inp.focus(),50)}
+  for(const tb of g.querySelectorAll('.tabs button'))tb.onclick=()=>{this.tab=tb.dataset.t;this.show(final)};
   const a=g.querySelector('#hiAgain');if(a)a.onclick=()=>this.again();const c=g.querySelector('#hiClose');if(c)c.onclick=()=>this.close()},
  save(raw){if(this.saved)return;const n=String(raw||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,12).toUpperCase()||'ANON';
-  const L=this.hi(),e={n,s:this.fin};L.push(e);L.sort((a,b)=>b.s-a.s);this.saveHi(L);this.me=L.slice(0,10).indexOf(e);this.saved=true;this.show(true)},
+  const L=this.hi(),e={n,s:this.fin};L.push(e);L.sort((a,b)=>b.s-a.s);this.saveHi(L);this.me=L.slice(0,10).indexOf(e);this.saved=true;
+  const dur=Math.round((performance.now()-(this.t0||performance.now()))/1000);this.net={sending:1};this.tab='all';
+  NET.submit(n,this.fin,dur).then(j=>{this.net={rank:j.rank|0};if(Array.isArray(j.scores))NET.top=j.scores;if(j.plays)NET.plays=j.plays;NET.at=performance.now();this.show(true)},er=>{this.net={err:typeof er==='string'?er:'off'};this.tab=this.me>=0?'me':'all';this.show(true)});
+  this.show(true)},
  close(){const g=document.getElementById('gover');if(g&&!this.done){g.hidden=true;g.innerHTML=''}this.open=false},
  toggle(){if(this.done)return;if(this.open)this.close();else{this.me=-1;this.show(false)}},
- again(){this.lives=this.max;this.score=0;this.fin=0;this.done=false;this.saved=false;this.me=-1;this.told=true;
+ again(){this.lives=this.max;this.score=0;this.fin=0;this.done=false;this.saved=false;this.me=-1;this.told=true;this.net=null;this.t0=performance.now();NET.play();
   if(typeof SHOPS!=='undefined'){SHOPS.bank=0;SHOPS.save()}const g=document.getElementById('gover');if(g){g.hidden=true;g.innerHTML=''}this.open=false;
   CRIME.cash=0;if(CRIME.state)respawn();CRIME.cash=100;CRIME.shown=100;if(typeof SCORE!=='undefined')SCORE.reset();this.hud();setTimeout(()=>toast('New holiday · 3 lives · bank your cash to multiply your score!',4.5),4800)}};
 CRIME.on('busted',()=>GAME.lose());CRIME.on('died',()=>GAME.lose());

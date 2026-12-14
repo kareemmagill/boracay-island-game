@@ -37,7 +37,11 @@ boracay,philippines,open world,island,driving,beach,kitesurf,sandbox,retro,boat,
 **Copyright:** 2026 Freedom Kitesurfing
 
 ## App Privacy ("nutrition label")
-Data Not Collected. The app makes no network requests, has no accounts, analytics or ads, and only keeps settings and high scores on the device.
+Data Not Linked to You (once the scoreboard is live):
+- **User Content → Other User Content:** the nickname a player types when saving a high score. Used for App Functionality (the public scoreboard). Not linked to identity, not used for tracking.
+- **Usage Data → Product Interaction:** an anonymous count of holidays started per day (web or iOS only). Used for Analytics. Not linked to identity, not used for tracking.
+- No accounts, ads, third-party analytics or tracking. Hashed IP addresses are kept under a day for spam limits only and are not stored with scores.
+- Until the server side is deployed the app sends nothing and "Data Not Collected" would still be true.
 
 ## Age rating questionnaire (honest answers; Apple works out the rating)
 - Cartoon or fantasy violence: Frequent/Intense (fist fights, guns, blood, ragdoll falls, all blocky)
@@ -55,4 +59,4 @@ Expect a 16+ or 18+ rating, which is fine for this game.
 - Public link: turn on in TestFlight › External testing, then put it on the Yacht Hack page.
 
 ## Notes for the reviewer
-This is an original game. It plays offline: the island, map data and three.js are all inside the app. No sign-in is needed. Map data © OpenStreetMap contributors (ODbL), places from Overture Maps (CDLA-Permissive-2.0), terrain from AWS Open Data Terrain Tiles; credits are on the start screen.
+This is an original game. It plays offline: the island, map data and three.js are all inside the app. With a connection it also shows a public high-score board (a nickname and score, sent only when the player presses Save) and counts plays anonymously. No sign-in is needed. Map data © OpenStreetMap contributors (ODbL), places from Overture Maps (CDLA-Permissive-2.0), terrain from AWS Open Data Terrain Tiles; credits are on the start screen.
