@@ -12550,7 +12550,13 @@ var ROW={built:false,err:0,P:[],
     sign('Island Activity Desk','#f0e8d8','#8a5a2a','italic 600 30px Georgia,serif',3.4,.45,ax,2.8,az+1.85);sign('AMBASSADOR IN PARADISE','#ecd8a0','#c8603a','700 30px system-ui',3,.4,ax,5.2,az+1.6);
     ['#2a6ad0','#e03a3a','#30a050','#f0c020','#e890b0','#f0c020'].forEach((c,i)=>{const x=ax-1.6+i*.6,z=az+2.6;const bd=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),toon({color:c}));bd.scale.set(1.2,1,.9);bd.position.set(x,.3,z);g.add(bd);const hd=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),toon({color:c}));hd.position.set(x+.2,.55,z);g.add(hd)})}
    /* a beach security guard (style only): orange polo, navy cargo shorts, black cap with sunglasses up on it, radio on the belt */
-   {const P=personModel({skin:'#9a6a44',top:'#f07a20',topKind:'tee',bottom:'#1c2a4a',bottomKind:'shorts',hair:'#111',hat:'cap',hatC:'#151515',bare:true});P.g.position.set(h-8,0,12.5);P.g.rotation.y=.4;g.add(P.g);
+   {const P=personModel({skin:'#9a6a44',top:'#f07a20',topKind:'tee',bottom:'#1c2a4a',bottomKind:'shorts',hair:'#111',hat:'cap',hatC:'#151515',bare:true});const bo=P.body,A=(geo,c,x,y,z,o)=>{const m=new THREE.Mesh(geo,o||toon({color:c}));m.position.set(x,y,z);bo.add(m);return m};
+    A(B(.34,.05,.08),'#16161a',0,1.86,.06);A(B(.13,.07,.02),'',-.08,1.86,.11,new THREE.MeshBasicMaterial({color:'#ffc020'}));A(B(.13,.07,.02),'',.08,1.86,.11,new THREE.MeshBasicMaterial({color:'#ffc020'}));
+    A(B(.4,.035,.02),'#f07a20',0,1.36,.115);A(B(.03,.32,.02),'#2a3a8a',-.07,1.28,.125).rotation.z=.25;A(B(.03,.32,.02),'#2a3a8a',.07,1.28,.125).rotation.z=-.25;A(B(.09,.13,.01),'#f4f4f4',0,1.09,.13);
+    A(B(.42,.05,.25),'#111',0,.93,0);A(B(.07,.17,.05),'#1a1a1a',.22,.86,.06);A(B(.012,.1,.012),'#1a1a1a',.23,1.0,.06);A(B(.08,.07,.02),'#c8a040',-.12,1.32,.12);
+    for(const L of P.legs){const sh=new THREE.Mesh(B(.15,.1,.26),toon({color:'#1a1a1e'}));sh.position.set(0,-.86,.04);L.add(sh)}
+    P.g.position.set(h-8,0,12.5);P.g.rotation.y=.4;g.add(P.g);
+    {const v=new THREE.Vector3(h-8,0,12.5);g.localToWorld(v);HINTS.push(()=>!car.driving&&Math.hypot(player.position.x-v.x,player.position.z-v.z)<4?(CRIME.heat>0?'Beach security (orange polo, radio on his belt) is watching you. Keep walking.':'Beach security: "Good morning, sir. Enjoy the beach."'):'')}
     const ou=new THREE.Mesh(new THREE.ConeGeometry(2.4,.7,8),toon({color:'#e8642a'}));ou.position.set(h-6.5,2.7,13.2);g.add(ou);b(.08,2.6,.08,'#a8804a',h-6.5,1.3,13.2)}
    b(W-4,.3,7,'#e8e0cc',0,3.6,-.5);const aw=b(W-2,.08,3,'#e8643a',0,4.1,3.2);aw.rotation.x=-.2;
    for(let i=0;i<6;i++)for(const z of [-2.5,1.5])b(.45,3.6,.45,'#f0e8d0',-h+3+i*4.6,1.8,z);
