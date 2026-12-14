@@ -387,14 +387,14 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.65',d:'14 Dec 2026',notes:[
- ['White inflatable kayaks along White Beach, each with its "KAYAK FOR RENT" flag: ₱500, tap RENT and paddle out','ikayak'],
+var BUILD={v:'Beta 0.66',d:'14 Dec 2026',notes:[
+ ['The District at Station 2 rebuilt from a photo: the mustard entrance with the big "D", glass doors, three storeys under a white tent roof, and white umbrellas with loungers on the sand','district'],
+ ['(0.65) White inflatable kayaks along White Beach, each with its "KAYAK FOR RENT" flag: ₱500, tap RENT and paddle out','ikayak'],
  ['(0.64) Water bikes and clear kayaks for rent on White Beach, with the sellers calling out (recorded on the beach). Walk up to one, tap RENT and pedal or paddle out. Also: green algae on the wet sand and red-and-yellow swim flags','watersports'],
  ['(0.64) D\'Mall: Epic rebuilt from photos (glass upstairs, wooden balcony, "epic" letters, white umbrellas), Jammers Beach Shack beside it, and the blue d*mall sign over the beach path','dmall'],
- ['(0.63) D\'Mall security guards outside Epic, at the lanes and under the arch','security'],
-['(0.61) Paddleboards for rent along the waterfront: walk up to one and tap RENT','supedge']],
+ ['(0.63) D\'Mall security guards outside Epic, at the lanes and under the arch','security']],
 
- old:['0.64: water bikes and clear kayaks for rent, beach algae, swim flags, Epic, Jammers and the d*mall sign','0.63: D\'Mall security guards at Epic, the lanes and the arch','0.62: beachfront security guards, Epic front','0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
+ old:['0.65: inflatable kayaks for rent with their flags','0.64: water bikes and clear kayaks for rent, beach algae, swim flags, Epic, Jammers and the d*mall sign','0.63: D\'Mall security guards at Epic, the lanes and the arch','0.62: beachfront security guards, Epic front','0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
 const DEMO={
  _wait(f,ok){const t0=performance.now(),i=setInterval(()=>{let r=false;try{r=ok()}catch(e){}if(r||performance.now()-t0>20000){clearInterval(i);if(r)try{f()}catch(e){console.warn('demo',e)}}},250)},
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined'){pAnim.head=face;if(typeof chase!=='undefined'){chase.walkBehind=face+Math.PI;chase.off=0;az=chase.walkBehind}}},
@@ -417,6 +417,7 @@ const DEMO={
   toast('DEMO: sunset on White Beach. Tap the clock under Heat to step on to night, then morning.',6)},()=>LIFEG.built&&LIFEG.list.length&&TOD.base)},
  swimwear(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*6+c.ux*10,c.z+c.fz*6+c.uz*10,Math.atan2(c.ux,c.uz));
   toast('DEMO: bikinis and swimsuits in the water and on the sand; regular clothes up on the path by the shops.',6)},()=>LIFEG.built&&LIFEG.list.length)},
+ district(){this._wait(()=>{const w=DISTRICT.w;this._put(w.x+w.nx*16,w.z+w.nz*16,Math.atan2(-w.nx,-w.nz));toast('DEMO: The District, from the beach',5)},()=>typeof DISTRICT!=='undefined'&&DISTRICT.w)},
  ikayak(){this._wait(()=>{const o=WCRAFT.list.find(q=>q.kind==='ikayak');this._put(o.x-o.nx*4,o.z-o.nz*4,Math.atan2(o.nx,o.nz));if(CRIME.cash<600)addCash(600-CRIME.cash);
   toast('DEMO: an inflatable kayak for rent. Walk up to it and tap RENT, then paddle out',6)},()=>typeof WCRAFT!=='undefined'&&WCRAFT.built&&WCRAFT.list.some(q=>q.kind==='ikayak'))},
  watersports(){this._wait(()=>{const o=WCRAFT.list.find(q=>q.kind==='bike')||WCRAFT.list[0];this._put(o.x-o.nx*4.5,o.z-o.nz*4.5,Math.atan2(o.nx,o.nz));if(CRIME.cash<800)addCash(800-CRIME.cash);
@@ -11196,6 +11197,42 @@ function wcExit(force){const S=this.S;MODE=null;if(!S)return;const o=S.o;o.m=S.m
  const dep=seaDepth(S.x,S.z);player.position.set(S.x,0,S.z);player.visible=true;if(!force&&typeof chase!=='undefined')chase.walkBehind=pAnim.head+Math.PI;
  if(dep>1.2&&!force){if(typeof CLOTHES!=='undefined'){CLOTHES.dry=null;CLOTHES.wasSw=true}SEA.sw=true;pAnim.pose='swim';player.position.y=.05;toast('You hop off into the water. The '+(S.kind==='bike'?'water bike':'kayak')+' goes back to the beach',2.6)}
  else if(!force)toast('You step off and hand it back',2)}
+/* The District, after a photo from the beach: three storeys in mustard and sandstone, a tall mustard entrance block with a big
+   "D" and THE DISTRICT over a glass atrium, glass doors with a second THE DISTRICT sign, a white tent roof on white poles over the
+   rooftop, and white umbrellas with grey loungers on the sand in front */
+var DISTRICT={built:false,err:0,
+ build(){if(this.built)return true;if(typeof FRONTS==='undefined'||!FRONTS.built||typeof NPPL==='undefined'||!NPPL.path)return false;const q=ISL.D.pois.find(p=>p.n==='The District');if(!q)return this.built=true;
+  /* its beach front: straight in from the nearest bit of beach path until the building starts */
+  const P=FRONTS.nearPath(q.x,-q.y);if(!P)return false;const [px,pz,tx,tz]=P;let lx=tz,lz=-tx;if(Math.hypot(q.x-(px+lx),-q.y-(pz+lz))>Math.hypot(q.x-(px-lx),-q.y-(pz-lz))){lx=-lx;lz=-lz}
+  let hit=null;for(let d=0;d<60;d+=.5)if(blocked(px+lx*d,pz+lz*d)){hit=d;break}if(hit==null)return this.built=true;
+  const bx=px+lx*(hit+.5),bz=pz+lz*(hit+.5);let a=0,b=0;while(a<30&&blocked(bx+tx*a,bz+tz*a))a+=.5;while(b<30&&blocked(bx-tx*b,bz-tz*b))b+=.5;
+  const w={x:px+lx*hit+tx*(a-b)/2,z:pz+lz*hit+tz*(a-b)/2,nx:-lx,nz:-lz,len:a+b};this.w=w;const F=FRONTS,g=new THREE.Group(),W=Math.max(14,Math.min(22,w.len*.95)),MU='#d2b05a',SAND='#c9b48a',GL='#33404a',WH='#f4f4f0';
+  g.position.set(w.x+w.nx*.12,Math.max(0,heightAt(w.x+w.nx*2,w.z+w.nz*2)),w.z+w.nz*.12);g.rotation.y=Math.atan2(w.nx,w.nz);scene.add(g);
+  const glass=new THREE.MeshLambertMaterial({color:'#5d7480',transparent:true,opacity:.75});
+  /* ground floor shop glass and the second floor between mustard pillars */
+  F.box(W,3.2,.12,GL,0,1.6,0,g);F.box(W,.25,.4,SAND,0,3.25,.15,g);F.box(W,3,.12,GL,0,4.85,-.3,g);
+  for(let k=0;k<=6;k++){const x=-W/2+.4+k*(W-.8)/6;if(Math.abs(x)<3)continue;F.box(.7,3,.6,MU,x,4.85,.2,g)}
+  F.box(W,.4,.5,SAND,0,6.55,.2,g);F.box(W,2.8,.12,GL,0,8.1,-.3,g);for(let k=0;k<=6;k++){const x=-W/2+.4+k*(W-.8)/6;if(Math.abs(x)<3)continue;F.box(.7,2.8,.6,SAND,x,8.1,.2,g)}
+  F.box(W,.8,1.1,SAND,0,9.9,.35,g);F.box(W,.6,.04,'#cfe0e6',0,10.6,.85,g,glass);
+  /* the mustard entrance block */
+  F.box(5,10.6,.8,MU,0,5.3,.55,g);F.box(3.8,8.6,.1,'#5d7480',0,4.3,.97,g,glass);F.box(4.6,1.8,1,MU,0,10.2,.6,g);
+  F.box(2.4,.9,.3,MU,0,3.05,1.05,g);F.box(2,2.4,.06,'#a9c3cc',0,1.2,1.05,g,glass);F.box(.05,2.4,.08,'#888',0,1.2,1.1,g);
+  const sg=(txt,big)=>F.tex(512,big?256:96,(c,w2,h)=>{c.clearRect(0,0,w2,h);if(big){FRONTS.txt(c,'D',w2/2,90,'700 150px Georgia, "Times New Roman", serif','#fbfbf6');FRONTS.txt(c,'THE  DISTRICT',w2/2,205,'700 54px Georgia, "Times New Roman", serif','#fbfbf6')}
+   else FRONTS.txt(c,txt,w2/2,h/2+4,'700 58px Georgia, "Times New Roman", serif','#fbfbf6')});
+  F.plane(4.2,2.1,sg('',1),0,10.2,1.12,g);F.plane(2.3,.43,sg('THE DISTRICT'),0,3.05,1.22,g);
+  /* the tent roof on white poles */
+  for(const x of [-2,2]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,5.6,10),toon({color:WH}));p.position.set(x,12.6,1.1);g.add(p)}
+  for(const x of [-W/2+.3,W/2-.3]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,4,8),toon({color:WH}));p.position.set(x,12.3,-1);g.add(p)}
+  const tg=new THREE.ConeGeometry(1,1,4,1,true);tg.rotateY(Math.PI/4);const tent=new THREE.Mesh(tg,new THREE.MeshLambertMaterial({color:WH,side:THREE.DoubleSide,emissive:'#5a5a58'}));tent.scale.set(W*.74,2.4,7);tent.position.set(0,14.9,.2);g.add(tent);F.box(W,3.4,.1,'#e9e6dc',0,12.2,.25,g);for(let k=0;k<8;k++){const x=-W/2+1.5+k*(W-3)/7;F.box(.8,.05,.8,'#dcdcd8',x,11.05,.6,g);F.box(.06,.75,.06,'#9a9a96',x,10.65,.6,g)}
+  F.box(W,.12,.12,WH,0,13.8,1.1,g);
+  /* the beach in front: white umbrellas, grey loungers, menu stands, a red lantern by the restaurant on the left */
+  const um=new THREE.ConeGeometry(1.7,.6,8);for(const x of [-W/2+2,-W/2+5,W/2-5,W/2-2]){const u=new THREE.Mesh(um,toon({color:WH}));u.position.set(x,2.5,6);g.add(u);F.box(.06,2.4,.06,'#9a8a70',x,1.2,6,g);
+   for(const s of [-.7,.7]){F.box(.7,.18,1.9,'#e8e8e4',x+s,.2,7.2,g);const b=F.box(.6,.08,.8,'#b5aa98',x+s,.55,6.5,g);b.rotation.x=-.9;F.box(.62,.06,1.1,'#b5aa98',x+s,.33,7.5,g)}}
+  const menu=F.tex(96,200,(c,w2,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w2,h);c.fillStyle='#222';c.fillRect(8,8,w2-16,20);for(let r=0;r<6;r++){c.fillStyle=['#a5402e','#c9853a','#5a7a3a'][r%3];c.fillRect(10,40+r*25,w2-20,18)}});
+  for(const x of [-3.2,-2.6]){F.box(.5,1.6,.05,'#2a2a2a',x,.9,1.6,g);F.plane(.44,1.4,menu,x,.95,1.64,g)}
+  const lan=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),new THREE.MeshBasicMaterial({color:'#d8262a'}));lan.scale.y=1.4;lan.position.set(-5.5,2.7,1.2);g.add(lan);
+  return this.built=true},
+ step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('district',e);if(++this.err>5)this.built=true}}}};
 /* ---------- TOD: the holiday's day, in four parts: morning, daytime, sunset and night ----------
    Morning is the beach as it was built (castle builders, sellers, joggers). Daytime: a higher, whiter sun. Sunset: the sky
    bands, sun, haze and shade go gold and pink. Night hands over to NIGHT (lights, parties). A hotel check-in that changes
@@ -11292,7 +11329,7 @@ function loop(){
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
- if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
+ if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
