@@ -387,13 +387,13 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.61',d:'14 Dec 2026',notes:[
- ['Paddleboards for rent lie along the waterfront all down White Beach. Walk up to one and tap RENT (₱300) to push off on that very board; step off and it goes back on the sand','supedge'],
- ['(0.60) Paddleboard rental stands with the attendant napping on the stack','sup'],
+var BUILD={v:'Beta 0.62',d:'14 Dec 2026',notes:[
+ ['Beach security: pairs of guards in black with neon SECURITY vests outside Epic (now with its "epic" balcony and white umbrellas) and along the beachfront. A crime they see goes straight to the police, and they run you down: sprint or be held for arrest','security'],
+ ['(0.61) Paddleboards for rent along the waterfront: walk up to one and tap RENT','supedge'],
  ['(0.59) Massage touts all along White Beach calling "Sir, massage?"','massage'],
  ['(0.58) Real Coffee and the 10/10 MiniMart at Station 2','realcoffee'],
  ['(0.57) Robbing someone sitting or lying down: you kneel and search their things','kneel']],
- old:['0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
+ old:['0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
 const DEMO={
  _wait(f,ok){const t0=performance.now(),i=setInterval(()=>{let r=false;try{r=ok()}catch(e){}if(r||performance.now()-t0>20000){clearInterval(i);if(r)try{f()}catch(e){console.warn('demo',e)}}},250)},
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined'){pAnim.head=face;if(typeof chase!=='undefined'){chase.walkBehind=face+Math.PI;chase.off=0;az=chase.walkBehind}}},
@@ -416,6 +416,8 @@ const DEMO={
   toast('DEMO: sunset on White Beach. Tap the clock under Heat to step on to night, then morning.',6)},()=>LIFEG.built&&LIFEG.list.length&&TOD.base)},
  swimwear(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*6+c.ux*10,c.z+c.fz*6+c.uz*10,Math.atan2(c.ux,c.uz));
   toast('DEMO: bikinis and swimsuits in the water and on the sand; regular clothes up on the path by the shops.',6)},()=>LIFEG.built&&LIFEG.list.length)},
+ security(){this._wait(()=>{const P=GUARDS.posts[0],a=P.G[0],fx=Math.sin(a.face),fz=Math.cos(a.face);this._put(P.x-fx*9,P.z-fz*9,Math.atan2(fx,fz));
+  toast('DEMO: security outside Epic. Commit a crime in front of them and they come for you: SPRINT to get away.',6)},()=>typeof GUARDS!=='undefined'&&GUARDS.built&&GUARDS.posts.length)},
  supedge(){this._wait(()=>{const e=SUPS.edge.find(q=>q.b)||SUPS.edge[0];this._put(e.x-e.nx*4,e.z-e.nz*4,Math.atan2(e.nx,e.nz));if(CRIME.cash<400)addCash(400-CRIME.cash);
   toast('DEMO: a paddleboard at the water\'s edge. Walk up to it and tap RENT, then paddle out.',6)},()=>typeof SUPS!=='undefined'&&SUPS.built&&SUPS.edge.length)},
  sup(){this._wait(()=>{const o=SUPS.list[1]||SUPS.list[0];this._put(o.x-o.nx*5,o.z-o.nz*5,Math.atan2(o.nx,o.nz));if(CRIME.cash<400)addCash(400-CRIME.cash);
@@ -10776,6 +10778,52 @@ const {updateSky,drawFlare}=(()=>{
    Coffee and a calamansi muffin: ₱180, +30 health. Cold water: ₱40, +15 health and a full breath for swimming.
    MASSAGE: touts in white along the beach path offer an hour's massage (₱500): full health, Heat down by one if nobody
    is watching, an hour of the day gone. They come up to you by day; not at night, and not while police are after you. */
+/* ---------- GUARDS: beachfront security, after a photo outside Epic on White Beach: pairs of guards in black uniforms and
+   neon-yellow vests marked SECURITY on the back, a first-aid pouch on the belt, standing on the sand watching the bars.
+   Epic gets its front: big white lowercase "epic" on a dark wood balcony over a terrace of white umbrellas.
+   A crime a guard sees (20 m, 8 m for a sneaky theft) goes straight to the police by radio, and the pair runs you down:
+   catch you within 14 s and they hold you for the police (ARRESTED). They run faster than you walk; sprint and you get away. */
+var GUARDS={built:false,tries:0,list:[],posts:[],
+ tex(w,h,d){return FRONTS.tex(w,h,d)},
+ model(i){const P=personModel({skin:['#a86b45','#9c6440','#b07548'][i%3],top:'#15151a',topKind:'tee',bottom:'#15151a',bottomKind:'pants',hair:'#15110f',hat:null});
+  const vt=this.vtex||(this.vtex=this.tex(128,128,(c,w,h)=>{c.fillStyle='#d8f52a';c.fillRect(0,0,w,h);c.fillStyle='#15151a';c.fillRect(0,0,w,34);FRONTS.txt(c,'SECURITY',w/2,18,'900 20px system-ui','#f4f4f0');
+    c.fillStyle='#b8c0b0';for(const x of [26,52,76,102])c.fillRect(x-3,40,6,80);c.fillRect(20,64,88,6)}));
+  const vm=new THREE.MeshLambertMaterial({color:'#d8f52a'}),v=new THREE.Mesh(B(.43,.44,.26),[vm,vm,vm,vm,vm,new THREE.MeshBasicMaterial({map:vt})]);v.position.set(0,1.22,0);P.body.add(v);
+  /* box faces: +x,-x,+y,-y,+z,-z; the picture on -z: the back */
+  const kit=new THREE.Mesh(B(.16,.1,.07),toon({color:'#f4f4f0'}));kit.position.set(.12,.9,-.14);P.body.add(kit);const belt=new THREE.Mesh(B(.42,.05,.25),toon({color:'#0a0a0c'}));belt.position.set(0,.96,0);P.body.add(belt);
+  scene.add(P.g);return P},
+ epic(){const q=ISL.D.pois.find(p=>p.n==='Epic');if(!q||typeof FRONTS==='undefined')return null;const w=FRONTS.wall(q.x,-q.y);if(!w)return null;
+  const g=new THREE.Group(),y=Math.max(0,heightAt(w.x+w.nx*2,w.z+w.nz*2));g.position.set(w.x+w.nx*.12,y,w.z+w.nz*.12);g.rotation.y=Math.atan2(w.nx,w.nz);scene.add(g);
+  const W=Math.max(8,Math.min(14,w.len*.95));FRONTS.box(W,.9,.3,'#4a3324',0,3.7,.2,g);FRONTS.box(W,.08,1.6,'#3a2618',0,3.2,.8,g);for(let k=0;k<=Math.round(W/.5);k++)FRONTS.box(.05,.7,.05,'#5a3e2a',-W/2+k*.5,4.5,1.55,g);FRONTS.box(W,.06,.08,'#5a3e2a',0,4.85,1.55,g);
+  FRONTS.plane(3.6,1.1,this.tex(360,110,(c,w2,h)=>{c.clearRect(0,0,w2,h);FRONTS.txt(c,'epic',w2/2,h/2,'300 104px "Helvetica Neue", Helvetica, Arial, sans-serif','#fbfbf6')}),0,3.75,.36,g);
+  FRONTS.box(W,2.9,.1,'#2a2420',0,1.45,-.02,g);
+  for(let k=0;k<Math.floor(W/3.2);k++){const x=-W/2+1.6+k*3.2,um=new THREE.Mesh(new THREE.ConeGeometry(1.5,.5,8),toon({color:'#f1efe8'}));um.position.set(x,2.55,2.4);g.add(um);FRONTS.box(.05,2.4,.05,'#d8d6cc',x,1.2,2.4,g);
+   FRONTS.box(.8,.05,.8,'#3a3634',x,.75,2.4,g);FRONTS.box(.06,.75,.06,'#3a3634',x,.375,2.4,g);for(const s of [-1,1])FRONTS.box(.45,.45,.45,'#c9c2b4',x+s*.75,.25,2.4,g)}
+  return {x:w.x+w.nx*7,z:w.z+w.nz*7,fx:-w.nx,fz:-w.nz}},
+ post(x,z,fx,fz){const l=Math.hypot(fx,fz)||1;fx/=l;fz/=l;const rx=fz,rz=-fx,P=[];
+  for(const s of [-1,1]){const M=this.model(this.list.length),G={P:M,hx:x+rx*s*.55,hz:z+rz*s*.55,x:x+rx*s*.55,z:z+rz*s*.55,face:Math.atan2(fx,fz),st:'post',ph:Math.random()*6,chT:0,look:Math.random()*6};this.list.push(G);P.push(G)}
+  this.posts.push({x,z,G:P})},
+ build(){if(this.built)return true;if(++this.tries>60||typeof NPPL==='undefined'||!NPPL.path||!ISL.ready||typeof FRONTS==='undefined'||!FRONTS.built)return false;
+  try{const e=this.epic();if(e)this.post(e.x,e.z,e.fx,e.fz)}catch(err){console.warn('epic',err)}
+  /* more pairs along the beachfront: on the path, looking in at the bars */
+  for(const f of [.15,.38,.62,.88]){const [x,z,tx,tz]=NPPL.at(NPPL.plen*f),l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x+nx*8,z+nz*8)>islandElev(x-nx*8,z-nz*8)){nx=-nx;nz=-nz}
+   if(this.posts.some(p=>Math.hypot(p.x-x,p.z-z)<120))continue;this.post(x+nx*2,z+nz*2,-nx,-nz)}
+  CRIME.on('crime',(kind,x,z,o)=>{try{this.saw(kind,x,z,o)}catch(e){}});CRIME.on('respawn',()=>{for(const G of this.list){G.st='post';G.x=G.hx;G.z=G.hz}});
+  return this.built=true},
+ saw(kind,x,z,o){if(CRIME.state||where!=='island'||(CRIME.graceT>t))return;const C=CRIMES[kind];if(!C)return;const p=player.position,R=o&&o.stealth?8:Math.max(14,Math.min(20,C.r*1.3));
+  let seen=null;for(const G of this.list)if(G.st!=='down'&&Math.hypot(G.x-p.x,G.z-p.z)<R){seen=G;break}if(!seen)return;
+  raiseHeat(kind);for(const post of this.posts)if(post.G.includes(seen))for(const G of post.G){G.st='chase';G.chT=14;G.dl=1}   /* a second on the radio, then they run */
+  toast('SECURITY saw that! They radio the police and come for you',2.6)},
+ step(dt){if(!this.built){if((this.bT=(this.bT||0)-dt)<=0){this.bT=1;this.build()}return}const p=player.position,foot=!car.driving&&where==='island';
+  for(const G of this.list){const far=Math.hypot(G.x-p.x,G.z-p.z);G.P.g.visible=where==='island'&&far<220;if(!G.P.g.visible&&G.st==='post')continue;
+   let tx=G.hx,tz=G.hz,sp=0;if(G.st==='chase'){G.chT-=dt;if(G.chT<=0||CRIME.state||!foot||SEA.sw||MODE){G.st='back'}else{tx=p.x;tz=p.z;G.dl=(G.dl||0)-dt;sp=G.dl>0?0:9.5;
+     if(far<1.1){for(const H of this.list)if(H.st==='chase')H.st='back';toast('Security grabs you and holds you for the police',2.6);try{bust()}catch(e){}}}}
+   if(G.st==='back'){sp=1.4;if(Math.hypot(G.hx-G.x,G.hz-G.z)<.3){G.st='post';G.x=G.hx;G.z=G.hz}}
+   const dx=tx-G.x,dz=tz-G.z,d=Math.hypot(dx,dz);if(sp&&d>.05){const m=Math.min(d,sp*dt);let nx=G.x+dx/d*m,nz=G.z+dz/d*m;const o=pushOutB(nx,nz,.35);if(o){nx+=o[0];nz+=o[1]}G.x=nx;G.z=nz}
+   const moving=sp>0&&d>.05;G.ph+=dt*(moving?sp*2.6:0);const sw=moving?Math.sin(G.ph)*(sp>3?.9:.45):0;G.P.legs[0].rotation.x=sw;G.P.legs[1].rotation.x=-sw;
+   G.P.arms[0].rotation.x=moving?-sw*.8:0;G.P.arms[1].rotation.x=moving?sw*.8:0;
+   if(moving)G.P.g.rotation.y=Math.atan2(dx,dz);else{G.look+=dt*.3;G.P.g.rotation.y=G.face+Math.sin(G.look)*.7}   /* on post: arms down, slowly looking around */
+   G.P.g.position.set(G.x,Math.max(0,heightAt(G.x,G.z)),G.z)}}};
 /* ---------- SUP: paddleboard rentals on White Beach, after photos: well-used boards on the sand by the palms (a faded blue one
    stood on its rail with BORACAY hand-painted on it, a pink one with a sunset-and-palms nose, a stack of three), paddles leaning
    on a post, tubs of leashes and fins, and the attendant in an orange rash vest napping on the stack. No brand umbrellas.
@@ -11073,7 +11121,7 @@ function loop(){
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
- if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
+ if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
