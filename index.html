@@ -2490,7 +2490,7 @@ function mapIcon(X,kind,x,y,s,col){   // a blip in screen space, s = size in pix
  else if(kind&&kind.startsWith('shop_')){X.fillStyle=col||'#ffd34d';X.lineWidth=Math.max(1,s*.18);X.beginPath();X.arc(x,y,s*.82,0,7);X.fill();X.stroke();X.fillStyle=kind==='shop_garage'?'#1b1622':'#fffaf0';X.font='900 '+Math.round(s*1.15)+'px system-ui';X.textAlign='center';X.textBaseline='middle';X.fillText(kind==='shop_bank'?'B':kind==='shop_clothes'?'C':kind==='shop_garage'?'G':((typeof SHOPS!=='undefined'&&SHOPS.KIND[kind.slice(5)])||{lt:'?'}).lt,x,y+.5)}
  else{X.fillStyle=col||'#ffd34d';X.beginPath();X.arc(x,y,s*.45,0,7);X.fill();X.stroke()}
 }
-function drawMap(dt){wpStep(dt);try{NEAR.step(dt)}catch(e){}try{NPPL.step(dt)}catch(e){if(!NPPL.err){NPPL.err=1;console.warn('nightpeople',e)}}
+function drawMap(dt){wpStep(dt);try{NEAR.step(dt)}catch(e){}try{NPPL.step(dt)}catch(e){if(!NPPL.err){NPPL.err=1;console.warn('nightpeople',e)}}try{TAHO.step(dt)}catch(e){if(!TAHO.err){TAHO.err=1;console.warn('taho',e)}}
  const show=!!MAP.img&&where==='island';mmEl.hidden=!show;if(!show){if(MAP.open)toggleBigMap(false);return}
  const [px,pz,hx,hz]=mapSelf(),sp=car.driving?Math.hypot(car.vx,car.vz):MODE&&MODE.speed?Math.abs(MODE.speed):0;
  MAP.range+=(Math.min(520,170+Math.max(0,sp-4)*12)-MAP.range)*Math.min(1,dt*1.2);   // see further at speed
@@ -7951,6 +7951,41 @@ var RSTART=null;
      windows, deck string lights, red/green navigation lights and white masthead lights, a gentle twinkle, a faint glow on the water.
    - Never clipped or fogged out: everything is fog-free and, past 640 m, the stand-in is drawn 640 m away along the true bearing,
      scaled down so it keeps its size on screen. Hidden by day. One mesh, one Points cloud, one glow quad. */
+/* taho: 3 taho vendors walk White Beach by day, a bamboo pole on the shoulder with an aluminium pot hanging at each end (a tall one
+   in front, a wide one behind with a stack of paper cups on the lid), stopping now and then to call "Tahooo!". Path: NPPL.mkPath. */
+var TAHO={list:[],tries:0,built:false,N:3,
+ look:{skin:'#9c6440',top:'#f2efe8',topKind:'tee',bottom:'#23232b',bottomKind:'shorts',hair:'#15110f',hat:'cap',hatC:'#2a2d3a'},
+ model(){const T=THREE,M=personModel(this.look),b=M.body,al=toon({color:'#8e959c'}),lid=toon({color:'#a9b0b6'}),rope=toon({color:'#d8d2c0'});
+  const add=(geo,mat,x,y,z)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);b.add(m);return m};
+  const line=(a,c,w,mat)=>{const d=new T.Vector3().subVectors(c,a),m=new T.Mesh(B(w,d.length(),w),mat);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());b.add(m);return m};
+  const X=.2,pole=(z)=>1.47+(z+.9)*.17;   /* the pole rests on the right shoulder and rises to the front hand */
+  line(new T.Vector3(X,pole(-.95),-.95),new T.Vector3(X,pole(1),1),.05,toon({color:'#7a5a34'}));
+  /* front: a tall narrow pot; back: a wide one with cups on the lid and a cloth over the side */
+  for(const [z,r,h,yb] of [[.88,.15,.44,.36],[-.85,.2,.3,.42]]){const yt=yb+h;add(CY(r,r*.93,h,14),al,X,yb+h/2,z);add(CY(r*1.04,r*1.04,.04,14),lid,X,yt+.02,z);add(B(.1,.03,.03),lid,X,yt+.06,z);
+   for(const s of [-1,1])line(new T.Vector3(X+s*r*.98,yt-.04,z),new T.Vector3(X,pole(z),z),.016,rope);
+   for(const s of [-1,1])add(B(.03,.05,.05),lid,X+s*r,yt-.07,z)}
+  add(CY(.05,.04,.24,10),toon({color:'#d9c49a'}),X,.42+.3+.16,-.85);add(B(.03,.16,.13),toon({color:'#4a3a30'}),X+.2,.58,-.85);
+  const R=rigModel(M.g);R.mesh.castShadow=true;scene.add(R.mesh);
+  /* the right hand holds the pole up in front, the left swings */
+  M.arms[1].rotation.set(-2.15,0,.12);return {M,R}},
+ build(){if(this.built)return true;if(++this.tries>30||typeof NPPL==='undefined')return false;
+  if(!NPPL.path){const S2=NPPL.lab('Station 2');if(!S2)return false;NPPL.mkPath(S2);if(!NPPL.path)return false}
+  for(let i=0;i<this.N;i++){const v=Object.assign(this.model(),{s:NPPL.plen*(.18+.32*i)+Math.random()*30,dir:i%2?1:-1,sp:.8+Math.random()*.2,off:3+Math.random()*4,
+   ph:Math.random()*6,t:6+Math.random()*10,stop:0,x:0,z:0,yaw:0});v.R.mesh.visible=false;this.list.push(v)}
+  return this.built=true},
+ step(dt){const day=where==='island'&&!(typeof NIGHT!=='undefined'&&NIGHT.on);if(!day){for(const v of this.list)v.R.mesh.visible=false;return}
+  if(!this.built&&!this.build())return;const p=player.position,px=car.driving?car.x:p.x,pz=car.driving?car.z:p.z;
+  for(const v of this.list){
+   if(v.stop>0)v.stop-=dt;else{v.s+=v.dir*v.sp*dt;if(v.s<2||v.s>NPPL.plen-2){v.dir=-v.dir;v.s=Math.max(2,Math.min(NPPL.plen-2,v.s))}v.ph+=dt*v.sp*5.2}
+   const [x,z,tx,tz]=NPPL.at(v.s),l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x+nx*6,z+nz*6)<islandElev(x-nx*6,z-nz*6)){nx=-nx;nz=-nz}
+   let ox=x+nx*v.off,oz=z+nz*v.off;if(pushOutB(ox,oz,.4)){ox=x;oz=z}v.x+=(ox-v.x)*Math.min(1,dt*3)||0;v.z+=(oz-v.z)*Math.min(1,dt*3)||0;if(!v.x){v.x=ox;v.z=oz}
+   v.yaw=Math.atan2(tx/l*v.dir,tz/l*v.dir);
+   const d=Math.hypot(v.x-px,v.z-pz),vis=d<160;v.R.mesh.visible=vis;
+   if((v.t-=dt)<=0){v.t=9+Math.random()*12;if(d<90){v.stop=2.2;try{SFX.P.taho(v.x,v.z)}catch(e){}}}
+   if(!vis)continue;const M=v.M;M.g.position.set(v.x,Math.max(heightAt(v.x,v.z),.05),v.z);M.g.rotation.y=v.yaw;
+   const w=v.stop>0?0:Math.sin(v.ph);M.legs[0].rotation.x=w*.4;M.legs[1].rotation.x=-w*.4;M.arms[0].rotation.x=-w*.35;M.body.position.y=v.stop>0?0:Math.abs(Math.cos(v.ph))*.03;
+   M.body.rotation.z=v.stop>0?0:Math.sin(v.ph)*.025;M.body.rotation.y=v.stop>0?Math.sin(v.t*2)*.08:0;v.R.pose()}}};
+
 var CRUISELIGHTS={grp:null,lit:null,glow:null,on:false,tw:0,
  build(){const T=THREE,G=new T.Group();
   /* hull and decks (model coords as the real ship: bow +x, length -75..76, beam +-13, keel -6, funnel top 34) */
@@ -8428,6 +8463,15 @@ var SFX=(function(){
  // ---- the sounds
  const P={
   /* power poles: the crack of an arc, the hum of a live wire, the snap of the pole going over, a scream, catching fire, flames */
+  /* taho vendor's call: "Ta-hooo!", a sung voice through vowel formants, the long "hooo" falling away */
+  taho(x,z){const o=out(x,z,1.1,1.7,90);if(!o)return;const c=S.ctx,t0=c.currentTime,f0=rnd(270,330);
+   const voice=(st,dur,fa,fb,v,fr,fe)=>{const s=c.createOscillator(),g=c.createGain();s.type='sawtooth';s.frequency.setValueAtTime(fr,t0+st);s.frequency.exponentialRampToValueAtTime(fe,t0+st+dur);
+    const vib=c.createOscillator(),vg=c.createGain();vib.frequency.value=5.5;vg.gain.value=fr*.012;vib.connect(vg);vg.connect(s.frequency);
+    g.gain.setValueAtTime(.0001,t0+st);g.gain.exponentialRampToValueAtTime(v,t0+st+.04);g.gain.setValueAtTime(v,t0+st+dur*.7);g.gain.exponentialRampToValueAtTime(.0001,t0+st+dur);s.connect(g);
+    for(const [ff,q,k] of [[fa,6,1],[fb,8,.5]]){const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=ff;bp.Q.value=q;const kg=c.createGain();kg.gain.value=k;g.connect(bp);bp.connect(kg);kg.connect(o)}
+    s.start(t0+st);vib.start(t0+st);s.stop(t0+st+dur+.05);vib.stop(t0+st+dur+.05)};
+   nz(o,.03,.25,'highpass',3500,3500,1);voice(.02,.2,800,1250,.9,f0*1.12,f0*1.1);   /* "ta" */
+   nz(o,.14,.12,'bandpass',1200,900,1.2,.22);voice(.3,1.25,360,800,1.1,f0*1.12,f0*.84)},  /* "hooo" */
   zap(x,z,k){const o=out(x,z,.9*(k||1),.5,120);nz(o,.12,.9,'highpass',2500,6000,1.2);tone(o,'sawtooth',120,60,.25,.25);nz(o,.3,.45,'bandpass',1800,900,3,.05)},
   buzz(x,z,k){const o=out(x,z,.5*(k||1),.7,60);tone(o,'sawtooth',60,60,.6,.16);tone(o,'square',120,120,.6,.07);nz(o,.5,.14,'bandpass',3000,3000,4)},
   snap(x,z){const o=out(x,z,1.3,1.4,200);nz(o,.25,1.2,'highpass',1500,5000,1);tone(o,'sine',110,40,.6,.8);nz(o,1.1,.5,'lowpass',900,120,.7,.05,true)},
