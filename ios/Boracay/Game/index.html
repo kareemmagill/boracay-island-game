@@ -12501,7 +12501,10 @@ var ROW={built:false,err:0,P:[],
     for(let i=0;i<8;i++){const l=b(4.5,.12,.12,['#c8b88a','#d8d0c0','#c84a2a','#4a9a6a'][i%4],-h+6+(i%3)*.6,.3+(i%3)*.15,2+(i%4)*.4);l.rotation.y=.4+(i%5)*.15;l.rotation.z=.08*(i%3)}
     for(let i=0;i<3;i++){const lt=b(2.4,1.6,.05,'#b8a888',-h+12+i*2.2,.9,1.6+i*.3);lt.rotation.set(-.5,(i-1)*.4,0)}
     const nt=F.tex(128,80,(c,Wd,Hd)=>{c.fillStyle='#f0ece2';c.beginPath();c.ellipse(Wd/2,Hd/2,Wd/2-2,Hd/2-2,0,0,7);c.fill();c.fillStyle='#111';c.font='bold 17px Impact,system-ui';c.textAlign='center';c.fillText('NO',Wd/2,22);c.fillText('TRESPASSING',Wd/2,42);c.font='bold 13px system-ui';c.fillText('PRIVATE PROPERTY',Wd/2,62)});
-    b(.08,2.6,.08,'#8a7a5a',3,1.3,.8);F.plane(1.4,.9,nt,3,2.3,.85,g)}
+    b(.08,2.6,.08,'#8a7a5a',3,1.3,.8);F.plane(1.4,.9,nt,3,2.3,.85,g)
+    /* beached kayaks (two blue, one white and grey) and a long orange pipe leaning on the fence, from the photo */
+    for(const [x,c] of [[-h+2.5,'#2a6ad0'],[-h+4.2,'#3a8ae0'],[-h+5.9,'#c8ccd0']]){const k=new THREE.Mesh(new THREE.CapsuleGeometry?new THREE.CylinderGeometry(.32,.32,3.6,8):B(.6,.3,3.6),toon({color:c}));k.position.set(x,.25,2.4);k.rotation.set(Math.PI/2,0,.15);k.scale.set(1,1,.55);g.add(k)}
+    const op=b(6,.22,.22,'#e8582a',-h+6,.7,1.2);op.rotation.z=.18;op.rotation.y=-.25}
    if(sp.ruin===3){b(W,.4,6,'#d8d0b8',0,3.6,-2);for(const x of [-h+.3,-1,2.2,h-.3])b(.6,3.4,.6,'#e0d8c0',x,1.7,.6);for(let i=0;i<9;i++)b(.1,2.6,.1,'#b8ae94',-h+1.2+i*.5,1.3,.4);b(3,2.4,.05,'#8a8a82',3,1.3,.3);b(W,.5,1.6,'#9a8a6a',0,3.9,.4)}
    /* fallen palms' root balls on the sand (photo): a tangle of dark roots packed with coral rock, a stub of trunk */
    for(let r=0;r<(sp.ruin===1?3:2);r++){const sc=1.4+(r%2)*.4,v=new THREE.Vector3(-h+2+r*(W/3)+(r%2),0,5.5+r*1.3);const gb=rootBall(v.x,0,v.z,sc,r+sp.ruin*3,g);g.localToWorld(v);if(typeof addCirc==='function')addCirc(v.x,v.z,1.3*sc)}
@@ -12577,7 +12580,7 @@ var DEAL={built:false,err:0,job:null,cd:0,
   toast('Package in your bag. Get it to the buyer (purple on the radar) in 2:30. Keep your Heat down.',4.5);return true},
  end(){this.job=null;this.cd=60;this.buyer.visible=false;const i=MAP.blips.indexOf(this.blip);if(i>=0)MAP.blips.splice(i,1)},
  step(dt){if(!this.built){if((this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('deal',e);if(++this.err>5)this.built=true}}return}
-  this.who.visible=this.night()||!!this.job;if(this.cd>0)this.cd-=dt;
+  this.who.visible=true;   /* the photos show him by the fence in broad daylight too: he is there all day */if(this.cd>0)this.cd-=dt;
   if(this.job){this.job.t-=dt;if(CRIME.state){this.end();toast('The package is gone.',2.5)}else if(this.job.t<=0){this.end();toast('Too late. The buyer walked and the contact is not happy.',3.2)}
    else if(Math.floor(this.job.t+dt)!==Math.floor(this.job.t)&&Math.floor(this.job.t)%30===0)toast('Drop-off: '+Math.floor(this.job.t/60)+':'+String(Math.floor(this.job.t%60)).padStart(2,'0')+' left',1.6)}}};
 /* HAWK: walking sellers on White Beach by day, from photos. Two sunglasses men (olive cap, tan tee, black arm sleeves, sling bag,
