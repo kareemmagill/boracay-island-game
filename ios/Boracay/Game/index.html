@@ -388,6 +388,7 @@ if(APP)document.documentElement.classList.add('app');else document.documentEleme
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
 var BUILD={v:'Beta 1.07',d:'14 Dec 2026',notes:[
+ ['Dragon boats off White Beach, from your photos at Kasbar: long white boats with orange scales, a dragon head and tail, and a crew of paddlers in orange. They paddle up and down near the shore by day. Swim up and JUMP IN for free to take the empty seat, then call FORWARD, BACK PADDLE or HOLD, and GET OUT to jump off. And Kasbar, the Moroccan shisha bar: white sofas, shisha, tagines, and full of diners at night','dragon'],
  ['The talisay trees at Station 1 just before Willy\'s Rock, from your photo: a wall of big sea-almond trees with wide tiered canopies and leaning trunks right on the sand, pale green leaves reaching out over the sand, people on mats in the deep shade, coral rocks and green algae toward the water. And, as on the real island, people sitting on mats under the big shade trees everywhere, most of all near the beach. At Station 1, tall coconut palms hang far out over the sand, and Jony\'s Beach Resort serves its famous fruit shakes behind a bamboo fence under a big tree hung with rattan lanterns. Along the same stretch: the beach hair braiders in front of a roofless ruin, 37 Degrees Coffee, V Boutique Hotel, Blake\'s Wings & Steaks, True Home, the Sunny Side Cafe, Paraw Beach Club with its cushions on the sand, Cafe Got Soul, Smooth, the Diamond Water Edge block with Jonah\'s shakes and New Wave Divers, the Mai Tai bar, and derelict ruins (and, all along the Station 1 sand, the big solid lumps left by fallen palms: root balls packed with coral rock) where you can HIDE to shed Heat','talisay'],
  ['(1.06) Floating cube piers at Stations 1, 2 and 3, from your photos: pink and blue float cubes curving 70 m out to a glass-bottom boat, a dark canopy boat and the white canopy speedboat (rent it for ₱4,000; speedboats only rent from the pier ends), with tour speedboats full of people going out and back, solar lamp posts, orange anchor floats, a steel ramp. Walk out and tap BOARD for a glass-bottom ride. On the sand: the Tourist Information Desk and Water Sports Association tents (tap DESK to book)','pont'],
  ['(1.05) Tour coordinators walk the beach path and come up to pitch water activities in their own recorded voice: helmet diving, parasailing, scuba, island hopping, banana boat. Tap TOURS to hear the offers, double-tap to book. The water-sports guys have two new recorded calls too','lady'],
@@ -471,6 +472,7 @@ const DEMO={
  spa(){this._wait(()=>{const w=SPA.w;TOD.go(1,true);if(CRIME.cash<1800)addCash(1800-CRIME.cash);this._put(SPA.p.x+w.nx*4,SPA.p.z+w.nz*4,Math.atan2(-w.nx,-w.nz));toast('DEMO: Casa Fiesta Spa. Tap SPA to browse, double-tap to book',6)},()=>typeof SPA!=='undefined'&&SPA.p)},
  tan(){this._wait(()=>{TOD.go(1,true);const r=LOUNGE.list[0];if(CRIME.cash<150)addCash(150);this._put(r.x+r.fx*1.4,r.z+r.fz*1.4,0);toast('DEMO: rent a sunbed and lie in the sun to tan',6)},()=>typeof LOUNGE!=='undefined'&&LOUNGE.list.length)},
  hava(){this._wait(()=>{const w=HAVA.w;TOD.go(1,true);if(CRIME.cash<2200)addCash(2200-CRIME.cash);this._put(HAVA.p.x+w.nx*4,HAVA.p.z+w.nz*4,Math.atan2(-w.nx,-w.nz));toast('DEMO: Javaianas shoe shop. Tap SHOES to pick a pair',6)},()=>typeof HAVA!=='undefined'&&HAVA.p)},
+ dragon(){this._wait(()=>{TOD.go(1,true);const b=DRAGON.boats[0];const sx=Math.sin(b.yaw),sz=Math.cos(b.yaw);player.position.set(b.x+sz*5,.05,b.z-sx*5);SEA.sw=true;pAnim.pose='swim';toast('DEMO: a dragon boat with a free seat. Press E (or tap JUMP IN) to join the crew.',6)},()=>DRAGON.built&&DRAGON.boats[0]&&DRAGON.boats[0].x)},
  hawkers(){this._wait(()=>{TOD.go(1,true);const v=HAWK.list[1];this._put(v.x+3,v.z+3,Math.atan2(-3,-3));toast('DEMO: a hat seller with a tower of hats. Walk up and double-tap E to buy.',6)},()=>typeof HAWK!=='undefined'&&HAWK.built&&HAWK.list[1]&&HAWK.list[1].x)},
  deal(){this._wait(()=>{TOD.go(3,true);this._put(DEAL.x+3,DEAL.z+3,Math.atan2(-3,-3));toast('DEMO: the derelict lot by Willy\'s Rock after dark. Talk to the contact to take a delivery job.',6)},()=>typeof DEAL!=='undefined'&&DEAL.built&&DEAL.x)},
  willy(){this._wait(()=>{const w=WILLY.w;TOD.go(1,true);if(CRIME.cash<2750)addCash(2750-CRIME.cash);this._put(WILLY.p.x+w.nx*5,WILLY.p.z+w.nz*5,Math.atan2(-w.nx,-w.nz));toast('DEMO: Free Willy Dive Shop. Tap CREPE, or twice quickly for a dive',6)},()=>typeof WILLY!=='undefined'&&WILLY.p)},
@@ -12547,6 +12549,13 @@ var ROW={built:false,err:0,P:[],
    const ks=F.tex(128,160,(c,Wd,Hd)=>{c.fillStyle='#f4f4f2';c.fillRect(0,0,Wd,Hd);c.fillStyle='#2a3aa8';c.textAlign='center';c.font='bold 34px Georgia,serif';c.fillText('KASBAR',Wd/2,96);c.font='italic 14px Georgia,serif';c.fillText('Flavors of Morocco',Wd/2,124)});
    b(.12,5,.12,'#6a5a4a',-h+.4,2.5,5.6);b(1.4,1.8,.12,'#9aa0a6',-h+.4,4.4,5.62);F.plane(1.3,1.7,ks,-h+.4,4.4,5.69,g);
    {const P=personModel({skin:'#a8724a',top:'#2a4ad8',topKind:'tee',bottom:'#7a6a42',bottomKind:'shorts',hair:'#111',hat:null,bare:true});P.g.position.set(1.8,0,4);P.g.rotation.y=.3;g.add(P.g);for(const L of P.legs){const cl=new THREE.Mesh(B(.15,.1,.26),toon({color:'#f4f4f4'}));cl.position.set(0,-.86,.04);L.add(cl)}const mm=new THREE.Mesh(B(.32,.02,.24),toon({color:'#eef2f6'}));mm.position.set(0,1.05,.32);P.body.add(mm)}
+   {/* the club's spare dragon boat, pulled up on the sand under a grey tarp */const tb=new THREE.Mesh(B(1.2,.6,11),toon({color:'#7a8894'}));tb.position.set(0,.3,11);tb.rotation.y=.12;g.add(tb);
+    const sc=new THREE.Mesh(B(.02,.4,2.2),new THREE.MeshLambertMaterial({map:F2tex()}));sc.position.set(.61,.32,15);sc.rotation.y=.12;g.add(sc)}
+   {/* at night Kasbar fills up for dinner: diners on the sofas and chairs, lanterns lit */const dn=new THREE.Group();g.add(dn);window.KASBAR_DN=dn;dn.visible=false;const C=['#f4f4f4','#c83a5a','#2a6ab8','#f0c040','#3a3a3a','#e88a5a','#7ac0a0','#f4e0c0'];let n=0;
+    for(const [x,z] of [[-4.5,1.6],[0,1.6],[4.5,1.6]]){for(const [dx,dz,ry] of [[-.8,0,0],[.8,0,0],[-.7,2.5,Math.PI],[.7,2.5,Math.PI]]){const P=personModel({skin:['#f0c8a0','#a8724a','#d8a880','#8a5a3a'][n%4],top:C[n%8],topKind:n%3?'tee':'long',bottom:C[(n+3)%8],bottomKind:n%2?'shorts':'pants',hair:['#111','#5a3a1a','#d8b060'][n%3],hat:null});n++;
+      for(const L of P.legs)L.rotation.x=-1.4;P.g.position.set(x+dx,.25,z+dz);P.g.rotation.y=ry;dn.add(P.g)}
+     const pl=new THREE.Mesh(CY(.18,.18,.04,10),toon({color:'#f4f4f4'}));pl.position.set(x-.4,.46,z+1.4);dn.add(pl);const fd=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),toon({color:'#b85a2a'}));fd.scale.y=.5;fd.position.set(x-.4,.5,z+1.4);dn.add(fd)}
+    for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),new THREE.MeshBasicMaterial({color:'#ffc860'}));l.position.set(-h+1+i*(W-2)/5,2.6,2.5);dn.add(l)}}
    post(sp.K,sp.O,sp.name,h-.7)}
   if(sp.id==='ambass'){/* Al Fresco at Ambassador in Paradise, Station 1, from photos: a cream three-storey resort behind, a big open
    restaurant under an orange awning on cream columns with a stone-faced bar and lit bottle shelves, a bamboo pergola with a clear roof
@@ -12674,6 +12683,84 @@ var DEAL={built:false,err:0,job:null,cd:0,
 /* VOLLEY: the beach tennis court in front of White House, Station 1, from a photo: two grey poles with red guy ropes,
    a sagging tan net with a dark top band and end flaps, black boundary tape on the sand, a green mesh fence on one side.
    By day two players rally with paddles over the net. */
+/* ---------- DRAGON BOATS: from Kareem's photos at Kasbar, Station 1. Long white hulls with orange scales, a dragon head and tail,
+   10 seats in pairs. Crews paddle up and down just off White Beach by day. Swim up and press E to jump in (free): you take the empty
+   seat and call the stroke: W "Forward!", S "Back paddle!", Space "Hold!", E to get off into the water. */
+var DRAGON={built:false,tries:0,boats:[],path:null,
+ hull(){const g=new THREE.Group(),sc=F2tex();
+  const side=new THREE.MeshLambertMaterial({map:sc});
+  const h=new THREE.Mesh(new THREE.BoxGeometry(1.3,.55,12),[side,side,toon({color:'#f2f2ee'}),toon({color:'#f2f2ee'}),toon({color:'#f2f2ee'}),toon({color:'#f2f2ee'})]);h.position.y=.1;g.add(h);
+  for(const sd of [-1,1]){const rim=new THREE.Mesh(B(.1,.1,12.1),toon({color:'#8a1a1a'}));rim.position.set(sd*.66,.4,0);g.add(rim)}const fl=new THREE.Mesh(B(1.2,.02,11.6),toon({color:'#dcdcd4'}));fl.position.y=.37;g.add(fl);
+  for(const s of [1,-1]){const tip=new THREE.Mesh(new THREE.ConeGeometry(.62,1.6,4),toon({color:'#f2f2ee'}));tip.rotation.x=s*Math.PI/2;tip.rotation.y=Math.PI/4;tip.position.set(0,.12,s*6.75);tip.scale.y=1;g.add(tip)}
+  /* dragon head at the bow (+z) and a curled tail at the stern */
+  const hd=new THREE.Group();hd.position.set(0,.55,7.2);g.add(hd);const red=toon({color:'#c8281e'}),gold=toon({color:'#e8b830'});
+  const neck=new THREE.Mesh(CY(.22,.3,1.1),red);neck.rotation.x=.5;neck.position.set(0,.35,-.15);hd.add(neck);
+  const sk=new THREE.Mesh(B(.5,.42,.8),red);sk.position.set(0,.85,.2);hd.add(sk);const jaw=new THREE.Mesh(B(.42,.12,.7),gold);jaw.position.set(0,.6,.3);hd.add(jaw);
+  for(const s of [-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),toon({color:'#fff'}));e.position.set(s*.22,.98,.35);hd.add(e);const hn=new THREE.Mesh(new THREE.ConeGeometry(.06,.45,6),gold);hn.position.set(s*.15,1.2,0);hn.rotation.x=-.6;hd.add(hn)}
+  const tl=new THREE.Mesh(new THREE.ConeGeometry(.2,1.2,6),red);tl.position.set(0,.9,-7.1);tl.rotation.x=-.5;g.add(tl);
+  const fin=new THREE.Mesh(B(.06,.35,.6),gold);fin.position.set(0,1.45,-7.3);g.add(fin);
+  for(let i=0;i<5;i++){const sb=new THREE.Mesh(B(1.2,.06,.28),toon({color:'#9a7a52'}));sb.position.set(0,.3,-4+i*2);g.add(sb)}
+  return g},
+ crew(seat){const P=personModel({skin:['#a8724a','#8a5a3a','#c08a60','#6a4a2a'][seat%4],top:'#e86a1a',topKind:'tee',trim:'#f4d040',bottom:['#1a1a1a','#223a6a','#3a3a3a'][seat%3],bottomKind:'shorts',hair:'#111',hat:seat%3?null:'cap',hatC:'#f4f4f4'});
+  for(const L of P.legs)L.rotation.x=-1.4;P.g.scale.setScalar(.92);return P},
+ paddle(){const g=new THREE.Group(),sh=new THREE.Mesh(CY(.025,.025,1.5),toon({color:'#1a1a1a'}));sh.position.y=-.4;g.add(sh);const bl=new THREE.Mesh(B(.2,.45,.03),toon({color:'#e86a1a'}));bl.position.y=-1.2;g.add(bl);return g},
+ build(){if(this.built||!ISL.ready||typeof NPPL==='undefined'||!NPPL.plen)return false;
+  /* a line 30 m out from the water's edge, walked along White Beach both ways from Kasbar (Station 1) */
+  const sea=(x,z)=>{let gx=0,gz=0;for(const r of [12,24]){gx+=islandElev(x-r,z)-islandElev(x+r,z);gz+=islandElev(x,z-r)-islandElev(x,z+r)}const l=Math.hypot(gx,gz)||1;return [gx/l,gz/l]};
+  const off=(x,z)=>{const [nx,nz]=sea(x,z);let wet=null;for(let d=-40;d<160;d+=1){if(seaDepth(x+nx*d,z+nz*d)>0){wet=d;break}}if(wet==null)return null;let d=wet+28;while(d<wet+80&&seaDepth(x+nx*d,z+nz*d)<1.4)d+=2;return {ex:x+nx*wet,ez:z+nz*wet,x:x+nx*d,z:z+nz*d,nx,nz}};
+  const walk=(sg)=>{const out=[];let x=-1455,z=126;for(let k=0;k<70;k++){const o=off(x,z);if(!o)break;out.push([o.x,o.z]);x=o.ex-o.nz*10*sg;z=o.ez+o.nx*10*sg}return out};
+  const A=walk(1),Bk=walk(-1);const pts=Bk.slice(1).reverse().concat(A);
+  if(pts.length<10)return false;
+  /* smooth and measure */
+  for(let k=0;k<3;k++)for(let i=1;i<pts.length-1;i++){pts[i]=[(pts[i-1][0]+pts[i][0]*2+pts[i+1][0])/4,(pts[i-1][1]+pts[i][1]*2+pts[i+1][1])/4]}
+  const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));this.path={pts,L,len:L[L.length-1]};
+  /* one boat off Kasbar at Station 1, one off Station 2 */
+  let s0=0,bd=1e9;for(let i=0;i<pts.length;i++){const d=Math.hypot(pts[i][0]+1455,pts[i][1]-126);if(d<bd){bd=d;s0=L[i]}}
+  const spans=[[Math.max(0,s0-180),Math.min(this.path.len,s0+180)],[Math.min(this.path.len-200,s0+260),Math.min(this.path.len,s0+620)]];
+  spans.forEach(([a,b],k)=>{const g=this.hull();scene.add(g);const crew=[],pads=[];
+   for(let i=0;i<10;i++){const row=i>>1,sd=i%2?1:-1,z=-4+row*2;const pd=this.paddle();pd.position.set(sd*.95,.9,z);g.add(pd);pads.push({pd,sd,ph:row*.15});
+    if(k===0&&i===1){crew.push(null);continue}/* the free seat: back row, starboard */
+    const P=this.crew(i+k*3);P.g.position.set(sd*.38,.3,z);P.g.rotation.y=0;g.add(P.g);crew.push(P)}
+   /* drum at the bow, as dragon boat crews have */
+   const dr=new THREE.Mesh(CY(.28,.28,.4,12),toon({color:'#c8281e'}));dr.position.set(0,.55,5.4);g.add(dr);
+   this.boats.push({g,crew,pads,a,b,s:a+(b-a)*(k?.3:.6),dir:k?1:-1,face:k?1:-1,yaw:0,v:0,ph:0,cmd:0,free:k===0?1:-1,x:0,z:0})});
+  HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.act());
+  try{for(const bt of this.boats){const q=this.at((bt.a+bt.b)/2);MAP.blips.push({x:q[0],z:q[1],kind:'mark_🐉',col:'#e86a1a'})}}catch(e){}
+  window.DRAGONB=this;return this.built=true},
+ at(s){const P=this.path,L=P.L;let i=1;while(i<L.length-1&&L[i]<s)i++;const u=(s-L[i-1])/((L[i]-L[i-1])||1),a=P.pts[i-1],b=P.pts[i];return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,b[0]-a[0],b[1]-a[1]]},
+ near(){if(!this.built||car.driving||MODE||where!=='island')return null;const p=player.position;for(const bt of this.boats)if(bt.free>0&&bt.g.visible&&Math.hypot(bt.x-p.x,bt.z-p.z)<9)return bt;return null},
+ hint(){const b=this.near();return b?'Dragon boat, one seat free: '+((APP||usedTouch)?'tap JUMP IN':'press E to jump in')+' and paddle with the crew (free)':''},
+ act(){return this.near()?'JUMP IN':''},
+ use(){const b=this.near();if(!b)return false;this.ride(b);return true},
+ ride(b){b.cmd=1;b.dir=b.face;MODE={name:'dragon',B:b,focus:new THREE.Vector3(b.x,.5,b.z),yaw:b.yaw,camD:16,camH:6,speed:0,hint:'',step:dragonStep,exit:dragonExit};SEA.sw=false;pAnim.pose='boat';pAnim.walk=false;
+  toast('You jump into the dragon boat. The crew shouts you a welcome. '+((APP||usedTouch)?'Stick up: FORWARD · down: BACK PADDLE · BRAKE: HOLD · GET OUT to jump off':'W: "Forward!" · S: "Back paddle!" · Space: "Hold!" · E: jump off'),5)},
+ step(dt){if(!this.built){if(++this.tries%90===1)try{this.build()}catch(e){console.warn('dragon',e)}return}
+  const night=typeof NIGHT!=='undefined'&&NIGHT.on,p=player.position;
+  for(const bt of this.boats){const mine=MODE&&MODE.B===bt;bt.g.visible=mine||!night;if(!bt.g.visible)continue;
+   if(!mine){if(Math.hypot(bt.x-p.x,bt.z-p.z)>400&&bt.x)continue;bt.cmd=1;bt.dir=bt.face}
+   const want=bt.cmd>0?(mine&&K.shift?4.6:3.6):bt.cmd<0?-1.6:0;bt.v+=(want-bt.v)*Math.min(1,dt*.7);
+   bt.s+=bt.v*bt.face*dt;
+   if(bt.s>bt.b||bt.s<bt.a){bt.s=Math.max(bt.a,Math.min(bt.b,bt.s));if(!mine){bt.face=-bt.face;bt.v=0}else{bt.v=0;bt.cmd=0;if(!bt.endT){bt.endT=1;toast('The steerer calls a hold: the shallows and the swimming area. Press S to back paddle, or turn round: tap W again',3)}}}else bt.endT=0;
+   const [x,z,tx,tz]=this.at(bt.s);bt.x=x;bt.z=z;let ty=Math.atan2(tx*bt.face,tz*bt.face);let dy=ty-bt.yaw;while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;bt.yaw+=dy*Math.min(1,dt*.8);
+   const bob=Math.sin(t*1.4+x*.1)*.05;bt.g.position.set(x,.05+bob,z);bt.g.rotation.set(Math.sin(t*1.1)*.01,bt.yaw,Math.sin(t*1.7+z)*.02);
+   const pace=Math.abs(bt.v)>.2;bt.ph+=dt*(pace?(Math.abs(want)>3.8?7.5:5.5):0);
+   for(const q of bt.pads){const u=Math.sin(bt.ph+q.ph)*(bt.v<0?-1:1);q.pd.rotation.set(pace?u*.7:.2,0,q.sd*-.35);q.pd.position.y=.9+(pace?Math.max(0,-u)*.15:0)}
+   bt.crew.forEach((P,i)=>{if(!P)return;const u=Math.sin(bt.ph+bt.pads[i].ph)*(bt.v<0?-1:1);for(const A of P.arms)A.rotation.x=pace?-1.2+u*.7:-.4;P.body.rotation.x=pace?u*.18:0})}
+  if(night&&window.KASBAR_DN)window.KASBAR_DN.visible=true;else if(window.KASBAR_DN)window.KASBAR_DN.visible=false}};
+function F2tex(){if(DRAGON._tx)return DRAGON._tx;const c=document.createElement('canvas');c.width=256;c.height=32;const x=c.getContext('2d');x.fillStyle='#f2f2ee';x.fillRect(0,0,256,32);
+ x.strokeStyle='#e8922a';x.lineWidth=3;for(let r=0;r<3;r++)for(let i=-1;i<26;i++){x.beginPath();x.arc(i*10+(r%2)*5,8+r*8,5,0,Math.PI);x.stroke()}x.fillStyle='#8a1a1a';x.fillRect(0,0,256,3);
+ const t=new THREE.CanvasTexture(c);return DRAGON._tx=t}
+function dragonStep(dt){const b=this.B;if(!b){MODE=null;return}const I=driveInput(),tc=usedTouch||APP;
+ if(I.acc>.3&&b.cmd!==1){if(b.cmd===0&&b.v<.1&&b.endT){b.face=-b.face}b.cmd=1;toast('"Forward!" The drum starts and ten paddles dig in',1.6);try{SFX.P.splash&&SFX.P.splash(b.x,b.z,.6)}catch(e){}}
+ else if(I.brk>.3&&!K.space&&b.cmd!==-1){b.cmd=-1;toast('"Back paddle!" The crew push the water forward and the boat slides backwards',1.8)}
+ else if(K.space&&b.cmd!==0){b.cmd=0;toast('"Hold!" Paddles flat on the water',1.4)}
+ const sx=Math.sin(b.yaw),sz=Math.cos(b.yaw),rx=sz,rz=-sx;/* seat: back row, starboard */
+ player.position.set(b.x+rx*.38+sx*-4,.32+b.g.position.y,b.z+rz*.38+sz*-4);player.visible=true;pAnim.pose='boat';pAnim.head=b.yaw;
+ this.focus.set(b.x,.5,b.z);this.yaw=Math.atan2(-sz,sx);this.speed=Math.abs(b.v);
+ this.hint=b.cmd===1?(tc?'Paddling forward · stick down: BACK · BRAKE: HOLD · GET OUT':'Forward! · S back paddle · Space hold · Shift race pace · E jump off'):b.cmd===-1?(tc?'Back paddling · stick up: FORWARD':'Back paddle · W forward · E jump off'):(tc?'Holding · stick up: FORWARD':'Holding · W forward · S back · E jump off')}
+function dragonExit(force){const b=this.B;MODE=null;pAnim.pose=undefined;if(!b)return;b.cmd=1;b.dir=b.face;
+ const sx=Math.sin(b.yaw),sz=Math.cos(b.yaw);player.position.set(b.x+sz*2.2,.05,b.z-sx*2.2);player.visible=true;if(!force){try{seaLand()}catch(e){}toast('You jump off into the sea. The crew wave and paddle on',2.5)}}
+
 var VOLLEY={built:false,tries:0,P:[-1323,184],t:0,
  build(){if(this.built||this.tries>8)return;if((this.wait=(this.wait||0)+1)%90)return;this.tries++;const T=THREE,E=islandElev;
   let best=null,bd=1e9;for(let gx=-150;gx<=150;gx+=4)for(let gz=-150;gz<=150;gz+=4){const cx=this.P[0]+gx,cz=this.P[1]+gz,d=Math.hypot(gx,gz);if(d>=bd)continue;
@@ -12858,7 +12945,7 @@ function loop(){
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
- if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{ROW.step(dt)}catch(e){}try{ROOTS.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{DEAL.step(dt)}catch(e){}try{VOLLEY.step(dt)}catch(e){}try{HAWK.step(dt)}catch(e){if(!HAWK.err){HAWK.err=1;console.warn('hawk',e)}}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
+ if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{ROW.step(dt)}catch(e){}try{ROOTS.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{DEAL.step(dt)}catch(e){}try{VOLLEY.step(dt)}catch(e){}try{DRAGON.step(dt)}catch(e){}try{HAWK.step(dt)}catch(e){if(!HAWK.err){HAWK.err=1;console.warn('hawk',e)}}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
