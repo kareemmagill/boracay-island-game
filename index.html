@@ -387,14 +387,13 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.67',d:'14 Dec 2026',notes:[
- ['Red Coconut (homemade ice cream ₱120, tiki statues, carved balcony), Exit Brew\'s coffee stall (₱150) and the bamboo beach bar between them, all at Station 2','redcoconut'],
+var BUILD={v:'Beta 0.68',d:'14 Dec 2026',notes:[
+ ['Night at Station 2: Exit Bar becomes the island\'s busiest club (a packed dance floor, coloured lights and club music) and Red Coconut has a live band next door','exitnight'],
+ ['(0.67) Red Coconut (homemade ice cream ₱120, tiki statues, carved balcony), Exit Brew\'s coffee stall (₱150) and Exit Bar between them, all at Station 2','redcoconut'],
  ['(0.66) The District at Station 2 rebuilt from a photo: the mustard entrance with the big "D", glass doors, three storeys under a white tent roof, and white umbrellas with loungers on the sand','district'],
  ['(0.65) White inflatable kayaks along White Beach, each with its "KAYAK FOR RENT" flag: ₱500, tap RENT and paddle out','ikayak'],
- ['(0.64) Water bikes and clear kayaks for rent on White Beach, with the sellers calling out (recorded on the beach). Walk up to one, tap RENT and pedal or paddle out. Also: green algae on the wet sand and red-and-yellow swim flags','watersports'],
- ['(0.64) D\'Mall: Epic rebuilt from photos (glass upstairs, wooden balcony, "epic" letters, white umbrellas), Jammers Beach Shack beside it, and the blue d*mall sign over the beach path','dmall']],
-
- old:['0.66: The District rebuilt from a photo','0.65: inflatable kayaks for rent with their flags','0.64: water bikes and clear kayaks for rent, beach algae, swim flags, Epic, Jammers and the d*mall sign','0.63: D\'Mall security guards at Epic, the lanes and the arch','0.62: beachfront security guards, Epic front','0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
+ ['(0.64) Water bikes and clear kayaks for rent on White Beach, with the sellers calling out (recorded on the beach). Walk up to one, tap RENT and pedal or paddle out. Also: green algae on the wet sand and red-and-yellow swim flags','watersports']],
+ old:['0.67: Red Coconut, Exit Brew and Exit Bar at Station 2','0.66: The District rebuilt from a photo','0.65: inflatable kayaks for rent with their flags','0.64: water bikes and clear kayaks for rent, beach algae, swim flags, Epic, Jammers and the d*mall sign','0.63: D\'Mall security guards at Epic, the lanes and the arch','0.62: beachfront security guards, Epic front','0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
 const DEMO={
  _wait(f,ok){const t0=performance.now(),i=setInterval(()=>{let r=false;try{r=ok()}catch(e){}if(r||performance.now()-t0>20000){clearInterval(i);if(r)try{f()}catch(e){console.warn('demo',e)}}},250)},
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined'){pAnim.head=face;if(typeof chase!=='undefined'){chase.walkBehind=face+Math.PI;chase.off=0;az=chase.walkBehind}}},
@@ -417,6 +416,7 @@ const DEMO={
   toast('DEMO: sunset on White Beach. Tap the clock under Heat to step on to night, then morning.',6)},()=>LIFEG.built&&LIFEG.list.length&&TOD.base)},
  swimwear(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*6+c.ux*10,c.z+c.fz*6+c.uz*10,Math.atan2(c.ux,c.uz));
   toast('DEMO: bikinis and swimsuits in the water and on the sand; regular clothes up on the path by the shops.',6)},()=>LIFEG.built&&LIFEG.list.length)},
+ exitnight(){this._wait(()=>{const w=RCX.bw;TOD.go(3,true);this._put(w.x+w.nx*15,w.z+w.nz*15,Math.atan2(-w.nx,-w.nz));toast('DEMO: night at Exit Bar, the busiest club on the island. Red Coconut\'s live band is just to the side',6)},()=>typeof RCX!=='undefined'&&RCX.bw)},
  redcoconut(){this._wait(()=>{const w=RCX.rw;this._put(w.x+w.nx*12,w.z+w.nz*12,Math.atan2(-w.nx,-w.nz));if(CRIME.cash<300)addCash(300-CRIME.cash);toast('DEMO: Red Coconut. Walk to the ice-cream window on the left and tap ICE CREAM; Exit Brew is a few steps along',6)},()=>typeof RCX!=='undefined'&&RCX.rw)},
  district(){this._wait(()=>{const w=DISTRICT.w;this._put(w.x+w.nx*16,w.z+w.nz*16,Math.atan2(-w.nx,-w.nz));toast('DEMO: The District, from the beach',5)},()=>typeof DISTRICT!=='undefined'&&DISTRICT.w)},
  ikayak(){this._wait(()=>{const o=WCRAFT.list.find(q=>q.kind==='ikayak');this._put(o.x-o.nx*4,o.z-o.nz*4,Math.atan2(o.nx,o.nz));if(CRIME.cash<600)addCash(600-CRIME.cash);
@@ -11299,7 +11299,7 @@ var RCX={built:false,err:0,shops:[],
    for(const [x,z,r] of [[-1.6,2.6,0],[1.6,2.6,0],[2.6,4.6,Math.PI/2]]){const b=new THREE.Group();b.position.set(x,0,z);b.rotation.y=r;h.add(b);F.box(2.2,.08,.45,'#7a3e1e',0,.5,0,b);F.box(2.2,.5,.06,'#7a3e1e',0,.85,-.24,b);F.box(.3,.46,.4,'#b8b4aa',-.8,.23,0,b);F.box(.3,.46,.4,'#b8b4aa',.8,.23,0,b)}
    const tb=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.06,14),toon({color:'#4a3022'}));tb.position.set(-2.8,.75,5.2);h.add(tb);F.box(.12,.75,.12,'#3a2818',-2.8,.37,5.2,h);
    const cp=new THREE.Mesh(new THREE.CylinderGeometry(.18,.24,3.2,7),toon({color:'#8a4e2a'}));cp.position.set(-4.2,1.6,5.4);h.add(cp);this.bw=bf}
-  if(this.shops.length){HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.act())}
+  try{this.nightBuild()}catch(e){console.warn('rcx night',e);this.nb=1}if(this.shops.length){HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.act())}
   return this.built=true},
  near(){if(car.driving||MODE||CRIME.state||where!=='island'||SEA.sw)return null;const p=player.position;for(const s of this.shops)if(Math.hypot(s.x-p.x,s.z-p.z)<3.2)return s;return null},
  open(s){if(s.k==='coffee'){const h=typeof TOD!=='undefined'?TOD.hour&&TOD.hour():null;return !(typeof NIGHT!=='undefined'&&NIGHT.on)}return true},
@@ -11308,7 +11308,56 @@ var RCX={built:false,err:0,shops:[],
  act(){const s=this.near();return s&&this.open(s)?(s.k==='ice'?'ICE CREAM':'COFFEE'):''},
  use(){const s=this.near();if(!s||!this.open(s))return false;const pr=s.k==='ice'?120:150;if(CRIME.cash<pr){toast('Not enough cash: ₱'+pr+' needed',1.8);return true}addCash(-pr);try{SFX.play&&SFX.play('cash')}catch(e){}
   FIGHT.hp=Math.min(100,FIGHT.hp+(s.k==='ice'?10:20));toast(s.k==='ice'?'Red Coconut: a scoop of homemade coconut ice cream. +10 health':'Exit Brew: a flat white and a pastry. +20 health',2.6);return true},
- step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('rcx',e);if(++this.err>5)this.built=true}}}};
+ /* ---- night: Exit Bar is the island's busiest club, Red Coconut has a live band ---- */
+ L2W(w,lx,lz){return [w.x+w.nz*lx+w.nx*lz,w.z-w.nx*lx+w.nz*lz]},
+ nightBuild(){const F=FRONTS,bw=this.bw,rw=this.rw;this.nb=1;this.glows=[];
+  if(bw){const g=new THREE.Group();g.position.set(bw.x,Math.max(0,heightAt(bw.x+bw.nx*2,bw.z+bw.nz*2)),bw.z);g.rotation.y=Math.atan2(bw.nx,bw.nz);scene.add(g);this.exitG=g;
+   const sg=F.tex(256,64,(c,w,h)=>{c.fillStyle='#0b0b10';c.fillRect(0,0,w,h);c.shadowColor='#ff3fa4';c.shadowBlur=14;FRONTS.txt(c,'EXIT BAR',w/2,h/2+2,'900 40px system-ui','#ff6ac0')});
+   const s=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.8),new THREE.MeshBasicMaterial({map:sg}));s.position.set(0,4.2,3.6);g.add(s);this.exitSign=s;
+   const day=F.tex(256,64,(c,w,h)=>{c.fillStyle='#5a3a22';c.fillRect(0,0,w,h);FRONTS.txt(c,'EXIT BAR',w/2,h/2+2,'900 38px Georgia','#f2e2c2')});this.exitDay=day;this.exitNight=sg;
+   const COLS=['#ff3fa4','#3ff2ff','#b44bff','#7dff5a','#ffd23f'];for(let i=0;i<22;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.09,6,5),new THREE.MeshBasicMaterial({color:COLS[i%5]}));m.position.set(-3.6+i*.34,2.85-Math.sin(i/21*Math.PI)*.25,3.9);g.add(m);this.glows.push({m,c:new THREE.Color(COLS[i%5]),ph:i*.7})}
+   for(let k=0;k<3;k++){const m=new THREE.Mesh(new THREE.ConeGeometry(.9,7,12,1,true),new THREE.MeshBasicMaterial({color:COLS[k],transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+    m.geometry.translate(0,-3.5,0);m.position.set(-2.4+k*2.4,3.2,3.6);g.add(m);this.glows.push({m,beam:1,ph:k*2})}
+   this.club=new THREE.PointLight('#ff4fb0',0,22,2);this.club.position.set(0,2.6,6);g.add(this.club)}
+  if(rw){const g=new THREE.Group();g.position.set(rw.x,Math.max(0,heightAt(rw.x+rw.nx*2,rw.z+rw.nz*2)),rw.z);g.rotation.y=Math.atan2(rw.nx,rw.nz);scene.add(g);this.bandG=g;
+   F.box(6,.3,2.6,'#3a2a1e',0,.15,4,g);const band=this.band=[];const mk=(lx,lz,top,kind)=>{const P=personModel({skin:['#8a5a3a','#a86b45','#6e4a30','#9a6440'][band.length%4],top,topKind:'shirt',trim:top,bottom:'#1c1c22',bottomKind:'pants',hair:'#121010'});
+    P.g.position.set(lx,.3,lz);g.add(P.g);const b={P,kind,ph:band.length*1.3};band.push(b);return b};
+   const gtr=(col)=>{const q=new THREE.Group();F.box(.38,.12,.5,col,0,0,0,q);F.box(.06,.05,.75,'#3a2414',0,.02,.6,q);return q};
+   const s1=mk(0,4.4,'#c01e2a','sing');const mic=new THREE.Group();F.box(.03,1.5,.03,'#222',0,.75,0,mic);F.box(.07,.12,.07,'#444',0,1.55,-.02,mic);mic.position.set(0,.3,4.85);g.add(mic);
+   const g1=mk(-1.9,4.2,'#f2f2ee','guitar');const G1=gtr('#b85a1e');G1.position.set(.05,1.0,.28);G1.rotation.set(0,-.6,.5);g1.P.g.add(G1);
+   const b1=mk(1.9,4.2,'#2a4a8a','bass');const B1=gtr('#1a1a1a');B1.position.set(.05,1.0,.28);B1.rotation.set(0,-.6,.5);b1.P.g.add(B1);
+   const d1=mk(0,3,'#1e1e22','drums');d1.P.g.position.y=-.05;F.box(.4,.45,.4,'#2a2a2a',0,.5,3.05,g);for(const [x,z,r] of [[0,3.65,.32],[-.6,3.55,.2],[.6,3.55,.2]]){const d=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.3,14),toon({color:'#c8c8cc'}));d.position.set(x,.65,z);g.add(d)}
+   const cy=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.02,14),toon({color:'#d8b440'}));cy.position.set(.8,1.45,3.7);g.add(cy);
+   for(const x of [-2.8,2.8]){F.box(.6,.9,.5,'#151515',x,.75,4.4,g)}
+   this.band.forEach(b=>b.P.g.rotation.y=0);
+   this.stageL=new THREE.PointLight('#ffb060',0,16,2);this.stageL.position.set(0,3.4,6);g.add(this.stageL)}
+},
+ /* crowds: added to the night people as spots, so the night crowd system animates them */
+ crowd(){const bw=this.bw,rw=this.rw;this.cr=1;{const sp=NPPL.spots,rnd=(a,b)=>a+Math.random()*(b-a),K=['dance','dance','dance','dance','drink','dance','chat','dance'];
+   const fill=(w,n,cx,cz0,cz1,fx,fz,kinds)=>{let k=0;for(let a=0;a<n*8&&k<n;a++){const lx=rnd(-cx,cx),lz=rnd(cz0,cz1),[x,z]=this.L2W(w,lx,lz);if(pushOutB(x,z,.3)||islandElev(x,z)<.15)continue;
+     if(sp.some(q=>Math.hypot(q.x-x,q.z-z)<.7))continue;const [tx,tz]=this.L2W(w,fx,fz),kd=kinds[k%kinds.length];sp.push({x,z,yaw:Math.atan2(tx-x,tz-z)+rnd(-.5,.5),k:kd,ph:rnd(0,6.3),z0:'club'});k++}};
+   if(bw)fill(bw,LOWQ?26:44,5,2.5,13,0,1.5,K);
+   if(rw)fill(rw,LOWQ?14:24,4.5,6.5,13,0,4,['dance','stand','dance','drink','dance','chat'])}},
+ night(dt){const on=typeof NIGHT!=='undefined'&&NIGHT.on&&where==='island';if(on&&!this.nb&&!this.nbs){this.nbs=1;try{this.nightBuild()}catch(e){console.warn('rcx night',e);this.nb=1}}if(!this.nb)return;
+  const p=player.position;
+  if(this.exitG){for(const o of this.glows)o.m.visible=on;if(this.exitSign){const want=on?this.exitNight:this.exitDay;if(this.exitSign.material.map!==want){this.exitSign.material.map=want;this.exitSign.material.needsUpdate=true}}}
+  if(this.bandG)this.bandG.visible=on;
+  if(on&&!this.cr&&typeof NPPL!=='undefined'&&NPPL.built)try{this.crowd()}catch(e){console.warn('rcx crowd',e)}
+  if(!on){if(this.club)this.club.intensity=0;if(this.stageL)this.stageL.intensity=0;return}
+  const T=performance.now()/1000,beat=T*128/60*Math.PI;
+  for(const o of this.glows){if(o.beam){o.m.rotation.z=Math.sin(T*.9+o.ph)*.55;o.m.rotation.x=Math.cos(T*.7+o.ph)*.35}else{const k=.5+.5*Math.sin(T*4+o.ph);o.m.material.color.copy(o.c).multiplyScalar(.4+k*.9)}}
+  if(this.club){this.club.intensity=1.6+Math.sin(beat)*.6;this.club.color.setHSL((T*.08)%1,1,.6)}if(this.stageL)this.stageL.intensity=1.4;
+  if(this.band)for(const b of this.band){const P=b.P,ph=T*5+b.ph;P.legs[0].rotation.x=P.legs[1].rotation.x=0;
+   if(b.kind==='sing'){P.arms[1].rotation.x=-1.4+Math.sin(T*2)*.1;P.arms[0].rotation.x=-.3+Math.sin(T*1.3)*.5;P.body&&(P.body.rotation.z=Math.sin(T*2.2)*.08)}
+   else if(b.kind==='drums'){P.arms[0].rotation.x=-1+Math.sin(ph*1.6)*.5;P.arms[1].rotation.x=-1-Math.sin(ph*1.6)*.5}
+   else{P.arms[0].rotation.x=-.9;P.arms[1].rotation.x=-.7+Math.sin(ph*1.8)*.35;P.g.rotation.y=Math.sin(T*.8+b.ph)*.25}}
+  /* the music: Exit Bar plays club house, Red Coconut's band plays rock */
+  if(typeof BARMUSIC!=='undefined'&&BARMUSIC.bars&&!BARMUSIC.bars.some(b=>b.rcx)){if(this.bw)BARMUSIC.bars.push({x:this.bw.x+this.bw.nx*3,z:this.bw.z+this.bw.nz*3,party:true,name:'Exit Bar',style:'house',beach:true,rcx:1});
+   if(this.rw)BARMUSIC.bars.push({x:this.rw.x+this.rw.nx*4,z:this.rw.z+this.rw.nz*4,party:true,name:'Red Coconut',style:'rock',beach:true,rcx:1})}
+  const ne=this.bw&&Math.hypot(this.bw.x-p.x,this.bw.z-p.z)<20,nr=this.rw&&Math.hypot(this.rw.x-p.x,this.rw.z-p.z)<18;
+  if(ne&&!this.tE){this.tE=1;toast('Exit Bar: the busiest club on the island. Everyone ends up here',3)}else if(!ne&&this.bw&&Math.hypot(this.bw.x-p.x,this.bw.z-p.z)>40)this.tE=0;
+  if(nr&&!ne&&!this.tR){this.tR=1;toast('Red Coconut: live band tonight',2.6)}else if(!nr&&this.rw&&Math.hypot(this.rw.x-p.x,this.rw.z-p.z)>40)this.tR=0},
+ step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('rcx',e);if(++this.err>5)this.built=true}}if(this.built)this.night(dt)}};
 /* ---------- TOD: the holiday's day, in four parts: morning, daytime, sunset and night ----------
    Morning is the beach as it was built (castle builders, sellers, joggers). Daytime: a higher, whiter sun. Sunset: the sky
    bands, sun, haze and shade go gold and pink. Night hands over to NIGHT (lights, parties). A hotel check-in that changes
