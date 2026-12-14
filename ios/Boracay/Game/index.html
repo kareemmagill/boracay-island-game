@@ -387,8 +387,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.83',d:'14 Dec 2026',notes:[
- ['From photos: paraws pulled up in the shallows along White Beach, sail furled on the long boom, outriggers both sides, names like WIND SONG and ONLY SON. SAIL with the crew (₱1,500) and take the helm; armed, you take one (Heat)','paraws'],
+var BUILD={v:'Beta 0.84',d:'14 Dec 2026',notes:[
+ ['Paraws and motor bangkas now gather only at Boat Stations 1, 2 and 3, pulled up in the shallows. Walk up to any boat and RENT it (paraw ₱1,500, bangka ₱3,000), then take the helm. Boats are rented, never stolen','paraws'],
  ['(0.82) From photos: the mountain bikes now belong to grown men in tank tops and shades, and Serina\'s boutique next to Starbucks sells a white BORACAY tee (₱700) and a sleeveless Respect The Locals tee (₱800)','serina'],
  ['(0.81) Tap anyone on screen: unarmed, you walk round behind them and pick their pocket; armed, you shoot (or stab, or punch) them. One button now: ARMED / UNARMED. Unarmed you rent bikes, kayaks and boards; armed you take them and get Heat. A whistle sounds when someone sees you steal. Armed, sellers are robbed (Heat up) and people run and call the police','tapgo'],
  ['(0.80) Pickpocketing: you crouch on one knee. Rob from in front and they notice; from behind only someone facing you within 3 m sees, and then just ONE officer comes: outrun him and the Heat is off','pick'],
@@ -4320,8 +4320,11 @@ function seaNearBoat(x,z){SEA.nd=3;SEA.nb.o=null;
  if(!SEA.nb.o&&typeof DG!=='undefined')for(const B of DG.list)if(!B.man&&!B.dead&&Math.hypot(B.x-x,B.z-z)<(B.sy!=null?9:6.5)){SEA.nb.o=B;SEA.nb.src='f';break}   /* dinghy2: a generous reach (9 m for one waiting at the shore) */
  return SEA.nb.o?SEA.nb:null}
 function seaHint(){if(where!=='island'||!ISL.ready||car.driving||MODE)return '';const p=player.position,c=seaNearBoat(p.x,p.z);if(!c)return '';
- const pw=c.src==='f'?c.o.k:c.src==='s'&&!c.o.motor?1:0;return (usedTouch||APP?'Tap GET IN to take the ':'Press E to take the ')+(c.o.lab||(pw?'paraw':'bangka'))}
-function seaUse(){if(where!=='island'||!ISL.ready||car.driving||MODE)return false;const p=player.position,c=seaNearBoat(p.x,p.z);if(!c)return false;seaTake(c.o,c.src);return true}
+ const pw=c.src==='f'?c.o.k:c.src==='s'&&!c.o.motor?1:0;const fr=c.src==='f'&&c.o.rented;return (usedTouch||APP?'Tap GET IN to ':'Press E to ')+(fr?'take the helm of your ':'rent the ')+(c.o.lab||(pw?'paraw':'bangka'))+(fr?'':' (₱'+(pw?'1,500':'3,000')+')')}
+function seaUse(){if(where!=='island'||!ISL.ready||car.driving||MODE)return false;const p=player.position,c=seaNearBoat(p.x,p.z);if(!c)return false;
+ const fr=c.src==='f'&&(c.o.rented||!c.o.k&&c.o.mi==null||typeof DG!=='undefined'&&DG.list.includes(c.o)),pw=c.src==='f'?c.o.k:c.src==='s'&&!c.o.motor?1:0,pr=pw?1500:3000;
+ if(!fr){if(CRIME.cash<pr){toast((pw?'Paraw':'Bangka')+' rental: ₱'+pr.toLocaleString()+'. You can\'t afford it',2);return true}addCash(-pr);try{SFX.play&&SFX.play('cash')}catch(e){}}
+ seaTake(c.o,c.src);if(SEA.boat)SEA.boat.rented=1;if(!fr)toast((pw?'Paraw':'Bangka')+' rented, ₱'+pr.toLocaleString()+'. She\'s yours to steer',2.6);return true}
 // a free boat: the same model as a mesh of its own (a paraw's sail and pennant turn), simulated by seaSim
 function seaBoat(k,mi,x,z,yaw,vx,vz){const D=k?SEA_PD:SEA_BD[mi],g=new THREE.Group(),h=new THREE.Mesh(k?SEA_PS[mi].hull:M.bangkas[mi],kitMat);
  g.rotation.order='YZX';h.castShadow=h.receiveShadow=true;g.add(h);
@@ -11737,18 +11740,25 @@ var PARAWS={built:false,err:0,list:[],PRICE:1500,NAMES:['WIND SONG','ONLY SON','
    for(const x of [-2,.6,2.8]){const a=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,3.6,5),mat(W));a.rotation.x=Math.PI/2;a.position.set(x,.95,s*1.75);g.add(a);const d=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.9,5),mat(W));d.position.set(x,.55,s*3.3);d.rotation.x=s*.5;g.add(d)}}
   return g},
  build(){if(this.built)return true;if(typeof NPPL==='undefined'||!NPPL.plen||!ISL.ready||typeof seaBoat!=='function')return false;
-  const n=(typeof APP!=='undefined'&&APP)?6:8;for(let k=0;k<n;k++){const s=NPPL.plen*(.08+k*.84/(n-1));const a=NPPL.at(s);if(!a)continue;let [x,z,tx,tz]=a;const l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x+nx*15,z+nz*15)>islandElev(x-nx*15,z-nz*15)){nx=-nx;nz=-nz}
-   let d=0;while(d<45&&islandElev(x+nx*d,z+nz*d)>-.35)d+=1;if(d>=45)continue;const bx=x+nx*(d+3),bz=z+nz*(d+3);if(this.list.some(o=>Math.hypot(o.x-bx,o.z-bz)<20))continue;
-   const g=this.model(this.NAMES[k%this.NAMES.length],k%3===1),yaw=Math.atan2(nz,-nx)+(k%2?.25:-.2);g.position.set(bx,-.05,bz);g.rotation.y=yaw;scene.add(g);
-   let crew=null;if(k%2===0){try{const P=personModel({skin:'#7a4a2a',top:k%4?'#f4f4f2':'#2a5fb8',topKind:'tee',bottom:'#1c1c22',bottomKind:'shorts',hair:'#121010'});P.g.position.set(bx-nx*2.5+nz*1.2,-.3,bz-nz*2.5-nx*1.2);P.g.rotation.y=Math.atan2(bx-P.g.position.x,bz-P.g.position.z);scene.add(P.g);crew=P.g}catch(e){}}
-   this.list.push({g,x:bx,z:bz,nx,nz,yaw,crew,name:this.NAMES[k%this.NAMES.length]})}
-  HINTS.unshift(()=>{const o=this.near();if(!o)return '';const t=APP||usedTouch?'Tap':'Press E to';return FIGHT.w>0?'Paraw '+o.name+': '+t+' TAKE it and sail off (theft, Heat goes up)':'Paraw '+o.name+': '+t+' SAIL with the crew (₱'+this.PRICE.toLocaleString()+'), then you take the helm'});
-  USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.near()?(FIGHT.w>0?'TAKE':'SAIL'):'');return this.built=true},
+  const ST=[[-863,851.2],[-524.9,1384.5],[-23.5,2265.6]];this.ST=ST;let k=0;
+  for(const [sx,sz] of ST){let bs=0,bd=1e9;for(let q=0;q<NPPL.plen;q+=5){const a=NPPL.at(q);const d=Math.hypot(a[0]-sx,a[1]-sz);if(d<bd){bd=d;bs=q}}
+   for(const off of [-30,-18,-6,6,18,30]){const a=NPPL.at(Math.max(0,Math.min(NPPL.plen,bs+off)));if(!a)continue;let [x,z,tx,tz]=a;const l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x+nx*15,z+nz*15)>islandElev(x-nx*15,z-nz*15)){nx=-nx;nz=-nz}
+    let d=0;while(d<45&&islandElev(x+nx*d,z+nz*d)>-.35)d+=1;if(d>=45)continue;const pw=k%3!==2,bx=x+nx*(d+(pw?3:5)),bz=z+nz*(d+(pw?3:5)),yaw=Math.atan2(nz,-nx)+(k%2?.2:-.15),mi=k%M.bangkas.length;let g;
+    if(pw)g=this.model(this.NAMES[k%this.NAMES.length],k%4===1);else{g=new THREE.Group();const h=new THREE.Mesh(M.bangkas[mi],kitMat);h.castShadow=true;g.add(h)}
+    g.position.set(bx,pw?-.05:0,bz);g.rotation.y=yaw;scene.add(g);let crew=null;
+    if(k%2===0){try{const P=personModel({skin:'#7a4a2a',top:k%4?'#f4f4f2':'#2a5fb8',topKind:'tee',bottom:'#1c1c22',bottomKind:'shorts',hair:'#121010'});P.g.position.set(bx-nx*3+nz*1.5,-.3,bz-nz*3-nx*1.5);P.g.rotation.y=Math.atan2(bx-P.g.position.x,bz-P.g.position.z);scene.add(P.g);crew=P.g}catch(e){}}
+    this.list.push({g,x:bx,z:bz,nx,nz,yaw,crew,pw,mi,name:pw?this.NAMES[k%this.NAMES.length]:'Motor bangka'});k++}}
+  /* the moored bangkas off White Beach now gather only at the three stations */
+  try{for(const b of life.boats){if(b.taken||b.x==null)continue;const nearSt=ST.some(([sx,sz])=>Math.hypot(b.x-sx,b.z-sz)<220);if(nearSt)continue;let wb=false;for(let q=0;q<NPPL.plen&&!wb;q+=25){const a=NPPL.at(q);if(Math.hypot(a[0]-b.x,a[1]-b.z)<180)wb=true}
+   if(wb&&b.im){b.taken={};b.im.setMatrixAt(b.j,SEA_M0);b.im.instanceMatrix.needsUpdate=true}}}catch(e){console.warn('moor',e)}
+  HINTS.unshift(()=>{const o=this.near();if(!o)return '';const t=APP||usedTouch?'Tap':'Press E to';return (o.pw?'Paraw '+o.name:'Motor bangka')+': '+t+' RENT it (₱'+this.price(o).toLocaleString()+'), then you take the helm'});
+  USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.near()?'RENT':'');return this.built=true},
  near(){if(car.driving||MODE||CRIME.state||where!=='island')return null;const p=player.position;for(const o of this.list)if(!o.gone&&Math.hypot(p.x-o.x,p.z-o.z)<5.5)return o;return null},
- use(){const o=this.near();if(!o)return false;const grab=FIGHT.w>0;if(!grab&&CRIME.cash<this.PRICE){toast('Paraw sail: ₱'+this.PRICE.toLocaleString()+'. You can\'t afford it',2);return true}
-  if(grab)grabHeat('theft');else{addCash(-this.PRICE);try{SFX.play&&SFX.play('cash')}catch(e){}}
-  o.gone=1;o.g.visible=false;const Bt=seaBoat(1,0,o.x+o.nx*3,o.z+o.nz*3,o.yaw+Math.PI,0,0);seaTake(Bt,'f');
-  toast(grab?'You shove '+o.name+' off the sand and hoist the sail. "Hoy! Our boat!" Heat up':'The crew of '+o.name+' push you off and unfurl the sail. She\'s yours to steer: catch the wind!',3.5);return true},
+ price(o){return o.pw?this.PRICE:3000},
+ use(){const o=this.near();if(!o)return false;const pr=this.price(o);if(CRIME.cash<pr){toast((o.pw?'Paraw':'Motor bangka')+': ₱'+pr.toLocaleString()+'. You can\'t afford it',2);return true}
+  addCash(-pr);try{SFX.play&&SFX.play('cash')}catch(e){}
+  o.gone=1;o.g.visible=false;const Bt=seaBoat(o.pw?1:0,o.pw?0:o.mi,o.x+o.nx*3,o.z+o.nz*3,o.yaw+Math.PI,0,0);Bt.rented=1;seaTake(Bt,'f');
+  toast(o.pw?'The crew of '+o.name+' push you off and unfurl the sail. She\'s yours to steer: catch the wind!':'Motor bangka rented, ₱3,000. The boatman starts the engine for you: she\'s yours',3.5);return true},
  step(dt){if(!this.built){if((this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('paraws',e);if(++this.err>5)this.built=true}}return}
   if((this.rT=(this.rT||0)-dt)<=0){this.rT=2;if(!MODE)for(const o of this.list)if(o.gone&&Math.hypot(player.position.x-o.x,player.position.z-o.z)>150){o.gone=0;o.g.visible=true}}}};
 /* ---------- TOD: the holiday's day, in four parts: morning, daytime, sunset and night ----------
