@@ -388,7 +388,7 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.09',d:'14 Dec 2026',notes:[['Tyre tracks in the sand from cars, bikes and bicycles, skid marks on the road round fast corners, hoof prints and skateboard lines; they fade after a minute',''],['Beach walkers hop aside when you walk into them, even from behind, and you step round people lying on the sand',''],['A man in a tall striped hat stands on White Beach, Station 1: a main character for later',''],['Deals sometimes say "meet me at the gorilla": the buyer waits by the Ambassador gorilla',''],['The Ambassador courtyard is clear of stray blocks; no more sunbathers on the tennis court or at Discovery; the loading screen shows only the title and the view',''],['Dragon boat paddlers now sit down on the floor of the boat instead of hovering above it','dragon'],
+var BUILD={v:'Beta 1.10',d:'15 Dec 2026',notes:[['Point and shoot: tap or click anywhere and the shot goes exactly there, or at the person you pointed at','gunfight'],['Tyre tracks in the sand from cars, bikes and bicycles, skid marks on the road round fast corners, hoof prints and skateboard lines; they fade after a minute',''],['Beach walkers hop aside when you walk into them, even from behind, and you step round people lying on the sand',''],['A man in a tall striped hat stands on White Beach, Station 1: a main character for later',''],['Deals sometimes say "meet me at the gorilla": the buyer waits by the Ambassador gorilla',''],['The Ambassador courtyard is clear of stray blocks; no more sunbathers on the tennis court or at Discovery; the loading screen shows only the title and the view',''],['Dragon boat paddlers now sit down on the floor of the boat instead of hovering above it','dragon'],
  ['Discovery Boracay at Station 1, from your photos: beach bar, round glass tables, colourful mats with wedge cushions, a giant four-in-a-row game, a hoop and a badminton net. Tap BAR for drinks, a mat for the day or a Terra Wellness massage. Next door, where Fridays was, a bamboo fence: "We will be back soon!" And a lifeguard station with the yellow BORACAY LIFEGUARD board','discov'],
  ['Dragon boats off White Beach, from your photos at Kasbar: long white boats with orange scales, a dragon head and tail, and a crew of paddlers in orange. They paddle up and down near the shore by day. Swim up and JUMP IN for free to take the empty seat, then call FORWARD, BACK PADDLE or HOLD, and GET OUT to jump off. And Kasbar, the Moroccan shisha bar: white sofas, shisha, tagines, and full of diners at night','dragon'],
  ['The talisay trees at Station 1 just before Willy\'s Rock, from your photo: a wall of big sea-almond trees with wide tiered canopies and leaning trunks right on the sand, pale green leaves reaching out over the sand, people on mats in the deep shade, coral rocks and green algae toward the water. And, as on the real island, people sitting on mats under the big shade trees everywhere, most of all near the beach. At Station 1, tall coconut palms hang far out over the sand, and Jony\'s Beach Resort serves its famous fruit shakes behind a bamboo fence under a big tree hung with rattan lanterns. Along the same stretch: the beach hair braiders in front of a roofless ruin, 37 Degrees Coffee, V Boutique Hotel, Blake\'s Wings & Steaks, True Home, the Sunny Side Cafe, Paraw Beach Club with its cushions on the sand, Cafe Got Soul, Smooth, the Diamond Water Edge block with Jonah\'s shakes and New Wave Divers, the Mai Tai bar, and derelict ruins (and, all along the Station 1 sand, the big solid lumps left by fallen palms: root balls packed with coral rock) where you can HIDE to shed Heat','talisay'],
@@ -2534,23 +2534,27 @@ function hurtPlayer(d,fx,fz,cause){
 }
 /* HSHOOT: shooting (and punching or stabbing) from the saddle. The shot aims where the camera looks, so dragging the view
    sideways fires sideways; the rider twists in the saddle toward the target while the horse keeps its pace. */
-var HSHOOT={v:new THREE.Vector3()};
-function attack(){
+var HSHOOT={v:new THREE.Vector3()},AIMAT=null;   // AIMAT {x,z,c}: the spot (and person, if any) you tapped or clicked
+function attack(){const AM=AIMAT;AIMAT=null;
  const onH=!!(MODE&&MODE.name==='horse'&&MODE.H);
  if(FIGHT.w===0){if(!onH&&typeof polPinch==='function')polPinch();return}if(!onH&&typeof polSunRob==='function'&&polSunRob())return;
  if(FIGHT.w===0||car.driving||(MODE&&!onH)||pAnim.pose==='swim'||FIGHT.downT>0||FIGHT.cd>0||WHEEL.open)return;
  const now=t;
  const W=WEAPONS[FIGHT.w],p=player.position;FIGHT.cd=W.cd;pAnim.atk=.3;
  let hx=Math.sin(pAnim.head),hz=Math.cos(pAnim.head),best=null,bs=1e9;
- if(onH){pcam.getWorldDirection(HSHOOT.v);const l=Math.hypot(HSHOOT.v.x,HSHOOT.v.z);if(l>.2){hx=HSHOOT.v.x/l;hz=HSHOOT.v.z/l}}
+ if(AM){const dx=AM.x-p.x,dz=AM.z-p.z,d=Math.hypot(dx,dz);if(d>.3){hx=dx/d;hz=dz/d}}
+ else if(onH){pcam.getWorldDirection(HSHOOT.v);const l=Math.hypot(HSHOOT.v.x,HSHOOT.v.z);if(l>.2){hx=HSHOOT.v.x/l;hz=HSHOOT.v.z/l}}
  const cone=onH?Math.max(W.cone,W.k==='gun'?.5:1.3):W.cone,rng=W.range+(onH&&W.k!=='gun'?.8:0);
  if(onH){pAnim.hAim=Math.atan2(hx,hz);pAnim.hAimUntil=t+(W.k==='gun'?1.5:.7)}
  const look=o=>{const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz);if(d>rng||d<.01)return;const ang=Math.acos(Math.max(-1,Math.min(1,(dx*hx+dz*hz)/d)));if(ang>cone&&d>1.2)return;const sc=d*(1+ang*2.5);if(sc<bs){bs=sc;best=o}};
- for(const a of FIGHT.actors)if(a.st!=='down')look({x:a.x,z:a.z,a});
- for(const c of crowdNear(p.x,p.z,rng))look(c);
+ if(AM&&AM.c){const d=Math.hypot(AM.c.x-p.x,AM.c.z-p.z);if(d<=rng||W.k==='gun'&&d<=60)best=AM.c}
+ else if(AM&&W.k==='gun'){let bl=45;const line=o=>{const rx=o.x-p.x,rz=o.z-p.z,al=rx*hx+rz*hz;if(al<.5||al>bl)return;if(Math.abs(rx*hz-rz*hx)<.6){bl=al;best=o}};   // anyone standing in the line of fire
+  for(const a of FIGHT.actors)if(a.st!=='down')line({x:a.x,z:a.z,a});for(const c of crowdNear(p.x,p.z,45))line(c)}
+ else{for(const a of FIGHT.actors)if(a.st!=='down')look({x:a.x,z:a.z,a});
+ for(const c of crowdNear(p.x,p.z,rng))look(c)}
  if(W.k==='gun'){
   /* at a gallop the horse spoils the aim: now and then the shot goes a little wide of the target */
-  if(onH&&best&&Math.random()<Math.max(0,Math.abs(MODE.H.v||0)-11)/30){const j=(Math.random()<.5?-1:1)*(.05+Math.random()*.07),c=Math.cos(j),sj=Math.sin(j),dx=best.x-p.x,dz=best.z-p.z,d=Math.hypot(dx,dz)||1;hx=(dx*c-dz*sj)/d;hz=(dx*sj+dz*c)/d;best=null}
+  if(!AM&&onH&&best&&Math.random()<Math.max(0,Math.abs(MODE.H.v||0)-11)/30){const j=(Math.random()<.5?-1:1)*(.05+Math.random()*.07),c=Math.cos(j),sj=Math.sin(j),dx=best.x-p.x,dz=best.z-p.z,d=Math.hypot(dx,dz)||1;hx=(dx*c-dz*sj)/d;hz=(dx*sj+dz*c)/d;best=null}
   let ex=p.x+hx*40,ez=p.z+hz*40,ey=1.3;
   if(best){const dx=best.x-p.x,dz=best.z-p.z,d=Math.hypot(dx,dz);hx=dx/d;hz=dz/d;
    // walls and trees stop the shot
@@ -10243,7 +10247,7 @@ addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&WHEEL.mode==='mouse
 cv.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button===2){armToggle();e.preventDefault();return}
  if(COMBAT.on&&(e.pointerType!=='mouse'||e.button===0)){const g=COMBAT.ground(e.clientX,e.clientY);if(g){COMBAT.aim={id:e.pointerId,x:g.x,z:g.z};if(e.pointerType==='touch')usedTouch=true;e.preventDefault();return}}
- if(e.pointerType==='mouse'&&e.button===0&&FIGHT.w>0&&!car.driving){attack()}
+ if(e.pointerType==='mouse'&&e.button===0&&FIGHT.w>0&&!car.driving){TAPGO.shoot(e.clientX,e.clientY)}
  if(e.pointerType==='touch')usedTouch=true;
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t0:performance.now()});try{cv.setPointerCapture(e.pointerId)}catch(_){}
  if(APP&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
@@ -11751,17 +11755,23 @@ var SBUX={built:false,err:0,PRICE:220,
 var TAPGO={c:null,v:new THREE.Vector3(),
  pos(c){if(c.kind==='w'&&ISL.crowd){const w=crowdWalker(c.i);c.x=w.x;c.z=w.z;c.dx=w.dx;c.dz=w.dz}if(c.a){c.x=c.a.x;c.z=c.a.z}return c},
  face(c){if(c.kind==='w')return [c.dx||0,c.dz||1];if(c.kind==='l'&&ISL.crowd){const y=ISL.crowd.lie.Y.array[c.i*2];return [Math.sin(y),Math.cos(y)]}if(c.a&&c.a.dx!=null)return [c.a.dx,c.a.dz];return null},
- pick(cx,cy){const r=R.domElement.getBoundingClientRect(),[px,pz]=selfXZ(),L=[];for(const c of crowdNear(px,pz,40))L.push(c);
+ pick(cx,cy,rad){const r=R.domElement.getBoundingClientRect(),[px,pz]=selfXZ(),L=[];for(const c of crowdNear(px,pz,40))L.push(c);
   for(const a of FIGHT.actors)if(a.st!=='down')L.push({a,x:a.x,z:a.z,cop:a.cop});if(typeof POLICE!=='undefined')for(const c of POLICE.cops)if(c.hp>0&&!c.car)L.push({a:c,x:c.x,z:c.z,cop:1});
-  let best=null,bd=48;for(const c of L){this.v.set(c.x,(c.kind==='l'?.5:1.1)+(heightAt?heightAt(c.x,c.z):0),c.z).project(pcam);if(this.v.z>1)continue;const sx=r.left+(this.v.x+1)/2*r.width,sy=r.top+(1-this.v.y)/2*r.height,d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=c}}return best},
- tap(cx,cy){if(car.driving||MODE||CRIME.state||FIGHT.downT>0||where!=='island'||WHEEL.open)return;const c=this.pick(cx,cy);const [px,pz]=selfXZ();
-  if(FIGHT.w>0){if(c){pAnim.head=Math.atan2(c.x-px,c.z-pz)}else{const r=R.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera({x:(cx-r.left)/r.width*2-1,y:-(cy-r.top)/r.height*2+1},pcam);const d=ray.ray.direction;if(Math.hypot(d.x,d.z)>.05)pAnim.head=Math.atan2(d.x,d.z)}attack();return}
+  let best=null,bd=rad||48;for(const c of L){this.v.set(c.x,(c.kind==='l'?.5:1.1)+(heightAt?heightAt(c.x,c.z):0),c.z).project(pcam);if(this.v.z>1)continue;const sx=r.left+(this.v.x+1)/2*r.width,sy=r.top+(1-this.v.y)/2*r.height,d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=c}}return best},
+ tap(cx,cy){const onH=!!(MODE&&MODE.name==='horse');if(FIGHT.w>0&&!car.driving&&(!MODE||onH)&&FIGHT.downT<=0&&where==='island'&&!WHEEL.open){this.shoot(cx,cy);return}
+  if(car.driving||MODE||CRIME.state||FIGHT.downT>0||where!=='island'||WHEEL.open)return;const c=this.pick(cx,cy);const [px,pz]=selfXZ();
   if(!c){toast('Tap on someone to rob them',1.2);return}if(c.cop){toast('Not a police officer!',1.4);return}this.c=c;this.t=0},
+ /* point and shoot: fire exactly at the spot under your finger or cursor, or at the person drawn there */
+ shoot(cx,cy){const c=this.pick(cx,cy,30),p=player.position;let g=c?{x:c.x,z:c.z}:COMBAT.ground(cx,cy);
+  if(!g){const r=R.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera({x:(cx-r.left)/r.width*2-1,y:-(cy-r.top)/r.height*2+1},pcam);const d=ray.ray.direction,l=Math.hypot(d.x,d.z);if(l<.05)return;g={x:p.x+d.x/l*40,z:p.z+d.z/l*40}}
+  if(!c){const dx=g.x-p.x,dz=g.z-p.z,d=Math.hypot(dx,dz);if(d<1.5&&d>.01){g.x=p.x+dx/d*1.5;g.z=p.z+dz/d*1.5}}
+  pAnim.head=Math.atan2(g.x-p.x,g.z-p.z);if(MODE&&MODE.name==='horse'){pAnim.hAim=pAnim.head;pAnim.hAimUntil=t+1.5}
+  AIMAT={x:g.x,z:g.z,c:c?(c.a?{x:c.x,z:c.z,a:c.a}:c):null};attack();AIMAT=null},
  step(dt){const c=this.c;if(!c)return;this.t+=dt;if(car.driving||MODE||CRIME.state||FIGHT.downT>0||FIGHT.w>0||this.t>14||MOB.stick||K.w||K.a||K.s||K.d||K.arrowup||K.arrowdown){this.c=null;pAnim.walk=false;return}
   this.pos(c);const f=this.face(c),p=player.position,bx=f?c.x-f[0]*.75:c.x,bz=f?c.z-f[1]*.75:c.z,dx=bx-p.x,dz=bz-p.z,d=Math.hypot(dx,dz);
   if(d<.35||(!f&&Math.hypot(c.x-p.x,c.z-p.z)<1.2)){this.c=null;pAnim.walk=false;pAnim.head=Math.atan2(c.x-p.x,c.z-p.z);polPinch();return}
   const sp=(d>4?5.2:2.6)*dt,k=Math.min(1,sp/d),nx=p.x+dx*k,nz=p.z+dz*k;if(!blocked(nx,nz)){p.x=nx;p.z=nz}else{p.x+=dz/d*sp;p.z-=dx/d*sp}pAnim.walk=true;pAnim.head=Math.atan2(dx,dz)}};
-(function(){let d0=null;addEventListener('pointerdown',e=>{if(e.target.tagName!=='CANVAS'||e.target.id!==R.domElement.id&&e.target!==R.domElement)return;if(e.pointerType==='mouse'&&e.button!==0)return;d0={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId}});
+(function(){let d0=null;addEventListener('pointerdown',e=>{if(e.target.tagName!=='CANVAS'||e.target.id!==R.domElement.id&&e.target!==R.domElement)return;if(e.pointerType==='mouse'&&(e.button!==0||FIGHT.w>0))return;d0={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId}});
  addEventListener('pointerup',e=>{if(!d0||e.pointerId!==d0.id)return;const q=d0;d0=null;if(performance.now()-q.t>350||Math.hypot(e.clientX-q.x,e.clientY-q.y)>14)return;try{TAPGO.tap(e.clientX,e.clientY)}catch(err){console.warn('tap',err)}})})();
 /* ARMED: with a weapon in your hand every seller is robbed instead of paid (you get the goods, Heat goes up and it's reported),
    and people nearby run from you and someone calls the police. Unarmed, sellers are friendly and you pay as normal. */
