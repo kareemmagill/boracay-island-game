@@ -387,16 +387,16 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.57',d:'14 Dec 2026',notes:[
- ['Robbing someone sitting or lying on the sand: you kneel beside them and search with your hands. The quick bend is only for a standing target, from behind','kneel'],
- ['The helipad is now where the real one is: inland at Ilig-iligan in the north of the island, not on the beach','helipad'],
- ['Escape by boat: out on the water the police lose track of you and Heat cools fast, unless the police helicopter is overhead (Heat 5). Then Coast Guard boats come and ram you until the boat sinks','cgram'],
- ['(0.56) Morning → Daytime → Sunset → Night clock (tap it to skip ahead); swimwear by place','sunset'],
- ['(0.55) Start in Speedos; clothes and wallet left on the sand when you swim; kids steal them','clothes']],
- old:['0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
+var BUILD={v:'Beta 0.58',d:'14 Dec 2026',notes:[
+ ['Real Coffee and the 10/10 MiniMart at Station 2, built from your photos: Real Coffee sells coffee and a calamansi muffin (₱180, +30 health), the MiniMart sells cold water (₱40, +15 health and a full breath)','realcoffee'],
+ ['Massage touts in white walk the beach path by day and come up to offer you a massage: ₱500 for an hour gives full health, and lowers Heat if nobody is watching','massage'],
+ ['(0.57) Robbing someone sitting or lying down: you kneel and search their things','kneel'],
+ ['(0.57) Escape by boat: Coast Guard boats ram you only when the police helicopter is up','cgram'],
+ ['(0.56) Morning → Daytime → Sunset → Night clock; swimwear by place','sunset']],
+ old:['0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
 const DEMO={
  _wait(f,ok){const t0=performance.now(),i=setInterval(()=>{let r=false;try{r=ok()}catch(e){}if(r||performance.now()-t0>20000){clearInterval(i);if(r)try{f()}catch(e){console.warn('demo',e)}}},250)},
- _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined')pAnim.head=face},
+ _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined'){pAnim.head=face;if(typeof chase!=='undefined'){chase.walkBehind=face+Math.PI;chase.off=0;az=chase.walkBehind}}},
  _st(){let b=null,bd=1e9;for(const c of LIFEG.list){const e=Math.hypot(c.x+524.9,c.z-1384.5);if(e<bd){bd=e;b=c}}return b},
  _out(c,minD){for(let o=12;o<140;o+=2){const x=c.x+c.fx*o,z=c.z+c.fz*o;if(seaDepth(x,z)>minD)return[x,z]}return null},
  rescue(){this._wait(()=>{const c=this._st(),q=this._out(c,2.2);this._put(q[0],q[1]);SEA.sw=true;player.position.y=.05;pAnim.pose='swim';S3.sta=.32;
@@ -416,6 +416,10 @@ const DEMO={
   toast('DEMO: sunset on White Beach. Tap the clock under Heat to step on to night, then morning.',6)},()=>LIFEG.built&&LIFEG.list.length&&TOD.base)},
  swimwear(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*6+c.ux*10,c.z+c.fz*6+c.uz*10,Math.atan2(c.ux,c.uz));
   toast('DEMO: bikinis and swimsuits in the water and on the sand; regular clothes up on the path by the shops.',6)},()=>LIFEG.built&&LIFEG.list.length)},
+ realcoffee(){this._wait(()=>{const c=FRONTS.list.find(o=>o.k==='coffee');this._put(c.x+c.nx*6,c.z+c.nz*6,Math.atan2(-c.nx,-c.nz));if(CRIME.cash<300)addCash(300-CRIME.cash);
+  toast('DEMO: Real Coffee and the 10/10 MiniMart are in front of you. Walk up to a door and tap COFFEE or BUY.',6)},()=>typeof FRONTS!=='undefined'&&FRONTS.list.length===2)},
+ massage(){this._wait(()=>{const T=FRONTS.touts[0];T.told=0;this._put(T.x+7,T.z+2,Math.atan2(-7,-2));if(CRIME.cash<600)addCash(600-CRIME.cash);FIGHT.hp=Math.min(FIGHT.hp,45);
+  toast('DEMO: you are hurt. A massage tout is coming over: tap MASSAGE (₱500) for full health.',6)},()=>typeof FRONTS!=='undefined'&&FRONTS.touts.length)},
  kneel(){this._wait(()=>{const c=this._st();let best=null,bd=1e9;const C=ISL.crowd&&ISL.crowd.lie;
   if(C&&C.C)for(let i=0;i*3<C.C.length;i++){const x=C.C[i*3],z=C.C[i*3+2],d=Math.hypot(x-c.x,z-c.z);if(d<bd){bd=d;best=[x,z]}}
   if(best)this._put(best[0]-c.fx*3,best[1]-c.fz*3);toast('DEMO: walk up to a sunbather and tap ROB: you kneel and search their things.',6)},()=>LIFEG.built&&LIFEG.list.length)},
@@ -10761,6 +10765,121 @@ const {updateSky,drawFlare}=(()=>{
   if(camMode!=='chase'||SK.vis<=0||(typeof NIGHT!=='undefined'&&NIGHT.on))return;const ac=R.autoClear;R.autoClear=false;R.render(fScene,fCam);R.autoClear=ac}
  return {updateSky,drawFlare};
 })();
+/* ---------- FRONTS: two real shopfronts on the White Beach path at Station 2, after photos (real names, no brand ads,
+   no Christmas decorations, no real people): Real Coffee (orange front, purple door frame, thatch awning on bamboo,
+   "Real Coffee is upstairs" board, Home of the Calamansi Muffins) and the 10/10 MiniMart next door (white front, downlit
+   canopy, unbranded drinks fridges, a bead-necklace rack). Each is placed on its building's wall that faces the path.
+   Coffee and a calamansi muffin: ₱180, +30 health. Cold water: ₱40, +15 health and a full breath for swimming.
+   MASSAGE: touts in white along the beach path offer an hour's massage (₱500): full health, Heat down by one if nobody
+   is watching, an hour of the day gone. They come up to you by day; not at night, and not while police are after you. */
+var FRONTS={built:false,tries:0,list:[],touts:[],PTS:null,cool:0,
+ tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t},
+ plane(w,h,tex,x,y,z,g){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true}));m.position.set(x,y,z);g.add(m);return m},
+ box(w,h,d,c,x,y,z,g,rx,ry,rz){const m=new THREE.Mesh(B(w,h,d),toon({color:c}));m.position.set(x,y,z);if(rx||ry||rz)m.rotation.set(rx||0,ry||0,rz||0);m.castShadow=true;g.add(m);return m},
+ txt(g,s,x,y,font,fill,stroke,lw){g.font=font;g.textAlign='center';g.textBaseline='middle';if(stroke){g.lineWidth=lw||6;g.strokeStyle=stroke;g.strokeText(s,x,y)}g.fillStyle=fill;g.fillText(s,x,y)},
+ path(){if(this.PTS)return this.PTS;const P=[];for(const r of ISL.D.roads){if(!(r.c==='footway'||r.c==='path'))continue;const p=r.p;if(!(p[0]<-300&&p[1]>-2650&&p[1]<-40))continue;
+   for(let i=0;i+3<p.length;i+=2){const ax=p[i],az=-p[i+1],bx=p[i+2],bz=-p[i+3],L=Math.hypot(bx-ax,bz-az);if(L<.5)continue;for(let s=0;s<L;s+=3)P.push([ax+(bx-ax)*s/L,az+(bz-az)*s/L,(bx-ax)/L,(bz-az)/L])}}
+  return this.PTS=P},
+ nearPath(x,z){let b=null,bd=1e9;for(const q of this.path()){const d=(q[0]-x)**2+(q[1]-z)**2;if(d<bd){bd=d;b=q}}return b},
+ /* the wall of the building at (x,z) that faces the path: its middle, outward normal and length */
+ wall(x,z){const pp=this.nearPath(x,z);if(!pp)return null;let best=null,bs=1e9;
+  for(let cx=Math.floor((x-40)/32);cx<=Math.floor((x+40)/32);cx++)for(let cz=Math.floor((z-40)/32);cz<=Math.floor((z+40)/32);cz++){const L=ISL.grid.get(cx*100000+cz);if(!L)continue;
+   for(const id of L){const b=ISL.bl[id];if(!b||!b.p||b.p.length<6)continue;const q=b.p,n=q.length/2;let mx=0,mz=0;for(let i=0;i<n;i++){mx+=q[2*i]/n;mz+=q[2*i+1]/n}
+    for(let i=0;i<n;i++){const j=(i+1)%n,ax=q[2*i],az=q[2*i+1],ex=q[2*j]-ax,ez=q[2*j+1]-az,l=Math.hypot(ex,ez);if(l<3.5)continue;
+     let nx=ez/l,nz=-ex/l;const cx2=ax+ex/2,cz2=az+ez/2;if((cx2-mx)*nx+(cz2-mz)*nz<0){nx=-nx;nz=-nz}
+     const tp=(pp[0]-cx2)*nx+(pp[1]-cz2)*nz;if(tp<1)continue;const d=Math.hypot(cx2-x,cz2-z);if(d>28)continue;const sc=d+tp*.3;if(sc<bs){bs=sc;best={x:cx2,z:cz2,nx,nz,len:l}}}}}
+  return best},
+ coffee(g,W){const f=this,H=3.3;f.box(W,H,.12,'#f2a51c',0,H/2,0,g);
+  for(const [w,h,x,y] of [[.14,2.5,-1.05,1.25],[.14,2.5,1.05,1.25],[2.24,.14,0,2.5]])f.box(w,h,.16,'#6a2c6e',x,y,.06,g);
+  f.box(1.96,2.43,.05,'#3a2418',0,1.215,.04,g);f.box(1.7,1.05,.3,'#c9a15e',.35,.6,-.2,g);   /* the dark hallway and a woven counter inside */
+  f.plane(W*.86,.62,f.tex(512,96,(c,w,h)=>{c.fillStyle='#f6b62c';c.fillRect(0,0,w,h);f.txt(c,'REAL COFFEE',w/2,h/2+4,'900 74px Georgia, serif','#8a1e22','#f8d35a',8)}),0,2.88,.08,g);
+  f.box(W+1.4,.28,2.1,'#b89a62',0,3.42,1,g,-.12);f.box(W+1.5,.1,.12,'#8a6a3a',0,3.3,2.04,g);
+  for(const sx of [-1,1]){f.box(.16,3.4,.16,'#d9c27a',sx*(W/2+.45),1.7,1.95,g);for(let k=0;k<4;k++)f.box(.18,.04,.18,'#a8924a',sx*(W/2+.45),.5+k*.8,1.95,g)}
+  const up=f.tex(256,220,(c,w,h)=>{c.fillStyle='#fffaf0';c.fillRect(0,0,w,h);c.strokeStyle='#cfc8b8';c.lineWidth=4;c.strokeRect(2,2,w-4,h-4);
+   f.txt(c,'REAL COFFEE',w/2,40,'900 36px Impact, sans-serif','#c8262c');f.txt(c,'IS UPSTAIRS',w/2,82,'900 30px Impact, sans-serif','#c8262c');
+   c.strokeStyle='#15131a';c.lineWidth=10;c.beginPath();c.moveTo(70,190);c.lineTo(100,190);c.lineTo(100,165);c.lineTo(130,165);c.lineTo(130,140);c.lineTo(160,140);c.stroke();
+   c.beginPath();c.moveTo(110,180);c.lineTo(190,108);c.stroke();c.beginPath();c.moveTo(160,104);c.lineTo(196,102);c.lineTo(192,138);c.stroke()});
+  f.plane(1.15,1,up,-(W/2+.45)+.62,1.9,2.05,g);
+  const mu=f.tex(160,420,(c,w,h)=>{c.fillStyle='#fffaf0';c.fillRect(0,0,w,h);f.txt(c,'WELCOME TO',w/2,24,'800 16px system-ui','#8a1e22');f.txt(c,'REAL COFFEE',w/2,52,'900 24px Impact, sans-serif','#c8262c');
+   f.txt(c,'& TEA CAFE',w/2,80,'900 18px Impact, sans-serif','#c8262c');c.fillStyle='#f6d34a';c.beginPath();c.ellipse(w/2,150,46,34,0,0,7);c.fill();c.fillStyle='#4a9a2a';for(const [x,y] of [[50,200],[100,205],[78,232]]){c.beginPath();c.arc(x,y,17,0,7);c.fill()}
+   f.txt(c,'Home of the',w/2,280,'italic 700 18px Georgia, serif','#8a1e22');f.txt(c,'CALAMANSI',w/2,310,'900 24px Impact, sans-serif','#c8262c');f.txt(c,'MUFFINS',w/2,338,'900 24px Impact, sans-serif','#c8262c');
+   f.txt(c,'Est. 1996',w/2,400,'700 15px Georgia, serif','#15131a')});
+  f.plane(.62,1.65,mu,W/2+.45-.42,1.45,2.05,g);
+  if(!this.pcDone){this.pcDone=1;const pc=f.tex(64,320,(c,w,h)=>{c.fillStyle='#15131a';c.fillRect(0,0,w,h);'PIERCING'.split('').forEach((ch,i)=>f.txt(c,ch,w/2,26+i*37,'900 32px system-ui','#fffaf0'))});
+  f.plane(.42,2.1,pc,-W/2-.6,1.9,.1,g)}
+  f.box(1.6,.03,.6,'#7a3a2a',0,.02,.7,g);
+  return {sx:0,sz:1.6}},
+ mart(g,W){const f=this,H=3.4;f.box(W,H,.12,'#f2f0ea',0,H/2,0,g);f.box(W+.6,.32,1.3,'#f2f0ea',0,3.15,.65,g);
+  const ins=f.tex(256,256,(c,w,h)=>{c.fillStyle='#d8dce0';c.fillRect(0,0,w,h);c.fillStyle='#2a2830';c.fillRect(0,190,w,66);
+   for(let r=0;r<5;r++){c.fillStyle='#f4f4f0';c.fillRect(150,30+r*34,106,4);for(let k=0;k<8;k++){c.fillStyle=['#e8372c','#2f7fd1','#f6d34a','#3aa655','#f2832c','#6a2ca0'][(r*3+k)%6];c.fillRect(152+k*13,14+r*34,10,16)}}
+   c.fillStyle='#f4f4f0';c.fillRect(10,120,110,70);c.fillStyle='#e8372c';c.fillRect(10,150,40,40);c.fillStyle='#8fc3e6';c.fillRect(60,20,60,90)});
+  f.plane(2.3,2.6,ins,0,1.32,.08,g);
+  f.plane(W*.82,.62,f.tex(512,96,(c,w,h)=>{c.fillStyle='#fbfbfa';c.fillRect(0,0,w,h);c.strokeStyle='#2a3a9a';c.lineWidth=4;c.strokeRect(3,3,w-6,h-6);
+   f.txt(c,'10/10',118,52,'900 64px system-ui','#2a3a9a','#fff',6);
+   c.fillStyle='#e8372c';c.fillRect(214,26,62,58);c.strokeStyle='#e8372c';c.lineWidth=7;c.beginPath();c.arc(245,28,18,Math.PI,0);c.stroke();f.txt(c,'M',245,58,'900 44px system-ui','#fff');
+   f.txt(c,'iniMart',382,54,'900 58px system-ui','#f2643a','#fff',6)}),0,3.15,1.31,g);
+  for(const x of [-1.3,0,1.3]){const l=new THREE.Mesh(new THREE.CircleGeometry(.1,10),new THREE.MeshBasicMaterial({color:'#fffbe6'}));l.rotation.x=Math.PI/2;l.position.set(x,2.985,.9);g.add(l)}
+  const fr=(x,c,glass)=>{f.box(.82,1.95,.72,c,x,.975,.75,g);f.plane(.62,1.5,f.tex(64,160,(cc,w,h)=>{cc.fillStyle=glass;cc.fillRect(0,0,w,h);for(let r=0;r<5;r++)for(let k=0;k<4;k++){cc.fillStyle=r%2?'#e8f4fb':'#d7372c';cc.fillRect(6+k*14,8+r*30,9,22)}}),x,1.1,1.115,g)};
+  fr(-W/2+.55,'#c8262c','#3a1a1a');fr(W/2-.55,'#9aa3ad','#bcd6e6');
+  f.box(.06,1.8,.06,'#b8b8c0',-W/2-.4,.9,1.2,g);f.box(.7,.06,.06,'#b8b8c0',-W/2-.4,1.78,1.2,g);
+  for(let k=0;k<9;k++)f.box(.03,.9,.03,['#e8372c','#f2832c','#6a2ca0','#3aa655','#2f7fd1','#f6d34a'][k%6],-W/2-.7+k*.075,1.32,1.2,g);
+  f.box(W,.18,.9,'#3a3a40',0,.09,.45,g);
+  return {sx:0,sz:1.6}},
+ /* the map has no building between Shenna's Resort and Summer Place, where both shops are listed: build a two-storey block there,
+   3 m back from the beach path and facing it, the MiniMart on the left and Real Coffee (its cafe upstairs) on the right, and
+   make it solid (ISL.bl and ISL.grid, like the map's own buildings) */
+ add(){const a=ISL.D.pois.find(p=>/^Real Coffee$/.test(p.n)),b=ISL.D.pois.find(p=>/^10 10 minimart$/i.test(p.n));if(!a||!b)return;
+  const mx=(a.x+b.x)/2,mz=-(a.y+b.y)/2,pp=this.nearPath(mx,mz);if(!pp)return;const tx=pp[2],tz=pp[3];let nx=-tz,nz=tx;if((pp[0]-mx)*nx+(pp[1]-mz)*nz<0){nx=-nx;nz=-nz}
+  const W=4.4,gap=1.6,HW=W+gap/2,D=8,fx=pp[0]-nx*3,fz=pp[1]-nz*3,rx=nz,rz=-nx;
+  const ok=(sx,sd)=>{for(let u=-1;u<=1;u+=.25)for(let v=0;v<=1;v+=.25)if(pushOutB(fx+rx*u*sx-nx*v*sd,fz+rz*u*sx-nz*v*sd,.2))return false;return true};
+  let sx=HW+.6;if(!ok(sx,D)){sx=HW;if(!ok(sx,D-2))console.warn('fronts: tight fit')}
+  const root=new THREE.Group(),y0=Math.max(0,heightAt(fx+nx*1.5,fz+nz*1.5));root.position.set(fx,y0,fz);root.rotation.y=Math.atan2(nx,nz);scene.add(root);
+  /* the block: ground floor shops, upstairs the cafe with a balcony, a tin roof */
+  this.box(2*HW+1,6.6,D,'#e8dcc4',0,3.3,-D/2-.05,root);this.box(HW+.5,3.2,D,'#f2f0ea',-(HW+.5)/2,1.6,-D/2-.02,root);
+  this.box(2*HW+1.4,.2,D+.6,'#8a4a2a',0,6.7,-D/2+.2,root,.08);
+  this.box(2*HW+1,.12,1.4,'#8a6a3a',0,3.55,.6,root);for(let k=0;k<13;k++)this.box(.05,.9,.05,'#6a4a2a',-HW-.4+k*(2*HW+.8)/12,4.05,1.25,root);this.box(2*HW+1,.06,.06,'#6a4a2a',0,4.5,1.25,root);
+  for(const x of [-HW+1.2,-1.4,1.4,HW-1.2]){this.box(1.3,1.5,.06,'#3a2a24',x,4.9,.04,root);this.box(1.42,.1,.1,'#f6b62c',x,5.7,.06,root)}
+  this.plane(3.2,.5,this.tex(384,60,(c,w,h)=>{c.fillStyle='#8a1e22';c.fillRect(0,0,w,h);this.txt(c,'Breakfast with a View · upstairs',w/2,h/2,'italic 700 24px Georgia, serif','#f8d35a')}),W/2+gap/2,6.05,.06,root);
+  for(const [kind,o] of [['mart',-(W/2+gap/2)],['coffee',W/2+gap/2]]){const g=new THREE.Group();g.position.set(o,0,0);root.add(g);this[kind](g,W);
+   const cx=fx+rx*o,cz=fz+rz*o;this.list.push({k:kind,g,x:cx+nx*1.6,z:cz+nz*1.6,nx,nz,n:kind==='coffee'?'Real Coffee':'10/10 MiniMart'})}
+  const P=[];for(const [u,v] of [[-1,0],[1,0],[1,1],[-1,1]])P.push(fx+rx*u*(HW+.5)-nx*v*D,fz+rz*u*(HW+.5)-nz*v*D);
+  const xs=P.filter((_,i)=>i%2===0),zs=P.filter((_,i)=>i%2===1),bl={p:P,x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs),top:6.8,h:6.8,fronts:1};
+  const id=ISL.bl.length;ISL.bl.push(bl);for(let i=Math.floor(bl.x0/32);i<=Math.floor(bl.x1/32);i++)for(let j=Math.floor(bl.z0/32);j<=Math.floor(bl.z1/32);j++){const k=i*100000+j;(ISL.grid.get(k)||ISL.grid.set(k,[]).get(k)).push(id)}
+  this.block={fx,fz,nx,nz}},
+ tout(home){const P=personModel({skin:['#a86b45','#9c6440','#b07548','#8e5a38'][this.touts.length%4],top:'#f6f6f2',topKind:'tee',bottom:'#f2f2ee',bottomKind:'pants',hair:'#15110f',hat:null});
+  const fly=this.box(.3,.42,.02,'#fffaf0',0,-.55,.14,P.arms[1]);fly.material=new THREE.MeshBasicMaterial({map:this.tex(96,128,(c,w,h)=>{c.fillStyle='#f4f8ff';c.fillRect(0,0,w,h);
+   c.fillStyle='#2a4aa8';c.fillRect(0,0,w,18);this.txt(c,'MASSAGE',w/2,10,'900 12px system-ui','#fff');for(let r=0;r<4;r++)for(let k=0;k<3;k++){c.fillStyle=['#7a9a5a','#c89a6a','#5a7aa8','#a8705a'][(r+k)%4];c.fillRect(6+k*30,24+r*25,26,21)}})});
+  scene.add(P.g);this.touts.push({P,home,s:0,dir:Math.random()<.5?1:-1,x:home[0],z:home[1],ph:Math.random()*6,st:'walk',told:-99,sp:.9+Math.random()*.3})},
+ build(){if(this.built)return true;if(++this.tries>60||!ISL.ready||!ISL.D||!ISL.grid)return false;
+  try{this.add()}catch(e){console.warn('fronts',e)}
+  const P=this.path();if(P.length){const at=(x,z)=>this.nearPath(x,z);for(const [x,z] of [[-505,1345],[-470,1420],[-720,1040],[-300,1700],[-860,880]]){const q=at(x,z);if(q)this.tout(q)}}
+  HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.act());
+  return this.built=true},
+ can(){return !car.driving&&!MODE&&!CRIME.state&&where==='island'},
+ nearShop(){if(!this.can())return null;const p=player.position;for(const o of this.list)if(Math.hypot(o.x-p.x,o.z-p.z)<2.6)return o;return null},
+ nearTout(){if(!this.can()||(typeof NIGHT!=='undefined'&&NIGHT.on)||CRIME.heat>0&&CRIME.seen)return null;const p=player.position;for(const T of this.touts)if(Math.hypot(T.x-p.x,T.z-p.z)<3)return T;return null},
+ tap(){return (APP||usedTouch?'Tap ':'Press E: ')},
+ hint(){const o=this.nearShop();if(o)return o.k==='coffee'?'Real Coffee: '+this.tap()+'COFFEE for coffee and a calamansi muffin (₱180, +30 health)':'10/10 MiniMart: '+this.tap()+'BUY for cold water (₱40, +15 health, full breath)';
+  const T=this.nearTout();if(T)return '"Massage, sir? Licensed therapist." '+this.tap()+'MASSAGE: one hour ₱500, full health';return ''},
+ act(){const o=this.nearShop();if(o)return o.k==='coffee'?'COFFEE':'BUY';return this.nearTout()?'MASSAGE':''},
+ pay(n){if(CRIME.cash<n){toast('Not enough cash: ₱'+n+' needed',1.8);return false}addCash(-n);try{SFX.play&&SFX.play('cash')}catch(e){}return true},
+ use(){const o=this.nearShop();if(o){if(o.k==='coffee'){if(this.pay(180)){FIGHT.hp=Math.min(100,FIGHT.hp+30);toast('Real Coffee: a hot coffee and a calamansi muffin. "Salamat po!" +30 health',2.8)}}
+   else if(this.pay(40)){FIGHT.hp=Math.min(100,FIGHT.hp+15);if(typeof S3!=='undefined')S3.sta=1;toast('10/10 MiniMart: ice-cold water. +15 health, full breath',2.4)}return true}
+  const T=this.nearTout();if(!T)return false;if(!this.pay(500))return true;
+  const fr=document.getElementById('frame'),c=document.createElement('div');c.style.cssText='position:absolute;inset:0;z-index:60;background:#0b0a12;display:flex;align-items:center;justify-content:center;color:#ffd34d;font:900 clamp(20px,4.5vw,38px) system-ui;text-shadow:2px 3px 0 #000;opacity:0;transition:opacity .5s;pointer-events:none';
+  c.textContent='One hour later…';fr.appendChild(c);requestAnimationFrame(()=>c.style.opacity=1);
+  setTimeout(()=>{FIGHT.hp=100;let m='Massage done: you feel brand new. Full health';if(CRIME.heat>0&&!CRIME.seen){setHeat(CRIME.heat-1);m+=' · off the street for an hour, Heat down'}
+   if(typeof TOD!=='undefined'&&TOD.ph<3)TOD.t+=TOD.LEN[TOD.ph]*.2;toast(m,3);c.style.opacity=0;setTimeout(()=>c.remove(),600)},1500);T.told=t+120;T.st='walk';return true},
+ step(dt){if(!this.built){if((this.bT=(this.bT||0)-dt)<=0){this.bT=1;this.build()}return}
+  const p=player.position,day=!(typeof NIGHT!=='undefined'&&NIGHT.on),foot=this.can();
+  for(const T of this.touts){const far=Math.hypot(T.x-p.x,T.z-p.z);T.P.g.visible=day&&far<220&&where==='island';if(!T.P.g.visible)continue;
+   const want=foot&&far<10&&t>T.told&&!(CRIME.heat>0)&&!SEA.sw;let tx,tz,sp=0;
+   if(want){if(T.st!=='pitch'){T.st='pitch';T.told=t;toast('"Sir! Massage? Licensed therapist, very good price!"',2.4)}tx=p.x;tz=p.z;sp=far>2.2?1.6:0}
+   else{if(T.st==='pitch'){T.st='walk';T.told=t+60}T.s+=T.dir*T.sp*dt;if(Math.abs(T.s)>26){T.dir=-T.dir;T.s=Math.sign(T.s)*26}const h=T.home;tx=h[0]+h[2]*T.s;tz=h[1]+h[3]*T.s;sp=T.sp}
+   const dx=tx-T.x,dz=tz-T.z,d=Math.hypot(dx,dz);if(d>.05){const m=Math.min(d,(sp||T.sp)*dt*(T.st==='pitch'?1:3));if(T.st!=='pitch'||sp){T.x+=dx/d*m;T.z+=dz/d*m}}
+   if(T.st==='pitch')T.P.g.rotation.y=Math.atan2(p.x-T.x,p.z-T.z);else if(d>.05)T.P.g.rotation.y=Math.atan2(dx,dz);
+   const moving=T.st==='walk'||sp>0;T.ph+=dt*(moving?8:0);const sw=moving?Math.sin(T.ph)*.5:0;T.P.legs[0].rotation.x=sw;T.P.legs[1].rotation.x=-sw;T.P.arms[0].rotation.x=-sw*.6;
+   T.P.arms[1].rotation.x=T.st==='pitch'?-1.35:-.5;T.P.g.position.set(T.x,Math.max(0,heightAt(T.x,T.z)),T.z)}}};
 /* ---------- TOD: the holiday's day, in four parts: morning, daytime, sunset and night ----------
    Morning is the beach as it was built (castle builders, sellers, joggers). Daytime: a higher, whiter sun. Sunset: the sky
    bands, sun, haze and shade go gold and pink. Night hands over to NIGHT (lights, parties). A hotel check-in that changes
@@ -10857,7 +10976,7 @@ function loop(){
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
- if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}
+ if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
