@@ -388,7 +388,7 @@ if(APP)document.documentElement.classList.add('app');else document.documentEleme
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
 var BUILD={v:'Beta 1.01',d:'14 Dec 2026',notes:[
- ['Watsons Pharmacy and Icebergs, from your photo: pain relievers, rehydration salts, after-sun gel, sunscreen and a first-aid kit next door to halo-halo, sundaes and milkshakes. Tap MEDS or DESSERT to browse, double-tap to buy','wats'],
+ ['Watsons Pharmacy and Icebergs on the beachfront, from your photo: pain relievers, rehydration salts, after-sun gel, sunscreen and a first-aid kit next door to halo-halo, sundaes and milkshakes. Tap MEDS or DESSERT to browse, double-tap to buy','wats'],
  ['(1.00) Casa Fiesta Spa at Station 1, from your photo, with its real menu: massages from ₱500 (health back), a 2-hour stone massage, foot spa, body scrubs, mani-pedi and waxing (Status +1 or +2). Tap SPA to browse, double-tap to book','spa'],
  ['(0.99) You arrive pale! Rent a sunbed and lie in the sun to tan, darker step by step; every quarter of the way is Status +1. Also: the luxury speedboat is now ₱12,000, and at Island style Status your drinks at Playa are free (VIP)','tan'],
  ['(0.98) Javaianas, the shoe shop at Station 1, from your photo: walk in and pick from 12 pairs, flip-flops to sneakers and leather loafers (₱1,200 to ₱6,500). New shoes are a new look and raise your Status +1 to +4','hava'],
@@ -12084,9 +12084,9 @@ var WATS={built:false,err:0,
   DESSERT:{sel:0,lastT:-9,who:'Icebergs',O:[['Halo-halo',195,20,0],['Mango sundae',160,15,0],['Chocolate milkshake',180,15,0],['Banana split',220,20,0]]}},
  build(){if(this.built)return true;if(typeof RCX==='undefined'||!RCX.built||typeof FRONTS==='undefined'||!FRONTS.built||typeof SPA==='undefined'||!SPA.built)return false;const F=FRONTS;
   const keep=[WILLY.w,HAVA.w,PLAYA.w,PLAYA.mw,SPA.w].filter(Boolean);let w=null;
-  for(const q of ISL.D.pois.filter(p=>p.n==='Watsons').sort((a,b)=>(a.k==='shop'?0:1)-(b.k==='shop'?0:1))){for(const off of [0,12,-12,24,-24]){const c=RCX.front(q.x+off,-q.y);if(c&&!keep.some(o=>Math.hypot(o.x-c.x,o.z-c.z)<14)){w=c;break}}if(w)break}
-  if(!w)return this.built=true;this.w=w;const g=RCX.grp(w.x,w.z,w.nx,w.nz);g.updateMatrixWorld(true);const b=(a,c,d,col,x,y,z)=>F.box(a,c,d,col,x,y,z,g);
-  b(14,5,.25,'#f0f0ea',0,2.5,-.4);
+  const sw0=SPA.w;if(sw0)for(let k=1;k<=30&&!w;k++){const off=(k%2?1:-1)*Math.ceil(k/2)*12;const c=RCX.front(sw0.px+sw0.tx*off-sw0.nx*6,sw0.pz+sw0.tz*off-sw0.nz*6);if(c&&c.hit<16&&c.nx*sw0.nx+c.nz*sw0.nz>.6&&!((typeof SHOPLAB!=='undefined'&&SHOPLAB.list)||[]).some(o=>Math.hypot(o.x-c.x,o.z-c.z)<11)&&!keep.some(o=>Math.hypot(o.x-c.x,o.z-c.z)<14)){w=c;break}}
+  if(!w)return this.built=true;this.w=w;const g=RCX.grp(w.x+w.nx*1.6,w.z+w.nz*1.6,w.nx,w.nz);g.updateMatrixWorld(true);const b=(a,c,d,col,x,y,z)=>F.box(a,c,d,col,x,y,z,g);
+  b(14,5.6,1.8,'#f0f0ea',0,2.8,-1.3);
   const fs=F.tex(256,32,(c,W,H)=>{c.fillStyle='#1f8c95';c.fillRect(0,0,W,H);c.font='700 20px system-ui';c.textAlign='left';c.fillStyle='#fff';c.fillText('watsons',40,23);c.fillStyle='#8cc63f';c.fillText('pharmacy',125,23);c.fillStyle='#d83a3a';c.fillRect(222,6,20,20);c.fillStyle='#fff';c.fillRect(229,9,6,14);c.fillRect(225,13,14,6)});
   F.plane(9,1.1,fs,-2.5,4.4,-.1,g);
   const sw=F.tex(128,48,(c,W,H)=>{const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#f6c94a');gr.addColorStop(1,'#e88a2a');c.fillStyle=gr;c.fillRect(0,0,W,H);c.fillStyle='#f05a28';c.beginPath();c.arc(64,48,16,Math.PI,0);c.fill()});
@@ -12103,6 +12103,10 @@ var WATS={built:false,err:0,
   const tk=F.tex(96,24,(c,W,H)=>{c.fillStyle='#2a2a2a';c.fillRect(0,0,W,H);c.fillStyle='#f0c030';c.font='700 16px system-ui';c.textAlign='center';c.fillText('takeout',W/2,18)});F.plane(1.6,.4,tk,3.4,2.9,-.15,g);
   const mn=F.tex(64,96,(c,W,H)=>{c.fillStyle='#fff8ee';c.fillRect(0,0,W,H);c.fillStyle='#c8202a';c.font='700 8px system-ui';c.textAlign='center';c.fillText('ICEBERGS',W/2,10);for(let i=0;i<12;i++){c.fillStyle=['#a06030','#e0a040','#9060a0','#f0d0a0'][i%4];c.fillRect(6+(i%3)*18,16+(i/3|0)*19,14,14)}});
   b(.05,1.2,.05,'#888',3.6,.6,1.3);F.plane(1,1.5,mn,3.6,1.1,1.35,g);
+  try{const v=new THREE.Vector3(),own=new Set();g.traverse(o=>own.add(o));const inb=()=>{const dx=v.x-w.x,dz=v.z-w.z,al=dx*w.tx+dz*w.tz,ou=dx*w.nx+dz*w.nz;return Math.abs(al)<8&&ou>-2&&ou<5&&v.y>.8&&v.y<6.5};
+   scene.traverse(o=>{if(!o.isMesh||own.has(o)||!o.material||!o.material.map||!o.geometry||!o.geometry.attributes.position)return;const ps=o.geometry.attributes.position,ix=o.geometry.index;o.updateMatrixWorld(true);
+    if(ps.count<=8){o.getWorldPosition(v);if(inb())o.visible=false;return}
+    const n=ix?ix.count:ps.count,id=k=>ix?ix.getX(k):k;let ch=0;for(let t=0;t<n;t+=3){let all=true;for(let q=0;q<3&&all;q++){v.fromBufferAttribute(ps,id(t+q)).applyMatrix4(o.matrixWorld);all=inb()}if(all){for(let q=0;q<3;q++)ps.setY(id(t+q),-200);ch=1}}if(ch){ps.needsUpdate=true;o.geometry.computeBoundingSphere()}})}catch(e){console.warn('wats sign',e)}
   const P=new THREE.Vector3(-1.5,0,1.2),Q=new THREE.Vector3(5.2,0,1.2);g.localToWorld(P);g.localToWorld(Q);this.p={MEDS:P,DESSERT:Q};
   try{if(SHOPLAB.list){SHOPLAB.list.push({x:P.x,z:P.z,n:'Watsons',ic:'💊',col:'#1f8c95'});SHOPLAB.list.push({x:Q.x,z:Q.z,n:'Icebergs',ic:'🍨',col:'#c8202a'})}MAP.labels.push({n:'💊 Watsons',x:P.x,z:P.z,shop:1},{n:'🍨 Icebergs',x:Q.x,z:Q.z,shop:1})}catch(e){}
   const lab=k=>{const s=this.SH[k],o=s.O[s.sel];return o[0]+', ₱'+o[1]+(o[2]?', +'+o[2]+' health':'')+(o[3]?', Status +'+o[3]:'')};
