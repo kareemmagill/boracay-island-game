@@ -387,14 +387,13 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.56',d:'14 Dec 2026',notes:[
- ['The day now runs Morning → Daytime → Sunset → Night (about 16 minutes round). The clock sits under Heat: tap it to skip ahead. Everything on the beach so far is the morning','sunset'],
- ['Sunset: the sky, sun and haze turn gold and pink over White Beach','sunset'],
- ['Swimwear by place: everyone in the sea in bikinis, swimsuits or trunks, about half on the sand, a fifth on the beach path by the shops, nobody inland. 10 new swimwear looks, and women swimmers out in the water','swimwear'],
- ['(0.55) Start in Speedos; clothes shop looks with effects; clothes and wallet left on the sand when you swim; kids steal them','clothes'],
- ['(0.54) New title screen with cuts between slow pans and a pulsing START',null],
- ['(0.53) Gunfight view: press on an officer to shoot that way','gunfight']],
- old:['0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
+var BUILD={v:'Beta 0.57',d:'14 Dec 2026',notes:[
+ ['Robbing someone sitting or lying on the sand: you kneel beside them and search with your hands. The quick bend is only for a standing target, from behind','kneel'],
+ ['The helipad is now where the real one is: inland at Ilig-iligan in the north of the island, not on the beach','helipad'],
+ ['Escape by boat: out on the water the police lose track of you and Heat cools fast, unless the police helicopter is overhead (Heat 5). Then Coast Guard boats come and ram you until the boat sinks','cgram'],
+ ['(0.56) Morning → Daytime → Sunset → Night clock (tap it to skip ahead); swimwear by place','sunset'],
+ ['(0.55) Start in Speedos; clothes and wallet left on the sand when you swim; kids steal them','clothes']],
+ old:['0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
 const DEMO={
  _wait(f,ok){const t0=performance.now(),i=setInterval(()=>{let r=false;try{r=ok()}catch(e){}if(r||performance.now()-t0>20000){clearInterval(i);if(r)try{f()}catch(e){console.warn('demo',e)}}},250)},
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined')pAnim.head=face},
@@ -417,6 +416,13 @@ const DEMO={
   toast('DEMO: sunset on White Beach. Tap the clock under Heat to step on to night, then morning.',6)},()=>LIFEG.built&&LIFEG.list.length&&TOD.base)},
  swimwear(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*6+c.ux*10,c.z+c.fz*6+c.uz*10,Math.atan2(c.ux,c.uz));
   toast('DEMO: bikinis and swimsuits in the water and on the sand; regular clothes up on the path by the shops.',6)},()=>LIFEG.built&&LIFEG.list.length)},
+ kneel(){this._wait(()=>{const c=this._st();let best=null,bd=1e9;const C=ISL.crowd&&ISL.crowd.lie;
+  if(C&&C.C)for(let i=0;i*3<C.C.length;i++){const x=C.C[i*3],z=C.C[i*3+2],d=Math.hypot(x-c.x,z-c.z);if(d<bd){bd=d;best=[x,z]}}
+  if(best)this._put(best[0]-c.fx*3,best[1]-c.fz*3);toast('DEMO: walk up to a sunbather and tap ROB: you kneel and search their things.',6)},()=>LIFEG.built&&LIFEG.list.length)},
+ helipad(){this._wait(()=>{const P=S3.hp;this._put(P.x+22,P.z+22,Math.atan2(-1,-1));toast('DEMO: the heli tours pad at Ilig-iligan, inland in the north.',5)},()=>typeof S3!=='undefined'&&S3.hp)},
+ cgram(){this._wait(()=>{const Bt=BOAT.free.find(b=>!b.ai&&!b.dead&&b.lab==='speedboat');if(!Bt){toast('No free speedboat nearby',2);return}
+  seaTake(Bt,'f');setTimeout(()=>{Bt.x-=320;Bt.vx=Bt.vz=0;setHeat(5);const cg=S3.cg[0];if(cg){cg.x=Bt.x-80;cg.z=Bt.z+20}
+   toast('DEMO: Heat 5 at sea with the police helicopter overhead: the Coast Guard comes to ram you. Drive away, or swim for it when she sinks.',7)},600)},()=>typeof S3!=='undefined'&&S3.cg&&S3.cg.length&&BOAT.free.length)},
  gunfight(){this._wait(()=>{const c=this._st();this._put(c.x-c.fx*5+c.ux*12,c.z-c.fz*5+c.uz*12);equip(3);setHeat(2);
   for(let k=0;k<2;k++)try{const o=addCop(c.x-c.fx*5+c.ux*(26+k*3),c.z-c.fz*5+c.uz*(26+k*3),'resp');if(o)o.stun=2}catch(e){}
   toast('DEMO: pistol out, Heat 2, two officers coming. '+(APP?'Press on them':'Click on them')+' to shoot while you run with the left thumb.',6)},()=>LIFEG.built&&LIFEG.list.length)},
@@ -3185,7 +3191,7 @@ function stepCrime(dt){
   if(seen){CRIME.seenT=0;CRIME.hideT=0;CRIME.last={x:px,z:pz}}
   else if(CRIME.heat>0){let w=0;for(let k=0;k<8;k++){const a=k*.785;for(const r of [3,6,10])if(blocked(px+Math.cos(a)*r,pz+Math.sin(a)*r)){w++;break}}   /* walls in 4+ of 8 directions = tucked between buildings */
    if(w>=4){CRIME.hideT=(CRIME.hideT||0)+dt;if(CRIME.hideT>=10){CRIME.hideT=0;CRIME.seenT=0;setHeat(CRIME.heat-1);if(typeof HELI!=='undefined'&&HELI.mode==='police')HELI.mode='polLeave';toast(CRIME.heat?(typeof HELI!=='undefined'&&HELI.mode==='polLeave'?'The helicopter lost you · Heat down':'Hidden between the buildings · Heat down'):'Hidden between the buildings · Heat lost',2.2)}}else CRIME.hideT=0}
-  else{const L=CRIME.last,swim=!car.driving&&(SEA.sw||pAnim.pose==='swim')&&!(typeof HELI!=='undefined'&&HELI.mode==='police');if(swim&&!CRIME.swimTold){CRIME.swimTold=1;toast('Lying low in the water: Heat cools off fast',2)}CRIME.seenT+=dt*(L&&Math.hypot(px-L.x,pz-L.z)>searchR()?1.7:1)*(swim?3:1)*(typeof CLOTHES!=='undefined'?CLOTHES.coolK:1);
+  else{const L=CRIME.last,onB=typeof s3OnBoat==='function'&&!!s3OnBoat(),swim=!car.driving&&(SEA.sw||pAnim.pose==='swim'||onB)&&!(typeof HELI!=='undefined'&&HELI.mode==='police');if(swim&&!CRIME.swimTold){CRIME.swimTold=1;toast(onB?'Out on the water: the police lose track of you, Heat cools off fast':'Lying low in the water: Heat cools off fast',2.4)}CRIME.seenT+=dt*(L&&Math.hypot(px-L.x,pz-L.z)>searchR()?1.7:1)*(swim?3:1)*(typeof CLOTHES!=='undefined'?CLOTHES.coolK:1);
    if(CRIME.seenT>HEAT_ESCAPE[CRIME.heat]){const was=CRIME.heat;CRIME.heat=0;CRIME.pts=0;CRIME.last=null;CRIME.emit('heat',0,was);CRIME.swimTold=0;toast('Heat lost',2.2)}}}
 }
 // cash counter, Heat sirens and the floating +₱ numbers; called every frame before the render
@@ -5195,14 +5201,19 @@ function s3Sees(){const P=s3Self();for(const b of S3.cg)if(b.chase&&!b.dead&&Mat
 // ---- catamarans: thrust from the wind's angle (no way straight into it), the sail eases
 function s3WindF(yaw){const W=BOAT.W,c=Math.cos(yaw),s=-Math.sin(yaw),rel=Math.acos(Math.max(-1,Math.min(1,-(c*W.x+s*W.z))));return Math.max(.12,Math.min(1,Math.sin(rel)*1.15+(rel>2.2?.15:0)))}
 // ---- Coast Guard
-function s3CgStep(dt){const heat=CRIME.heat,tgt=heat>0&&!CRIME.state?s3OnBoat():null,P=s3Self();
+function s3CgStep(dt){const heat=CRIME.heat,heli=typeof HELI!=='undefined'&&HELI.mode==='police',tgt=heat>0&&!CRIME.state&&heli?s3OnBoat():null,P=s3Self();
  for(const b of S3.cg){if(b.dead||b.man)continue;const want=!!tgt;
-  if(want&&!b.chase){b.chase=1;b.route=[B=>{const T=s3OnBoat();return T?[T.x,T.z]:null}];b.wp=0;b.cruise=1;b.arrive=9;b.slowR=45;b.onArrive=B=>{B.thr=0;B.vx*=.9;B.vz*=.9;return true};b.aT=0;if(Math.hypot(b.x-P.x,b.z-P.z)<500)toast('COAST GUARD: heave to and prepare to be boarded',2.2)}
+  if(want&&!b.chase){b.chase=1;b.route=[B=>{const T=s3OnBoat();return T?[T.x,T.z]:null}];b.wp=0;b.cruise=1;b.arrive=1;b.slowR=6;b.onArrive=B=>true;b.aT=0;if(Math.hypot(b.x-P.x,b.z-P.z)<500)toast('The helicopter has you: COAST GUARD boats coming to ram you',2.6)}
   if(!want&&b.chase){b.chase=0;b.route=b.patrol;b.wp=0;b.cruise=.45;b.arrive=40;b.slowR=60;b.onArrive=null}
   if(!b.chase||!tgt)continue;
   // lights flash; alongside and stopped: board and arrest; alongside and moving: lean on the hull to stop it
   const d=Math.hypot(b.x-tgt.x,b.z-tgt.z),sp=tgt===S3.pl?tgt.spd:Math.abs(tgt.u||0),close=d<(b.D.hl+(tgt.D?tgt.D.hl:5))*.8+18;
-  if(close){if(sp<2.5){b.aT+=dt;if(b.aT>1.6&&!CRIME.state){toast('Boarded by the Coast Guard',1.6);POLICE.busts++;bust()}}else{b.aT=0;if(tgt.vx!=null){tgt.vx*=1-Math.min(1,dt*.5);tgt.vz*=1-Math.min(1,dt*.5)}if(tgt===S3.pl)tgt.spd*=1-Math.min(1,dt*.5)}}else b.aT=Math.max(0,b.aT-dt);
+  if(close){if(sp<2.5){b.aT+=dt;if(b.aT>1.6&&!CRIME.state){toast('Boarded by the Coast Guard',1.6);POLICE.busts++;bust()}}else{b.aT=0;if(tgt===S3.pl)tgt.spd*=1-Math.min(1,dt*.5);else if(tgt.vx!=null){tgt.vx*=1-Math.min(1,dt*.3);tgt.vz*=1-Math.min(1,dt*.3)}}}else b.aT=Math.max(0,b.aT-dt);
+  /* ram: bow into the hull, a shove, damage; a few hits and the boat goes down (you swim) */
+  if(tgt!==S3.pl&&tgt.hp!=null&&d<(b.D.hl+(tgt.D?tgt.D.hl:5))*.55+4&&(b.ramT=(b.ramT||0)-dt)<=0){b.ramT=1.3+Math.random()*.8;const nx=(tgt.x-b.x)/(d||1),nz=(tgt.z-b.z)/(d||1);
+   tgt.vx+=nx*4;tgt.vz+=nz*4;b.vx*=.4;b.vz*=.4;sbHurt(tgt,20+Math.random()*12);dmgSpark((tgt.x+b.x)/2,1.4,(tgt.z+b.z)/2,8);if(typeof DMG!=='undefined')DMG.shake=Math.max(DMG.shake||0,.35);
+   try{SFX.P.boom&&SFX.P.boom(tgt.x,tgt.z)}catch(e){}if(!tgt.dead)toast(tgt.hp>40?'The Coast Guard rams your boat!':'Your boat is taking water!',1.6);else toast('Your boat is sinking: swim for it!',2.4)}
+  else if(b.ramT!=null)b.ramT-=0;
   if(heat>=3&&(POLICE.violent||polArmed())&&d<40&&(b.shT=(b.shT||0)-dt)<=0){b.shT=1.1+Math.random();polFire(b.x,2.4,b.z,d,true,8);if(typeof SFX!=='undefined'&&SFX.P)try{SFX.P.shot(b.x,b.z,true)}catch(e){}}}}
 // ---- the Navy, for a stolen cruise ship
 function s3NavyStep(dt){const Sh=SB.ship,stolen=Sh&&!Sh.dead&&Sh.man,N=S3.navy;
@@ -5378,7 +5389,13 @@ function s3PlaneStepIdle(dt){const P=S3.pl;if(!P)return;
  else if(P.st==='idle'){P.spd*=1-Math.min(1,dt);P.g.position.y=P.gnd?P.y:seaWave(P.x,P.z)-.1;if(Math.hypot(P.x-focus.x,P.z-focus.z)>500){Object.assign(P,{st:'moored',x:P.home[0],z:P.home[1],yaw:P.home[2],fuel:90,told:0,t:0,gnd:false,water:true,y:0,stall:0,engOff:false})}}
  if(HELI.mode==='polAir'&&CRIME.heat>=3&&(POLICE.violent||polArmed())&&(S3.hs=(S3.hs||0)-dt)<=0){S3.hs=1.8+Math.random();const d=Math.hypot(HELI.x-P.x,HELI.z-P.z);if(d<60)polFire(HELI.x,HELI.y-1.2,HELI.z,d*.6,true,12)}}
 // ---- the helipad and the tour helicopter's stops there
-function s3PadBuild(S1){let best=null,bs=-1e9;const DB=S3.padDbg={elev:0,blk:0,road:0,ok:0,roof0:0};for(let i=0;i<900;i++){const r=60+Math.random()*1600,a=Math.random()*6.283,x=S1.x+Math.cos(a)*r,z=S1.z+Math.sin(a)*r,e=islandElev(x,z);if(e<.3||e>8){DB.elev++;continue}DB.roof0=CAMX.roofAt(x,z);
+/* the helipad stands where the real one is, inland at Ilig-iligan in the north of the island (the helicopter tour office in the map's
+   places); the nearest clear spot within 120 m of it. Only if there is none does it fall back to a clear spot nearer Station 1. */
+function s3PadBuild(S1){let best=null,bs=-1e9;const DB=S3.padDbg={elev:0,blk:0,road:0,ok:0,roof0:0,real:0};
+ {const po=(ISL.D.pois||[]).find(p=>/Helicopter Adventures/.test(p.n))||{x:-912.9,y:2443.9},cx=po.x,cz=-po.y;
+  const clear=(x,z)=>{const e=islandElev(x,z);if(e<.3||e>25)return false;for(let k=0;k<12;k++){const q=k/12*6.283;for(const rr of [3,7,11])if(blocked(x+Math.cos(q)*rr,z+Math.sin(q)*rr)||CAMX.roofAt(x+Math.cos(q)*rr,z+Math.sin(q)*rr)>0)return false}return true};
+  for(let r=0;r<=120&&!best;r+=6)for(let k=0,n=Math.max(1,Math.round(r*.6));k<n&&!best;k++){const a=k/n*6.283,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(clear(x,z)){best=[x,z];DB.real=1}}}
+ if(!best)for(let i=0;i<900;i++){const r=60+Math.random()*1600,a=Math.random()*6.283,x=S1.x+Math.cos(a)*r,z=S1.z+Math.sin(a)*r,e=islandElev(x,z);if(e<.3||e>8){DB.elev++;continue}DB.roof0=CAMX.roofAt(x,z);
   let ok=true;for(let k=0;k<12&&ok;k++){const q=k/12*6.283;for(const rr of [3,7,11])if(blocked(x+Math.cos(q)*rr,z+Math.sin(q)*rr)||CAMX.roofAt(x+Math.cos(q)*rr,z+Math.sin(q)*rr)>0)ok=false}if(!ok){DB.blk++;continue}
   const rc=ISL.roadClr?ISL.roadClr(x,-z):30;if(rc<7){DB.road++;continue}DB.ok++;const sc=-r*.004-Math.abs(e-1)*2+Math.min(rc,40)*.05;if(sc>bs){bs=sc;best=[x,z]}}
  if(!best)return null;const [x,z]=best,y=Math.max(heightAt(x,z),0),g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
@@ -6068,7 +6085,7 @@ function polUse(){const S=POLICE,C=S.cand;if(!C||S.act)return false;
 // rob the sunbather nearest (within 2.5 m) instead of punching: returns true if it did
 function polSunRob(){const S=POLICE;if(FIGHT.w>1||car.driving||MODE||FIGHT.downT>0||CRIME.state||where!=='island')return false;
  const [px,pz]=selfXZ();S.cand=polCand(px,pz);const c=S.sun;if(!c||S.sunRobbed.has(c.i)||Math.hypot(c.x-px,c.z-pz)>2.6)return false;
- S.sunRobbed.add(c.i);S.sun=null;pAnim.pick={t0:t,dur:.9,low:1};FIGHT.cd=.6;pAnim.head=Math.atan2(c.x-px,c.z-pz);
+ S.sunRobbed.add(c.i);S.sun=null;pAnim.pick={t0:t,dur:1.4,low:1};FIGHT.cd=.6;pAnim.head=Math.atan2(c.x-px,c.z-pz);
  const n=80+Math.round(Math.random()*52)*10;addCash(n,c.x,c.z);S.sunRobs++;
  // asleep, or robbed from behind: they never notice, and only someone within 3 m facing you can report it
  const fx=c.dx!=null?c.dx:c.yaw!=null?Math.sin(c.yaw):null,fz=c.dz!=null?c.dz:c.yaw!=null?Math.cos(c.yaw):null,
@@ -6084,7 +6101,7 @@ function polFightBack(a){if(Math.random()<.6){a.st='fight';a.t=16;a.cool=.4+Math
 function polPinch(){const S=POLICE;if(polSunRob())return true;if(car.driving||MODE||FIGHT.downT>0||CRIME.state||S.act||where!=='island')return false;
  const [px,pz]=selfXZ();let best=null,bd=1.9;let front=0;for(const c of crowdNear(px,pz,1.9)){if(S.robbed.get(c.kind+c.i)>t)continue;if(!polBehind(c,px,pz)){front++;continue}if(c.d<bd){bd=c.d;best=c}}
  if(!best){toast(front?'They\'d see you: get behind them':'No one close enough to rob',1.2);return false}
- const behind=best.kind!=='w'||(px-best.x)*best.dx+(pz-best.z)*best.dz<=-.05;pAnim.head=Math.atan2(best.x-px,best.z-pz);pAnim.pick={t0:t,dur:.9,low:0};
+ const behind=best.kind!=='w'||(px-best.x)*best.dx+(pz-best.z)*best.dz<=-.05;pAnim.head=Math.atan2(best.x-px,best.z-pz);pAnim.pick={t0:t,dur:.9,low:best.kind==='w'?0:1};
  S.act={k:'pick',pinch:1,c:best,t:0,dur:.9,x:best.x,z:best.z,risk:behind?(best.kind==='w'?.24:.1):.5};return true}
 function polKey(c){return c.kind+c.i}
 /* pickpocketing works only from behind: a walker or someone sitting up on the sand; anyone lying asleep, from any side */
@@ -7162,9 +7179,13 @@ const PL3D={ok:null,v:{},cur:null,
   M.rig.pose();PL3D.cuffShow(M,cuf);return true},
  /* robPose: bent at the waist with a hand in their pocket (or down to a sunbather's bag); then, if they noticed, both forearms up in front of the face */
  robPose(body,legs,arms){const P=pAnim.pick;
-  if(P&&t<P.t0+P.dur){const u=(t-P.t0)/P.dur,e=Math.sin(Math.min(1,u*1.25)*Math.PI*.5)*(u>.8?1-(u-.8)/.2*.7:1),th=(P.low?.95:.42)*e;
+  if(P&&t<P.t0+P.dur&&P.low){/* someone sitting or lying: down on both knees beside them, hands searching through their things */
+   const u=(t-P.t0)/P.dur,k=Math.min(1,u*5,(1-u)*6),b=.38*k,s1=Math.sin(t*15)*.28*k;
+   body.rotation.x=b;body.position.y=.92*(1-Math.cos(b))-.64*k;body.position.z=-.92*Math.sin(b);legs[0].rotation.x=legs[1].rotation.x=1.22*k-b;
+   arms[0].rotation.set(-.95*k+s1,0,.18*k);arms[1].rotation.set(-.8*k-s1,0,-.18*k);return}
+  if(P&&t<P.t0+P.dur){const u=(t-P.t0)/P.dur,e=Math.sin(Math.min(1,u*1.25)*Math.PI*.5)*(u>.8?1-(u-.8)/.2*.7:1),th=.42*e;
    body.rotation.x=th;body.position.y=.92*(1-Math.cos(th));body.position.z=-.92*Math.sin(th);legs[0].rotation.x=legs[1].rotation.x=-th;
-   const wg=Math.sin(t*19)*.09*e;arms[0].rotation.set((P.low?-.35:-.95)*e+wg,0,.12*e);arms[1].rotation.set((P.low?-.15:.25)*e,0,-.1*e);return}
+   const wg=Math.sin(t*19)*.09*e;arms[0].rotation.set(-.95*e+wg,0,.12*e);arms[1].rotation.set(.25*e,0,-.1*e);return}
   if(pAnim.guard>t){const r=pAnim.guard-t,e=Math.min(1,(1.1-Math.min(1.1,r))*7,r*5),sh=Math.sin(t*31)*.05*e;
    arms[0].rotation.set(-2.3*e+sh,0,.42*e);arms[1].rotation.set(-2.25*e-sh,0,-.42*e);body.rotation.x=-.12*e;body.position.z=-.04*e;
    legs[0].rotation.x=-.18*e;legs[1].rotation.x=.22*e}},
