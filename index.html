@@ -387,13 +387,13 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.80',d:'14 Dec 2026',notes:[
- ['Pickpocketing: you crouch on one knee. Rob from in front and they notice; from behind only someone facing you within 3 m sees, and then just ONE officer comes: outrun him and the Heat is off. Rentals: with no Heat you pay; with any Heat you grab bikes, kayaks and boards and the Heat goes up','pick'],
+var BUILD={v:'Beta 0.81',d:'14 Dec 2026',notes:[
+ ['Tap anyone on screen: unarmed, you walk round behind them and pick their pocket; armed, you shoot (or stab, or punch) them. One button now: ARMED / UNARMED. Unarmed you rent bikes, kayaks and boards; armed you take them and get Heat. A whistle sounds when someone sees you steal. Armed, sellers are robbed (Heat up) and people run and call the police','tapgo'],
+ ['(0.80) Pickpocketing: you crouch on one knee. Rob from in front and they notice; from behind only someone facing you within 3 m sees, and then just ONE officer comes: outrun him and the Heat is off','pick'],
  ['(0.79) The beachfront Starbucks at Station 1, from a photo: wood fascia, striped walls, big windows, a guard at the door, Gerry\'s next door. COFFEE ₱220, +20 health','starbucks'],
  ['(0.78) The beach shop now sells towels, hats, sarongs, sunglasses, necklaces, kids\' toys and a DRY BAG (₱350): with it your wallet swims with you and can\'t be stolen from the sand','drybag'],
- ['(0.77) A souvenir arcade near the d*mall sign, from a photo: hanging bags, flip-flops, beach balls, hats and T-shirts. BUY TEE: ₱125, two for ₱250','souvenir'],
- ['(0.76) Every tattoo shop on the map now does tattoos: walk to the door, tap to pick a design (₱2,500) and it shows on your arm','tattooshop']],
- old:['0.79: beachfront Starbucks with coffee','0.78: beach shop goods and the dry bag','0.77: souvenir arcade with T-shirts','0.76: tattoos at every tattoo shop','0.75: tattoo stall with mystery tattoos','0.74: lost and found at the Tourist Information Desks, more desks','0.73: Tourist Information Desk rebuilt from a photo','0.72: construction hoardings all along White Beach','0.71: construction hoarding and Tourist Information Desk next to Crystal Sands','0.70: Henann Crystal Sands, bikes allowed on White Beach (whistle only)','0.69: mountain bikes to rent from kids on White Beach','0.68: Exit Bar club nights and Red Coconut\'s live band','0.67: Red Coconut, Exit Brew and Exit Bar at Station 2','0.66: The District rebuilt from a photo','0.65: inflatable kayaks for rent with their flags','0.64: water bikes and clear kayaks for rent, beach algae, swim flags, Epic, Jammers and the d*mall sign','0.63: D\'Mall security guards at Epic, the lanes and the arch','0.62: beachfront security guards, Epic front','0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
+ ['(0.77) A souvenir arcade near the d*mall sign, from a photo: hanging bags, flip-flops, beach balls, hats and T-shirts. BUY TEE: ₱125, two for ₱250','souvenir']],
+ old:['0.80: one-knee pickpocket, one cop for a witnessed theft','0.79: beachfront Starbucks with coffee','0.78: beach shop goods and the dry bag','0.77: souvenir arcade with T-shirts','0.76: tattoos at every tattoo shop','0.75: tattoo stall with mystery tattoos','0.74: lost and found at the Tourist Information Desks, more desks','0.73: Tourist Information Desk rebuilt from a photo','0.72: construction hoardings all along White Beach','0.71: construction hoarding and Tourist Information Desk next to Crystal Sands','0.70: Henann Crystal Sands, bikes allowed on White Beach (whistle only)','0.69: mountain bikes to rent from kids on White Beach','0.68: Exit Bar club nights and Red Coconut\'s live band','0.67: Red Coconut, Exit Brew and Exit Bar at Station 2','0.66: The District rebuilt from a photo','0.65: inflatable kayaks for rent with their flags','0.64: water bikes and clear kayaks for rent, beach algae, swim flags, Epic, Jammers and the d*mall sign','0.63: D\'Mall security guards at Epic, the lanes and the arch','0.62: beachfront security guards, Epic front','0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
 const DEMO={
  _wait(f,ok){const t0=performance.now(),i=setInterval(()=>{let r=false;try{r=ok()}catch(e){}if(r||performance.now()-t0>20000){clearInterval(i);if(r)try{f()}catch(e){console.warn('demo',e)}}},250)},
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined'){pAnim.head=face;if(typeof chase!=='undefined'){chase.walkBehind=face+Math.PI;chase.off=0;az=chase.walkBehind}}},
@@ -459,6 +459,7 @@ const DEMO={
   toast('DEMO: walk out to sea: you wade until it is about 1.2 m deep, then swim. Watch the waves on the sand.',5)},()=>LIFEG.built&&LIFEG.list.length)},
  lifeg(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*7+c.ux*6,c.z+c.fz*7+c.uz*6,Math.atan2(-c.ux,-c.uz));
   toast('DEMO: Lifeguard Station '+c.n+'. Walk along the beach: there are 10 of them.',5)},()=>LIFEG.built&&LIFEG.list.length)},
+ tapgo(){this._wait(()=>{const [px,pz]=selfXZ();TOD.go(1,true);if(FIGHT.w)armToggle();toast('DEMO: tap on anyone near you. You walk round behind them and lift their wallet',6)},()=>ISL.crowd)},
  pick(){this._wait(()=>{const C=ISL.crowd,Y=C.lie.Y.array,A=C.lie.C.array;let b=-1,bd=1e9;for(let i=0;i<C.lie.n;i++){if(A[i*3+1]<-500||Y[i*2+1]<C.V)continue;const e=Math.hypot(A[i*3]+524.9,A[i*3+2]-1384.5);if(e<bd){bd=e;b=i}}
   const x=A[b*3],z=A[b*3+2],y=Y[b*2];this._put(x-Math.sin(y)*1.3,z-Math.cos(y)*1.3,y);
   toast('DEMO: you are right behind someone sitting on the sand. '+(APP?'Tap PINCH':'Click')+' to lift their cash. Then try from in front of someone.',6)},()=>ISL.crowd&&ISL.crowd.lie)},
@@ -3154,7 +3155,7 @@ function crime0(kind,x,z,o){
   if(typeof POLICE!=='undefined')for(const c of POLICE.cops)if(c.hp>0&&!c.car&&sees(c.x,c.z,c.dx,c.dz)){raiseHeat(kind);return true}
   for(const c of crowdNear(px,pz,3.2))if(!(v&&v.src&&v.src.kind===c.kind&&v.src.i===c.i)&&sees(c.x,c.z,c.dx,c.dz)){wit++;break}
   if(!wit)for(const a of FIGHT.actors)if(a!==v&&a.st!=='down'&&!a.cop&&sees(a.x,a.z,a.dx,a.dz)){wit++;break}
-  if(!wit)return false;
+  if(!wit)return false;try{SFX.P.whistle(x,z)}catch(e){}
   if(!CRIME.calls.some(c=>c.kind===kind&&c.t>t))CRIME.calls.push({kind,x,z,t:t+1.6+Math.random()*2.2,solo:1});toast('Someone saw you! "Thief! Police! Tulong!"',2.2);return true}
  if(CRIME.copNear&&CRIME.copNear(x,z,C.r*1.6)){raiseHeat(kind);return true}
  for(const c of crowdNear(x,z,C.r))if(!(v&&v.src&&v.src.kind===c.kind&&v.src.i===c.i)){wit++;break}
@@ -3162,7 +3163,7 @@ function crime0(kind,x,z,o){
  if(!wit)return false;
  if(!CRIME.calls.some(c=>c.kind===kind&&c.t>t))CRIME.calls.push({kind,x,z,t:t+1.6+Math.random()*2.2});
  return true}
-function grabHeat(){CRIME.swapT=t+20;const h=CRIME.heat;raiseHeat('theft');if(CRIME.heat<=h)setHeat(Math.min(5,h+1))}
+function grabHeat(k){CRIME.swapT=t+20;const h=CRIME.heat;raiseHeat(k||'theft');if(CRIME.heat<=h)setHeat(Math.min(5,h+1))}
 function raiseHeat(kind){
  if(CRIME.graceT>t)return;   // a fresh life: nothing from the last one gets reported
  const C=CRIMES[kind],was=CRIME.heat;CRIME.solo=0;CRIME.pts+=C.pts;let lvl=0;for(let i=1;i<=5;i++)if(CRIME.pts>=HEAT_PTS[i])lvl=i;
@@ -5843,7 +5844,7 @@ function initPolice(D){
  if(typeof DMX!=='undefined')for(const s of DMX.shops){const nx=s[11],nz=s[12],sx=s[0]+nx*.85,sz=s[1]+nz*.85;if(blocked(sx,sz))continue;S.tills.push({x:sx,z:sz,y:Math.max(islandH(sx,sz),.3),kind:'shop',nx,nz,name:s[9]||''})}
  if(reg.length)place(kit([[B(.34,.2,.3),'#2a2830',[0,.1,0]],[B(.3,.1,.18),'#d9d6de',[-.02,.25,0],[0,0,.3]],[B(.06,.05,.2),'#7dff8a',[.12,.21,0]]]),reg);
  USES.push(polUse);HINTS.push(polHint);
- addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0&&FIGHT.w===0&&!car.driving&&e.target.tagName==='CANVAS')polPinch()});
+ 
  CRIME.copNear=polNear;CRIME.copSees=polSees;
  CRIME.on('hit',polOnHit);CRIME.on('crime',polOnCrime);CRIME.on('heat',polOnHeat);CRIME.on('respawn',polOnRespawn);CRIME.on('busted',()=>{S.arrestT=S.pullT=S.tackleT=0;S.act=null;S.violent=false;S.warnAt=0});
  CRIME.on('crime',k=>{if(!(k==='pickpocket'||k==='theft'||(k==='robbery'||k==='assault'||k==='copassault')&&FIGHT.w===0))S.violent=true});
@@ -6152,7 +6153,7 @@ function stepRob(dt,px,pz){
    if(!A.told&&!crime('till',A.x,A.z))CRIME.calls.push({kind:'till',x:A.x,z:A.z,t:t+4+Math.random()*4});scare(A.x,A.z,14,8,8)}return}
  if(A.k==='pick'){const c=A.c;if(c.kind==='w'){const P=ISL.crowd.wAttr.array;if(P[c.i*4+3]===0){S.act=null;return}const w=crowdWalker(c.i);c.x=w.x;c.z=w.z;c.dx=w.dx;c.dz=w.dz}
   const d=Math.hypot(c.x-px,c.z-pz);if(!held||d>(A.pinch?3.4:2.1)){S.act=null;pAnim.pick=null;toast('Too slow',1.2);return}pAnim.head=Math.atan2(c.x-px,c.z-pz);A.t+=dt;
-  const behind=polBehind(c,px,pz);if(!behind&&A.t>.3){S.act=null;S.robbed.set(polKey(c),t+120);const a=promote(c);if(a){a.reported=1;polFightBack(a)}pAnim.pick=null;pAnim.guard=0;crime('pickpocket',c.x,c.z);toast('They felt it!',1.8);return}
+  const behind=polBehind(c,px,pz);if(!behind&&A.t>.3){S.act=null;S.robbed.set(polKey(c),t+120);const a=promote(c);if(a){a.reported=1;polFightBack(a)}pAnim.pick=null;pAnim.guard=0;crime('pickpocket',c.x,c.z);try{SFX.P.whistle(c.x,c.z)}catch(e){}toast('They felt it!',1.8);return}
   if(A.t>=A.dur){S.act=null;S.robbed.set(polKey(c),t+180);addCash(20+Math.round(Math.random()*(c.kind==='l'?230:160)),c.x,c.z);crime('pickpocket',c.x,c.z,{victim:{src:c},stealth:true})}return}
  if(A.k==='hold'){const a=A.a;if(a.st==='down'||!FIGHT.actors.includes(a)){S.act=null;return}a.stun=Math.max(a.stun||0,.2);a.st='calm';a.t=30;
   if(Math.hypot(a.x-px,a.z-pz)>(FIGHT.w===3?9:4)||!polArmed()){a.heldUp=false;a.st='flee';a.t=10;S.act=null;return}A.t+=dt;
@@ -10250,7 +10251,7 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  const ATK=['ROB','PUNCH','STAB','SHOOT'];
  const icon=(t,l)=>`<i>${t}</i><span>${l}</span>`;
  const LAYS={
-  foot:a=>[['tHit','s1',icon(FIGHT.w?WICON[FIGHT.w]:'✋',FIGHT.w?ATK[FIGHT.w]:'ROB'),FIGHT.w||MOB.robNear?'r':'r dim'],a?['tGet','s3',icon('✋',a),'y']:['tArm','s3',icon(WICON[3],FIGHT.w?'ARMED':'UNARMED'),FIGHT.w?'r':''],['tRun','s4',icon('»','SPRINT'),'']],
+  foot:a=>[['tArm','s1',icon(WICON[3],FIGHT.w?'ARMED':'UNARMED'),FIGHT.w?'r':''],a&&['tGet','s3',icon('✋',a),'y'],['tRun','s4',icon('»','SPRINT'),'']],
   swim:a=>[['tRun','s1',icon('»','SWIM FAST'),''],a&&['tGet','s2',icon('✋',a),'y']],
   drive:a=>[['tGet','s3',a?icon('🔧',a):icon('⇱','EXIT'),'y'],['tHand','s4',icon('⟲','HAND BRAKE'),'']],   /* the left stick drives: up = gas, down = brake/reverse */
   boat:()=>[['tGet','s3',icon('⇱','GET OUT'),'y']],
@@ -10954,8 +10955,8 @@ var SUPS={built:false,tries:0,list:[],edge:[],R:null,PRICE:300,
  tap(){return (APP||usedTouch?'Tap ':'Press E: ')},
  hint(){const o=this.near();if(!o)return '';if(typeof NIGHT!=='undefined'&&NIGHT.on)return 'Paddleboards: closed for the night';return (o.edge?'Paddleboard for rent: ':'Paddleboard rental: ')+this.tap()+'RENT (₱'+this.PRICE+') and go paddling'},
  act(){const o=this.near();return o&&!(typeof NIGHT!=='undefined'&&NIGHT.on)?'RENT':''},
- use(){const o=this.near();if(!o||(typeof NIGHT!=='undefined'&&NIGHT.on))return false;const grab=CRIME.heat>0;if(!grab&&CRIME.cash<this.PRICE){toast('Not enough cash: ₱'+this.PRICE+' for a paddleboard',2);return true}
-  if(grab)grabHeat();else{addCash(-this.PRICE);try{SFX.play&&SFX.play('cash')}catch(e){}}this.ride(o);toast(grab?'You grab a paddleboard and push off without paying. Heat up':'Paddleboard: ₱'+this.PRICE+'. Push off: paddle with the stick or W, turn with A/D',3);return true},
+ use(){const o=this.near();if(!o||(typeof NIGHT!=='undefined'&&NIGHT.on))return false;const grab=FIGHT.w>0;if(!grab&&CRIME.cash<this.PRICE){toast('Not enough cash: ₱'+this.PRICE+' for a paddleboard',2);return true}
+  if(grab)grabHeat();else{addCash(-this.PRICE);try{SFX.play&&SFX.play('cash')}catch(e){}}this.ride(o);toast(grab?'Weapon out, you take a paddleboard and push off without paying. Heat up':'Paddleboard: ₱'+this.PRICE+'. Push off: paddle with the stick or W, turn with A/D',3);return true},
  /* start paddling from the water's edge in front of the stand */
  ride(o){let x=o.x,z=o.z;for(let d=0;d<120;d+=1){const qx=o.x+o.nx*d,qz=o.z+o.nz*d;if(seaDepth(qx,qz)>.45){x=qx;z=qz;break}}
   let b;if(o.edge){b=o.b;o.b=null}else{b=this.board(Math.random()<.5?'pink':'blue',3.2);scene.add(b)}const S={o,b,x,z,yaw:Math.atan2(-o.nz,o.nx),v:0,ph:0,side:1,stroke:0,pd:this.paddle()};scene.add(S.pd);
@@ -11183,8 +11184,8 @@ var WCRAFT={built:false,list:[],sellers:[],flags:[],PRICE:{bike:600,kayak:500,ik
  tap(){return (APP||usedTouch?'Tap ':'Press E: ')},
  hint(){const o=this.near();if(!o)return '';if(this.night())return this.NAME[o.kind]+'s: closed for the night';return this.NAME[o.kind]+' for rent: '+this.tap()+'RENT (₱'+this.PRICE[o.kind]+')'+(o.kind==='bike'?' and pedal out':' and paddle out')},
  act(){const o=this.near();return o&&!this.night()?'RENT':''},
- use(){const o=this.near();if(!o||this.night())return false;const pr=this.PRICE[o.kind];const grab=CRIME.heat>0;if(!grab&&CRIME.cash<pr){toast('Not enough cash: ₱'+pr+' for a '+this.NAME[o.kind].toLowerCase(),2);return true}
-  if(grab)grabHeat();else{addCash(-pr);try{SFX.play&&SFX.play('cash')}catch(e){}}this.ride(o);toast(grab?'You grab a '+this.NAME[o.kind].toLowerCase()+' and go without paying. Heat up':this.NAME[o.kind]+': ₱'+pr+(o.kind==='bike'?'. Pedal with the stick or W, turn with A/D':'. Paddle with the stick or W, turn with A/D'),3);return true},
+ use(){const o=this.near();if(!o||this.night())return false;const pr=this.PRICE[o.kind];const grab=FIGHT.w>0;if(!grab&&CRIME.cash<pr){toast('Not enough cash: ₱'+pr+' for a '+this.NAME[o.kind].toLowerCase(),2);return true}
+  if(grab)grabHeat();else{addCash(-pr);try{SFX.play&&SFX.play('cash')}catch(e){}}this.ride(o);toast(grab?'Weapon out, you take a '+this.NAME[o.kind].toLowerCase()+' and go without paying. Heat up':this.NAME[o.kind]+': ₱'+pr+(o.kind==='bike'?'. Pedal with the stick or W, turn with A/D':'. Paddle with the stick or W, turn with A/D'),3);return true},
  ride(o){let x=o.x,z=o.z;for(let d=0;d<120;d+=1){const qx=o.x+o.nx*d,qz=o.z+o.nz*d;if(seaDepth(qx,qz)>.5){x=qx;z=qz;break}}
   const S={o,m:o.m,kind:o.kind,x,z,yaw:Math.atan2(-o.nz,o.nx),v:0,ph:0};o.m=null;
   if(S.kind!=='bike'){S.pd=S.m.userData.pd;S.pr={p:S.pd.position.clone(),r:S.pd.rotation.clone()}}
@@ -11395,9 +11396,9 @@ var MTBS={built:false,list:[],PRICE:250,
  kidOn(){return !(typeof NIGHT!=='undefined'&&NIGHT.on)},
  near(){if(car.driving||MODE||CRIME.state||where!=='island'||SEA.sw||!this.kidOn())return null;const p=player.position;
   for(const o of this.list)if(!o.v.paid&&VEH.includes(o.v)&&o.v.mode==='parked'&&Math.hypot(o.v.x-p.x,o.v.z-p.z)<2.6)return o;return null},
- hint(){const o=this.near();if(!o)return '';const t=APP||usedTouch?'Tap':'Press E';return CRIME.heat>0?'Mountain bike: you\'re wanted. '+t+' to GRAB it and ride off (Heat goes up)':'Mountain bike: '+t+' to RENT it from the kid (₱'+this.PRICE+')'},
- act(){return this.near()?(CRIME.heat>0?'GRAB':'RENT'):''},
- use(){const o=this.near();if(!o)return false;if(CRIME.heat>0){grabHeat();o.v.paid=1;toast('"Hoy! My bike!" You ride off on it. Heat up',2.4);return false}if(CRIME.cash<this.PRICE){toast('Mountain bike: ₱'+this.PRICE+'. You can\'t afford it',2);return true}addCash(-this.PRICE);try{SFX.play&&SFX.play('cash')}catch(e){}
+ hint(){const o=this.near();if(!o)return '';const t=APP||usedTouch?'Tap':'Press E';return FIGHT.w>0?'Mountain bike: you\'re armed. '+t+' to GRAB it and ride off (Heat goes up)':'Mountain bike: '+t+' to RENT it from the kid (₱'+this.PRICE+')'},
+ act(){return this.near()?(FIGHT.w>0?'GRAB':'RENT'):''},
+ use(){const o=this.near();if(!o)return false;if(FIGHT.w>0){grabHeat();o.v.paid=1;toast('"Hoy! My bike!" You ride off on it. Heat up',2.4);return false}if(CRIME.cash<this.PRICE){toast('Mountain bike: ₱'+this.PRICE+'. You can\'t afford it',2);return true}addCash(-this.PRICE);try{SFX.play&&SFX.play('cash')}catch(e){}
   o.v.paid=1;toast('The kid grins: "Sige, sir!" The bike is yours for the day. Get on and ride',3);return true},
  step(dt){if(!this.built){if((this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('mtb',e);this.built=true}}return}
   const on=this.kidOn()&&where==='island';for(const o of this.list){o.P.g.visible=on;o.co.visible=on}}};
@@ -11674,6 +11675,33 @@ var SBUX={built:false,err:0,PRICE:220,
  use(){if(!this.near())return false;if(typeof NIGHT!=='undefined'&&NIGHT.on){toast('Starbucks is closed for the night',2);return true}if(CRIME.cash<this.PRICE){toast('Coffee: ₱'+this.PRICE+'. You can\'t afford it',2);return true}
   addCash(-this.PRICE);FIGHT.hp=Math.min(100,FIGHT.hp+20);toast('An iced coffee with a sea view. ₱'+this.PRICE+', +20 health',3);return true},
  step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('sbux',e);if(++this.err>5)this.built=true}}}};
+/* TAPGO: tap (or click) on anyone on screen. Unarmed: you walk round behind them and pick their pocket. Armed: you turn and
+   fire (or stab or punch) at them. A tap on empty ground with a weapon fires that way. Moving the stick cancels the walk. */
+var TAPGO={c:null,v:new THREE.Vector3(),
+ pos(c){if(c.kind==='w'&&ISL.crowd){const w=crowdWalker(c.i);c.x=w.x;c.z=w.z;c.dx=w.dx;c.dz=w.dz}if(c.a){c.x=c.a.x;c.z=c.a.z}return c},
+ face(c){if(c.kind==='w')return [c.dx||0,c.dz||1];if(c.kind==='l'&&ISL.crowd){const y=ISL.crowd.lie.Y.array[c.i*2];return [Math.sin(y),Math.cos(y)]}if(c.a&&c.a.dx!=null)return [c.a.dx,c.a.dz];return null},
+ pick(cx,cy){const r=R.domElement.getBoundingClientRect(),[px,pz]=selfXZ(),L=[];for(const c of crowdNear(px,pz,40))L.push(c);
+  for(const a of FIGHT.actors)if(a.st!=='down')L.push({a,x:a.x,z:a.z,cop:a.cop});if(typeof POLICE!=='undefined')for(const c of POLICE.cops)if(c.hp>0&&!c.car)L.push({a:c,x:c.x,z:c.z,cop:1});
+  let best=null,bd=48;for(const c of L){this.v.set(c.x,(c.kind==='l'?.5:1.1)+(heightAt?heightAt(c.x,c.z):0),c.z).project(pcam);if(this.v.z>1)continue;const sx=r.left+(this.v.x+1)/2*r.width,sy=r.top+(1-this.v.y)/2*r.height,d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=c}}return best},
+ tap(cx,cy){if(car.driving||MODE||CRIME.state||FIGHT.downT>0||where!=='island'||WHEEL.open)return;const c=this.pick(cx,cy);const [px,pz]=selfXZ();
+  if(FIGHT.w>0){if(c){pAnim.head=Math.atan2(c.x-px,c.z-pz)}else{const r=R.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera({x:(cx-r.left)/r.width*2-1,y:-(cy-r.top)/r.height*2+1},pcam);const d=ray.ray.direction;if(Math.hypot(d.x,d.z)>.05)pAnim.head=Math.atan2(d.x,d.z)}attack();return}
+  if(!c){toast('Tap on someone to rob them',1.2);return}if(c.cop){toast('Not a police officer!',1.4);return}this.c=c;this.t=0},
+ step(dt){const c=this.c;if(!c)return;this.t+=dt;if(car.driving||MODE||CRIME.state||FIGHT.downT>0||FIGHT.w>0||this.t>14||MOB.stick||K.w||K.a||K.s||K.d||K.arrowup||K.arrowdown){this.c=null;pAnim.walk=false;return}
+  this.pos(c);const f=this.face(c),p=player.position,bx=f?c.x-f[0]*.75:c.x,bz=f?c.z-f[1]*.75:c.z,dx=bx-p.x,dz=bz-p.z,d=Math.hypot(dx,dz);
+  if(d<.35||(!f&&Math.hypot(c.x-p.x,c.z-p.z)<1.2)){this.c=null;pAnim.walk=false;pAnim.head=Math.atan2(c.x-p.x,c.z-p.z);polPinch();return}
+  const sp=(d>4?5.2:2.6)*dt,k=Math.min(1,sp/d),nx=p.x+dx*k,nz=p.z+dz*k;if(!blocked(nx,nz)){p.x=nx;p.z=nz}else{p.x+=dz/d*sp;p.z-=dx/d*sp}pAnim.walk=true;pAnim.head=Math.atan2(dx,dz)}};
+(function(){let d0=null;addEventListener('pointerdown',e=>{if(e.target.tagName!=='CANVAS'||e.target.id!==R.domElement.id&&e.target!==R.domElement)return;if(e.pointerType==='mouse'&&e.button!==0)return;d0={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId}});
+ addEventListener('pointerup',e=>{if(!d0||e.pointerId!==d0.id)return;const q=d0;d0=null;if(performance.now()-q.t>350||Math.hypot(e.clientX-q.x,e.clientY-q.y)>14)return;try{TAPGO.tap(e.clientX,e.clientY)}catch(err){console.warn('tap',err)}})})();
+/* ARMED: with a weapon in your hand every seller is robbed instead of paid (you get the goods, Heat goes up and it's reported),
+   and people nearby run from you and someone calls the police. Unarmed, sellers are friendly and you pay as normal. */
+var ARMED={wrapped:false,callT:0,
+ wrap(){if(this.wrapped)return;this.wrapped=true;for(const n of ['RCX','SANDC','SBUX','SOUVENIR','STALL','TATTOO','FRONTS','LOUNGE','SVC']){let o;try{o=eval(n)}catch(e){continue}if(!o||typeof o.use!=='function')continue;const u=o.use;
+  o.use=function(){if(!(FIGHT.w>0))return u.apply(this,arguments);const c0=CRIME.cash,np=CRIME.pops.length;CRIME.cash=c0+100000;let r;try{r=u.apply(this,arguments)}finally{const spent=c0+100000-CRIME.cash;CRIME.cash=c0;CRIME.pops.length=Math.min(CRIME.pops.length,np);
+    if(spent>0){const [px,pz]=selfXZ();grabHeat('robbery');try{SFX.P.whistle(px,pz)}catch(e){}try{scare(px,pz,10,6,8)}catch(e){}setTimeout(()=>toast('Weapon out, you take it without paying. "Magnanakaw! Police!" Heat up',2.6),2700)}}return r}}},
+ step(dt){this.wrap();if(!(FIGHT.w>0)||car.driving||MODE||CRIME.state||where!=='island'){this.told=0;return}
+  if((this.sT=(this.sT||0)-dt)>0)return;this.sT=1;const [px,pz]=selfXZ();const n=crowdNear(px,pz,12).length+FIGHT.actors.filter(a=>!a.cop&&a.st!=='down'&&Math.hypot(a.x-px,a.z-pz)<12).length;if(!n)return;
+  try{scare(px,pz,12,8,8)}catch(e){}
+  if(!this.told&&!CRIME.heat&&!CRIME.calls.length){this.told=1;CRIME.calls.push({kind:'robbery',x:px,z:pz,t:t+5});toast('"May baril siya!" People run and someone calls the police',2.4)}}};
 /* ---------- TOD: the holiday's day, in four parts: morning, daytime, sunset and night ----------
    Morning is the beach as it was built (castle builders, sellers, joggers). Daytime: a higher, whiter sun. Sunset: the sky
    bands, sun, haze and shade go gold and pink. Night hands over to NIGHT (lights, parties). A hotel check-in that changes
@@ -11770,7 +11798,7 @@ function loop(){
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
- if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
+ if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
