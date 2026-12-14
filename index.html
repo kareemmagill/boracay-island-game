@@ -12606,7 +12606,29 @@ var VOLLEY={built:false,tries:0,P:[-1323,184],t:0,
   this.pl=[['#e8c09a','#f4f4f4','#2a5aa0'],['#b07850','#e8582a','#222']].map(([sk,tp,bt],i)=>{const Mo=personModel({skin:sk,top:tp,topKind:'tee',bottom:bt,bottomKind:'shorts',hair:i?'#111':'#6a4a2a',hat:i?'cap':null,hatC:'#f4f4f4',shades:!!i,bare:true});
    const pad=new T.Mesh(B(.26,.34,.04),toon({color:i?'#2a6ad0':'#e8d020'}));pad.position.set(0,-.62,.08);Mo.arms[1].add(pad);const R=rigModel(Mo.g);g.add(R.mesh);return {M:Mo,R,i}});
   this.ball=M(new T.SphereGeometry(.07,10,8),'#f0e020',0,1,0);
+  /* necklace and henna stall beside the court, from photos: a bamboo frame lashed with green cord under a blue canopy,
+     rails of pendants on silver hooks, a dark wooden counter faced with a wire grid of pink packets, a HENNA TATTOO board,
+     a green plastic chair. The seller: black visor, grey long sleeves, navy shorts, white socks and black slides. */
+  const st=new T.Group();st.position.set(-8.5,y0,3);st.rotation.y=Math.PI/2;g.add(st);this.stall=st;
+  const S=(geo,c,x,y,z)=>{const m=new T.Mesh(geo,toon({color:c}));m.position.set(x,y,z);st.add(m);return m};
+  for(const [x,z] of [[-1.3,-.7],[1.3,-.7],[-1.3,.8],[1.3,.8]])S(CY(.06,.06,2.5,8),'#d8b878',x,1.25,z);
+  for(const z of [-.7,.8])S(B(2.9,.1,.1),'#d8b878',0,2.45,z);for(const x of [-1.3,1.3])S(B(.1,.1,1.7),'#d8b878',x,2.45,.05);
+  S(B(3.2,.06,2.1),'#2a3a9a',0,2.62,.05);for(const z of [-1,1.1])S(B(3.2,.3,.03),'#2a3a9a',0,2.47,z);
+  S(B(1.5,.95,.7),'#4a2e1c',-.4,.48,-.9);const pk=S(B(1.5,.9,.02),'#e4b8c0',-.4,.48,-1.26);
+  for(let r=0;r<5;r++)for(let c=0;c<9;c++)S(B(.13,.13,.01),c%3?'#6a4a3a':'#e8c060',-1.05+c*.16,.12+r*.17,-1.28);
+  for(let i=0;i<12;i++)S(B(.08,.01,.3),'#1a1a1a',-1.05+i*.12,.97,-.9);
+  for(const y of [1.9,1.35,.85]){S(B(1.3,.07,.07),'#2a2420',.65,y,-.72);for(let i=0;i<9;i++){const c=['#1a1a1a','#a07a4a','#1a1a1a'][i%3];S(B(.015,.5,.015),c,.15+i*.12,y-.27,-.74);S(B(.05,.07,.02),['#7ac0a0','#e8d8b0','#d8a040','#e8e8d8'][i%4],.15+i*.12,y-.55,-.74)}}
+  const hb=S(B(.75,1.05,.04),'#f4f4f4',-1.9,.55,-1.4);hb.rotation.x=-.2;try{const cv=document.createElement('canvas');cv.width=128;cv.height=176;const x=cv.getContext('2d');x.fillStyle='#2a2a2a';x.fillRect(0,0,128,176);x.fillStyle='#fff';x.font='bold 22px sans-serif';x.textAlign='center';x.fillText('HENNA',64,28);x.fillText('TATTOO',64,52);for(let i=0;i<12;i++){x.fillStyle=['#c8b8a8','#8a6a5a','#e8d8c8'][i%3];x.fillRect(8+(i%3)*38,62+Math.floor(i/3)*27,34,23)}hb.material=new T.MeshBasicMaterial({map:new T.CanvasTexture(cv)})}catch(e){}
+  S(B(.45,.05,.45),'#2a7a3a',1.7,.45,-1.2);S(B(.45,.5,.05),'#2a7a3a',1.7,.7,-1.0);
+  const SM=personModel({skin:'#a06a44',top:'#5a5c62',topKind:'long',bottom:'#1c2440',bottomKind:'shorts',hair:'#111',hat:'cap',hatC:'#151515',bare:true});
+  const sr=rigModel(SM.g);sr.mesh.position.set(.4,0,.1);st.add(sr.mesh);SM.arms[1].rotation.set(-1.3,0,0);sr.pose();
+  const sp=new T.Vector3();st.updateMatrixWorld(true);st.localToWorld(sp.set(0,0,-1.6));this.sx=sp.x;this.sz=sp.z;
+  addCirc(this.sx,this.sz,0);{const c=new T.Vector3();st.localToWorld(c.set(0,0,0));addCirc(c.x,c.z,1.4)}
+  HINTS.unshift(()=>this.near()?'Beach stall: a shell necklace ₱150, or a henna tattoo ₱400 (Status +1 each). '+(APP||usedTouch?'Tap':'Press E:')+' BUY for a necklace, twice quickly for a henna tattoo':'');
+  USES.unshift(()=>{if(!this.near())return false;const now=performance.now()/1000;if(this.tap&&now-this.tap<.5){clearTimeout(this.tt);this.tap=0;this.buy('henna');return true}this.tap=now;this.tt=setTimeout(()=>{this.tap=0;this.buy('neck')},520);return true});
   for(const sd of [-1,1])addCirc(best.cx+sd*4.6*Math.cos(best.yaw),best.cz-sd*4.6*Math.sin(best.yaw),.12)},
+ near(){return this.sx!==undefined&&!car.driving&&Math.hypot(player.position.x-this.sx,player.position.z-this.sz)<3},
+ buy(k){const [p,t]=k==='henna'?[400,'A henna tattoo: a black tribal swirl up your arm. Wash-off in two weeks']:[150,'A shell pendant on a black cord, tied on for you'];if(CRIME.cash<p){toast('"Next time, my friend!"',2);return}addCash(-p);try{STATUS.add(1)}catch(e){}toast(t+'. ₱'+p+', Status +1',3)},
  step(dt){if(where!=='island')return;if(!this.built){this.build();return}const day=!(typeof NIGHT!=='undefined'&&NIGHT.on);
   const p=player.position,near=Math.hypot(p.x-this.x,p.z-this.z)<120;for(const q of this.pl)q.R.mesh.visible=day&&near;this.ball.visible=day&&near;if(!day||!near)return;
   this.t+=dt;const T=1.6,k=(this.t%(2*T))/T,dir=k<1?1:-1,f=k<1?k:k-1,z0=-5.2*dir,z1=5.2*dir,x=Math.sin(this.t*.37)*1.6;
