@@ -471,6 +471,7 @@ const DEMO={
  spa(){this._wait(()=>{const w=SPA.w;TOD.go(1,true);if(CRIME.cash<1800)addCash(1800-CRIME.cash);this._put(SPA.p.x+w.nx*4,SPA.p.z+w.nz*4,Math.atan2(-w.nx,-w.nz));toast('DEMO: Casa Fiesta Spa. Tap SPA to browse, double-tap to book',6)},()=>typeof SPA!=='undefined'&&SPA.p)},
  tan(){this._wait(()=>{TOD.go(1,true);const r=LOUNGE.list[0];if(CRIME.cash<150)addCash(150);this._put(r.x+r.fx*1.4,r.z+r.fz*1.4,0);toast('DEMO: rent a sunbed and lie in the sun to tan',6)},()=>typeof LOUNGE!=='undefined'&&LOUNGE.list.length)},
  hava(){this._wait(()=>{const w=HAVA.w;TOD.go(1,true);if(CRIME.cash<2200)addCash(2200-CRIME.cash);this._put(HAVA.p.x+w.nx*4,HAVA.p.z+w.nz*4,Math.atan2(-w.nx,-w.nz));toast('DEMO: Javaianas shoe shop. Tap SHOES to pick a pair',6)},()=>typeof HAVA!=='undefined'&&HAVA.p)},
+ deal(){this._wait(()=>{TOD.go(3,true);this._put(DEAL.x+3,DEAL.z+3,Math.atan2(-3,-3));toast('DEMO: the derelict lot by Willy\'s Rock after dark. Talk to the contact to take a delivery job.',6)},()=>typeof DEAL!=='undefined'&&DEAL.built&&DEAL.x)},
  willy(){this._wait(()=>{const w=WILLY.w;TOD.go(1,true);if(CRIME.cash<2750)addCash(2750-CRIME.cash);this._put(WILLY.p.x+w.nx*5,WILLY.p.z+w.nz*5,Math.atan2(-w.nx,-w.nz));toast('DEMO: Free Willy Dive Shop. Tap CREPE, or twice quickly for a dive',6)},()=>typeof WILLY!=='undefined'&&WILLY.p)},
  henna(){this._wait(()=>{TOD.go(1,true);if(CRIME.cash<2500)addCash(2500-CRIME.cash);const p=HENNA.p,w=SOUVENIR.w;this._put(p.x+w.nx*3,p.z+w.nz*3,Math.atan2(-w.nx,-w.nz));toast('DEMO: the henna and tattoo stall. Tap HENNA to browse',6)},()=>typeof HENNA!=='undefined'&&HENNA.p)},
  braid(){this._wait(()=>{TOD.go(1,true);if(CRIME.cash<800)addCash(800-CRIME.cash);const p=BRAID.p,w=SOUVENIR.w;this._put(p.x+w.nx*4,p.z+w.nz*4,Math.atan2(-w.nx,-w.nz));toast('DEMO: the hair-braiding stall. Tap BRAID',6)},()=>typeof BRAID!=='undefined'&&BRAID.p)},
@@ -12545,6 +12546,38 @@ var ROW={built:false,err:0,P:[],
   const quick=now-k.lastT<.5;k.lastT=now;if(!quick){k.sel=(k.sel+1)%k.O.length;const o=k.O[k.sel];toast(k.who+': '+o[0]+', ₱'+o[1].toLocaleString()+'. Double-tap '+k.K+' to buy',2.4);return true}
   k.lastT=-9;const [n,pr,hp,st]=k.O[k.sel];if(CRIME.cash<pr){toast(n+': ₱'+pr.toLocaleString()+". You can't afford it",2);return true}addCash(-pr);if(hp)FIGHT.hp=Math.min(100,FIGHT.hp+hp);if(st){try{STATUS.add(st)}catch(e){}}toast(k.who+': '+n+'. ₱'+pr.toLocaleString()+(hp?', +'+hp+' health':'')+(st?', Status +'+st:''),3);return true},
  step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('row',e);if(++this.err>5)this.built=true}}}};
+/* DEAL: the fenced derelict lot by Willy's Rock is a meeting point. From dusk to dawn a contact in a cap waits inside the fence.
+   Talk to him and he hands you a taped-up package and a drop point somewhere along White Beach (a purple blip on the radar).
+   Get it there before the clock runs out and the buyer pays; sometimes the buyer is a plant and Heat comes down on you.
+   Getting ARRESTED, running out of time or going HOLIDAY OVER loses the package. */
+var DEAL={built:false,err:0,job:null,cd:0,
+ build(){if(this.built)return true;if(typeof ROW==='undefined'||!ROW.built||typeof NPPL==='undefined'||!NPPL.plen)return false;
+  const h=ROW.P.filter(p=>p.hide).sort((a,b)=>Math.hypot(a.x+1243,a.z-483)-Math.hypot(b.x+1243,b.z-483))[0];if(!h)return this.built=true;
+  this.x=h.x;this.z=h.z;const M=personModel({skin:'#8a5a3a',top:'#2a2a2e',topKind:'tee',bottom:'#1c1c1e',bottomKind:'shorts',hair:'#111',hat:'cap'});this.who=M.g;M.g.position.set(h.x,Math.max(0,heightAt(h.x,h.z)),h.z);scene.add(M.g);
+  this.buyer=personModel({skin:'#b07a52',top:'#e8e4da',topKind:'tee',bottom:'#4a5a6a',bottomKind:'shorts',hair:'#222',hat:null}).g;this.buyer.visible=false;scene.add(this.buyer);
+  this.blip={kind:'deal',col:'#b04ae0',x:0,z:0};
+  HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());return this.built=true},
+ night(){return typeof NIGHT!=='undefined'&&NIGHT.on},
+ near(){return Math.hypot(player.position.x-this.x,player.position.z-this.z)<4},
+ hint(){if(!this.built||car.driving)return '';const t=APP||usedTouch?'Tap':'Press E:';
+  if(this.job){if(Math.hypot(player.position.x-this.job.x,player.position.z-this.job.z)<4)return 'The buyer. '+t+' HAND OVER the package';return ''}
+  if(!this.near()||!this.who.visible)return '';if(this.cd>0)return 'The contact: "Nothing for you now. Come back later."';
+  return 'The contact, behind the fence: "Got a run for you. ₱'+this.pay().toLocaleString()+' on delivery." '+t+' DEAL to take the package'},
+ pay(){return 6000+((this.n||0)%4)*1500},
+ use(){if(!this.built||car.driving)return false;
+  if(this.job){if(Math.hypot(player.position.x-this.job.x,player.position.z-this.job.z)>=4)return false;
+   const j=this.job;this.end();if(j.plant){setHeat(Math.max(CRIME.heat,2));CRIME.last={x:player.position.x,z:player.position.z};toast('It\'s a setup! The "buyer" was a plant. Heat 2: get out of here',4);return true}
+   addCash(j.pay);this.n=(this.n||0)+1;toast('Deal done. ₱'+j.pay.toLocaleString()+' in your pocket',3.2);return true}
+  if(!this.near()||!this.who.visible||this.cd>0)return false;
+  let best=null;for(let k=0;k<40&&!best;k++){const q=Math.random()*NPPL.plen,a=NPPL.at(q);if(Math.hypot(a[0]-this.x,a[1]-this.z)>260)best=a}if(!best)return false;
+  this.job={x:best[0],z:best[1],t:150,pay:this.pay(),plant:Math.random()<.3};this.blip.x=best[0];this.blip.z=best[1];MAP.blips.push(this.blip);
+  this.buyer.position.set(best[0],Math.max(0,heightAt(best[0],best[1])),best[1]);this.buyer.visible=true;
+  toast('Package in your bag. Get it to the buyer (purple on the radar) in 2:30. Keep your Heat down.',4.5);return true},
+ end(){this.job=null;this.cd=60;this.buyer.visible=false;const i=MAP.blips.indexOf(this.blip);if(i>=0)MAP.blips.splice(i,1)},
+ step(dt){if(!this.built){if((this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('deal',e);if(++this.err>5)this.built=true}}return}
+  this.who.visible=this.night()||!!this.job;if(this.cd>0)this.cd-=dt;
+  if(this.job){this.job.t-=dt;if(CRIME.state){this.end();toast('The package is gone.',2.5)}else if(this.job.t<=0){this.end();toast('Too late. The buyer walked and the contact is not happy.',3.2)}
+   else if(Math.floor(this.job.t+dt)!==Math.floor(this.job.t)&&Math.floor(this.job.t)%30===0)toast('Drop-off: '+Math.floor(this.job.t/60)+':'+String(Math.floor(this.job.t%60)).padStart(2,'0')+' left',1.6)}}};
 /* ---------- TOD: the holiday's day, in four parts: morning, daytime, sunset and night ----------
    Morning is the beach as it was built (castle builders, sellers, joggers). Daytime: a higher, whiter sun. Sunset: the sky
    bands, sun, haze and shade go gold and pink. Night hands over to NIGHT (lights, parties). A hotel check-in that changes
@@ -12641,7 +12674,7 @@ function loop(){
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
- if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{ROW.step(dt)}catch(e){}try{ROOTS.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
+ if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{ROW.step(dt)}catch(e){}try{ROOTS.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{DEAL.step(dt)}catch(e){}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
