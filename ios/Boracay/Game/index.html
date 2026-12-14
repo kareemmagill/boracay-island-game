@@ -206,10 +206,12 @@ html[data-ctx=heli] #mbt .s4{width:66px;height:66px;font-size:12px}html[data-ctx
 #mbt #tCam{display:flex;right:152px;bottom:92px;width:76px;height:76px;font-size:10px;opacity:.92;gap:0} #mbt #tCam i{font-size:15px;line-height:16px;height:16px} #mbt #tCam b{display:block;font:900 11px/1.05 system-ui;letter-spacing:.3px} #mbt #tCam span{display:block;font:800 8px/1.2 system-ui;opacity:.7;margin-top:1px}
 #mbt #tCam.on{opacity:1}
 html.app[data-ctx=none] #mbt #tCam{display:none}
+/* camUnderMap: the round CHANGE VIEWS button sits just below the mini map */
+html.app #mbt #tCam{position:fixed;top:calc(110px + env(safe-area-inset-top));right:calc(22px + env(safe-area-inset-right));bottom:auto;width:72px;height:72px}
 html.app #place{top:calc(8px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));font-size:15px;max-width:26vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.app #hud{top:calc(34px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left))}
 html.app #mmap{top:calc(8px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));left:auto;bottom:auto;width:96px;height:96px}
-html.app #speed{top:calc(112px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));bottom:auto;min-width:96px;text-align:center}
+html.app #speed{top:calc(132px + env(safe-area-inset-top));right:calc(104px + env(safe-area-inset-right));bottom:auto;min-width:80px;text-align:center}
 html.app #crimeHud{top:calc(6px + env(safe-area-inset-top));right:calc(120px + env(safe-area-inset-right))}
 html.app #hint,html.app #toast{white-space:normal;text-align:center;width:max-content;max-width:38vw;font-size:13px;line-height:1.25}
 html.app #hint{top:calc(8px + env(safe-area-inset-top))}
@@ -219,12 +221,10 @@ html.app #bigmap .mhint{bottom:calc(8px + env(safe-area-inset-bottom))}
 @media (orientation:portrait){
  html.app #stz{top:46%}
  html.app #place{max-width:calc(100vw - 150px)}
- html.app #crimeHud{top:calc(112px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
- html.app #speed{top:calc(170px + env(safe-area-inset-top))}
+ html.app #crimeHud{top:calc(190px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
  html.app #hint,html.app #toast{max-width:calc(100vw - 40px)}
- html.app #hint{top:calc(212px + env(safe-area-inset-top))}
- html.app #toast{top:calc(284px + env(safe-area-inset-top))}
- html.app #mbt #tCam{right:14px;bottom:176px}
+ html.app #hint{top:calc(300px + env(safe-area-inset-top))}
+ html.app #toast{top:calc(372px + env(safe-area-inset-top))}
  html.app #fate{padding-top:calc(42vh + env(safe-area-inset-top))}
 }
 #place{display:none!important}
