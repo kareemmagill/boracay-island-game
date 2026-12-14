@@ -381,15 +381,13 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.51',d:'14 Dec 2026',notes:[
- ['Lifeguards swim out and tow you to shore when your breath runs low near a station','rescue'],
- ['Hide from police in the sea and a lifeguard drags you back to the beach (police stay on the sand)','rescuecop'],
- ['10 lifeguard stations along all of White Beach, labelled by the nearest boat Station','lifeg'],
- ['Pickpocketing works only from behind (sleepers from any side). Someone within 3 m who sees it shouts for police','pick'],
- ['If you are noticed pickpocketing, the bend-over stops at once','pick'],
- ['You always come back unarmed after dying or arrest',null],
- ['White Beach grove: tall palms, young palms and drooping agoho trees several deep','grove']],
- old:['0.50: lifeguard towers, whistle when swimming out too deep','0.49: White Beach sand to the shopfronts, Henann Regency entrance, sunbed rental, souvenir stalls, sand castles']};
+var BUILD={v:'Beta 0.52',d:'14 Dec 2026',notes:[
+ ['Swimming is a real escape: police can only spot you within 25 m in the water, cannot grab you there, and Heat cools fast once you are out of sight (not with the police helicopter overhead)','swimescape'],
+ ['Fixed: getting arrested on leaving the sea with no officer nearby','swimescape'],
+ ['Sirens are quieter and stop on the arrest, holiday-over and score screens',null],
+ ['A lifeguard only drags you in if police can actually see you','rescuecop'],
+ ['Version and What\'s new on the loading screen, Try it buttons, pulsing START',null]],
+ old:['0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers, whistle when swimming out too deep','0.49: White Beach sand, Henann Regency entrance, sunbed rental, souvenir stalls, sand castles']};
 const DEMO={
  _wait(f,ok){const t0=performance.now(),i=setInterval(()=>{let r=false;try{r=ok()}catch(e){}if(r||performance.now()-t0>20000){clearInterval(i);if(r)try{f()}catch(e){console.warn('demo',e)}}},250)},
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined')pAnim.head=face},
@@ -400,6 +398,9 @@ const DEMO={
  rescuecop(){this._wait(()=>{const c=this._st(),q=this._out(c,1.6);this._put(q[0],q[1]);SEA.sw=true;player.position.y=.05;pAnim.pose='swim';
   setHeat(2);try{addCop(c.x-c.fx*3,c.z-c.fz*3,null);addCop(c.x-c.fx*3+c.ux*3,c.z-c.fz*3+c.uz*3,null)}catch(e){}
   toast('DEMO: Heat 2, police on the beach, you are hiding in the water. Watch the lifeguard.',5)},()=>LIFEG.built&&LIFEG.list.length)},
+ swimescape(){this._wait(()=>{const c=this._st(),q=this._out(c,2.2);setHeat(3);for(let k=0;k<3;k++)try{addCop(c.x-c.fx*2+c.ux*k*2,c.z-c.fz*2+c.uz*k*2,'resp')}catch(e){}
+  let o=null;for(let d=50;d<200&&!o;d+=4){const x=c.x+c.fx*d,z=c.z+c.fz*d;if(seaDepth(x,z)>2)o=[x,z]}o=o||q;this._put(o[0],o[1]);SEA.sw=true;player.position.y=.05;pAnim.pose='swim';
+  toast('DEMO: Heat 3, three officers on the beach. Stay out here out of sight until the Heat goes, then swim ashore further down the beach.',6)},()=>LIFEG.built&&LIFEG.list.length)},
  lifeg(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*7+c.ux*6,c.z+c.fz*7+c.uz*6,Math.atan2(-c.ux,-c.uz));
   toast('DEMO: Lifeguard Station '+c.n+'. Walk along the beach: there are 10 of them.',5)},()=>LIFEG.built&&LIFEG.list.length)},
  pick(){this._wait(()=>{const C=ISL.crowd,Y=C.lie.Y.array,A=C.lie.C.array;let b=-1,bd=1e9;for(let i=0;i<C.lie.n;i++){if(A[i*3+1]<-500||Y[i*2+1]<C.V)continue;const e=Math.hypot(A[i*3]+524.9,A[i*3+2]-1384.5);if(e<bd){bd=e;b=i}}
@@ -3138,7 +3139,7 @@ function stepCrime(dt){
   if(seen){CRIME.seenT=0;CRIME.hideT=0;CRIME.last={x:px,z:pz}}
   else if(CRIME.heat>0){let w=0;for(let k=0;k<8;k++){const a=k*.785;for(const r of [3,6,10])if(blocked(px+Math.cos(a)*r,pz+Math.sin(a)*r)){w++;break}}   /* walls in 4+ of 8 directions = tucked between buildings */
    if(w>=4){CRIME.hideT=(CRIME.hideT||0)+dt;if(CRIME.hideT>=10){CRIME.hideT=0;CRIME.seenT=0;setHeat(CRIME.heat-1);if(typeof HELI!=='undefined'&&HELI.mode==='police')HELI.mode='polLeave';toast(CRIME.heat?(typeof HELI!=='undefined'&&HELI.mode==='polLeave'?'The helicopter lost you · Heat down':'Hidden between the buildings · Heat down'):'Hidden between the buildings · Heat lost',2.2)}}else CRIME.hideT=0}
-  else{const L=CRIME.last,swim=!car.driving&&(SEA.sw||pAnim.pose==='swim')&&CRIME.heat<=2;if(swim&&!CRIME.swimTold){CRIME.swimTold=1;toast('Lying low in the water: Heat cools off fast',2)}CRIME.seenT+=dt*(L&&Math.hypot(px-L.x,pz-L.z)>searchR()?1.7:1)*(swim?3:1);
+  else{const L=CRIME.last,swim=!car.driving&&(SEA.sw||pAnim.pose==='swim')&&!(typeof HELI!=='undefined'&&HELI.mode==='police');if(swim&&!CRIME.swimTold){CRIME.swimTold=1;toast('Lying low in the water: Heat cools off fast',2)}CRIME.seenT+=dt*(L&&Math.hypot(px-L.x,pz-L.z)>searchR()?1.7:1)*(swim?3:1);
    if(CRIME.seenT>HEAT_ESCAPE[CRIME.heat]){const was=CRIME.heat;CRIME.heat=0;CRIME.pts=0;CRIME.last=null;CRIME.emit('heat',0,was);CRIME.swimTold=0;toast('Heat lost',2.2)}}}
 }
 // cash counter, Heat sirens and the floating +₱ numbers; called every frame before the render
@@ -5836,7 +5837,7 @@ let grab=0,pull=false,seen=false;
   if(c.st==='down'||c.hp<=0){killCop(c);continue}
   c.st='cop';if(c.barT>0)c.barT-=dt;c.asT-=dt;let sp=0,fr=-1;
   const dx=px-c.x,dz=pz-c.z,d=Math.hypot(dx,dz)||1;
-  if((c.sT-=dt)<=0){c.sT=.25;c.sees=d<(heat?55:40)&&polLos(c.x,c.z,px,pz)}
+  if((c.sT-=dt)<=0){c.sT=.25;const swm=!car.driving&&typeof SEA!=='undefined'&&SEA.sw;c.sees=d<(swm?25:heat?55:40)&&polLos(c.x,c.z,px,pz)}
   if(c.sees&&heat>0)seen=true;
   if(CRIME.state){fr=9}
   else if(c.stun>0){c.stun-=dt;fr=8}
@@ -5870,7 +5871,7 @@ let grab=0,pull=false,seen=false;
      if(c.ring==null)c.ring=Math.random()*6.283;let gx=tx,gz=tz;if(!car.driving&&d<7){gx=px+Math.cos(c.ring)*1.05;gz=pz+Math.sin(c.ring)*1.05}
      if(car.driving?d>carR:Math.hypot(gx-c.x,gz-c.z)>.35){copGo(c,gx,gz,know?6.8:5,dt);sp=c.spd}else{c.dx=dx/d;c.dz=dz/d}
      if(!car.driving&&c.sees&&d<9&&!S.shoutT){S.shoutT=6;toast('Police! Stop right there!',1.6)}
-     if(d<(car.driving?carR+.4:1.7)&&c.sees&&!c.car){fr=7;if(car.driving){if(Math.hypot(car.vx,car.vz)<1.4&&heat<=2)pull=true}else{grab++;c.dx=dx/d;c.dz=dz/d;if(heat>=2&&FIGHT.downT<=0&&!(S.tackleT>0)){c.pc=(c.pc==null?.6:c.pc)-dt;if(c.pc<=0){c.pc=.9+Math.random()*.6;c.pT=.3;hurtPlayer(6+Math.random()*4,dx/d,dz/d,'Beaten by police')}}}}
+     if(d<(car.driving?carR+.4:1.7)&&c.sees&&!c.car&&!(!car.driving&&typeof SEA!=='undefined'&&SEA.sw)){fr=7;if(car.driving){if(Math.hypot(car.vx,car.vz)<1.4&&heat<=2)pull=true}else{grab++;c.dx=dx/d;c.dz=dz/d;if(heat>=2&&FIGHT.downT<=0&&!(S.tackleT>0)){c.pc=(c.pc==null?.6:c.pc)-dt;if(c.pc<=0){c.pc=.9+Math.random()*.6;c.pT=.3;hurtPlayer(6+Math.random()*4,dx/d,dz/d,'Beaten by police')}}}}
     }else{c.dx=dx/d;c.dz=dz/d}
    }
   }
@@ -6265,7 +6266,7 @@ function policeStep(dt){
  S.seenC=R.seen||cs||HELI.mode==='police'&&Math.hypot(HELI.x-px,HELI.z-pz)<170&&heliClear(px,pz);
  // cuffs: an officer holding on to you on foot (sprinting breaks free); at the door of a car that has stopped
  const need=heat>=3?3:2;S.grabN=R.grab;if(S.shoutT>0)S.shoutT-=dt;
- if(S.tackleT>0){S.tackleT-=dt;FIGHT.downT=Math.max(FIGHT.downT,.3);if(S.tackleT<=0&&!CRIME.state){S.busts++;bust()}}
+ if(S.tackleT>0){S.tackleT-=dt;FIGHT.downT=Math.max(FIGHT.downT,.3);if(S.tackleT<=0&&!CRIME.state){if(S.cops.some(c=>c.hp>0&&c.st!=='down'&&Math.hypot(c.x-px,c.z-pz)<3)){S.busts++;bust()}else{S.arrestT=0;FIGHT.downT=0}}}
  else if(R.grab>=need&&!CRIME.state&&S.pv<9.5){S.arrestT+=dt*(FIGHT.downT>0?3:1);if(S.arrestT>=1.1){S.arrestT=0;S.tackleT=1.3;FIGHT.downT=1.6;pAnim.walk=false;
    if(typeof knockDownPlayer==='function')knockDownPlayer();toast('Tackled! Face down in the sand',1.6);const fr=document.getElementById('frame');if(fr){fr.classList.remove('shake');void fr.offsetWidth;fr.classList.add('shake')}}}
  else S.arrestT=Math.max(0,S.arrestT-dt*2);
@@ -8383,7 +8384,7 @@ var LIFEG={list:[],tries:0,built:false,N:10,wT:0,res:null,
  rescue(dt,day){const p=player.position,S=typeof S3!=='undefined'?S3:null;let r=this.res;
   const able=day&&where==='island'&&!car.driving&&!(typeof MODE!=='undefined'&&MODE)&&typeof SEA!=='undefined'&&SEA.sw&&!(CRIME.state&&CRIME.state!=='wanted');
   if(!r){if(!able)return;const tired=S&&(S.drown!=null||(S.sta!=null&&S.sta<.35));
-   const chased=CRIME.heat>0&&typeof POLICE!=='undefined'&&POLICE.cops.some(o=>!o.dead&&o.hp>0&&Math.hypot(o.x-p.x,o.z-p.z)<120);
+   const chased=CRIME.heat>0&&CRIME.seen&&typeof POLICE!=='undefined'&&POLICE.cops.some(o=>!o.dead&&o.hp>0&&Math.hypot(o.x-p.x,o.z-p.z)<60);
    if(!tired&&!chased)return;let best=null,bd=150;for(const c of this.list){const e=Math.hypot(c.x-p.x,c.z-p.z);if(e<bd){bd=e;best=c}}if(!best)return;
    const q=best.P[0],[hx,hz]=this.post(best);r=this.res={c:best,q,st:'go',x:hx,z:hz,why:chased&&!tired?'cop':'tired',t:0};q.act=1;q.R.mesh.visible=true;
    try{if(typeof SFX!=='undefined'&&SFX.ready)SFX.P.whistle(best.x,best.z)}catch(e){}
@@ -9132,9 +9133,10 @@ coin(n){const o=out(null,null,.8,1);const f=[1568,2093,2637];const k=n>300?3:n>8
   if(typeof TREES3D!=='undefined'&&TREES3D.burnN)for(let k=0;k<8;k++)if(TREES3D.BI[k]>=0)add(TREES3D.BX[k],TREES3D.BZ[k],.8);
   set(S.L.fire,Math.min(.35,fire*.16),.2);if(fire>0)S.L.fire.crack.gain.setTargetAtTime(Math.random()<.25?1.6:.35,now,.02);
   // sirens: the nearest police car chasing you while there is Heat (pitch bends as it closes or pulls away)
-  let sd=1e9,sx=0,sz=0;if(typeof POLICE!=='undefined'&&typeof CRIME!=='undefined'&&CRIME.heat>0)for(const v of POLICE.cars){if(!v||v.mode==='wreck')continue;const d=Math.hypot(v.x-ex,v.z-ez);if(d<sd){sd=d;sx=v.x;sz=v.z}}
+  let sd=1e9,sx=0,sz=0;const sirOff=typeof CRIME!=='undefined'&&!!CRIME.state||[...document.querySelectorAll('#gover,#fate')].some(e=>!e.hidden)||typeof MAP!=='undefined'&&MAP.open;
+  if(!sirOff&&typeof POLICE!=='undefined'&&typeof CRIME!=='undefined'&&CRIME.heat>0)for(const v of POLICE.cars){if(!v||v.mode==='wreck')continue;const d=Math.hypot(v.x-ex,v.z-ez);if(d<sd){sd=d;sx=v.x;sz=v.z}}
   if(sd<170){const L=S.L.siren,wail=Math.sin(S.t*2*Math.PI*.42),rv=S.sirD==null?0:(sd-S.sirD)/dt,dop=Math.max(.85,Math.min(1.15,1-rv/340*2.2)),f=(720+330*wail)*dop;
-   L.a.o.frequency.setTargetAtTime(f,now,.03);L.b.o.frequency.setTargetAtTime(f,now,.03);set(L,.22*(1-sd/170)*(1-sd/170),.1);pan('siren',sx,sz);S.sirD=sd}else{set(S.L.siren,0,.3);S.sirD=null}
+   L.a.o.frequency.setTargetAtTime(f,now,.03);L.b.o.frequency.setTargetAtTime(f,now,.03);set(L,.13*(1-sd/170)*(1-sd/170),.1);pan('siren',sx,sz);S.sirD=sd}else{set(S.L.siren,0,sirOff?.05:.3);S.sirD=null}
   // helicopter rotor
   if(typeof HELI!=='undefined'&&HELI.on){const d=Math.hypot(HELI.x-ex,HELI.z-ez,(HELI.y||0)*.5);set(S.L.heli,d<260?.3*(1-d/260)*(1-d/260):0,.2);pan('heli',HELI.x,HELI.z);S.L.heli.lfo.frequency.setTargetAtTime(15+Math.min(6,Math.hypot(HELI.vx||0,HELI.vz||0)*.1),now,.2)}else set(S.L.heli,0,.3);
   // ambience twice a second: waves near the shore, the murmur of a crowd
