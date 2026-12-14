@@ -203,7 +203,7 @@ html.app,html.app body,html.app .frame{touch-action:none;-webkit-tap-highlight-c
 #mbt .s3{display:flex;right:9px;bottom:96px;width:66px;height:66px}
 #mbt .s4{display:flex;right:84px;bottom:80px;width:58px;height:58px}
 html[data-ctx=heli] #mbt .s4{width:66px;height:66px;font-size:12px}html[data-ctx=heli] #mbt .s2{width:70px;height:70px;bottom:2px;font-size:12px}
-#mbt #tCam{display:flex;right:156px;bottom:96px;width:58px;height:58px;font-size:10px;opacity:.9}
+#mbt #tCam{display:flex;right:152px;bottom:92px;width:76px;height:76px;font-size:10px;opacity:.92;gap:0} #mbt #tCam i{font-size:15px;line-height:16px;height:16px} #mbt #tCam b{display:block;font:900 11px/1.05 system-ui;letter-spacing:.3px} #mbt #tCam span{display:block;font:800 8px/1.2 system-ui;opacity:.7;margin-top:1px}
 #mbt #tCam.on{opacity:1}
 html.app[data-ctx=none] #mbt #tCam{display:none}
 html.app #place{top:calc(8px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));font-size:15px;max-width:26vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -224,7 +224,7 @@ html.app #bigmap .mhint{bottom:calc(8px + env(safe-area-inset-bottom))}
  html.app #hint,html.app #toast{max-width:calc(100vw - 40px)}
  html.app #hint{top:calc(212px + env(safe-area-inset-top))}
  html.app #toast{top:calc(284px + env(safe-area-inset-top))}
- html.app #mbt #tCam{right:18px;bottom:178px}
+ html.app #mbt #tCam{right:14px;bottom:176px}
  html.app #fate{padding-top:calc(42vh + env(safe-area-inset-top))}
 }
 #place{display:none!important}
@@ -331,7 +331,7 @@ html.desk #deskKeys{display:block;position:absolute;left:14px;top:50%;transform:
  <div id="hud"><span id="wIcon"></span><b id="wName">Unarmed</b><em class="heart">♥</em><i><s id="hpBar"></s></i></div>
  <div id="hurt"></div><div id="pops"></div><div id="fate" hidden><b></b><div id="tally" hidden></div><small></small></div><div id="gover" hidden></div>
  <div id="mob"><div id="stz" aria-label="Move stick"></div><div id="stk"><div id="knob"></div></div>
-  <div id="mbt"><button id="tHit" type="button"></button><button id="tGet" type="button"></button><button id="tArm" type="button"></button><button id="tRun" type="button"></button><button id="tGas" type="button"></button><button id="tBrake" type="button"></button><button id="tHand" type="button"></button><button id="tUp" type="button"></button><button id="tDn" type="button"></button><button id="tCam" type="button"><i>◉</i><span>CAM</span></button></div></div>
+  <div id="mbt"><button id="tHit" type="button"></button><button id="tGet" type="button"></button><button id="tArm" type="button"></button><button id="tRun" type="button"></button><button id="tGas" type="button"></button><button id="tBrake" type="button"></button><button id="tHand" type="button"></button><button id="tUp" type="button"></button><button id="tDn" type="button"></button><button id="tCam" type="button"><i>◉</i><b>CHANGE<br>VIEWS</b><span>AUTO</span></button></div></div>
  <div id="crimeHud"><b id="cash">₱100</b><button id="lives" type="button" title="Lives · tap or press L for high scores"></button><span id="heat" title="Heat: how hard the police are looking for you"><em>HEAT</em><i></i><i></i><i></i><i></i><i></i></span></div>
  <div class="tag" id="toast" style="opacity:0"></div>
  <div id="mmap" title="Map (M)"><canvas id="mmapC"></canvas></div>
