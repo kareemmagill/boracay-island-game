@@ -388,7 +388,7 @@ if(APP)document.documentElement.classList.add('app');else document.documentEleme
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
 var BUILD={v:'Beta 1.07',d:'14 Dec 2026',notes:[
- ['The talisay trees at Station 1 just before Willy\'s Rock, from your photo: a wall of big sea-almond trees with wide tiered canopies and leaning trunks right on the sand, pale green leaves reaching out over the sand, people on mats in the deep shade, coral rocks and green algae toward the water. And, as on the real island, people sitting on mats under the big shade trees everywhere, most of all near the beach. At Station 1, tall coconut palms hang far out over the sand','talisay'],
+ ['The talisay trees at Station 1 just before Willy\'s Rock, from your photo: a wall of big sea-almond trees with wide tiered canopies and leaning trunks right on the sand, pale green leaves reaching out over the sand, people on mats in the deep shade, coral rocks and green algae toward the water. And, as on the real island, people sitting on mats under the big shade trees everywhere, most of all near the beach. At Station 1, tall coconut palms hang far out over the sand, and Jony\'s Beach Resort serves its famous fruit shakes behind a bamboo fence under a big tree hung with rattan lanterns','talisay'],
  ['(1.06) Floating cube piers at Stations 1, 2 and 3, from your photos: pink and blue float cubes curving 70 m out to a glass-bottom boat, a dark canopy boat and the white canopy speedboat (rent it for ₱4,000; speedboats only rent from the pier ends), with tour speedboats full of people going out and back, solar lamp posts, orange anchor floats, a steel ramp. Walk out and tap BOARD for a glass-bottom ride. On the sand: the Tourist Information Desk and Water Sports Association tents (tap DESK to book)','pont'],
  ['(1.05) Tour coordinators walk the beach path and come up to pitch water activities in their own recorded voice: helmet diving, parasailing, scuba, island hopping, banana boat. Tap TOURS to hear the offers, double-tap to book. The water-sports guys have two new recorded calls too','lady'],
  ['(1.04) Beach police posts along White Beach, from your photo: blue wooden booths with an officer. With no Heat, tap ASK for a tip. With Heat, walking past one in daylight gets you recognised (Heat +1)','ppost'],
@@ -11731,7 +11731,7 @@ var TAPGO={c:null,v:new THREE.Vector3(),
 /* ARMED: with a weapon in your hand every seller is robbed instead of paid (you get the goods, Heat goes up and it's reported),
    and people nearby run from you and someone calls the police. Unarmed, sellers are friendly and you pay as normal. */
 var ARMED={wrapped:false,callT:0,
- wrap(){if(this.wrapped)return;this.wrapped=true;for(const n of ['ASTO','TAPA','WATS','SPA','HAVA','WILLY','HENNA','BRAID','PLAYA','SERINA','RCX','SANDC','SBUX','SOUVENIR','STALL','TATTOO','FRONTS','LOUNGE','SVC']){let o;try{o=eval(n)}catch(e){continue}if(!o||typeof o.use!=='function')continue;const u=o.use;
+ wrap(){if(this.wrapped)return;this.wrapped=true;for(const n of ['JONY','ASTO','TAPA','WATS','SPA','HAVA','WILLY','HENNA','BRAID','PLAYA','SERINA','RCX','SANDC','SBUX','SOUVENIR','STALL','TATTOO','FRONTS','LOUNGE','SVC']){let o;try{o=eval(n)}catch(e){continue}if(!o||typeof o.use!=='function')continue;const u=o.use;
   o.use=function(){if(!(FIGHT.w>0))return u.apply(this,arguments);const c0=CRIME.cash,np=CRIME.pops.length;CRIME.cash=c0+100000;let r;try{r=u.apply(this,arguments)}finally{const spent=c0+100000-CRIME.cash;CRIME.cash=c0;CRIME.pops.length=Math.min(CRIME.pops.length,np);
     if(spent>0){const [px,pz]=selfXZ();grabHeat('robbery');try{SFX.P.whistle(px,pz)}catch(e){}try{scare(px,pz,10,6,8)}catch(e){}setTimeout(()=>toast('Weapon out, you take it without paying. "Magnanakaw! Police!" Heat up',2.6),2700)}}return r}}},
  step(dt){this.wrap();if(!(FIGHT.w>0)||car.driving||MODE||CRIME.state||where!=='island'){this.told=0;return}
@@ -12185,6 +12185,44 @@ var ASTO={built:false,err:0,
   addCash(-pr);if(hp)FIGHT.hp=Math.min(100,FIGHT.hp+hp);if(st){try{STATUS.add(st)}catch(e){}}
   toast(s.who+': '+n+'. ₱'+pr+(hp?', +'+hp+' health':'')+(st?', Status +'+st:''),3);return true},
  step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('astoria',e);if(++this.err>5)this.built=true}}}};
+/* JONY: Jony's Beach Resort, Station 1 (photos): a white two-storey building with glass balconies and a thatched eave, an open
+   restaurant terrace behind a low bamboo-pole fence with steps up from the sand, thatched umbrellas over wooden tables, rattan ball
+   lanterns hanging from a big talisay tree, the wooden JONY'S sign and a fruit-shakes board on the sand. Known for its shakes. */
+var JONY={built:false,err:0,
+ SH:{SHAKE:{sel:0,lastT:-9,who:'Jony\'s fruit shakes',O:[['Mango shake',180,15,0],['Banana-peanut butter shake',190,18,0],['Avocado shake',200,18,0],['Mango-calamansi shake',190,15,0],['Chicken burrito',380,35,0],['Nachos to share',340,25,0],['Fish tacos',360,30,0]]},
+  ROOM:{sel:0,lastT:-9,who:'Jony\'s Beach Resort',O:[['Night in a garden room',5500,100,1],['Night in a beachfront room with a balcony',8500,100,2]]}},
+ build(){if(this.built)return true;if(typeof RCX==='undefined'||!RCX.built||typeof FRONTS==='undefined'||!FRONTS.built||typeof ASTO==='undefined'||!ASTO.built)return false;const F=FRONTS;
+  let w=null;
+  const sw0=SPA.w,q=ISL.D.pois.find(p=>p.n==="Jony's Beach Resort"),keep=[WATS.w,TAPA.w,SPA.w,ASTO.w,WILLY.w,HAVA.w,PLAYA.w,PLAYA.mw].filter(Boolean);let bd=1e9;if(sw0&&q)for(let off=-400;off<=400;off+=6){const c=RCX.front(sw0.px+sw0.tx*off-sw0.nx*6,sw0.pz+sw0.tz*off-sw0.nz*6);if(!c||c.hit>=16||c.nx*sw0.nx+c.nz*sw0.nz<.6||keep.some(o=>Math.hypot(o.x-c.x,o.z-c.z)<16))continue;const d=Math.hypot(c.x-q.x,c.z+q.y);if(d<bd){bd=d;w=c}}if(!w)return this.built=true;this.w=w;const g=RCX.grp(w.x+w.nx*1.6,w.z+w.nz*1.6,w.nx,w.nz);g.updateMatrixWorld(true);const b=(a,c,d,col,x,y,z)=>F.box(a,c,d,col,x,y,z,g);
+  /* building: white, two storeys, glass balcony, thatched eave */
+  b(15,6.4,5,'#f2f2ee',0,3.2,-4.2);b(15,.25,1.4,'#e8e8e4',0,3.4,-1.2);b(15,1,.05,'#bcd4dc',0,4.1,-.55);b(15.6,.5,2.4,'#9a7a52',0,3.1,-1.6);
+  for(let i=0;i<4;i++)b(2.6,2.2,.05,'#6a8a94',-5.4+i*3.6,1.3,-1.68);b(14,.1,.05,'#ddd',0,2.5,-1.66);
+  /* the terrace: raised deck, tables, umbrellas */
+  b(15,.6,5,'#d8d2c4',0,.3,.8);for(const x of [-5,-1,3,6])for(const z of [0,1.8]){b(1.3,.06,.8,'#c89a60',x,1.35,z);b(.08,.75,.08,'#9a7448',x,.95,z)}
+  for(const x of [-4,2.5,6]){b(.08,2.6,.08,'#a08060',x,1.9,.9);const u=new THREE.Mesh(new THREE.ConeGeometry(1.9,.8,10),toon({color:'#b8955e'}));u.position.set(x,3.3,.9);g.add(u)}
+  /* bamboo-pole fence with steps up from the sand */
+  for(let i=0;i<46;i++){const x=-7.4+i*.3;if(x>3.4&&x<4.8)continue;b(.12,.95+(i%3)*.06,.12,i%7?'#c8bca4':'#8a7a62',x,.48,3.35)}b(13,.25,.4,'#b8b2a6',0,.12,3.6);
+  for(let k=0;k<3;k++)b(1.3,.2,.4,'#c8c0b0',4.1,.1+k*.2,4.3-k*.4);
+  const js=F.tex(256,96,(c,W,H)=>{c.fillStyle='#6a5442';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.font='900 52px Georgia,serif';c.textAlign='center';c.fillText("JONY'S",W/2,54);c.font='italic 18px Georgia,serif';c.fillText('Beach Resort',W/2,76);c.font='italic 14px Georgia,serif';c.fillText('Boracay',W/2,92)});
+  b(.15,1.6,.15,'#6a5442',-7.6,.8,3.4);F.plane(2.4,.9,js,-6.3,1.2,3.5,g);
+  const sk=F.tex(64,96,(c,W,H)=>{c.fillStyle='#bfe6f2';c.fillRect(0,0,W,H);c.fillStyle='#14365a';c.font='700 12px Georgia,serif';c.textAlign='center';c.fillText("Jony's",W/2,16);c.font='8px system-ui';c.fillText('Fruitshakes',W/2,26);for(const [x,y,col] of [[18,60,'#f0a020'],[34,56,'#f6d65a'],[48,64,'#e05030'],[26,78,'#78b040']]){c.fillStyle=col;c.beginPath();c.arc(x,y,8,0,7);c.fill()}});
+  b(.04,1.1,.04,'#333',2.4,.55,4.4);F.plane(.75,1.05,sk,2.4,.6,4.45,g);
+  /* the big tree over the terrace with rattan ball lanterns */
+  b(.6,5,.6,'#7a6a58',-1.5,2.5,2.6);for(const [x,y,z,r,c] of [[-1.5,6.6,1.5,4.2,'#4f8a3a'],[2.5,6.2,1.2,3.6,'#5f9a44'],[-5,6,1,3.4,'#4a8236'],[5.5,6.4,.8,3.2,'#5a9440']]){const m=new THREE.Mesh(new THREE.SphereGeometry(1,9,6),toon({color:c}));m.scale.set(r,1.4,r*.8);m.position.set(x,y,z);g.add(m)}
+  for(let i=0;i<9;i++){const x=-6+i*1.5,y=3.8+(i%3)*.5;b(.02,6-y,.02,'#555',x,(6+y)/2,1.6+(i%2)*.8);const l=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),toon({color:'#e0cfa0'}));l.position.set(x,y,1.6+(i%2)*.8);g.add(l)}
+  const sg=1;
+  const P=new THREE.Vector3(4.1,0,5),Q=new THREE.Vector3(-3,0,5);g.localToWorld(P);g.localToWorld(Q);this.p={SHAKE:P,ROOM:Q};
+  try{if(SHOPLAB.list){SHOPLAB.list.push({x:P.x,z:P.z,n:"Jony's",ic:'🥭',col:'#6a5442'});0}MAP.labels.push({n:"🥭 Jony's Beach Resort",x:P.x,z:P.z,shop:1})}catch(e){}
+  const lab=k=>{const s=this.SH[k],o=s.O[s.sel];return o[0]+', ₱'+o[1]+(o[2]?', +'+o[2]+' health':'')+(o[3]?', Status +'+o[3]:'')};
+  HINTS.unshift(()=>{const k=this.at();if(!k)return '';return this.SH[k].who+': '+lab(k)+'. '+(APP||usedTouch?'Tap':'Press E:')+' '+k+' for the next item, double-tap to buy'});
+  USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.at()||'');this.lab=lab;return this.built=true},
+ at(){if(!this.p||car.driving||MODE||CRIME.state||where!=='island')return '';const p=player.position;for(const k in this.p)if(Math.hypot(p.x-this.p[k].x,p.z-this.p[k].z)<2.6)return k;return ''},
+ use(){const k=this.at();if(!k)return false;const s=this.SH[k],now=performance.now()/1000,quick=now-s.lastT<.5;s.lastT=now;
+  if(!quick){s.sel=(s.sel+1)%s.O.length;toast(s.who+': '+this.lab(k)+'. Double-tap '+k+' to buy',2.4);return true}
+  s.lastT=-9;const [n,pr,hp,st]=s.O[s.sel];if(CRIME.cash<pr){toast(n+': ₱'+pr+'. You can\'t afford it',2);return true}
+  addCash(-pr);if(hp)FIGHT.hp=Math.min(100,FIGHT.hp+hp);if(st){try{STATUS.add(st)}catch(e){}}
+  toast(s.who+': '+n+'. ₱'+pr+(hp?', +'+hp+' health':'')+(st?', Status +'+st:''),3);return true},
+ step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('jony',e);if(++this.err>5)this.built=true}}}};
 /* PPOST: beach police posts (photo): a small blue wooden booth on the sand under the palms, a teal corrugated gable roof, a
    counter where an officer sits in a dark cap, a blue bench on the front and a tall blue lamp post with a junction box on a
    concrete footing. Left out: the poster's real officer photo, the police seal and the QR code; the poster just says TOURIST
@@ -12455,7 +12493,7 @@ function loop(){
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
- if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
+ if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
