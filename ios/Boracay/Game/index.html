@@ -2490,7 +2490,7 @@ function mapIcon(X,kind,x,y,s,col){   // a blip in screen space, s = size in pix
  else if(kind&&kind.startsWith('shop_')){X.fillStyle=col||'#ffd34d';X.lineWidth=Math.max(1,s*.18);X.beginPath();X.arc(x,y,s*.82,0,7);X.fill();X.stroke();X.fillStyle=kind==='shop_garage'?'#1b1622':'#fffaf0';X.font='900 '+Math.round(s*1.15)+'px system-ui';X.textAlign='center';X.textBaseline='middle';X.fillText(kind==='shop_bank'?'B':kind==='shop_clothes'?'C':kind==='shop_garage'?'G':((typeof SHOPS!=='undefined'&&SHOPS.KIND[kind.slice(5)])||{lt:'?'}).lt,x,y+.5)}
  else{X.fillStyle=col||'#ffd34d';X.beginPath();X.arc(x,y,s*.45,0,7);X.fill();X.stroke()}
 }
-function drawMap(dt){wpStep(dt);try{NEAR.step(dt)}catch(e){}try{NPPL.step(dt)}catch(e){if(!NPPL.err){NPPL.err=1;console.warn('nightpeople',e)}}try{TAHO.step(dt)}catch(e){if(!TAHO.err){TAHO.err=1;console.warn('taho',e)}}try{TOUT.step(dt)}catch(e){if(!TOUT.err){TOUT.err=1;console.warn('tout',e)}}
+function drawMap(dt){wpStep(dt);try{NEAR.step(dt)}catch(e){}try{NPPL.step(dt)}catch(e){if(!NPPL.err){NPPL.err=1;console.warn('nightpeople',e)}}try{TAHO.step(dt)}catch(e){if(!TAHO.err){TAHO.err=1;console.warn('taho',e)}}try{TOUT.step(dt)}catch(e){if(!TOUT.err){TOUT.err=1;console.warn('tout',e)}}try{SANDC.step(dt)}catch(e){if(!SANDC.err){SANDC.err=1;console.warn('sandc',e)}}
  const show=!!MAP.img&&where==='island';mmEl.hidden=!show;if(!show){if(MAP.open)toggleBigMap(false);return}
  const [px,pz,hx,hz]=mapSelf(),sp=car.driving?Math.hypot(car.vx,car.vz):MODE&&MODE.speed?Math.abs(MODE.speed):0;
  MAP.range+=(Math.min(520,170+Math.max(0,sp-4)*12)-MAP.range)*Math.min(1,dt*1.2);   // see further at speed
@@ -8062,6 +8062,68 @@ var TOUT={list:[],tries:0,built:false,N:4,cardTex:null,
    const hR=new THREE.Vector3(0,-.62,.02).applyMatrix4(M.arms[1].matrixWorld),hL=new THREE.Vector3(0,-.6,.02).applyMatrix4(M.arms[0].matrixWorld);
    v.cg.position.copy(hR);v.cg.rotation.set(-.35*v.arm,v.yaw,0,'YXZ');v.cg.position.y+=.06;
    v.fone.position.copy(hL);v.fone.rotation.set(-1.1*v.arm,v.yaw,0,'YXZ')}}};
+
+/* sand castles: 3 sites along White Beach, as the local sand castle makers build them: a big scraped plinth of packed sand,
+   spired castles on top, blue buckets and shovels stuck in the sand. Three builders in matching red team shirts (no name on
+   them) work by day: one crouched carving the wall, one leaning in patting a tower into shape, one standing hands on hips with
+   his face wrapped against the sun. The castle is solid on foot; drive into it and it is flattened, the builders stop and stare,
+   then build it back up over about 2 minutes. */
+var SANDC={list:[],tries:0,built:false,FR:[.3,.5,.71],
+ castleGeo(){const T=THREE,G=new T.Group(),sand='#dcc79c',dark='#c6ad7c',win='#5a4630';
+  const m=(geo,c,x,y,z,ry)=>{const o=new T.Mesh(geo,new T.MeshBasicMaterial({color:c}));o.position.set(x,y,z);if(ry)o.rotation.y=ry;G.add(o);return o};
+  /* the top: two castle clusters, keeps with windows and towers with conical spires (plinth top at y=1.1) */
+  const keep=(x,z,w,h,d)=>{m(B(w,h,d),sand,x,1.1+h/2,z);for(let i=0;i<Math.max(1,Math.round(w/.22));i++)m(B(.06,.09,.01),win,x-w/2+.11+i*.22,1.1+h*.62,z+d/2+.005)};
+  const tower=(x,z,r,h,sp)=>{m(CY(r,r*1.06,h,8),sand,x,1.1+h/2,z);m(CY(0,r*1.25,sp,8),dark,x,1.1+h+sp/2,z);m(B(.05,.08,.01),win,x,1.1+h*.7,z+r)};
+  for(const [cx,k] of [[-.62,1],[.6,.85]]){keep(cx,0,.7*k,.28,.5*k);keep(cx+.18*k,.14,.4*k,.46,.3*k);
+   tower(cx-.3*k,.18,.11*k,.4*k,.32*k);tower(cx+.05*k,-.05,.13*k,.62*k,.5*k);tower(cx+.32*k,.2,.1*k,.36*k,.3*k);tower(cx-.12*k,.24,.08*k,.25*k,.22*k)}
+  const top=mergeGroup(G);G.clear();
+  /* the plinth: a square frustum of packed sand, its wall scraped; a part-shaped sand column at the back corner */
+  const p=new T.Mesh(CY(1.95,2.9,1.1,4),new T.MeshBasicMaterial({color:'#d3bc8c'}));p.rotation.y=Math.PI/4;p.position.y=.55;G.add(p);
+  m(CY(.28,.33,.55,10),'#cdb586',1.05,1.38,-.55);const plinth=mergeGroup(G);G.clear();
+  /* kit: 3 blue buckets (yellow labels) and 2 shovels stuck in the sand */
+  for(const [x,z] of [[2.3,-.6],[2.55,-.15],[2.2,.5]]){m(CY(.17,.14,.33,10),'#3a8ac0',x,.165,z);m(B(.16,.1,.01),'#f2d23a',x,.17,z+.16)}
+  for(const [x,z,a] of [[2.7,.9,.15],[2.95,.55,-.12]]){const g=new T.Group();g.position.set(x,0,z);g.rotation.z=a;G.add(g);
+   const h=new T.Mesh(B(.04,1.05,.04),new T.MeshBasicMaterial({color:'#9a7448'}));h.position.y=.72;g.add(h);
+   const gr=new T.Mesh(B(.14,.12,.05),new T.MeshBasicMaterial({color:'#2f6fc0'}));gr.position.y=1.26;g.add(gr);
+   const bl=new T.Mesh(B(.22,.3,.03),new T.MeshBasicMaterial({color:'#2a2a30'}));bl.position.y=.12;g.add(bl)}
+  const kit=mergeGroup(G);
+  const flat=new T.CylinderGeometry(1.6,3.1,.35,10);return {top,plinth,kit,flat}},
+ LOOK:[{top:'#c8283c',bottom:'#ff4fa0',hat:null},{top:'#c8283c',bottom:'#1b1622',hat:'bucket',hatC:'#8a7a5a'},{top:'#9e2236',bottom:'#3a3a40',hat:'scarf',hatC:'#6a3a5a'}],
+ worker(L){const M=personModel({skin:'#8a5a3a',top:L.top,topKind:'tee',bottom:L.bottom,bottomKind:'shorts',hair:'#15110f',hat:L.hat,hatC:L.hatC,bare:true});
+  const R=rigModel(M.g);R.mesh.castShadow=true;scene.add(R.mesh);return {M,R}},
+ build(){if(this.built)return true;if(++this.tries>30||typeof NPPL==='undefined'||!NPPL.path)return false;const G=this.castleGeo();
+  for(const fr of this.FR){const [x0,z0,tx,tz]=NPPL.at(NPPL.plen*fr),l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x0+nx*6,z0+nz*6)<islandElev(x0-nx*6,z0-nz*6)){nx=-nx;nz=-nz}
+   /* 1 m toward the sea from the walkers' line; the castle's long side faces along the beach */
+   const x=x0-nx*1,z=z0-nz*1,y=Math.max(heightAt(x,z),.05),yaw=Math.atan2(-nx,-nz),mk=(geo,mat)=>{const o=new THREE.Mesh(geo,mat||kitMat);o.position.set(x,y,z);o.rotation.y=yaw;o.castShadow=true;o.receiveShadow=true;scene.add(o);return o};
+   const c={x,z,y,yaw,ux:Math.cos(yaw),uz:-Math.sin(yaw),fx:Math.sin(yaw),fz:Math.cos(yaw),top:mk(G.top),plinth:mk(G.plinth),kit:mk(G.kit),flat:mk(G.flat,this.flatMat||(this.flatMat=toon({color:'#d3bc8c'}))),st:'ok',t:0,k:1,W:this.LOOK.map(L=>this.worker(L)),T:Math.random()*9};
+   c.flat.visible=false;c.flat.position.y=y+.12;this.list.push(c)}
+  return this.built=true},
+ /* where each builder stands, in the castle's own frame: [along, out (+ = the sea-facing wall's side), facing] */
+ SPOT:[[-.5,2.4,0],[.9,2.3,0],[3.3,1.7,Math.PI*.25]],   /* the plinth's foot reaches 2.05 m out */
+ crumble(c){if(c.st!=='ok'&&c.st!=='build')return;c.st='flat';c.t=20;c.k=0;try{SFX.P.thud&&SFX.P.thud(c.x,c.z,1.2)}catch(e){}toast('You flattened a sand castle. The builders are not happy.',3)},
+ step(dt){if(where!=='island'){for(const c of this.list)c.top.visible=c.plinth.visible=c.kit.visible=c.flat.visible=false;return}
+  if(!this.built&&!this.build())return;const day=!(typeof NIGHT!=='undefined'&&NIGHT.on),p=player.position,drv=car.driving,px=drv?car.x:p.x,pz=drv?car.z:p.z;
+  for(const c of this.list){const d=Math.hypot(px-c.x,pz-c.z),vis=d<220;
+   /* state: ok -> flat (20 s of staring) -> build (90 s, rising) -> ok */
+   if(c.st==='flat'&&(c.t-=dt)<=0){c.st='build';c.t=90}
+   if(c.st==='build'){c.t-=dt;c.k=Math.min(1,1-c.t/90);if(c.t<=0){c.st='ok';c.k=1}}
+   const k=c.k;c.plinth.visible=vis&&k>.02;c.top.visible=vis&&k>.55;c.kit.visible=vis;c.flat.visible=vis&&c.st!=='ok';
+   c.plinth.scale.set(1,Math.max(.02,Math.min(1,k/.55)),1);c.top.scale.set(1,Math.max(.02,(k-.55)/.45),1);c.top.position.y=c.y+1.1*(1-c.plinth.scale.y);
+   /* solid: walkers are pushed out of the plinth; a vehicle at speed flattens it */
+   const lx=(px-c.x)*c.ux+(pz-c.z)*c.uz,lz=(px-c.x)*c.fx+(pz-c.z)*c.fz,half=1.4+.65*(k>.3?1:0);
+   if(c.st==='ok'||k>.3){if(Math.abs(lx)<half&&Math.abs(lz)<half){if(drv){if(Math.hypot(car.vx,car.vz)>2.5)this.crumble(c)}
+     else if(!(typeof MODE!=='undefined'&&MODE&&MODE.name)){const ox=Math.abs(lx)>Math.abs(lz)?Math.sign(lx)*(half-Math.abs(lx)):0,oz=ox?0:Math.sign(lz||1)*(half-Math.abs(lz));p.x+=ox*c.ux+oz*c.fx;p.z+=ox*c.uz+oz*c.fz}}}
+   c.T+=dt;const work=day&&c.st!=='flat',T=c.T;
+   c.W.forEach((w,i)=>{const M=w.M,show=vis&&day;w.R.mesh.visible=show;if(!show)return;const [a,o,f]=this.SPOT[i];
+    const wx=c.x+c.ux*a+c.fx*o,wz=c.z+c.uz*a+c.fz*o;M.g.position.set(wx,Math.max(heightAt(wx,wz),.05),wz);M.g.rotation.y=c.yaw+Math.PI+f;   /* 0 = facing the castle */
+    const b=M.body;b.rotation.set(0,0,0);b.position.y=0;for(const L of M.legs)L.rotation.set(0,0,0);for(const A of M.arms)A.rotation.set(0,0,0);
+    if(!work||i===2){/* hands on hips; flattened castle: everybody stands and stares */for(const [A,sg] of [[M.arms[0],1],[M.arms[1],-1]]){A.rotation.z=sg*.75;A.rotation.x=.35}
+     if(!work)b.rotation.y=Math.sin(T*.7+i)*.15}
+    else if(i===0){/* crouched, scraping the wall */b.position.y=-.42;M.legs[0].rotation.x=M.legs[1].rotation.x=-1.25;b.rotation.x=.2;
+     M.arms[1].rotation.x=-1.35+Math.sin(T*3.1)*.25;M.arms[1].rotation.z=Math.sin(T*3.1)*.2;M.arms[0].rotation.x=-1.1+Math.sin(T*3.1+1.6)*.15}
+    else{/* leaning in over the plinth, patting a tower with both hands */b.rotation.x=.55;M.legs[0].rotation.x=-.25;M.legs[1].rotation.x=.15;
+     const pat=Math.abs(Math.sin(T*4.2))*.25;M.arms[0].rotation.x=M.arms[1].rotation.x=-1.6+pat;M.arms[0].rotation.z=-.25;M.arms[1].rotation.z=.25}
+    w.R.pose()})}}};
 
 var CRUISELIGHTS={grp:null,lit:null,glow:null,on:false,tw:0,
  build(){const T=THREE,G=new T.Group();
