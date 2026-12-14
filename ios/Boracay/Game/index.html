@@ -388,7 +388,7 @@ if(APP)document.documentElement.classList.add('app');else document.documentEleme
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
 var BUILD={v:'Beta 1.06',d:'14 Dec 2026',notes:[
- ['The floating cube pier at Station 1, from your photos: pink and blue float cubes curving 70 m out to a glass-bottom boat and a speedboat, solar lamp posts, orange anchor floats, a steel ramp. Walk out and tap BOARD for a glass-bottom ride. On the sand: the Tourist Information Desk and Water Sports Association tents (tap DESK to book)','pont'],
+ ['Floating cube piers at Stations 1, 2 and 3, from your photos: pink and blue float cubes curving 70 m out to a glass-bottom boat and the luxury speedboat (₱12,000; speedboats now only rent from the pier ends), solar lamp posts, orange anchor floats, a steel ramp. Walk out and tap BOARD for a glass-bottom ride. On the sand: the Tourist Information Desk and Water Sports Association tents (tap DESK to book)','pont'],
  ['(1.05) Tour coordinators walk the beach path and come up to pitch water activities in their own recorded voice: helmet diving, parasailing, scuba, island hopping, banana boat. Tap TOURS to hear the offers, double-tap to book. The water-sports guys have two new recorded calls too','lady'],
  ['(1.04) Beach police posts along White Beach, from your photo: blue wooden booths with an officer. With no Heat, tap ASK for a tip. With Heat, walking past one in daylight gets you recognised (Heat +1)','ppost'],
  ['(1.03) Astoria Boracay on the beachfront, from your photo: a lobby bar with the Happy Hour Bundle (₱915) and drinks, and the hotel desk for a day pass or a night in a room or suite (full health, Status +2 or +4). Tap BAR or ROOM','asto'],
@@ -461,7 +461,7 @@ const DEMO={
  lifeg(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*7+c.ux*6,c.z+c.fz*7+c.uz*6,Math.atan2(-c.ux,-c.uz));
   toast('DEMO: Lifeguard Station '+c.n+'. Walk along the beach: there are 10 of them.',5)},()=>LIFEG.built&&LIFEG.list.length)},
  shoplabels(){this._wait(()=>{const w=PLAYA.w||{x:-760,z:930,nx:1,nz:0};TOD.go(1,true);this._put(w.x+w.nx*12,w.z+w.nz*12,0);toast('DEMO: shops along White Beach are named on the minimap',6)},()=>typeof SHOPLAB!=='undefined')},
- pont(){this._wait(()=>{const A=PONT.A,d=PONT.desk;TOD.go(1,true);if(CRIME.cash<3000)addCash(3000-CRIME.cash);this._put(d.x-A.nx*4,d.z-A.nz*4,Math.atan2(A.nx,A.nz));toast('DEMO: the floating pier. Walk out to the end and tap BOARD; tap DESK at the tents to book',6)},()=>typeof PONT!=='undefined'&&PONT.A)},
+ pont(){this._wait(()=>{const A=PONT.A,d=PONT.desk;TOD.go(1,true);if(CRIME.cash<3000)addCash(3000-CRIME.cash);this._put(d.x-A.nx*4,d.z-A.nz*4,Math.atan2(A.nx,A.nz));toast('DEMO: the Station 1 pier. Walk to the end: speedboat on one side, glass-bottom boat (BOARD) on the other. DESK at the tents to book',6)},()=>typeof PONT!=='undefined'&&PONT.A)},
  lady(){this._wait(()=>{const T=LADY.list[1]||LADY.list[0];TOD.go(1,true);if(CRIME.cash<4000)addCash(4000-CRIME.cash);this._put(T.x+6,T.z+3,Math.atan2(-6,-3));toast('DEMO: a tour coordinator is coming over. Tap TOURS to hear the offers, double-tap to book',6)},()=>typeof LADY!=='undefined'&&LADY.list.length)},
  ppost(){this._wait(()=>{const p=PPOST.list[1]||PPOST.list[0];TOD.go(1,true);this._put(p.x+2.5,p.z+2.5,0);toast('DEMO: a beach police post. Tap ASK for a tip',6)},()=>typeof PPOST!=='undefined'&&PPOST.list.length)},
  asto(){this._wait(()=>{const w=ASTO.w,P=ASTO.p.BAR;TOD.go(1,true);if(CRIME.cash<10000)addCash(10000-CRIME.cash);this._put(P.x+w.nx*4,P.z+w.nz*4,Math.atan2(-w.nx,-w.nz));toast('DEMO: Astoria Boracay. Tap BAR or ROOM to browse, double-tap to buy',6)},()=>typeof ASTO!=='undefined'&&ASTO.p)},
@@ -11800,7 +11800,7 @@ var PARAWS={built:false,err:0,list:[],PRICE:1500,NAMES:['WIND SONG','ONLY SON','
  build(){if(this.built)return true;if(typeof NPPL==='undefined'||!NPPL.plen||!ISL.ready||typeof seaBoat!=='function')return false;
   const ST=[[-863,851.2],[-524.9,1384.5],[-23.5,2265.6]];this.ST=ST;let k=0;
   for(const [sx,sz] of ST){let bs=0,bd=1e9;for(let q=0;q<NPPL.plen;q+=5){const a=NPPL.at(q);const d=Math.hypot(a[0]-sx,a[1]-sz);if(d<bd){bd=d;bs=q}}
-   for(const off of [-30,-18,-6,6,18,30,42,0]){const a=NPPL.at(Math.max(0,Math.min(NPPL.plen,bs+off)));if(!a)continue;let [x,z,tx,tz]=a;const l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x+nx*15,z+nz*15)>islandElev(x-nx*15,z-nz*15)){nx=-nx;nz=-nz}
+   for(const off of [-30,-18,-6,6,18,30,42]){const a=NPPL.at(Math.max(0,Math.min(NPPL.plen,bs+off)));if(!a)continue;let [x,z,tx,tz]=a;const l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x+nx*15,z+nz*15)>islandElev(x-nx*15,z-nz*15)){nx=-nx;nz=-nz}
     let d=0;while(d<45&&islandElev(x+nx*d,z+nz*d)>-.35)d+=1;if(d>=45)continue;const sp=off===0&&this.list.some(q=>q.dv&&Math.hypot(q.x-x,q.z-z)<120),dv=off===42,pw=!dv&&!sp&&k%3!==2,od=d+(sp?40:dv?9:pw?3:5);let bx=x+nx*od,bz=z+nz*od;const yaw=Math.atan2(nz,-nx)+(k%2?.2:-.15),mi=k%M.bangkas.length;let g;
     if(sp){const ux=nz,uz=-nx,clr=(cx,cz)=>{for(let e=-7;e<=7;e+=1)for(const w of [-2,0,2]){const qx=cx+nx*e+ux*w,qz=cz+nz*e+uz*w;if(heightAt(qx,qz)>.15||blocked(qx,qz))return false}return true};for(const sh of [0,14,-14,28,-28,42,-42])if(clr(bx+ux*sh,bz+uz*sh)){bx+=ux*sh;bz+=uz*sh;break}}
     if(sp)g=this.speed();else if(dv)g=this.dive(['NEW WAVE 1','NEW WAVE 2','NEW WAVE 3'][ST.findIndex(q=>q[0]===sx)]||'NEW WAVE');else if(pw)g=this.model(this.NAMES[k%this.NAMES.length],k%4===1);else{g=new THREE.Group();const h=new THREE.Mesh(M.bangkas[mi],kitMat);h.castShadow=true;g.add(h)}
@@ -12245,10 +12245,14 @@ var LADY={built:false,err:0,list:[],sel:0,lastT:-9,
    Association tents with white tables, and a TOURS / ACTIVITIES tariff board. Walk out along it. At the end tap BOARD for a
    glass-bottom boat ride; at the desks tap DESK to browse and book activities (double-tap). */
 var PONT={built:false,err:0,sel:0,lastT:-9,
- build(){if(this.built)return true;if(typeof SPA==='undefined'||!SPA.built||!SPA.w||typeof FRONTS==='undefined'||typeof LADY==='undefined'||!LADY.built)return false;const F=FRONTS,s0=SPA.w;
-  let A=null;for(const off of [-70,-90,-50,-110,-30]){const P=F.nearPath(s0.px+s0.tx*off,s0.pz+s0.tz*off);if(!P)continue;const [px,pz,tx,tz]=P;const l=Math.hypot(tx,tz)||1;let nx=tz/l,nz=-tx/l;if(nx*s0.nx+nz*s0.nz<0){nx=-nx;nz=-nz}
-   let wet=null;for(let d=3;d<90;d+=.5){if(seaDepth(px+nx*d,pz+nz*d)>0){wet=d;break}}if(wet!=null&&(!(typeof PPOST!=='undefined')||!PPOST.list.some(o=>Math.hypot(o.x-px-nx*wet,o.z-pz-nz*wet)<6))){A={px,pz,nx,nz,ux:-nz,uz:nx,wet};break}}
-  if(!A)return this.built=true;this.A=A;const {px,pz,nx,nz,ux,uz,wet}=A;
+ build(){if(this.built)return true;if(typeof PARAWS==='undefined'||!PARAWS.built||!PARAWS.ST||typeof FRONTS==='undefined'||typeof LADY==='undefined'||!LADY.built)return false;
+  this.piers=[];PARAWS.ST.forEach(([sx,sz],si)=>{try{this.one(sx,sz,si)}catch(e){console.warn('pier',si,e)}});
+  try{for(const Q of this.piers)MAP.labels.push({n:'⚓ Pier, speedboats',x:Q.end.x,z:Q.end.z,shop:1})}catch(e){}
+  HINTS.unshift(()=>{const k=this.at();if(k==='end')return 'Glass-bottom boat (this side; the speedboat is on the other side): an hour over the reef, ₱1,200, Status +1. '+(APP||usedTouch?'Tap':'Press E:')+' BOARD';if(k==='desk'){const o=LADY.O[this.sel];return 'Tourist info and Water Sports Association: '+o[0]+' ₱'+o[1].toLocaleString()+'. '+(APP||usedTouch?'Tap':'Press E:')+' DESK for the next, double-tap to book'}return ''});
+  USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>{const k=this.at();return k==='end'?'BOARD':k==='desk'?'DESK':''});return this.built=true},
+ one(sx,sz,si){const F=FRONTS;let bs=0,bd=1e9;for(let q=0;q<NPPL.plen;q+=2){const a=NPPL.at(q);const d=Math.hypot(a[0]-sx,a[1]-sz);if(d<bd){bd=d;bs=q}}
+  const a=NPPL.at(bs);const [px,pz,tx0,tz0]=a,l0=Math.hypot(tx0,tz0)||1;let nx=-tz0/l0,nz=tx0/l0;if(islandElev(px+nx*15,pz+nz*15)>islandElev(px-nx*15,pz-nz*15)){nx=-nx;nz=-nz}
+  let wet=null;for(let d=2;d<90;d+=.5){if(seaDepth(px+nx*d,pz+nz*d)>0){wet=d;break}}if(wet==null)return;const ux=-nz,uz=nx,A={px,pz,nx,nz,ux,uz,wet};if(si===0)this.A=A;
   const L=72,curve=s=>Math.sin(Math.min(1,Math.max(0,(s-10)/50))*Math.PI)*3.5,pt=s=>{const d=wet-6+s,c=curve(s);return [px+nx*d+ux*c,pz+nz*d+uz*c]};
   const cub=new THREE.BoxGeometry(.48,.42,.48),mP=toon({color:'#e8a2a6'}),mB=toon({color:'#3557b8'}),N=Math.round(L/.5);
   const pink=new THREE.InstancedMesh(cub,mP,N*6),blue=new THREE.InstancedMesh(cub,mB,N*6);let ip=0,ib=0;const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),V=new THREE.Vector3(),one=new THREE.Vector3(1,1,1),Y=new THREE.Vector3(0,1,0);
@@ -12261,8 +12265,10 @@ var PONT={built:false,err:0,sel:0,lastT:-9,
   for(let s=8;s<L;s+=14)for(const sd of [-1,1]){const [x,z]=pt(s),fx=x+ux*sd*7,fz=z+uz*sd*7;bx(.7,.45,.5,'#e8641e',fx,.1,fz);bx(.7,.45,.5,'#e8641e',x+ux*sd*1.9,.62,z+uz*sd*1.9)}
   {const [x,z]=pt(0),a=Math.atan2(nx,nz);const rp=bx(1.6,.08,3,'#9aa0a4',x-nx*1.4,.25,z-nz*1.4,a);rp.rotation.x=-.12;for(const sd of [-1,1]){bx(.05,.9,3,'#b8bec2',x-nx*1.4+ux*sd*.8,.75,z-nz*1.4+uz*sd*.8,a)}}
   {const [x,z]=pt(L+4),a=Math.atan2(nx,nz);const gb=new THREE.Group();gb.position.set(x+ux*5,0,z+uz*5);gb.rotation.y=a+Math.PI/2;scene.add(gb);const b=(w,h,d,c,X,Y2,Z)=>F.box(w,h,d,c,X,Y2,Z,gb);
-   b(12,1,3.6,'#e8c21a',0,.3,0);b(12.2,.2,3.8,'#c83a2a',0,.85,0);b(11.4,.12,3.8,'#d8463a',0,3.1,0);for(const X of [-5.4,-1.8,1.8,5.4])for(const Z of [-1.7,1.7])b(.08,2.2,.08,'#eee',X,2,Z);for(let i=0;i<6;i++)b(1.2,.5,.5,'#3a6ac0',-4.5+i*1.8,1.2,0);b(.5,.9,.4,'#222',-6.3,.6,0);this.gb=gb;
-   const sp=new THREE.Group();sp.position.set(x-ux*6+nx*2,0,z-uz*6+nz*2);sp.rotation.y=a+Math.PI/2;scene.add(sp);F.box(9,1,2.8,'#f4f4f2',0,.4,0,sp);F.box(9.1,.2,2.9,'#a82a2a',0,.95,0,sp);F.box(3,.08,2.6,'#ddd',-.5,2.4,0,sp);for(const X of [-1.8,.8])for(const Z of [-1.2,1.2])F.box(.06,1.4,.06,'#ccc',X,1.7,Z,sp);F.box(.5,.9,.4,'#222',-4.7,.6,0,sp)}
+   b(12,1,3.6,'#e8c21a',0,.3,0);b(12.2,.2,3.8,'#c83a2a',0,.85,0);b(11.4,.12,3.8,'#d8463a',0,3.1,0);for(const X of [-5.4,-1.8,1.8,5.4])for(const Z of [-1.7,1.7])b(.08,2.2,.08,'#eee',X,2,Z);for(let i=0;i<6;i++)b(1.2,.5,.5,'#3a6ac0',-4.5+i*1.8,1.2,0);b(.5,.9,.4,'#222',-6.3,.6,0);(this.gbs=this.gbs||[]).push(gb);
+   const sx2=x-ux*6+nx*2,sz2=z-uz*6+nz*2,yaw=Math.atan2(nx,nz)+Math.PI/2,sg=PARAWS.speed();sg.position.set(sx2,-.15,sz2);sg.rotation.y=yaw;scene.add(sg);PARAWS.list.push({g:sg,x:x-nx*4-ux*1.3,z:z-nz*4-uz*1.3,nx:-ux,nz:-uz,yaw,crew:null,pw:false,dv:false,sp:true,mi:0,name:'Luxury speedboat'});}
+  const [ex2,ez2]=pt(L);const PQ={A,end:{x:ex2,z:ez2},gl:{x:ex2+ux*1.3,z:ez2+uz*1.3},pt};this.piers.push(PQ);if(si===0){this.pt=pt;this.end=PQ.end}
+  if(si!==0){this.deck=1;return}
   /* the tents on the sand, between the path and the pier root */
   const tent=(cx,cz,w,label,col)=>{const g=new THREE.Group();g.position.set(cx,Math.max(0,heightAt(cx,cz)),cz);g.rotation.y=Math.atan2(nx,nz)+Math.PI;scene.add(g);const b=(W,H,D,c,X,Y2,Z)=>F.box(W,H,D,c,X,Y2,Z,g);
    for(const X of [-w/2,w/2])for(const Z of [-1.8,1.8])b(.06,2.4,.06,'#d8d8d8',X,1.2,Z);b(w+.3,.08,3.9,'#f0f0ec',0,2.45,0);const r1=b(w+.3,.06,2.2,'#f4f4f0',0,2.75,-.9);r1.rotation.x=-.35;const r2=b(w+.3,.06,2.2,'#f4f4f0',0,2.75,.9);r2.rotation.x=.35;
@@ -12270,14 +12276,12 @@ var PONT={built:false,err:0,sel:0,lastT:-9,
    for(let i=0;i<Math.floor(w/2.2);i++){const X=-w/2+1.2+i*2.2;b(1.8,.06,.8,'#f6f6f4',X,.75,.6);for(const xx of [-.7,.7])b(.05,.72,.05,'#eee',X+xx,.37,.6);b(.45,.45,.45,'#f2f2f0',X,.25,-.2)}return g};
   const rx=px+nx*Math.max(3,wet-12),rz=pz+nz*Math.max(3,wet-12);
   tent(rx-ux*7,rz-uz*7,5,'TOURIST INFORMATION DESK','#1f8a4a');tent(rx+ux*7,rz+uz*7,8,'Boracay Water Sports Association','#3a3a3a');
-  const bd=F.tex(64,160,(c,W,H)=>{c.fillStyle='#1f4f8a';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.font='900 9px system-ui';c.textAlign='center';c.fillText('TOURS /',W/2,12);c.fillText('ACTIVITIES',W/2,22);for(let i=0;i<10;i++){c.fillStyle=['#6ac0e8','#f0c040','#3a90d0'][i%3];c.fillRect(6,30+i*12,52,10)}});
-  {const g=new THREE.Group();g.position.set(rx-ux*3.6,0,rz-uz*3.6);g.rotation.y=Math.atan2(nx,nz)+Math.PI;scene.add(g);F.box(.05,2,.05,'#888',0,1,0,g);F.plane(.8,2,bd,0,1.1,.04,g)}
-  this.desk={x:rx,z:rz};this.pt=pt;const [ex2,ez2]=pt(L);this.end={x:ex2,z:ez2};
-  try{if(SHOPLAB.list){SHOPLAB.list.push({x:rx-ux*7,z:rz-uz*7,n:'Tourist info',ic:'ℹ️',col:'#1f8a4a'});SHOPLAB.list.push({x:ex2,z:ez2,n:'Pier',ic:'⚓',col:'#3557b8'})}MAP.labels.push({n:'⚓ Floating pier',x:ex2,z:ez2,shop:1})}catch(e){}
-  HINTS.unshift(()=>{const k=this.at();if(k==='end')return 'Glass-bottom boat: an hour over the reef, ₱1,200, Status +1. '+(APP||usedTouch?'Tap':'Press E:')+' BOARD';if(k==='desk'){const o=LADY.O[this.sel];return 'Tourist info and Water Sports Association: '+o[0]+' ₱'+o[1].toLocaleString()+'. '+(APP||usedTouch?'Tap':'Press E:')+' DESK for the next, double-tap to book'}return ''});
-  USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>{const k=this.at();return k==='end'?'BOARD':k==='desk'?'DESK':''});return this.built=true},
+  const tbd=F.tex(64,160,(c,W,H)=>{c.fillStyle='#1f4f8a';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.font='900 9px system-ui';c.textAlign='center';c.fillText('TOURS /',W/2,12);c.fillText('ACTIVITIES',W/2,22);for(let i=0;i<10;i++){c.fillStyle=['#6ac0e8','#f0c040','#3a90d0'][i%3];c.fillRect(6,30+i*12,52,10)}});
+  {const g=new THREE.Group();g.position.set(rx-ux*3.6,0,rz-uz*3.6);g.rotation.y=Math.atan2(nx,nz)+Math.PI;scene.add(g);F.box(.05,2,.05,'#888',0,1,0,g);F.plane(.8,2,tbd,0,1.1,.04,g)}
+  this.desk={x:rx,z:rz};
+  try{if(SHOPLAB.list)SHOPLAB.list.push({x:rx-ux*7,z:rz-uz*7,n:'Tourist info',ic:'ℹ️',col:'#1f8a4a'})}catch(e){}},
  on(x,z){return !!this.deck&&roadTop(x,z)>.4&&roadTop(x,z)<.5},
- at(){if(!this.end||car.driving||MODE||CRIME.state||where!=='island'||(typeof NIGHT!=='undefined'&&NIGHT.on))return '';const p=player.position;if(Math.hypot(p.x-this.end.x,p.z-this.end.z)<4)return 'end';if(Math.hypot(p.x-this.desk.x,p.z-this.desk.z)<9)return 'desk';return ''},
+ at(){if(!this.end||car.driving||MODE||CRIME.state||where!=='island'||(typeof NIGHT!=='undefined'&&NIGHT.on))return '';const p=player.position;for(const Q of this.piers)if(Math.hypot(p.x-Q.gl.x,p.z-Q.gl.z)<1.6)return 'end';if(this.desk&&Math.hypot(p.x-this.desk.x,p.z-this.desk.z)<9)return 'desk';return ''},
  use(){const k=this.at();if(!k)return false;
   if(k==='end'){if(CRIME.cash<1200){toast('Glass-bottom boat: ₱1,200. You can\'t afford it',2);return true}addCash(-1200);try{STATUS.add(1)}catch(e){}
    const fr=document.getElementById('frame'),c=document.createElement('div');c.style.cssText='position:absolute;inset:0;z-index:60;background:#0a2a40;display:flex;align-items:center;justify-content:center;color:#7fe0ff;font:900 clamp(18px,4vw,34px) system-ui;text-shadow:2px 3px 0 #000;opacity:0;transition:opacity .5s;pointer-events:none;text-align:center;padding:20px';
@@ -12286,7 +12290,7 @@ var PONT={built:false,err:0,sel:0,lastT:-9,
   if(!quick){this.sel=(this.sel+1)%O.length;const o=O[this.sel];toast('Desk: '+o[0]+', ₱'+o[1].toLocaleString()+(o[3]?', Status +'+o[3]:'')+'. Double-tap DESK to book',2.6);return true}
   this.lastT=-9;const [n,pr,hp,st]=O[this.sel];if(CRIME.cash<pr){toast(n+': ₱'+pr.toLocaleString()+'. You can\'t afford it',2);return true}addCash(-pr);if(hp)FIGHT.hp=Math.min(100,FIGHT.hp+hp);if(st){try{STATUS.add(st)}catch(e){}}toast('Booked at the desk: '+n+'. ₱'+pr.toLocaleString()+(st?', Status +'+st:''),3);return true},
  step(dt){if(!this.built){if((this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('pont',e);if(++this.err>5)this.built=true}}return}
-  if(this.gb){const t=performance.now()/1000;this.gb.position.y=Math.sin(t*.8)*.06;this.gb.rotation.z=Math.sin(t*.6)*.015}}};
+  if(this.gbs){const t=performance.now()/1000;for(const gb of this.gbs){gb.position.y=Math.sin(t*.8)*.06;gb.rotation.z=Math.sin(t*.6)*.015}}}};
 /* ---------- TOD: the holiday's day, in four parts: morning, daytime, sunset and night ----------
    Morning is the beach as it was built (castle builders, sellers, joggers). Daytime: a higher, whiter sun. Sunset: the sky
    bands, sun, haze and shade go gold and pink. Night hands over to NIGHT (lights, parties). A hotel check-in that changes
