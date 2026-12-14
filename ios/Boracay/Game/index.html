@@ -2483,7 +2483,10 @@ function drawMap(dt){wpStep(dt);try{NEAR.step(dt)}catch(e){}try{NPPL.step(dt)}ca
  // you: an arrow pointing the way you face (and a ghost of it while you drag yourself somewhere)
  const ax=hx*cs-hz*sn,ay=hx*sn+hz*cs,an=Math.atan2(ay,ax);
  if(MAP.drag&&MAP.drag.which==='mini'&&MAP.drag.moved){const [gx,gy]=MAP.drag.q;X.save();X.globalAlpha=.75;X.setLineDash([3,3]);X.strokeStyle='#fffaf0';X.lineWidth=1.5;X.beginPath();X.moveTo(56,56);X.lineTo(gx,gy);X.stroke();X.setLineDash([]);
-  X.translate(gx,gy);X.rotate(an);X.fillStyle='#ffd34d';X.strokeStyle='#1b1622';X.beginPath();X.moveTo(7,0);X.lineTo(-5,-5);X.lineTo(-2.5,0);X.lineTo(-5,5);X.closePath();X.fill();X.stroke();X.restore()}X.save();X.translate(56,56);X.rotate(an);X.fillStyle='#ffd34d';X.strokeStyle='#1b1622';X.lineWidth=1.5;
+  X.translate(gx,gy);X.rotate(an);X.fillStyle='#ffd34d';X.strokeStyle='#1b1622';X.beginPath();X.moveTo(7,0);X.lineTo(-5,-5);X.lineTo(-2.5,0);X.lineTo(-5,5);X.closePath();X.fill();X.stroke();X.restore()}
+ {/* youRing: a pulsing ring around you so you are easy to find on the mini map */const ph=(performance.now()%1400)/1400,rr=10+ph*9;X.save();X.lineWidth=2.5;X.strokeStyle='rgba(255,211,77,'+(.95*(1-ph)).toFixed(3)+')';X.beginPath();X.arc(56,56,rr,0,7);X.stroke();
+  X.fillStyle='rgba(255,250,240,.38)';X.beginPath();X.arc(56,56,10.5,0,7);X.fill();X.lineWidth=3;X.strokeStyle='#1b1622';X.beginPath();X.arc(56,56,10.5,0,7);X.stroke();X.lineWidth=1.6;X.strokeStyle='#ffd34d';X.beginPath();X.arc(56,56,10.5,0,7);X.stroke();X.restore()}
+ X.save();X.translate(56,56);X.rotate(an);X.fillStyle='#ffd34d';X.strokeStyle='#1b1622';X.lineWidth=1.5;
  X.beginPath();X.moveTo(7,0);X.lineTo(-5,-5);X.lineTo(-2.5,0);X.lineTo(-5,5);X.closePath();X.fill();X.stroke();X.restore();
  // rim, north marker; the rim flashes red and blue while police are close
  X.lineWidth=4;X.strokeStyle=alert?SIREN():'#2a2236';X.beginPath();X.arc(56,56,Rr-2,0,7);X.stroke();
@@ -6806,11 +6809,12 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
  //  in any vehicle: follow chase (default) or straight-down top-down whose height grows with speed; C (or a tap on the camera button) toggles, saved
  dTop:(()=>{try{return localStorage.getItem('boracay.drivecam')==='top'}catch(_){return false}})(),
  inVeh(){return car.driving||!!(MODE&&!/kite|sunk/.test(MODE.name))},
- toggleDrive(){const S=CAMX;S.dTop=!S.dTop;try{localStorage.setItem('boracay.drivecam',S.dTop?'top':'follow')}catch(_){}toast(S.dTop?'Top-down camera · rises with speed':'Follow camera',1.4)},
+ hTop:false,onHorse(){return !!(MODE&&MODE.name==='horse')},top(){return CAMX.onHorse()?CAMX.hTop:CAMX.dTop},
+ toggleDrive(){const S=CAMX;if(S.onHorse()){S.hTop=!S.hTop;toast(S.hTop?'Top-down camera':'Close follow camera',1.4);return}S.dTop=!S.dTop;try{localStorage.setItem('boracay.drivecam',S.dTop?'top':'follow')}catch(_){}toast(S.dTop?'Top-down camera · rises with speed':'Follow camera',1.4)},
  // the narrowest gap through the player: free metres either way along 4 axes, the smallest pair sum
  gap(x,z){let w=99;for(let k=0;k<4;k++){const a=k*Math.PI/4,cx=Math.cos(a),cz=Math.sin(a);let s=0;
    for(const sg of [1,-1]){let r=1;for(;r<=12;r++)if(blocked(x+cx*r*sg,z+cz*r*sg))break;s+=r}if(s<w)w=s}return w},
- zone(x,z){const S=CAMX;if(S.inVeh())return S.dTop?4:3;
+ zone(x,z){const S=CAMX;if(S.inVeh())return S.top()?4:3;
   if(MODE||SEA.sw||pAnim.pose==='swim')return 2;   // kites, wading, swimming
   if(x>-535&&x<-365&&z>1000&&z<1205&&roadTop(x,z)<-50)return 1;   // D'Mall's lanes
   const g=S.gap(x,z);if(g<(S.zc===1?10:7))return 1;   // hysteresis: in below 7 m, out above 10 m
@@ -6826,6 +6830,7 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
     Rows: pitch, distance, zoom-with-speed, shoulder offset, look height, look-ahead, fov factor. */
  AL:{foot:[[14,5.2,1/26,.75,.55,.4,1],[24,6.8,1/24,.45,.6,.6,1],[36,8,1/26,.2,.55,.75,1],[50,9.5,1/28,0,.35,.9,1],[64,11.5,1/30,0,.15,1,1],[76,14,1/30,0,0,1,1],[86.5,18,1/22,0,0,1,1]],
   skate:[[9,3.1,1/60,.3,.45,.5,1],[16,3.8,1/60,.2,.5,.6,1],[28,4.8,1/60,.1,.5,.7,1],[42,6.5,1/50,0,.4,.85,1],[60,9.5,1/40,0,.15,1,1],[76,14,1/30,0,0,1,1],[86.5,18,1/22,0,0,1,1]],/* skateboard: very close behind, low */
+  horse:[[12,6.2,1/34,.25,1.1,.55,1],[18,7.2,1/32,.15,1,.65,1],[28,8.4,1/32,0,.8,.8,1],[42,10,1/36,0,.45,1,1],[58,12,1/38,0,.15,1,1],[74,15,1/32,0,0,1,1],[86.5,20,1/20,0,0,1,1]],/* horseCam: close behind the rider */
   veh:[[16,8.5,1/30,0,.6,1,1],[22,11,1/28,0,.7,1,1],[34,11.5,1/34,0,.55,1,1],[48,12.5,1/40,0,.35,1,1],[62,14,1/40,0,.15,1,1],[75,16.5,1/34,0,0,1,1],[86.5,25,1/16,0,0,1,1]]},
  aR:0,aL:0,aY:0,aYc:0,aSlow:1,aSlT:0,aK:0,aOut:0,aIn:0,aVeh:-1,aN:0,aSw:0,
  zp:{n:'Auto',yaw:'head',pitch:14,d:5.2,zk:1/26,sh:.75,lk:.55,ld:.4,fk:1,auto:1},
@@ -6836,7 +6841,7 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
   for(const hy of [ty+.2,ty-.45]){const dx=tx-cx,dy=hy-cy,dz=tz-cz,dh=Math.hypot(dx,dz),n=Math.max(2,Math.ceil(dh/1));
    for(let i=1;i<n;i++){const f=i/n;if(dh*(1-f)<.9)break;const r=S.roofAt(cx+dx*f,cz+dz*f);if(r>cy+dy*f-.3&&!(own>-1e8&&Math.abs(r-own)<.01))return false}}
   return true},
- autoP(dt,tx,ty,tz,behind){const S=CAMX,sk=typeof MODE!=='undefined'&&MODE&&MODE.name==='skate',veh=S.inVeh()&&!sk,LD=sk?S.AL.skate:veh?S.AL.veh:S.AL.foot,q=S.zp,N=LD.length;
+ autoP(dt,tx,ty,tz,behind){const S=CAMX,sk=typeof MODE!=='undefined'&&MODE&&MODE.name==='skate',veh=S.inVeh()&&!sk,hr=S.onHorse(),LD=sk?S.AL.skate:hr?S.AL.horse:veh?S.AL.veh:S.AL.foot,q=S.zp,N=LD.length;
   if(S.oc!=null){S.ocTg=0;S.ocPT=0}
   if(S.aVeh!==+veh){if(S.aVeh>=0){S.aR=veh?1:0;S.aY=0}S.aVeh=+veh;S.aOut=S.aIn=0}
   /* slow or not: own speed, with a hold so a pause at a corner doesn't flip it */
@@ -6845,13 +6850,13 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
   else{if(v<lo){S.aSlT+=dt;if(S.aSlT>.6){S.aSlow=1;S.aSlT=0}}else S.aSlT=0}
   const man=S.manT>0||gest||look;if(man){S.aY=0}
   S.aK-=dt;
-  if(veh&&S.dTop){S.aR=N-1;S.aY=0;S.aOut=S.aIn=0}
+  if(veh&&S.top()){S.aR=N-1;S.aY=0;S.aOut=S.aIn=0}
   else if(S.aK<=0){S.aK=.1;
    if(!ISL.ready||where!=='island'){S.aR=0;S.aY=0;S.aOut=S.aIn=0}
    else{const D=Math.PI/180,base=behind+chase.off,own=S.roofAt(tx,tz)>ty?S.roofAt(tx,tz):-1e9;
     const sw=man?[0]:S.aSlow?(veh?[25,50]:[25,50,80,120]):(veh?[15]:[25,50]),ys=[0];
     if(S.aY)ys.push(S.aY);for(const o of sw)ys.push(o*D,-o*D);
-    const r0=veh&&!S.aSlow?1:0;
+    const r0=veh&&!hr&&!S.aSlow?1:0;
     /* moving: the framing must also hold where you will be in 0.45 s, so it steps out before a corner, not after */
     const fx=tx+S.vx*.45,fz=tz+S.vz*.45,fut=!S.aSlow&&Math.hypot(S.vx,S.vz)>4,ok=(y,L)=>S.aVis(tx,ty,tz,y,L,own)&&(!fut||S.aVis(fx,ty,fz,y,L,-1e9));
     const curOK=S.aR>=r0&&ok(base+S.aY,LD[S.aR]);
@@ -9834,7 +9839,7 @@ let camMode='chase';const chase={off:0,zoom:1,d:12,y:0,walkBehind:0,top:true,th:
 // phone CAM button: on foot a tap steps through a short list of views (Auto, low chase, high, top-down, close shoulder);
 // in a vehicle it swaps follow <-> top-down; a long press is the map. The button shows the current view's name.
 const CAM_PH=[[0,'AUTO'],[6,'LOW'],[3,'HIGH'],[2,'TOP'],[7,'CLOSE']];
-function camLabel(){const b=document.getElementById('tCam');if(!b)return;let t='MAP';if(camMode==='chase'){if(CAMX.inVeh()&&CAMX.i===0)t=CAMX.dTop?'TOP':'FOLLOW';else{const e=CAM_PH.find(q=>q[0]===CAMX.i);t=e?e[1]:'VIEW '+(CAMX.i+1)}}
+function camLabel(){const b=document.getElementById('tCam');if(!b)return;let t='MAP';if(camMode==='chase'){if(CAMX.inVeh()&&CAMX.i===0)t=CAMX.top()?'TOP':'FOLLOW';else{const e=CAM_PH.find(q=>q[0]===CAMX.i);t=e?e[1]:'VIEW '+(CAMX.i+1)}}
  const sp=b.querySelector('span');if(sp&&sp.textContent!==t)sp.textContent=t}
 function camPhone(){if(camMode!=='chase'){setCamMode('chase');CAMX.set(0,true);toast('Auto camera',1.2)}
  else if(CAMX.inVeh()){if(CAMX.i!==0)CAMX.set(0,true);CAMX.toggleDrive()}
@@ -10175,7 +10180,8 @@ function rideUse(){const o=rideNear();if(!o)return false;if(o.M)horseMount(o);el
 /* ---- riding a horse ---- */
 function horseMount(h){
  if(h.walker&&!h.taken){h.taken=true;crime('theft',h.x,h.z);if(h.walker)h.wFlee=1}
- h.st='ridden';h.own=true;const R=RIDES;R.H=h;h.v=0;h.graze=false;
+ h.st='ridden';h.own=true;const R=RIDES;R.H=h;
+ if(typeof CAMX!=='undefined'){CAMX.hTop=false;if(CAMX.i>=1&&CAMX.i<=3)CAMX.set(0,true)}h.v=0;h.graze=false;
  MODE={name:'horse',H:h,focus:new THREE.Vector3(h.x,h.y+.9,h.z),yaw:h.yaw,camD:11.5,camH:4.2,speed:0,hint:'',step:horseStep,exit:horseExit};
  pAnim.pose='horse';pAnim.walk=false;pAnim.rd={k:'horse',g:0,ph:0,v:0,lean:0};
  if(typeof SFX!=='undefined'&&SFX.P&&SFX.P.neigh)try{SFX.P.neigh(h.x,h.z)}catch(_){}
