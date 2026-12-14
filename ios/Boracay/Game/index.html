@@ -2696,7 +2696,8 @@ function mapIcon(X,kind,x,y,s,col){   // a blip in screen space, s = size in pix
  else if(kind==='car'){X.fillStyle='#fffaf0';X.fillRect(x-s*.45,y-s*.32,s*.9,s*.64);X.strokeRect(x-s*.45,y-s*.32,s*.9,s*.64)}
  else if(kind==='heli'){X.fillStyle='#fffaf0';X.beginPath();X.arc(x,y,s*.5,0,7);X.fill();X.stroke();X.fillStyle='#1b1622';X.fillRect(x-s*.28,y-s*.07,s*.56,s*.14);X.fillRect(x-s*.07,y-s*.28,s*.14,s*.56)}
  else if(kind&&kind.startsWith('shop_')){X.fillStyle=col||'#ffd34d';X.lineWidth=Math.max(1,s*.18);X.beginPath();X.arc(x,y,s*.82,0,7);X.fill();X.stroke();X.fillStyle=kind==='shop_garage'?'#1b1622':'#fffaf0';X.font='900 '+Math.round(s*1.15)+'px system-ui';X.textAlign='center';X.textBaseline='middle';X.fillText(kind==='shop_bank'?'B':kind==='shop_clothes'?'C':kind==='shop_garage'?'G':((typeof SHOPS!=='undefined'&&SHOPS.KIND[kind.slice(5)])||{lt:'?'}).lt,x,y+.5)}
- else{X.fillStyle=col||'#ffd34d';X.beginPath();X.arc(x,y,s*.45,0,7);X.fill();X.stroke()}
+ else if(kind&&kind.startsWith('mark_')){X.fillStyle=col||'#16161a';X.beginPath();X.arc(x,y,s*.95,0,7);X.fill();X.strokeStyle='#fffaf0';X.lineWidth=Math.max(1,s*.16);X.stroke();X.font=(s*1.2|0)+'px system-ui';X.textAlign='center';X.textBaseline='middle';X.fillText(kind.slice(5),x,y+s*.05);X.textBaseline='alphabetic'}
+else{X.fillStyle=col||'#ffd34d';X.beginPath();X.arc(x,y,s*.45,0,7);X.fill();X.stroke()}
 }
 function drawMap(dt){wpStep(dt);try{NEAR.step(dt)}catch(e){}try{NPPL.step(dt)}catch(e){if(!NPPL.err){NPPL.err=1;console.warn('nightpeople',e)}}try{TAHO.step(dt)}catch(e){if(!TAHO.err){TAHO.err=1;console.warn('taho',e)}}try{TOUT.step(dt)}catch(e){if(!TOUT.err){TOUT.err=1;console.warn('tout',e)}}try{SANDC.step(dt)}catch(e){if(!SANDC.err){SANDC.err=1;console.warn('sandc',e)}}try{STALL.step(dt)}catch(e){if(!STALL.err){STALL.err=1;console.warn('stall',e)}}try{LOUNGE.step(dt)}catch(e){if(!LOUNGE.err){LOUNGE.err=1;console.warn('lounge',e)}}try{HENANN.step(dt)}catch(e){if(!HENANN.err){HENANN.err=1;console.warn('henann',e)}}try{LIFEG.step(dt)}catch(e){if(!LIFEG.err){LIFEG.err=1;console.warn('lifeg',e)}}
  const show=!!MAP.img&&where==='island';mmEl.hidden=!show;if(!show){if(MAP.open)toggleBigMap(false);return}
@@ -12544,7 +12545,10 @@ var ROW={built:false,err:0,P:[],
     for(const s of [-1,1]){S(.5,s*.7,.45,.35,1,.7,1.25);S(.32,s*.6,.15,1.05,1,.5,1.3);S(.32,s*1.05,1.9,.1,.8,1.6,.8)}
     S(.28,-.9,1.05,.85,1.2,.4,1.1);S(.3,1.0,.25,.95,.9,.9,.9);
     b(.06,1.4,.06,'#6a4a30',h-4+.9,.9,9.9);const st=F.tex(160,72,(c,Wd,Hd)=>{c.fillStyle='#f0e8de';c.fillRect(0,0,Wd,Hd);c.strokeStyle='#e0806a';c.lineWidth=6;c.strokeRect(3,3,Wd-6,Hd-6);c.fillStyle='#d8604a';c.font='bold 20px system-ui';c.textAlign='center';c.fillText('AMBASSADOR',Wd/2,32);c.fillText('IN PARADISE',Wd/2,56)});F.plane(1.6,.72,st,h-3.1,1.4,9.95,g);
-    if(typeof addCirc==='function'){const v=new THREE.Vector3(h-4,0,9);g.localToWorld(v);addCirc(v.x,v.z,1.4)}}
+    {const v=new THREE.Vector3(h-4,0,9);g.localToWorld(v);if(typeof addCirc==='function')addCirc(v.x,v.z,1.4);
+     /* a landmark: the gorilla gets its own map marker, and a line when you walk up to it */
+     MAP.blips.push({x:v.x,z:v.z,kind:'mark_🦍',col:'#16161a'});window.GORILLA={x:v.x,z:v.z};
+     HINTS.push(()=>!car.driving&&Math.hypot(player.position.x-v.x,player.position.z-v.z)<5?'Landmark: the Ambassador gorilla, Station 1. "Meet me at the gorilla."':'')}}
    const af=F.tex(200,140,(c,Wd,Hd)=>{c.fillStyle='#ece6d0';c.fillRect(0,0,Wd,Hd);c.strokeStyle='#6aa85a';c.lineWidth=5;c.strokeRect(6,6,Wd-12,Hd-12);c.textAlign='center';c.fillStyle='#e8923a';c.font='italic bold 22px Georgia,serif';c.fillText('Al Fresco Restaurant',Wd/2,40);c.fillStyle='#2a7ad8';c.font='italic 17px Georgia,serif';c.fillText('Awarded no.1 restaurant',Wd/2,78);c.fillText('in the island of Boracay',Wd/2,104)});
    b(2,1.4,.06,'#ece6d0',h-1.2,.9,11.5);F.plane(2,1.4,af,h-1.2,.9,11.54,g);
    b(.9,1.3,.5,'#8a4a24',-h+1.5,.65,7.2);const bf=F.tex(80,120,(c,Wd,Hd)=>{c.fillStyle='#1c1814';c.fillRect(0,0,Wd,Hd);c.fillStyle='#c83a2a';c.beginPath();c.arc(Wd/2,44,22,0,7);c.fill();c.fillStyle='#fff';c.font='bold 12px system-ui';c.textAlign='center';c.fillText('₱850',Wd/2,48);c.fillStyle='#e8c060';c.font='bold 10px Georgia';c.fillText('BREAKFAST',Wd/2,88);c.fillText('BUFFET',Wd/2,102)});F.plane(.7,1,bf,-h+1.5,.75,7.46,g);
