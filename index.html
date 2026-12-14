@@ -3017,7 +3017,9 @@ function toast(msg,sec){const el=document.getElementById('toast');if(!el)return;
 function tipStack(){const h=document.getElementById('hint'),de=document.documentElement;if(!h)return;const on=+h.style.opacity>0&&h.textContent.trim();de.classList.toggle('tipBoth',!!on);const fa=document.getElementById('fate');de.classList.toggle('fateOn',!!(fa&&!fa.hidden));const bm=document.getElementById('bigmap');de.classList.toggle('mapOn',!!(bm&&!bm.hidden));if(on)de.style.setProperty('--hintH',h.offsetHeight+'px')}
 setInterval(tipStack,250);
 // report a crime: officers who can see it raise Heat at once; otherwise anyone standing about calls it in a couple of seconds later
-function crime(kind,x,z,o){
+/* a theft someone noticed: the player straightens up at once (no bend, no hands-up) */
+function crime(kind,x,z,o){const r=crime0(kind,x,z,o);if(r&&(kind==='pickpocket'||kind==='robbery'||kind==='theft')&&typeof pAnim!=='undefined'){pAnim.pick=null;pAnim.guard=0}return r}
+function crime0(kind,x,z,o){
  const C=CRIMES[kind];if(!C||CRIME.state||where!=='island')return false;if(kind==='theft'&&(typeof TESTKIT!=='undefined'&&TESTKIT.on))return false;/* test start: no theft reports */o=o||{};
  CRIME.emit('crime',kind,x,z,o);
  const v=o.victim;let wit=0;
@@ -3027,7 +3029,7 @@ function crime(kind,x,z,o){
   for(const c of crowdNear(px,pz,3.2))if(!(v&&v.src&&v.src.kind===c.kind&&v.src.i===c.i)&&sees(c.x,c.z,c.dx,c.dz)){wit++;break}
   if(!wit)for(const a of FIGHT.actors)if(a!==v&&a.st!=='down'&&!a.cop&&sees(a.x,a.z,a.dx,a.dz)){wit++;break}
   if(!wit)return false;
-  if(!CRIME.calls.some(c=>c.kind===kind&&c.t>t))CRIME.calls.push({kind,x,z,t:t+1.6+Math.random()*2.2});return true}
+  if(!CRIME.calls.some(c=>c.kind===kind&&c.t>t))CRIME.calls.push({kind,x,z,t:t+1.6+Math.random()*2.2});toast('Someone saw you! "Thief! Police! Tulong!"',2.2);return true}
  if(CRIME.copNear&&CRIME.copNear(x,z,C.r*1.6)){raiseHeat(kind);return true}
  for(const c of crowdNear(x,z,C.r))if(!(v&&v.src&&v.src.kind===c.kind&&v.src.i===c.i)){wit++;break}
  if(!wit)for(const a of FIGHT.actors)if(a!==v&&a.st!=='down'&&!a.cop&&Math.hypot(a.x-x,a.z-z)<C.r){wit++;break}
@@ -3072,7 +3074,7 @@ function respawn(){
  player.position.set(at[0],heightAt(at[0],at[1]),at[1]);focus.set(at[0],Math.max(0,heightAt(at[0],at[1])),at[1]);
  let msg;
  if(arrested){const lost=CRIME.cash;CRIME.cash=0;equip(0);msg='Released from '+s[2]+(bs?' · back on the beach at '+bs.n:'')+(lost?' · they kept your ₱'+lost.toLocaleString():'')+(typeof SHOPS!=='undefined'&&SHOPS.bank>0?' · bank savings safe':'')}
- else{const lost=CRIME.cash;CRIME.cash=100;msg='Back on your feet at '+(bs?bs.n+(/beach/i.test(bs.n)?'':' beach'):s[2])+(lost>100?' · the ₱'+lost.toLocaleString()+' you carried is gone':'')+(typeof SHOPS!=='undefined'&&SHOPS.bank>0?' · bank savings safe':'')}
+ else{const lost=CRIME.cash;CRIME.cash=100;try{equip(0)}catch(e){}msg='Back on your feet at '+(bs?bs.n+(/beach/i.test(bs.n)?'':' beach'):s[2])+(lost>100?' · the ₱'+lost.toLocaleString()+' you carried is gone':'')+(typeof SHOPS!=='undefined'&&SHOPS.bank>0?' · bank savings safe':'')}
  const was=CRIME.heat;CRIME.heat=0;CRIME.pts=0;CRIME.last=null;CRIME.calls.length=0;CRIME.state=null;CRIME.shown=CRIME.cash;
  FIGHT.downT=0;FIGHT.hp=100;FIGHT.hurtT=0;for(const a of FIGHT.actors)if(a.st==='fight'){a.st='calm';a.t=6}
  document.getElementById('fate').hidden=true;frame.classList.remove('fateDead');toast(msg,4.5);
@@ -5951,9 +5953,9 @@ function polCand(px,pz){
   for(const c of crowdNear(px,pz,R))if(!(S.robbed.get(c.kind+c.i)>t))look(c.x,c.z,c);
   if(best)return{k:'hold',c:best}}
  // unarmed next to a sunbather: click (or PUNCH) robs them
- if(FIGHT.w<=1){let sb=null,sd=2.5;for(const c of crowdNear(px,pz,2.5))if(c.kind==='l'&&!S.sunRobbed.has(c.i)&&c.d<sd){sd=c.d;sb=c}if(sb)S.sun=sb;else S.sun=null}else S.sun=null
+ if(FIGHT.w<=1){let sb=null,sd=2.5;for(const c of crowdNear(px,pz,2.5))if(c.kind==='l'&&!S.sunRobbed.has(c.i)&&c.d<sd&&polBehind(c,px,pz)){sd=c.d;sb=c}if(sb)S.sun=sb;else S.sun=null}else S.sun=null
  // a pocket to pick: a walker from behind, anyone lying or sitting on the sand
- let best=null,bd=1.7;for(const c of crowdNear(px,pz,1.7)){if(S.robbed.get(c.kind+c.i)>t)continue;if(c.kind==='w'&&(px-c.x)*c.dx+(pz-c.z)*c.dz>-.05)continue;if(c.d<bd){bd=c.d;best=c}}
+ let best=null,bd=1.7;for(const c of crowdNear(px,pz,1.7)){if(S.robbed.get(c.kind+c.i)>t)continue;if(!polBehind(c,px,pz))continue;if(c.d<bd){bd=c.d;best=c}}
  if(best&&!S.sun)return{k:'pick',c:best};
  if(S.sun)return{k:'sun',c:S.sun};
  return best?{k:'pick',c:best}:null}
@@ -5979,9 +5981,9 @@ function polSunRob(){const S=POLICE;if(FIGHT.w>1||car.driving||MODE||FIGHT.downT
  const n=80+Math.round(Math.random()*52)*10;addCash(n,c.x,c.z);S.sunRobs++;
  // asleep, or robbed from behind: they never notice, and only someone within 3 m facing you can report it
  const fx=c.dx!=null?c.dx:c.yaw!=null?Math.sin(c.yaw):null,fz=c.dz!=null?c.dz:c.yaw!=null?Math.cos(c.yaw):null,
-  unseen=Math.random()<.35||fx!=null&&((px-c.x)*fx+(pz-c.z)*fz)<0;
+  unseen=polBehind(c,px,pz);
  if(unseen){crime('robbery',c.x,c.z,{victim:{src:c},stealth:true});toast('Lifted it unnoticed',1.4);return true}
- pAnim.guard=t+.9+1.1;   /* they saw: hands up once the reach is done */
+ pAnim.pick=null;pAnim.guard=0;   /* they saw: straighten up at once */
  const a=promote(c);const seen=crime('robbery',c.x,c.z,{victim:{src:c}});
  if(a){a.robbedBy=1;if(Math.random()<.55){a.st='fight';a.t=22;a.cool=.4;toast('"Thief!" They fight back',1.8);for(const b of FIGHT.actors)if(b!==a&&!b.cop&&b.st!=='down'&&b.st!=='fight'&&Math.hypot(b.x-a.x,b.z-a.z)<6&&Math.random()<.3){b.st='fight';b.t=12;b.cool=.8}}else{a.st='flee';a.t=10;toast('"Thief! Help!"',1.8);if(!seen)S.sunCalls.push({a,t:t+6})}}
  return true}
@@ -5989,11 +5991,15 @@ function polSunRob(){const S=POLICE;if(FIGHT.w>1||car.driving||MODE||FIGHT.downT
 function polFightBack(a){if(Math.random()<.6){a.st='fight';a.t=16;a.cool=.4+Math.random()*.4;a.stun=0;toast('They want their money back!',1.4);
   for(const b of FIGHT.actors)if(b!==a&&!b.cop&&b.st!=='down'&&b.st!=='fight'&&Math.hypot(b.x-a.x,b.z-a.z)<6&&Math.random()<.3){b.st='fight';b.t=12;b.cool=.8}}else{a.st='flee';a.t=10}}
 function polPinch(){const S=POLICE;if(polSunRob())return true;if(car.driving||MODE||FIGHT.downT>0||CRIME.state||S.act||where!=='island')return false;
- const [px,pz]=selfXZ();let best=null,bd=1.9;for(const c of crowdNear(px,pz,1.9)){if(S.robbed.get(c.kind+c.i)>t)continue;if(c.d<bd){bd=c.d;best=c}}
- if(!best){toast('No one close enough to rob',1);return false}
+ const [px,pz]=selfXZ();let best=null,bd=1.9;let front=0;for(const c of crowdNear(px,pz,1.9)){if(S.robbed.get(c.kind+c.i)>t)continue;if(!polBehind(c,px,pz)){front++;continue}if(c.d<bd){bd=c.d;best=c}}
+ if(!best){toast(front?'They\'d see you: get behind them':'No one close enough to rob',1.2);return false}
  const behind=best.kind!=='w'||(px-best.x)*best.dx+(pz-best.z)*best.dz<=-.05;pAnim.head=Math.atan2(best.x-px,best.z-pz);pAnim.pick={t0:t,dur:.9,low:0};
  S.act={k:'pick',pinch:1,c:best,t:0,dur:.9,x:best.x,z:best.z,risk:behind?(best.kind==='w'?.24:.1):.5};return true}
 function polKey(c){return c.kind+c.i}
+/* pickpocketing works only from behind: a walker or someone sitting up on the sand; anyone lying asleep, from any side */
+function polBehind(c,px,pz){if(c.kind==='w')return c.dx==null||(px-c.x)*c.dx+(pz-c.z)*c.dz<=-.05;
+ const C=ISL.crowd;if(!C||c.kind!=='l')return true;const Y=C.lie.Y.array;if(Y[c.i*2+1]<C.V)return true;   /* lying down: asleep */
+ const y=Y[c.i*2];return (px-c.x)*Math.sin(y)+(pz-c.z)*Math.cos(y)<=-.05}
 function stepRob(dt,px,pz){
  for(const q of POLICE.sunCalls.slice())if(t>=q.t){POLICE.sunCalls.splice(POLICE.sunCalls.indexOf(q),1);if(q.a.st!=='down'&&!CRIME.state)CRIME.calls.push({kind:'robbery',x:q.a.x,z:q.a.z,t:t+1})}
  const S=POLICE,A=S.act;if(!A)return;const held=K.e||usedTouch||APP||A.pinch,away=Math.hypot(A.x-px,A.z-pz);
@@ -6004,7 +6010,7 @@ function stepRob(dt,px,pz){
    if(!A.told&&!crime('till',A.x,A.z))CRIME.calls.push({kind:'till',x:A.x,z:A.z,t:t+4+Math.random()*4});scare(A.x,A.z,14,8,8)}return}
  if(A.k==='pick'){const c=A.c;if(c.kind==='w'){const P=ISL.crowd.wAttr.array;if(P[c.i*4+3]===0){S.act=null;return}const w=crowdWalker(c.i);c.x=w.x;c.z=w.z;c.dx=w.dx;c.dz=w.dz}
   const d=Math.hypot(c.x-px,c.z-pz);if(!held||d>(A.pinch?3.4:2.1)){S.act=null;pAnim.pick=null;toast('Too slow',1.2);return}pAnim.head=Math.atan2(c.x-px,c.z-pz);A.t+=dt;
-  const behind=c.dx!=null&&((px-c.x)*c.dx+(pz-c.z)*c.dz)<0;if(Math.random()<dt*A.risk*(behind?.15:1)){S.act=null;S.robbed.set(polKey(c),t+120);const a=promote(c);if(a){a.reported=1;polFightBack(a)}pAnim.pick=null;pAnim.guard=t+1.1;crime('pickpocket',c.x,c.z);toast('They felt it!',1.8);return}
+  const behind=polBehind(c,px,pz);if(!behind&&Math.random()<dt*4){S.act=null;S.robbed.set(polKey(c),t+120);const a=promote(c);if(a){a.reported=1;polFightBack(a)}pAnim.pick=null;pAnim.guard=0;crime('pickpocket',c.x,c.z);toast('They felt it!',1.8);return}
   if(A.t>=A.dur){S.act=null;S.robbed.set(polKey(c),t+180);addCash(20+Math.round(Math.random()*(c.kind==='l'?230:160)),c.x,c.z);crime('pickpocket',c.x,c.z,{victim:{src:c},stealth:true})}return}
  if(A.k==='hold'){const a=A.a;if(a.st==='down'||!FIGHT.actors.includes(a)){S.act=null;return}a.stun=Math.max(a.stun||0,.2);a.st='calm';a.t=30;
   if(Math.hypot(a.x-px,a.z-pz)>(FIGHT.w===3?9:4)||!polArmed()){a.heldUp=false;a.st='flee';a.t=10;S.act=null;return}A.t+=dt;
