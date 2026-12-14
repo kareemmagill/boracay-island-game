@@ -12583,7 +12583,7 @@ var DEAL={built:false,err:0,job:null,cd:0,
 /* HAWK: walking sellers on White Beach by day, from photos. Two sunglasses men (olive cap, tan tee, black arm sleeves, sling bag,
    a yellow wire rack of shades in bags held out at the side) and two hat men (a tower of hats stacked on the head: wide straw
    brims, an orange one, a cowboy on top; black face gaiter and shades, grey long sleeves, waist bag, a pink bucket hat held out,
-   a cream sun hat under the arm). Come close and they offer: double-tap E to buy. */
+   a cream sun hat under the arm). Come close and they offer: double-tap E to buy. A new hat or shades is a disguise: it clears Heat. */
 var HAWK={list:[],built:false,tries:0,cool:0,
  model(kind){const T=THREE,hat=kind==='hat';
   const M=personModel(hat?{skin:'#8a5a3a',top:'#8a8a92',topKind:'long',bottom:'#2a2a30',bottomKind:'shorts',hair:'#111',hat:null,shades:true}:{skin:'#9a6440',top:'#c88a52',topKind:'tee',bottom:'#e4c4b8',bottomKind:'pants',hair:'#111',hat:'cap',hatC:'#6a6a32',shades:true}),b=M.body;
@@ -12600,9 +12600,10 @@ var HAWK={list:[],built:false,tries:0,cool:0,
   HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());return this.built=true},
  ITEMS:{shades:['Polarised sunglasses, "same same original, sir!"',200],hat:['A straw sun hat, "for you, special price"',250]},
  near(){if(car.driving)return null;const p=player.position;let b=null,bd=3;for(const v of this.list)if(v.R.mesh.visible){const d=Math.hypot(v.x-p.x,v.z-p.z);if(d<bd){bd=d;b=v}}return b},
- hint(){const v=this.near();if(!v)return '';const it=this.ITEMS[v.kind];return (v.kind==='hat'?'Hat seller':'Sunglasses seller')+': '+it[0]+' ₱'+it[1]+', Status +1. '+(APP||usedTouch?'Tap':'Press E:')+' BUY twice to buy'},
+ hint(){const v=this.near();if(!v)return '';const it=this.ITEMS[v.kind];return (v.kind==='hat'?'Hat seller':'Sunglasses seller')+': '+it[0]+' ₱'+it[1]+', Status +1'+(CRIME.heat>0?', and a new look loses your Heat':'')+'. '+(APP||usedTouch?'Tap':'Press E:')+' BUY twice to buy'},
  use(){const v=this.near();if(!v)return false;const now=performance.now()/1000;if(!this.tap||now-this.tap>.5){this.tap=now;toast('Double-tap to buy',1.2);return true}this.tap=0;
-  const it=this.ITEMS[v.kind];if(CRIME.cash<it[1]){toast('"Aww, next time, sir!"',2);return true}addCash(-it[1]);try{STATUS.add(1)}catch(e){}toast((v.kind==='hat'?'You bought a straw hat':'You bought sunglasses')+'. ₱'+it[1]+', Status +1',2.6);v.stop=3;return true},
+  const it=this.ITEMS[v.kind];if(CRIME.cash<it[1]){toast('"Aww, next time, sir!"',2);return true}addCash(-it[1]);try{STATUS.add(1)}catch(e){}const had=CRIME.heat>0;if(had){const was=CRIME.heat;CRIME.heat=0;CRIME.pts=0;CRIME.last=null;CRIME.emit('heat',0,was)}
+  toast((v.kind==='hat'?'New hat on, head down':'New shades on')+(had?': a new look and nobody knows you. Heat gone. ':'. ')+'₱'+it[1]+', Status +1',3.2);v.stop=3;return true},
  step(dt){const day=where==='island'&&!(typeof NIGHT!=='undefined'&&NIGHT.on);if(!day){for(const v of this.list)v.R.mesh.visible=false;return}
   if(!this.built&&!this.build())return;const p=player.position,px=car.driving?car.x:p.x,pz=car.driving?car.z:p.z;this.cool-=dt;
   for(const v of this.list){const dp=Math.hypot(v.x-px,v.z-pz);if(dp<5&&!car.driving)v.stop=Math.max(v.stop,.5);
