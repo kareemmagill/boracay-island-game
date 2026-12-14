@@ -8215,8 +8215,8 @@ var STALL={list:[],tries:0,built:false,FR:[.2,.4,.6,.84],PRICE:100,
    trunks, the odd child's bucket and spade. One merged mesh per row. */
 var LOUNGE={list:[],tries:0,built:false,FR:[.1,.15,.25,.35,.45,.55,.65,.77,.91,.96],
  rowGeo(n,R,palms){const T=THREE,G=new T.Group(),m=(geo,c,x,y,z,rx)=>{const o=new T.Mesh(geo,new T.MeshBasicMaterial({color:c}));o.position.set(x,y,z);if(rx)o.rotation.x=rx;G.add(o);return o};
-  const W='#f1f0ea',NAVY='#232c46',OFF='#f4f4ef',YEL='#f2cf3a',sp=1.45,x0=-(n-1)*sp/2;
-  for(let i=0;i<n;i++){const x=x0+i*sp+(R()-.5)*.15,kind=R();
+  const W='#f1f0ea',NAVY='#232c46',OFF='#f4f4ef',YEL='#f2cf3a',sp=1.45,x0=-(n-1)*sp/2;this._xs=[];
+  for(let i=0;i<n;i++){const x=x0+i*sp+(R()-.5)*.15,kind=R();this._xs.push(x);
    /* wicker frame: the flat bed, sea end at +z; four legs; the backrest raised at the inland end */
    m(B(.7,.08,1.4),W,x,.32,.25);for(const [lx,lz] of [[-.3,-.6],[.3,-.6],[-.3,.9],[.3,.9]])m(B(.06,.3,.06),W,x+lx,.15,lz);
    const back=m(B(.7,.07,.78),W,x,.62,-.72,-.85);
@@ -8240,13 +8240,44 @@ var LOUNGE={list:[],tries:0,built:false,FR:[.1,.15,.25,.35,.45,.55,.65,.77,.91,.
    /* palm trunks standing in or just behind the row */const palms=[];for(const t of TREES){if(!PALM.T.includes(t[0]))continue;const lx=(t[1]-cx)*ux+(t[3]-cz)*uz,lz=(t[1]-cx)*fx+(t[3]-cz)*fz;
     if(Math.abs(lx)<hw+2&&lz>-4&&lz<3)palms.push([lx,lz])}
    const g=new THREE.Mesh(this.rowGeo(n,R,palms.slice(0,8)),kitMat);g.position.set(cx,y,cz);g.rotation.y=yaw;g.castShadow=g.receiveShadow=true;scene.add(g);
-   this.list.push({x:cx,z:cz,ux,uz,fx,fz,hw,n,g})}
-  return this.built=true},
+   this.list.push({x:cx,z:cz,y,yaw,ux,uz,fx,fz,hw,n,g,xs:this._xs})}
+  try{HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.act())}catch(e){}
+  this.hook();return this.built=true},
+ /* ---- renting a sunbed: ₱150, lie down, rest (health back up), and lie low: officers further than 6 m don't see you,
+    and every 8 s unseen on the sunbed cools Heat by one. Move to get up. */
+ PRICE:150,lie:null,
+ slot(){if(car.driving||(typeof MODE!=='undefined'&&MODE)||CRIME.state||where!=='island'||FIGHT.downT>0)return null;const p=player.position;
+  for(const r of this.list){if(Math.hypot(p.x-r.x,p.z-r.z)>r.hw+3)continue;const lx=(p.x-r.x)*r.ux+(p.z-r.z)*r.uz,lz=(p.x-r.x)*r.fx+(p.z-r.z)*r.fz;
+   if(lz<.6||lz>2.4)continue;let bi=-1,bd=.75;r.xs.forEach((x,i)=>{const d=Math.abs(lx-x);if(d<bd){bd=d;bi=i}});if(bi>=0)return {r,i:bi}}return null},
+ hint(){if(this.lie){const h=Math.round(FIGHT.hp);return 'On your sunbed: resting'+(h<100?' (health '+h+')':'')+(CRIME.heat?(CRIME.seen?' · an officer can see you!':' · lying low, Heat cooling'):'')+' · move to get up'}
+  const s=this.slot();return s?(APP||usedTouch?'Tap the yellow button to ':'Press E to ')+'rent a sunbed (₱'+this.PRICE+') and lie down':''},
+ act(){return this.lie?'GET UP':this.slot()?'LIE DOWN':''},
+ use(){if(this.lie){this.getUp();return true}const s=this.slot();if(!s)return false;
+  if(CRIME.cash<this.PRICE){toast('Beach attendant: "Sunbed is ₱'+this.PRICE+', sir." You can\'t afford it.',2.4);return true}
+  addCash(-this.PRICE);const {r,i}=s,x=r.xs[i];this.lie={r,i,x:r.x+r.ux*x+r.fx*.75,z:r.z+r.uz*x+r.fz*.75,t:0,cool:0};
+  player.position.x=this.lie.x;player.position.z=this.lie.z;try{SFX.play&&SFX.play('cash')}catch(e){}
+  toast('Sunbed rented: ₱'+this.PRICE+'. Lie back, rest, and lie low.'+(CRIME.heat?' Officers won\'t spot you unless they come close.':''),3);return true},
+ getUp(msg){if(!this.lie)return;const L=this.lie;this.lie=null;player.position.x=L.x+L.r.fx*.6;player.position.z=L.z+L.r.fz*.6;if(msg)toast(msg,2.2)},
+ /* officers more than 6 m off can't see you on the sunbed */
+ hidden(x,z){const L=this.lie;if(!L||Math.hypot(x-L.x,z-L.z)>.8)return false;
+  if(typeof POLICE!=='undefined'&&POLICE.cops)for(const c of POLICE.cops)if(c.hp>0&&!c.dead&&Math.hypot(c.x-L.x,c.z-L.z)<6)return false;return true},
+ hook(){if(this.hooked)return;this.hooked=1;const self=this;
+  const cs=CRIME.copSees;CRIME.copSees=function(x,z){if(self.hidden(x,z))return false;return cs?cs.apply(this,arguments):false};
+  const up=PL3D.update;PL3D.update=function(){const r=up.apply(this,arguments);const L=self.lie;if(r&&L&&PL3D.cur){const {man,body,legs,arms}=PL3D.cur;
+   man.rotation.set(0,L.r.yaw,0);body.rotation.set(-Math.PI/2+.32,0,0);body.position.set(0,.3,0);for(const l of legs)l.rotation.set(.3,0,0);
+   arms[0].rotation.set(-2.6,0,-.3);arms[1].rotation.set(-2.6,0,.3);if(SPR.blob)SPR.blob.visible=false;const rg=PL3D.cur.rig;if(rg&&rg.pose)rg.pose()}return r}},
  step(dt){if(where!=='island'){for(const r of this.list)r.g.visible=false;return}if(!this.built&&!this.build())return;
-  const p=player.position,drv=car.driving;
+  const p=player.position,drv=car.driving,L=this.lie;
+  if(L){if(car.driving||CRIME.state||FIGHT.downT>0||where!=='island'){this.lie=null}
+   else if(Math.hypot(p.x-L.x,p.z-L.z)>.05)this.getUp(CRIME.heat?'Up off the sunbed':'')
+   else{p.x=L.x;p.z=L.z;L.t+=dt;
+    /* officers further than 6 m look straight past you (their sight check is held off while you lie here) */
+    if(typeof POLICE!=='undefined'&&POLICE.cops)for(const c of POLICE.cops)if(Math.hypot(c.x-L.x,c.z-L.z)>6){c.sees=false;c.sT=.25}
+   FIGHT.hurtT=0;if(FIGHT.hp<100)FIGHT.hp=Math.min(100,FIGHT.hp+5*dt);
+    if(CRIME.heat>0&&!CRIME.seen){L.cool+=dt;if(L.cool>=8){L.cool=0;CRIME.seenT=0;setHeat(CRIME.heat-1);toast(CRIME.heat?'Lying low on the sunbed · Heat down':'Lying low on the sunbed · Heat lost',2.2)}}else L.cool=0}}
   for(const r of this.list){const d=Math.hypot(p.x-r.x,p.z-r.z);r.g.visible=d<300||drv&&Math.hypot(car.x-r.x,car.z-r.z)<300;
    /* walkers step round the loungers (the gaps between them are too tight to walk through) */
-   if(!drv&&d<r.hw+3){const lx=(p.x-r.x)*r.ux+(p.z-r.z)*r.uz,lz=(p.x-r.x)*r.fx+(p.z-r.z)*r.fz;
+   if(!drv&&!this.lie&&d<r.hw+3){const lx=(p.x-r.x)*r.ux+(p.z-r.z)*r.uz,lz=(p.x-r.x)*r.fx+(p.z-r.z)*r.fz;
     if(Math.abs(lx)<r.hw&&lz>-1.15&&lz<1.05){const dz=lz<0?-1.15-lz:1.05-lz,dx=(lx<0?-r.hw:r.hw)-lx;
      if(Math.abs(dz)<=Math.abs(dx)){p.x+=r.fx*dz;p.z+=r.fz*dz}else{p.x+=r.ux*dx;p.z+=r.uz*dx}}}}}};
 
