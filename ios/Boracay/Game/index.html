@@ -387,12 +387,13 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.72',d:'14 Dec 2026',notes:[
- ['More ugly construction hoardings all along White Beach: rusty corrugated walls with tarps, graffiti and scrawled signs, each one different','hoardings'],
+var BUILD={v:'Beta 0.73',d:'14 Dec 2026',notes:[
+ ['The Tourist Information Desk rebuilt from a photo: the white gazebo with its name on all four sides, a TOURS / ACTIVITIES banner, a shade cloth, plastic chairs and accredited guides. Tap ASK for tips and tours','infodesk'],
+ ['(0.72) More ugly construction hoardings all along White Beach: rusty corrugated walls with tarps, graffiti and scrawled signs, each one different','hoardings'],
  ['(0.71) The construction site next to Henann Crystal Sands: rusty corrugated hoarding with tarps over the top, graffiti and a solar lamp, and the Tourist Information Desk tent in front. Tap ASK for a tip','infodesk'],
  ['(0.70) Henann Crystal Sands rebuilt from a photo: the resort name on the stone wall, timber pillars under the white upper floor, rooftop palms and The Marketplace kiosk','crystalsands'],
  ['(0.70) Bikes are fine on White Beach: ride on the sand and a nearby officer, guard or lifeguard just whistles at you. No Heat','mtb']],
- old:['0.71: construction hoarding and Tourist Information Desk next to Crystal Sands','0.70: Henann Crystal Sands, bikes allowed on White Beach (whistle only)','0.69: mountain bikes to rent from kids on White Beach','0.68: Exit Bar club nights and Red Coconut\'s live band','0.67: Red Coconut, Exit Brew and Exit Bar at Station 2','0.66: The District rebuilt from a photo','0.65: inflatable kayaks for rent with their flags','0.64: water bikes and clear kayaks for rent, beach algae, swim flags, Epic, Jammers and the d*mall sign','0.63: D\'Mall security guards at Epic, the lanes and the arch','0.62: beachfront security guards, Epic front','0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
+ old:['0.72: construction hoardings all along White Beach','0.71: construction hoarding and Tourist Information Desk next to Crystal Sands','0.70: Henann Crystal Sands, bikes allowed on White Beach (whistle only)','0.69: mountain bikes to rent from kids on White Beach','0.68: Exit Bar club nights and Red Coconut\'s live band','0.67: Red Coconut, Exit Brew and Exit Bar at Station 2','0.66: The District rebuilt from a photo','0.65: inflatable kayaks for rent with their flags','0.64: water bikes and clear kayaks for rent, beach algae, swim flags, Epic, Jammers and the d*mall sign','0.63: D\'Mall security guards at Epic, the lanes and the arch','0.62: beachfront security guards, Epic front','0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
 const DEMO={
  _wait(f,ok){const t0=performance.now(),i=setInterval(()=>{let r=false;try{r=ok()}catch(e){}if(r||performance.now()-t0>20000){clearInterval(i);if(r)try{f()}catch(e){console.warn('demo',e)}}},250)},
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined'){pAnim.head=face;if(typeof chase!=='undefined'){chase.walkBehind=face+Math.PI;chase.off=0;az=chase.walkBehind}}},
@@ -11451,7 +11452,7 @@ var CSANDS={built:false,err:0,
 var HOARD={built:false,err:0,tipI:0,
  TIPS:['"Bikes on the beach? The police will whistle, but nobody will chase you."','"Exit Bar is where everyone ends up after dark. Red Coconut next door has a live band."',
   '"Kayaks and water bikes are for rent all along the beach. ₱500 to ₱600."','"Swim between the flags. The lifeguards whistle if you go out too far."',
-  '"Keep your wallet in front of you in D\'Mall. Pickpockets work from behind."','"Sunset is the best time on White Beach. Paraws sail until dark."','"Lost? Station 1 is this end, D\'Mall and Station 2 are that way."'],
+  '"Keep your wallet in front of you in D\'Mall. Pickpockets work from behind."','"Sunset is the best time on White Beach. Paraws sail until dark."','"Lost? Station 1 is this end, D\'Mall and Station 2 are that way."','"Tours from this desk: island hopping, parasailing, party boat, sunset cruise, banana boat, helmet diving. Book with an accredited guide."'],
  cv(w,h,draw){return FRONTS.tex(w,h,draw)},
  corr(c,w,h,base,rust){c.fillStyle=base;c.fillRect(0,0,w,h);for(let x=0;x<w;x+=8){c.fillStyle='rgba(0,0,0,.09)';c.fillRect(x,0,3,h);c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x+4,0,2,h)}
   for(let i=0;i<rust;i++){const x=Math.random()*w,y=Math.random()*h;c.fillStyle='rgba(120,55,20,'+(.25+Math.random()*.4)+')';c.fillRect(x,y,1+Math.random()*3,4+Math.random()*30)}},
@@ -11480,14 +11481,30 @@ var HOARD={built:false,err:0,tipI:0,
   let w=null;for(const d of [24,28,32,20]){const q=RCX.front(cs.x+tx*d-cs.nx*3,cs.z+tz*d-cs.nz*3);if(q&&Math.hypot(q.x-cs.x,q.z-cs.z)>14){w=q;break}}if(!w)return this.built=true;this.w=w;
   const L=22,g=RCX.grp(w.x,w.z,w.nx,w.nz),self=this;this.g=g;
   this.wall(g,L,0);
-  /* the Tourist Information Desk tent */
-  const T=new THREE.Group();T.position.set(-6.5,0,5.2);g.add(T);for(const [x,z] of [[-1.5,-1.5],[1.5,-1.5],[-1.5,1.5],[1.5,1.5]])F.box(.06,2.3,.06,'#9a9a9a',x,1.15,z,T);
-  const roof=new THREE.Mesh(new THREE.ConeGeometry(2.3,1,4,1,true),toon({color:'#f6f6f4',side:THREE.DoubleSide}));roof.rotation.y=Math.PI/4;roof.position.y=2.8;T.add(roof);
-  const val=this.cv(1024,96,(c,ww,hh)=>{c.fillStyle='#f6f6f4';c.fillRect(0,0,ww,hh);c.fillStyle='#24548e';c.font='bold 54px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('TOURIST INFORMATION DESK',ww/2,hh/2+2)});
-  F.box(3.1,.4,.04,'#f6f6f4',0,2.2,1.52,T);F.plane(3.05,.36,val,0,2.2,1.55,T);
-  F.box(2.2,.06,.8,'#eaeaea',0,.75,.3,T);F.box(.06,.75,.06,'#666',-1,.37,.3,T);F.box(.06,.75,.06,'#666',1,.37,.3,T);F.box(.5,.02,.35,'#d8d8d8',.3,.8,.3,T);
-  this.staff=[];for(const [x,z,r] of [[-.7,-.3,0],[.2,-.4,0],[.9,.9,-1.7]]){try{const P=personModel({skin:'#8a5a3a',top:'#f0b020',topKind:'polo',trim:'#3aa02a',bottom:'#2a2a30',bottomKind:'pants',hair:'#121010',hat:x>0.5?'cap':null,hatC:'#1a1a1a'});
-   P.g.position.set(x,0,z);P.g.rotation.y=r;P.body&&(P.body.rotation.x=.15);P.arms[0].rotation.x=P.arms[1].rotation.x=-.5;T.add(P.g);this.staff.push(P)}catch(e){}}
+  /* the Tourist Information Desk: a square white gazebo with the name on all four valances, a brown shade cloth on the sea
+     side, a folding table, a roll-up TOURS / ACTIVITIES banner, white plastic chairs and accredited guides in green-and-yellow polos */
+  const T=new THREE.Group();T.position.set(-6.5,0,5.6);g.add(T);const H=2.35,S2=1.55;for(const [x,z] of [[-S2,-S2],[S2,-S2],[-S2,S2],[S2,S2]])F.box(.05,H,.05,'#a8a8a8',x,H/2,z,T);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(S2*1.414+.05,.75,4,1,true),toon({color:'#f3f3f0',side:THREE.DoubleSide}));roof.rotation.y=Math.PI/4;roof.position.y=H+.36+.02;T.add(roof);
+  const val=this.cv(1024,110,(c,ww,hh)=>{c.fillStyle='#f3f3f0';c.fillRect(0,0,ww,hh);c.fillStyle='rgba(0,0,0,.06)';c.fillRect(0,hh-8,ww,8);c.fillStyle='#2f62a8';c.font='bold 62px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('TOURIST INFORMATION DESK',ww/2+40,hh/2+4)});
+  for(let k=0;k<4;k++){const a=k*Math.PI/2,v=new THREE.Group();v.rotation.y=a;T.add(v);F.box(S2*2+.06,.36,.03,'#f3f3f0',0,H-.02,S2+.01,v);F.plane(S2*2,.34,val,0,H-.02,S2+.035,v)}
+  /* brown shade cloth tied along the sea side, sagging */
+  {const m=new THREE.Mesh(new THREE.PlaneGeometry(S2*2,.9,6,2),new THREE.MeshLambertMaterial({color:'#7a5a40',side:THREE.DoubleSide,transparent:true,opacity:.92}));const P=m.geometry.attributes.position;for(let i=0;i<P.count;i++){const u=P.getX(i)/(S2*2)+.5;P.setZ(i,Math.sin(u*Math.PI)*.25*(P.getY(i)<0?1:.2))}m.geometry.computeVertexNormals();m.position.set(S2+.02,H-.6,0);m.rotation.y=Math.PI/2;T.add(m)}
+  /* the folding table and leaflets */
+  F.box(1.8,.05,.75,'#f4f4f2',-.6,.76,-.6,T);for(const [x,z] of [[-1.4,-.9],[.2,-.9],[-1.4,-.3],[.2,-.3]])F.box(.05,.76,.05,'#e8e8e6',x,.38,z,T);
+  F.box(.5,.02,.32,'#cfd8e8',-1,.8,-.6,T);F.box(.3,.02,.22,'#e8e0c8',-.3,.8,-.7,T);F.box(.25,.25,.04,'#3a6ab0',-1.3,.9,-.85,T);
+  /* the roll-up banner: tours and activities */
+  const bn=this.cv(160,400,(c,ww,hh)=>{const gr=c.createLinearGradient(0,0,0,hh);gr.addColorStop(0,'#2a6fb8');gr.addColorStop(1,'#56b8e0');c.fillStyle=gr;c.fillRect(0,0,ww,hh);
+   c.fillStyle='#ffd23a';c.font='bold 22px system-ui';c.textAlign='center';c.fillText('TOURS /',ww/2,30);c.fillText('ACTIVITIES',ww/2,54);c.fillStyle='#fff';c.font='bold 11px system-ui';c.fillText('TARIFF RATES',ww/2,72);
+   const A=['ISLAND HOPPING','PARASAILING','PARTY BOAT','SUNSET CRUISE','BANANA BOAT','HELMET DIVING','PADDLE BOARD','ATV RIDE'],C=['#3aa0d8','#f0a030','#d84a6a','#f07a30','#f2d040','#2a8ac0','#40b0a0','#a06a3a'];
+   A.forEach((t,i)=>{const y=84+i*39,x=i%2?84:6;c.fillStyle='#fff';c.fillRect(6,y,148,34);c.fillStyle=C[i];c.fillRect(i%2?110:10,y+4,40,26);c.fillStyle='#1c3a6a';c.font='bold 10px system-ui';c.textAlign='left';c.fillText(t,i%2?12:56,y+16);c.font='9px system-ui';c.fillText('per pax',i%2?12:56,y+28)})});
+  const BR=new THREE.Group();BR.position.set(.55,0,S2+.25);BR.rotation.y=-.15;T.add(BR);F.box(.85,.08,.2,'#8a8a8a',0,.04,0,BR);F.box(.03,2.1,.03,'#8a8a8a',0,1.05,-.04,BR);F.plane(.8,2,bn,0,1.1,.02,BR);
+  /* white plastic chairs */
+  const chair=(x,z,r)=>{const c=new THREE.Group();F.box(.44,.05,.42,'#f6f6f4',0,.45,0,c);for(const [a,b] of [[-.19,-.18],[.19,-.18],[-.19,.18],[.19,.18]])F.box(.05,.45,.05,'#efefec',a,.22,b,c);F.box(.44,.5,.05,'#f6f6f4',0,.72,-.2,c);c.position.set(x,0,z);c.rotation.y=r;T.add(c)};
+  chair(1.0,-1.1,.3);chair(1.55,-.55,-.4);
+  /* the guides and a vendor in a white long-sleeve top */
+  this.staff=[];for(const [x,z,r,top,trim,hat] of [[-.9,.05,Math.PI,'#f0a820','#7cc63a',0],[-.1,.1,Math.PI+.4,'#f0a820','#7cc63a',1],[.3,-1.1,0,'#f0a820','#7cc63a',0],[1.3,.6,-1.9,'#f2f2f0','#c83a3a',0]]){try{
+   const P=personModel({skin:'#8a5a3a',top,topKind:'polo',trim,bottom:'#2a2a30',bottomKind:top==='#f2f2f0'?'shorts':'pants',hair:'#121010',hat:hat?'cap':null,hatC:'#2a3a6a'});
+   P.g.position.set(x,0,z);P.g.rotation.y=r;P.body&&(P.body.rotation.x=.12);P.arms[0].rotation.x=P.arms[1].rotation.x=-.5;T.add(P.g);this.staff.push(P)}catch(e){}}
   this.desk=new THREE.Vector3();T.getWorldPosition(this.desk);
   try{this.more()}catch(e){console.warn('hoard more',e)}
   HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.near()?'ASK':'');
