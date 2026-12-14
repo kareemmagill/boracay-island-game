@@ -12408,11 +12408,14 @@ var SHADEPPL={built:false,err:0,G:[],
 var LEANPALM={built:false,err:0,
  build(){if(this.built)return true;if(typeof NPPL==='undefined'||!NPPL.path||typeof palm!=='function'||typeof kitMat==='undefined')return false;
   const G=[palm(16,8,16,{seed:31,bend:1.3}),palm(18.5,10.5,17,{seed:37,bend:1.6,nuts:3}),palm(14,6,15,{seed:41,bend:1,dead:1}),palm(20,12,16,{seed:43,bend:1.8})];
-  const L=[[],[],[],[]];const S1=[-863,851.2];let s1=0,bd=1e9;for(let q=0;q<NPPL.plen;q+=2){const a=NPPL.at(q),d=Math.hypot(a[0]-S1[0],a[1]-S1[1]);if(d<bd){bd=d;s1=q}}
+  const o0=new THREE.Object3D();  const L=[[],[],[],[]];const S1=[-863,851.2];let s1=0,bd=1e9;for(let q=0;q<NPPL.plen;q+=2){const a=NPPL.at(q),d=Math.hypot(a[0]-S1[0],a[1]-S1[1]);if(d<bd){bd=d;s1=q}}
   const dir=s1>NPPL.plen/2?-1:1;let id=0;
   for(let s=s1;Math.abs(s-s1)<650&&s>=0&&s<=NPPL.plen;s+=dir*(9+(id%3)*3)){id++;const a=NPPL.at(s);const [px,pz,tx,tz]=a,l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(px+nx*15,pz+nz*15)<islandElev(px-nx*15,pz-nz*15)){nx=-nx;nz=-nz}
    const back=4+(id%4)*1.5,x=px+nx*back+(tx/l)*((id*7)%5-2),z=pz+nz*back+(tz/l)*((id*7)%5-2);if(typeof pushOutB==='function'&&pushOutB(x,z,.8))continue;
-   const k=id%4;L[k].push([x,Math.max(0,heightAt(x,z))-.2,z,Math.atan2(nz,-nx)+((id%5)-2)*.12,.9+(id%3)*.08])}
+   const k=id%4;L[k].push([x,Math.max(0,heightAt(x,z))-.2,z,Math.atan2(nz,-nx)+((id%5)-2)*.12,.9+(id%3)*.08]);if(id%3===0)(this.rings=this.rings||[]).push([x,Math.max(0,heightAt(x,z)),z])}
+  /* from the photo: some palms stand in a low ring of grey stone blocks with sand piled inside */
+  if(this.rings&&this.rings.length){const rg=new THREE.CylinderGeometry(1.25,1.3,.4,9,1,true),rm=toon({color:'#a8a49a',side:THREE.DoubleSide,flatShading:true}),ri=new THREE.InstancedMesh(rg,rm,this.rings.length),sg=new THREE.CylinderGeometry(1.2,1.25,.3,9),si=new THREE.InstancedMesh(sg,toon({color:'#efe6d2'}),this.rings.length);
+   this.rings.forEach((p,i)=>{o0.position.set(p[0],p[1]+.15,p[2]);o0.rotation.set(0,i,0);o0.scale.setScalar(1);o0.updateMatrix();ri.setMatrixAt(i,o0.matrix);o0.position.y=p[1]+.12;o0.updateMatrix();si.setMatrixAt(i,o0.matrix)});ri.castShadow=true;scene.add(ri);scene.add(si);this.nRings=this.rings.length}
   const o=new THREE.Object3D();this.n=0;
   L.forEach((arr,k)=>{if(!arr.length)return;const im=new THREE.InstancedMesh(G[k],kitMat,arr.length);arr.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.rotation.set(0,p[3],0);o.scale.setScalar(p[4]);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.frustumCulled=false;im.castShadow=true;scene.add(im);this.n+=arr.length});
   return this.built=true},
