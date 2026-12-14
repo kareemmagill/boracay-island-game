@@ -381,13 +381,12 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.52',d:'14 Dec 2026',notes:[
- ['Swimming is a real escape: police can only spot you within 25 m in the water, cannot grab you there, and Heat cools fast once you are out of sight (not with the police helicopter overhead)','swimescape'],
- ['Fixed: getting arrested on leaving the sea with no officer nearby','swimescape'],
- ['Sirens are quieter and stop on the arrest, holiday-over and score screens',null],
- ['A lifeguard only drags you in if police can actually see you','rescuecop'],
- ['Version and What\'s new on the loading screen, Try it buttons, pulsing START',null]],
- old:['0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers, whistle when swimming out too deep','0.49: White Beach sand, Henann Regency entrance, sunbed rental, souvenir stalls, sand castles']};
+var BUILD={v:'Beta 0.53',d:'14 Dec 2026',notes:[
+ ['Gunfight view: with Heat and a pistol out on foot, the camera goes low top-down and holds still. Press (or click) on an officer to shoot that way while you run any direction; hold to keep firing','gunfight'],
+ ['Right-thumb swipes only swing the camera: the way you walk stays put while your left thumb is on the stick. No more snapping back to 45°',null],
+ ['You wade in the shallows and only start swimming past about 1.2 m deep (no more swimming through sand)','wade'],
+ ['Shoreline: waves run up and drain back with broken foam, wet sand above, turquoise shallows below','wade']],
+ old:['0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
 const DEMO={
  _wait(f,ok){const t0=performance.now(),i=setInterval(()=>{let r=false;try{r=ok()}catch(e){}if(r||performance.now()-t0>20000){clearInterval(i);if(r)try{f()}catch(e){console.warn('demo',e)}}},250)},
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined')pAnim.head=face},
@@ -401,6 +400,11 @@ const DEMO={
  swimescape(){this._wait(()=>{const c=this._st(),q=this._out(c,2.2);setHeat(3);for(let k=0;k<3;k++)try{addCop(c.x-c.fx*2+c.ux*k*2,c.z-c.fz*2+c.uz*k*2,'resp')}catch(e){}
   let o=null;for(let d=50;d<200&&!o;d+=4){const x=c.x+c.fx*d,z=c.z+c.fz*d;if(seaDepth(x,z)>2)o=[x,z]}o=o||q;this._put(o[0],o[1]);SEA.sw=true;player.position.y=.05;pAnim.pose='swim';
   toast('DEMO: Heat 3, three officers on the beach. Stay out here out of sight until the Heat goes, then swim ashore further down the beach.',6)},()=>LIFEG.built&&LIFEG.list.length)},
+ gunfight(){this._wait(()=>{const c=this._st();this._put(c.x-c.fx*5+c.ux*12,c.z-c.fz*5+c.uz*12);equip(3);setHeat(2);
+  for(let k=0;k<2;k++)try{const o=addCop(c.x-c.fx*5+c.ux*(26+k*3),c.z-c.fz*5+c.uz*(26+k*3),'resp');if(o)o.stun=2}catch(e){}
+  toast('DEMO: pistol out, Heat 2, two officers coming. '+(APP?'Press on them':'Click on them')+' to shoot while you run with the left thumb.',6)},()=>LIFEG.built&&LIFEG.list.length)},
+ wade(){this._wait(()=>{const c=this._st();let q=null;for(let o=2;o<60&&!q;o+=.5){const x=c.x+c.fx*o,z=c.z+c.fz*o;if(seaDepth(x,z)>.15)q=[x,z]}this._put(q[0],q[1],Math.atan2(c.fx,c.fz));
+  toast('DEMO: walk out to sea: you wade until it is about 1.2 m deep, then swim. Watch the waves on the sand.',5)},()=>LIFEG.built&&LIFEG.list.length)},
  lifeg(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*7+c.ux*6,c.z+c.fz*7+c.uz*6,Math.atan2(-c.ux,-c.uz));
   toast('DEMO: Lifeguard Station '+c.n+'. Walk along the beach: there are 10 of them.',5)},()=>LIFEG.built&&LIFEG.list.length)},
  pick(){this._wait(()=>{const C=ISL.crowd,Y=C.lie.Y.array,A=C.lie.C.array;let b=-1,bd=1e9;for(let i=0;i<C.lie.n;i++){if(A[i*3+1]<-500||Y[i*2+1]<C.V)continue;const e=Math.hypot(A[i*3]+524.9,A[i*3+2]-1384.5);if(e<bd){bd=e;b=i}}
@@ -785,13 +789,18 @@ function buildIsland(D){
      float bd=1e9;int bi=0;for(int i=0;i<12;i++){vec3 d=c-P[i];float e=dot(d,d);if(e<bd){bd=e;bi=i;}}
      for(int i=0;i<12;i++){if(i==bi)c=P[i];}
      bool sand=bi==0;
-     float wl=.06+.05*sin(uT*1.3+vWP.x*.07+vWP.z*.05);
-     if(sand&&h<.24)c=mix(c,vec3(.85,.78,.60),clamp((.24-h)*6.0,0.0,.85));
-     if(h<wl+.035&&h>wl-.035)c=vec3(.97,.99,1.0);
+     /* the swash: a wave runs up the sand and drains back, its foam edge broken up by noise, a lacy band of bubbles
+        behind it, dark wet sand above it and clear turquoise shallows below */
+     float wl=.07+.045*sin(uT*.85+vWP.x*.045+vWP.z*.035)+.02*sin(uT*1.9+vWP.x*.13-vWP.z*.07);
+     float fn=vn(vWP.xz*1.6+vec2(uT*.35,uT*.2)),fw=.014+.022*fn;
+     if(sand&&h<wl+.22)c=mix(c,vec3(.80,.73,.56),clamp((wl+.22-h)*4.5,0.0,.8));
+     if(h<wl)c=mix(c,vec3(.62,.90,.86),clamp((wl-h)*3.0+.25,0.0,.6));
+     if(abs(h-wl)<fw)c=mix(c,vec3(.97,.99,1.0),.92);
+     else if(h<wl&&h>wl-.11&&fn>.58)c=mix(c,vec3(.93,.98,1.0),.55);
      c*=1.0+(n-.5)*.04*df+(n2-.5)*.035;
      if(sand&&n>.965)c*=mix(1.0,.86,df);
      if(!sand&&bi!=5&&bi!=6&&n<.06)c*=mix(1.0,1.12,df);
-    }else c*=1.0+(n-.5)*.05*df;
+    }else{c=mix(c,vec3(.30,.70,.78),clamp(.45-h*.25,0.0,.75));c*=1.0+(n-.5)*.05*df;}
     diffuseColor.rgb*=c;`)};
  const terrain=new THREE.Mesh(tg,groundMat);terrain.receiveShadow=true;scene.add(terrain);
  const sea=new THREE.Mesh(new THREE.PlaneGeometry(SX+6000,SY+6000),new THREE.MeshBasicMaterial({color:'#38c4d6',transparent:true,opacity:.32,depthWrite:false}));
@@ -6912,7 +6921,7 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
  release(b){if(b.camT){clearTimeout(b.camT);b.camT=0;camPhone()}},
  // the camera, every frame in chase mode: target (tx,ty,tz), behind = the base chase yaw (car / mode yaw, walking heading)
  place(dt,tx,ty,tz,behind){
-  const S=CAMX;if(!S.inited){S.inited=1;S.init()}let p=S.P[S.i];if(p.auto)p=S.autoP(dt,tx,ty,tz,behind);const k=1-Math.exp(-dt*2.2);
+  const S=CAMX;if(!S.inited){S.inited=1;S.init()}let p=S.P[S.i];if(typeof COMBAT!=='undefined'&&COMBAT.on){p=COMBAT.P;p.a=COMBAT.a}else if(p.auto)p=S.autoP(dt,tx,ty,tz,behind);const k=1-Math.exp(-dt*2.2);
   // speed and travel direction from the target's own motion (teleports ignored), heavily smoothed: no jitter
   if(S.lt){const dx=tx-S.lt.x,dz=tz-S.lt.z,d=Math.hypot(dx,dz);if(dt>0&&d<dt*80+.5){const vx=dx/dt,vz=dz/dt,kv=1-Math.exp(-dt*3);S.vx+=(vx-S.vx)*kv;S.vz+=(vz-S.vz)*kv}}else S.lt=new THREE.Vector3();
   S.lt.set(tx,ty,tz);
@@ -10014,7 +10023,21 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY>0?1.12:1/1.12
 document.getElementById('zin').addEventListener('click',()=>zoomBy(1/1.25));document.getElementById('zout').addEventListener('click',()=>zoomBy(1.25));
 // touch: one finger drags to walk or drive, a tap on the car gets in or out,
 // two fingers pinch to zoom and twist to turn the camera, which settles on the nearest 45 degrees
-let touch=null,usedTouch=false,gest=null,look=null;const pad={x:0,y:0};const ptrs=new Map();
+let touch=null,usedTouch=false,gest=null,look=null;const pad={x:0,y:0};
+/* MV: the left thumb's frame of reference. A right-thumb swipe while you are moving only swings the camera; the way you
+   are walking stays put until you let go of the stick. */
+var MV={az:0,lock:false};
+/* COMBAT: police after you (Heat) and a gun out, on foot: a low top-down view that holds its bearing (no swinging), and
+   a press of the right thumb (or a click) on the screen fires that way, at the officer nearest the spot, whichever way you
+   are running; hold to keep firing */
+var COMBAT={on:false,a:0,aim:null,P:{n:'Gunfight',pitch:66,d:15,yaw:'fixed',a:0,zk:0,ld:.25},ray:null,
+ want(){return typeof WEAPONS!=='undefined'&&FIGHT.w>0&&WEAPONS[FIGHT.w].k==='gun'&&CRIME.heat>0&&!car.driving&&!MODE&&where==='island'&&!CRIME.state&&camMode==='chase'},
+ ground(cx,cy){const r=cv.getBoundingClientRect(),v=new THREE.Vector2((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);this.ray=this.ray||new THREE.Raycaster();this.ray.setFromCamera(v,pcam);
+  const o=this.ray.ray.origin,d=this.ray.ray.direction,py=player.position.y+1;if(Math.abs(d.y)<1e-3)return null;const k=(py-o.y)/d.y;if(k<0)return null;return{x:o.x+d.x*k,z:o.z+d.z*k}},
+ step(dt){const w=this.want();if(w&&!this.on){this.on=true;this.a=CAMX.az||az;toast('Gunfight view: '+(APP?'press':'click')+' on an officer to shoot that way',2.4)}else if(!w&&this.on){this.on=false;this.aim=null}
+  if(!this.on||!this.aim||FIGHT.cd>0||FIGHT.downT>0)return;const p=player.position,A=this.aim;let tx=A.x,tz=A.z,bd=5;
+  for(const a of FIGHT.actors)if(a.st!=='down'&&a.hp>0){const e=Math.hypot(a.x-A.x,a.z-A.z);if(e<bd){bd=e;tx=a.x;tz=a.z}}
+  pAnim.head=Math.atan2(tx-p.x,tz-p.z);attack()}};const ptrs=new Map();
 const AZ0=0.25,STEP=Math.PI/4;   // the camera's resting angles: 45 degree steps around the default view
 const snapAz=a=>AZ0+Math.round((a-AZ0)/STEP)*STEP,snapOff=a=>wrapA(Math.round(a/STEP)*STEP);
 function twoFinger(){const [a,b]=[...ptrs.values()];return{d:Math.hypot(b.x-a.x,b.y-a.y)||1,ang:Math.atan2(b.y-a.y,b.x-a.x)}}
@@ -10035,21 +10058,22 @@ addEventListener('pointermove',e=>wheelMove(e.clientX,e.clientY));
 addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&WHEEL.mode==='mouse')closeWheel(true)});
 cv.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button===2){armToggle();e.preventDefault();return}
+ if(COMBAT.on&&(e.pointerType!=='mouse'||e.button===0)){const g=COMBAT.ground(e.clientX,e.clientY);if(g){COMBAT.aim={id:e.pointerId,x:g.x,z:g.z};if(e.pointerType==='touch')usedTouch=true;e.preventDefault();return}}
  if(e.pointerType==='mouse'&&e.button===0&&FIGHT.w>0&&!car.driving){attack()}
  if(e.pointerType==='touch')usedTouch=true;
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t0:performance.now()});try{cv.setPointerCapture(e.pointerId)}catch(_){}
  if(APP&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
- if(ptrs.size===1){if(APP)look={x0:e.clientX,off0:chase.off,az0:tAz};else touch={x0:e.clientX,y0:e.clientY,x:0,y:0}}
+ if(ptrs.size===1){if(APP){look={x0:e.clientX,off0:chase.off,az0:tAz};if(pad.x||pad.y)MV.lock=true}else touch={x0:e.clientX,y0:e.clientY,x:0,y:0}}
  else if(ptrs.size===2){touch=null;look=null;const f=twoFinger();gest={d0:f.d,a0:f.ang,v0:VIEW,z0:chase.zoom,az0:tAz,off0:chase.off,lastA:f.ang,turn:0}}
 });
-cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
+cv.addEventListener('pointermove',e=>{if(COMBAT.aim&&COMBAT.aim.id===e.pointerId){const g=COMBAT.ground(e.clientX,e.clientY);if(g){COMBAT.aim.x=g.x;COMBAT.aim.z=g.z}return}const p=ptrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
  if(gest&&ptrs.size>=2){const f=twoFinger();if(camMode==='chase')chase.zoom=Math.max(.45,Math.min(2.6,gest.z0*gest.d0/f.d));else setView(gest.v0*gest.d0/f.d);
   let da=f.ang-gest.lastA;da=Math.atan2(Math.sin(da),Math.cos(da));gest.lastA=f.ang;gest.turn+=da;if(camMode==='chase')chase.off=gest.off0-gest.turn;else{tAz=gest.az0+gest.turn;az=tAz}}
  else if(look){const dx=(e.clientX-look.x0)*0.009;if(camMode==='chase')chase.off=look.off0-dx;else{tAz=look.az0-dx;az=tAz}}
  else if(touch){touch.x=(e.clientX-touch.x0)/50;touch.y=(e.clientY-touch.y0)/50}});
-const end=e=>{const p=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);
+const end=e=>{if(COMBAT.aim&&COMBAT.aim.id===e.pointerId){COMBAT.aim=null;return}const p=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);
  if(gest){if(ptrs.size<2){tAz=snapAz(tAz);chase.off=snapOff(chase.off);gest=null;touch=null;look=null}return}
- if(look){tAz=snapAz(tAz);chase.off=snapOff(chase.off);look=null}
+ if(look){if(camMode!=='chase')tAz=snapAz(tAz);look=null}
  touch=null;
  if(p&&e.type==='pointerup'&&performance.now()-p.t0<350&&Math.hypot(p.x-p.x0,p.y-p.y0)<12&&!(e.pointerType==='mouse'&&FIGHT.w>0&&!car.driving))tapCar(p.x,p.y)};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
@@ -10659,7 +10683,8 @@ function loop(){
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
- const rx=Math.cos(az),rz=-Math.sin(az),fwx=Math.sin(az),fwz=Math.cos(az);
+ if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}
+ const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
   let mx=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),my=(K.s||K.arrowdown?1:0)-(K.w||K.arrowup?1:0);
@@ -10668,12 +10693,12 @@ function loop(){
   const m=Math.min(1,Math.hypot(mx,my)),p=player.position;
   // the sea: wade slower as it deepens, swim past about 1.1 m (turning smoothly, gliding on). For the player only,
   // deep water no longer blocks (seaPB: buildings, vehicles and the map edge still do)
-  const wd=seaDepth(p.x,p.z),sw=wd>(SEA.sw?.06:.16);if(!SEA.sw)SEA.sh=pAnim.head;SEA.sw=sw;
+  const wd=seaDepth(p.x,p.z),sw=wd>(SEA.sw?1.0:1.2);if(!SEA.sw)SEA.sh=pAnim.head;SEA.sw=sw;
   let dx=0,dz=0,mv=m>0.1;
   if(mv){const ang=Math.atan2(my,mx);dx=Math.cos(ang)*rx+Math.sin(ang)*fwx;dz=Math.cos(ang)*rz+Math.sin(ang)*fwz}
   if(sw){if(mv){const da=wrapA(Math.atan2(dx,dz)-SEA.sh);SEA.sh=wrapA(SEA.sh+Math.max(-3.2*dt,Math.min(3.2*dt,da)));SEA.sv+=((K.shift?3.2:2.2)*m*(.35+.65*Math.max(0,Math.cos(da)))-SEA.sv)*Math.min(1,dt*2.2)}else SEA.sv*=1-Math.min(1,dt*1.1);
    dx=Math.sin(SEA.sh)*SEA.sv*dt;dz=Math.cos(SEA.sh)*SEA.sv*dt;mv=SEA.sv>.03}
-  else if(mv){const sp=(K.shift?14:8)*m*dt*(wd>.15?1-.72*Math.min(1,(wd-.15)/.95):1);dx*=sp;dz*=sp;SEA.sv=Math.min(2.2,sp/dt)}else SEA.sv=0;
+  else if(mv){const sp=(K.shift?14:8)*m*dt*(wd>.15?1-.62*Math.min(1,(wd-.15)/1.05):1);dx*=sp;dz*=sp;SEA.sv=Math.min(2.2,sp/dt)}else SEA.sv=0;
   if(mv){
    if(seaPB(p.x,p.z)){const o=pushOut(p.x,p.z,0.5);if(o&&!seaPB(p.x+o[0],p.z+o[1])){p.x+=o[0];p.z+=o[1]}else if(o||islandElev(p.x+dx,p.z+dz)>=islandElev(p.x,p.z)-.05){p.x+=dx;p.z+=dz}}else{if(!seaPB(p.x+dx,p.z))p.x+=dx;if(!seaPB(p.x,p.z+dz))p.z+=dz}
    if(my<.2)chase.walkBehind+=wrapA(Math.atan2(-dx,-dz)-chase.walkBehind)*Math.min(1,dt*1.6*m);
