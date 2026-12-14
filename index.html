@@ -2984,7 +2984,8 @@ function fate(kind,title,sub){const el=document.getElementById('fate');if(!el)re
 function bust(){
  if(CRIME.state||where!=='island')return false;
  if(MODE&&MODE.exit)MODE.exit(true);if(car.driving)exitCar();
- CRIME.state='arrested';CRIME.stT=0;FIGHT.downT=99;pAnim.walk=false;
+ CRIME.state='arrested';CRIME.stT=0;FIGHT.downT=99;pAnim.walk=false;pAnim.pick=null;pAnim.guard=0;
+ CRIME.hard=CRIME.heat>=3;   /* robCuff: Heat 3 and up is a hard arrest: thrown down and hit with batons */
  const s=CRIME.dest=nearestOf(STATIONS,player.position.x,player.position.z);
  fate('cop','ARRESTED','Cuffed and driven to '+s[2]);CRIME.emit('busted');return true}
 function die(cause){
@@ -5532,7 +5533,7 @@ var COP3D={U:{value:new THREE.Vector4(0,0,-1e6,5)},N:LOWQ?8:14,pool:[],L:[],T:ne
  step(dt){const S=POLICE,U=this.U.value,PN=PEOPLE_NEAR.value;this.made=0;
   if(this.flash){this.fT-=dt;this.flash.visible=this.fT>0}
   const on=this.on&&this.pool.length&&where==='island'&&typeof P3D!=='undefined'&&P3D.on&&P3D.meshes&&PN.z>0;
-  for(const s of this.pool)s.keep=false;
+  for(const s of this.pool){s.keep=false;if(s.bat)s.bat.visible=false}
   if(!on){U.z=-1e6;this.n=0;for(const s of this.pool)if(s.c){s.c=null;s.r.mesh.visible=false}return}
   const fx=PN.x,fz=PN.y,band=PN.w||5,L=this.L;let R=Math.max(PN.z,28);L.length=0;
   for(const c of S.cops){if(c.dead||c.fr==null)continue;const d=Math.hypot(c.x-fx,c.z-fz);if(d<R+band){c._d3=d;L.push(c)}}
@@ -5553,6 +5554,7 @@ var COP3D={U:{value:new THREE.Vector4(0,0,-1e6,5)},N:LOWQ?8:14,pool:[],L:[],T:ne
   let fr=c.fr,tx=c.dx||0,tz=c.dz||1;
   const dp=Math.hypot(px-c.x,pz-c.z);
   if(CRIME.state==='arrested'&&dp<3.2){fr=7;tx=px-c.x;tz=pz-c.z}   /* the arrest: reach out and cuff */
+  const beat=CRIME.state==='arrested'&&CRIME.hard&&dp<4.2&&(CRIME.stT||0)>.8;if(beat){fr=13;tx=px-c.x;tz=pz-c.z}
   const sp=c.spd||0,moving=fr<6;let cat=moving?0:fr;
   if(moving){const ph=(((c.wd||0)/1.5)%1)*Math.PI*2,run=Math.min(1,Math.max(0,(sp-2)/4.5)),A=.48+.4*run,sw=Math.sin(ph);
    T[0]=sw*A;T[2]=-T[0];T[4]=-sw*(.42+.45*run)-.3*run;T[7]=sw*(.42+.45*run)-.3*run;T[6]=.06;T[9]=-.06;
@@ -5562,6 +5564,8 @@ var COP3D={U:{value:new THREE.Vector4(0,0,-1e6,5)},N:LOWQ?8:14,pool:[],L:[],T:ne
   else if(fr===7){T[4]=-1.15;T[6]=.25;T[7]=-1.15;T[9]=-.25;T[10]=.14;T[0]=-.32;T[2]=.22}
   else if(fr===8){T[10]=-.32;T[4]=-.5;T[6]=-.6;T[7]=-.4;T[9]=.6;T[0]=.2;T[2]=-.15}
   else if(fr===10){T[4]=-1.25;T[6]=.42;T[7]=-1.25;T[9]=-.42;T[10]=.08;T[0]=-.25;T[2]=.25}
+  else if(fr===13){const q=((tt*1.35+(c.ph||0))%1),up=q<.62?q/.62:1-(q-.62)/.38,sw=up*up*(3-2*up);   /* copBeat: baton up high, then down hard */
+   T[4]=-.35-2.5*sw;T[6]=.1;T[7]=-.55;T[9]=-.2;T[10]=.32-.18*sw;T[0]=-.3;T[2]=.25;T[14]=0}
   else if(fr===11){T[4]=-1.62;T[6]=.04;T[7]=-1.2;T[9]=-.45;T[11]=-.42;T[13]=.13;T[0]=-.47;T[2]=.25}
   else{const b=Math.sin(tt*1.7+(c.ph||0)*6.283);T[12]=b*.008;T[6]=.05+b*.02;T[9]=-.05-b*.02;T[4]=b*.03;T[7]=-b*.03;
    if(c.gun&&!c.sec){T[4]=-.35;T[6]=.08;T[14]=1}}
@@ -5573,7 +5577,10 @@ var COP3D={U:{value:new THREE.Vector4(0,0,-1e6,5)},N:LOWQ?8:14,pool:[],L:[],T:ne
   P.arms[0].rotation.set(J[4],J[5],J[6]);P.arms[1].rotation.set(J[7],J[8],J[9]);
   P.body.rotation.set(J[10],J[11],0);P.body.position.set(0,J[12],J[13]);
   s.gg.scale.setScalar(J[14]>.5?1:1e-4);
-  P.g.position.set(c.x,c.y,c.z);P.g.rotation.set(0,s.yaw,0);s.r.pose()}};
+  P.g.position.set(c.x,c.y,c.z);P.g.rotation.set(0,s.yaw,0);s.r.pose();
+  if(fr===13){if(!s.bat){const b=new THREE.Group(),m=toon({color:'#17151b'});const st=new THREE.Mesh(B(.06,.62,.06),m);st.position.y=-.31;b.add(st);const hd=new THREE.Mesh(B(.12,.04,.04),m);hd.position.set(.04,-.08,0);b.add(hd);
+    b.matrixAutoUpdate=false;b.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(b);s.bat=b;s.batO=new THREE.Matrix4().makeTranslation(0,-.6,.02)}
+   P.g.updateMatrixWorld(true);s.bat.matrix.multiplyMatrices(P.arms[0].matrixWorld,s.batO);s.bat.matrixWorldNeedsUpdate=true;s.bat.visible=true}}};
 function initPolice(D){
  const S=POLICE;
  // --- the uniform sheet: 6 walk frames, aim, grab, reel, stand; PEOPLE_DIRS directions, the crowd's camera and cell size
@@ -5881,12 +5888,13 @@ function polUse(){const S=POLICE,C=S.cand;if(!C||S.act)return false;
 // rob the sunbather nearest (within 2.5 m) instead of punching: returns true if it did
 function polSunRob(){const S=POLICE;if(FIGHT.w>1||car.driving||MODE||FIGHT.downT>0||CRIME.state||where!=='island')return false;
  const [px,pz]=selfXZ();S.cand=polCand(px,pz);const c=S.sun;if(!c||S.sunRobbed.has(c.i)||Math.hypot(c.x-px,c.z-pz)>2.6)return false;
- S.sunRobbed.add(c.i);S.sun=null;pAnim.atk=.3;FIGHT.cd=.6;pAnim.head=Math.atan2(c.x-px,c.z-pz);
+ S.sunRobbed.add(c.i);S.sun=null;pAnim.pick={t0:t,dur:.9,low:1};FIGHT.cd=.6;pAnim.head=Math.atan2(c.x-px,c.z-pz);
  const n=80+Math.round(Math.random()*52)*10;addCash(n,c.x,c.z);S.sunRobs++;
  // asleep, or robbed from behind: they never notice, and only someone within 3 m facing you can report it
  const fx=c.dx!=null?c.dx:c.yaw!=null?Math.sin(c.yaw):null,fz=c.dz!=null?c.dz:c.yaw!=null?Math.cos(c.yaw):null,
   unseen=Math.random()<.35||fx!=null&&((px-c.x)*fx+(pz-c.z)*fz)<0;
  if(unseen){crime('robbery',c.x,c.z,{victim:{src:c},stealth:true});toast('Lifted it unnoticed',1.4);return true}
+ pAnim.guard=t+.9+1.1;   /* they saw: hands up once the reach is done */
  const a=promote(c);const seen=crime('robbery',c.x,c.z,{victim:{src:c}});
  if(a){a.robbedBy=1;if(Math.random()<.55){a.st='fight';a.t=22;a.cool=.4;toast('"Thief!" They fight back',1.8);for(const b of FIGHT.actors)if(b!==a&&!b.cop&&b.st!=='down'&&b.st!=='fight'&&Math.hypot(b.x-a.x,b.z-a.z)<6&&Math.random()<.3){b.st='fight';b.t=12;b.cool=.8}}else{a.st='flee';a.t=10;toast('"Thief! Help!"',1.8);if(!seen)S.sunCalls.push({a,t:t+6})}}
  return true}
@@ -5896,7 +5904,7 @@ function polFightBack(a){if(Math.random()<.6){a.st='fight';a.t=16;a.cool=.4+Math
 function polPinch(){const S=POLICE;if(polSunRob())return true;if(car.driving||MODE||FIGHT.downT>0||CRIME.state||S.act||where!=='island')return false;
  const [px,pz]=selfXZ();let best=null,bd=1.9;for(const c of crowdNear(px,pz,1.9)){if(S.robbed.get(c.kind+c.i)>t)continue;if(c.d<bd){bd=c.d;best=c}}
  if(!best){toast('No one close enough to rob',1);return false}
- const behind=best.kind!=='w'||(px-best.x)*best.dx+(pz-best.z)*best.dz<=-.05;pAnim.head=Math.atan2(best.x-px,best.z-pz);pAnim.atk=.25;
+ const behind=best.kind!=='w'||(px-best.x)*best.dx+(pz-best.z)*best.dz<=-.05;pAnim.head=Math.atan2(best.x-px,best.z-pz);pAnim.pick={t0:t,dur:.9,low:0};
  S.act={k:'pick',pinch:1,c:best,t:0,dur:.9,x:best.x,z:best.z,risk:behind?(best.kind==='w'?.24:.1):.5};return true}
 function polKey(c){return c.kind+c.i}
 function stepRob(dt,px,pz){
@@ -5908,8 +5916,8 @@ function stepRob(dt,px,pz){
   if(A.t>=A.dur){S.act=null;S.robbed.set('t'+A.i,t+300);const n=1500+Math.round(Math.random()*35)*100;addCash(n,A.x,A.z);toast((A.q.kind==='bar'?'Bar':A.q.kind==='shop'?'Shop':'Restaurant')+' till emptied',2);
    if(!A.told&&!crime('till',A.x,A.z))CRIME.calls.push({kind:'till',x:A.x,z:A.z,t:t+4+Math.random()*4});scare(A.x,A.z,14,8,8)}return}
  if(A.k==='pick'){const c=A.c;if(c.kind==='w'){const P=ISL.crowd.wAttr.array;if(P[c.i*4+3]===0){S.act=null;return}const w=crowdWalker(c.i);c.x=w.x;c.z=w.z;c.dx=w.dx;c.dz=w.dz}
-  const d=Math.hypot(c.x-px,c.z-pz);if(!held||d>(A.pinch?3.4:2.1)){S.act=null;toast('Too slow',1.2);return}A.t+=dt;
-  const behind=c.dx!=null&&((px-c.x)*c.dx+(pz-c.z)*c.dz)<0;if(Math.random()<dt*A.risk*(behind?.15:1)){S.act=null;S.robbed.set(polKey(c),t+120);const a=promote(c);if(a){a.reported=1;polFightBack(a)}crime('pickpocket',c.x,c.z);toast('They felt it!',1.8);return}
+  const d=Math.hypot(c.x-px,c.z-pz);if(!held||d>(A.pinch?3.4:2.1)){S.act=null;pAnim.pick=null;toast('Too slow',1.2);return}pAnim.head=Math.atan2(c.x-px,c.z-pz);A.t+=dt;
+  const behind=c.dx!=null&&((px-c.x)*c.dx+(pz-c.z)*c.dz)<0;if(Math.random()<dt*A.risk*(behind?.15:1)){S.act=null;S.robbed.set(polKey(c),t+120);const a=promote(c);if(a){a.reported=1;polFightBack(a)}pAnim.pick=null;pAnim.guard=t+1.1;crime('pickpocket',c.x,c.z);toast('They felt it!',1.8);return}
   if(A.t>=A.dur){S.act=null;S.robbed.set(polKey(c),t+180);addCash(20+Math.round(Math.random()*(c.kind==='l'?230:160)),c.x,c.z);crime('pickpocket',c.x,c.z,{victim:{src:c},stealth:true})}return}
  if(A.k==='hold'){const a=A.a;if(a.st==='down'||!FIGHT.actors.includes(a)){S.act=null;return}a.stun=Math.max(a.stun||0,.2);a.st='calm';a.t=30;
   if(Math.hypot(a.x-px,a.z-pz)>(FIGHT.w===3?9:4)||!polArmed()){a.heldUp=false;a.st='flee';a.t=10;S.act=null;return}A.t+=dt;
@@ -6943,13 +6951,14 @@ const PL3D={ok:null,v:{},cur:null,
  update(){
   if(PL3D.ok===null){try{PL3D.build();PL3D.ok=true}catch(e){console.warn('player3d',e);PL3D.ok=false}}
   if(!PL3D.ok)return false;pSprite.visible=false;if(PRAG.on&&PRAG.pose())return true;
-  const sw=pAnim.pose==='swim',kt=pAnim.pose==='kite',bt=pAnim.pose==='boat',ko=FIGHT.downT>0&&pAnim.pose!=='zap',w=FIGHT.w,atk=pAnim.atk>0?1-pAnim.atk/.3:-1;
+  const cuf=CRIME.state==='arrested'&&pAnim.pose!=='zap';
+  const sw=pAnim.pose==='swim',kt=pAnim.pose==='kite',bt=pAnim.pose==='boat',ko=FIGHT.downT>0&&pAnim.pose!=='zap'&&!cuf,w=FIGHT.w,atk=pAnim.atk>0?1-pAnim.atk/.3:-1;
   const key=kt?'kite':ko?'none':w===2?'knife':w===3?(FIGHT.flash>0||pAnim.pose==='horse'&&pAnim.atk>.21?'fire':'gun'):'none',M=PL3D.v[key];
   if(PL3D.cur!==M){if(PL3D.cur)PL3D.cur.g.visible=false;M.g.visible=true;PL3D.cur=M}
   const {man,body,legs,arms}=M,run=!!K.shift,ph=bob,s=Math.sin(ph);
   for(const l of [...legs,...arms])l.rotation.set(0,0,0);body.rotation.set(0,0,0);body.position.set(0,0,0);man.rotation.set(0,pAnim.head||0,0);man.position.set(0,0,0);
   SPR.blob.visible=!sw&&!ko&&!bt&&pAnim.pose!=='horse';
-  if(pAnim.pose==='zap'&&typeof zapPose==='function')zapPose(body,legs,arms,man);else if(ko){body.rotation.x=-Math.PI/2;body.position.set(0,.13,.95);arms[0].rotation.z=-1.25;arms[1].rotation.z=1.1;legs[0].rotation.z=-.18;legs[1].rotation.z=.12}
+  if(pAnim.pose==='zap'&&typeof zapPose==='function')zapPose(body,legs,arms,man);else if(cuf)PL3D.cuffPose(body,legs,arms);else if(ko){body.rotation.x=-Math.PI/2;body.position.set(0,.13,.95);arms[0].rotation.z=-1.25;arms[1].rotation.z=1.1;legs[0].rotation.z=-.18;legs[1].rotation.z=.12}
   else if(sw){if(pAnim.walk){body.rotation.x=Math.PI/2;body.position.set(0,0,-.95);const a=-Math.PI+(t*3%4)*Math.PI/2*1;arms[0].rotation.x=a;arms[1].rotation.x=a+Math.PI;legs[0].rotation.x=Math.sin(t*9)*.25;legs[1].rotation.x=-legs[0].rotation.x}
    else{const k=(Math.sin(t*3.2)+1)/2;body.position.y=-1.25;arms[0].rotation.z=-(1.15+k*.3);arms[1].rotation.z=1.15+k*.3;arms[0].rotation.x=arms[1].rotation.x=-.35;legs[0].rotation.x=-.2+k*.55;legs[1].rotation.x=.35-k*.55}}
   else if(kt){const k=pAnim.walk?1:0;body.rotation.x=-(.3+k*.14);arms[0].rotation.x=arms[1].rotation.x=-1.15-k*.1;legs[0].rotation.x=-.35;legs[1].rotation.x=.3}
@@ -6964,8 +6973,29 @@ const PL3D={ok:null,v:{},cur:null,
     if(atk>=0){arms[0].rotation.x=-1.15-.5*pk;arms[0].rotation.z=.3-.25*pk;body.rotation.y=.35-.77*Math.min(1,atk*1.5);body.position.z=.08*pk}}
    if(w===2){arms[0].rotation.x=pAnim.walk?-.45+s*.15:-.45;if(atk>=0){arms[0].rotation.x=atk<.4?-.45-2.3*atk/.4:-2.75+2.05*(atk-.4)/.6;body.rotation.x=.18*pk;body.rotation.y=.25-.47*atk}}
    if(w===3){if(pAnim.walk&&atk<0)arms[0].rotation.x=-.3+s*.1;else{arms[0].rotation.x=FIGHT.flash>0?-1.7:-1.5;arms[1].rotation.x=-1.25;arms[1].rotation.z=-.45;body.rotation.y=.12}}
+   PL3D.robPose(body,legs,arms);
   }
-  M.rig.pose();return true}
+  M.rig.pose();PL3D.cuffShow(M,cuf);return true},
+ /* robPose: bent at the waist with a hand in their pocket (or down to a sunbather's bag); then, if they noticed, both forearms up in front of the face */
+ robPose(body,legs,arms){const P=pAnim.pick;
+  if(P&&t<P.t0+P.dur){const u=(t-P.t0)/P.dur,e=Math.sin(Math.min(1,u*1.25)*Math.PI*.5)*(u>.8?1-(u-.8)/.2*.7:1),th=(P.low?.95:.42)*e;
+   body.rotation.x=th;body.position.y=.92*(1-Math.cos(th));body.position.z=-.92*Math.sin(th);legs[0].rotation.x=legs[1].rotation.x=-th;
+   const wg=Math.sin(t*19)*.09*e;arms[0].rotation.set((P.low?-.35:-.95)*e+wg,0,.12*e);arms[1].rotation.set((P.low?-.15:.25)*e,0,-.1*e);return}
+  if(pAnim.guard>t){const r=pAnim.guard-t,e=Math.min(1,(1.1-Math.min(1.1,r))*7,r*5),sh=Math.sin(t*31)*.05*e;
+   arms[0].rotation.set(-2.3*e+sh,0,.42*e);arms[1].rotation.set(-2.25*e-sh,0,-.42*e);body.rotation.x=-.12*e;body.position.z=-.04*e;
+   legs[0].rotation.x=-.18*e;legs[1].rotation.x=.22*e}},
+ /* cuffPose: hands cuffed behind the back. Easy arrest: stands head down. Hard arrest: held a moment, then pitched face down onto the ground */
+ cuffPose(body,legs,arms){const T=CRIME.stT||0;
+  arms[0].rotation.set(.5,0,.35);arms[1].rotation.set(.5,0,-.35);
+  if(!CRIME.hard){body.rotation.x=.08;legs[0].rotation.x=.04;legs[1].rotation.x=-.04;return}
+  const u=Math.min(1,Math.max(0,(T-.45)/.55)),k=u*u*(3-2*u),bump=T>1&&T<1.25?Math.sin((T-1)/.25*Math.PI)*.05:0;
+  body.rotation.x=k*Math.PI/2;body.position.y=.17*k+bump;legs[0].rotation.x=legs[1].rotation.x=0;
+  if(k>=1){const hit=Math.max(0,Math.sin(T*9))**8;body.position.y+=hit*.03;legs[0].rotation.x=-.25*hit;legs[1].rotation.x=-.1-.2*hit}},
+ /* the handcuffs: two steel rings at the wrists and the chain between, carried on the body so they never drop to the ground */
+ cuffShow(M,on){let C=PL3D.cuffs;if(!C){if(!on)return;C=PL3D.cuffs=new THREE.Group();C.matrixAutoUpdate=false;const st=toon({color:'#c9ced6'});
+   for(const x of [-.075,.075]){const r=new THREE.Mesh(new THREE.TorusGeometry(.058,.018,6,14),st);r.position.set(x,0,0);r.rotation.x=Math.PI/2+.5;C.add(r)}
+   const ch=new THREE.Mesh(B(.1,.022,.022),toon({color:'#9aa1ab'}));C.add(ch);player.add(C);PL3D.cOff=new THREE.Matrix4().makeTranslation(0,.93,-.27)}
+  C.visible=!!on;if(!on)return;M.man.updateMatrixWorld(true);C.matrix.multiplyMatrices(M.body.matrixWorld,PL3D.cOff)}
 };
 // ---------- the rap sheet: on every arrest or death, tally this life's damage one line at a time, multiply by Heat, give a title ----------
 const SCORE={dur:0,best:+(localStorage.getItem('boracay.best')||0),reset(){Object.assign(SCORE,{cash:0,cars:0,carV:0,kills:0,cops:0,copHit:0,prop:0,trees:0,dogs:0,heat:0,sold:0,soldV:0,
