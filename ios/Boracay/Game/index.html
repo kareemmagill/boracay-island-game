@@ -32,6 +32,12 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-acti
 #news button:disabled{background:#777;opacity:.6;cursor:default}#news .old{opacity:.7;font-size:11.5px}
 #loadVer{position:absolute;right:10px;top:10px;z-index:3;font:900 13px system-ui;color:#ffd34d;background:rgba(20,14,34,.85);padding:3px 8px;border-radius:6px;border:2px solid #ffd34d}
 #startBtn{display:none;margin:8px auto 0;font:900 22px system-ui;padding:10px 34px;border:3px solid #1b1622;border-radius:12px;background:#ffd34d;color:#1b1622;cursor:pointer;box-shadow:3px 3px 0 #1b1622;animation:sbPulse 1.1s ease-in-out infinite}
+#frame.attr>*:not(#attract):not(canvas):not(script){visibility:hidden!important}
+#attract{position:absolute;inset:0;z-index:7;pointer-events:none}#attract>*{pointer-events:auto}
+#attract #startBtn{display:block;position:absolute;left:50%;bottom:9%;transform:translateX(-50%);margin:0;animation:sbPulse2 1.1s ease-in-out infinite}
+@keyframes sbPulse2{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.1);background:#ffe98a}}
+#attCap{position:absolute;left:50%;bottom:calc(9% + 70px);transform:translateX(-50%);pointer-events:none;font:900 clamp(18px,4vw,30px) system-ui;color:#fffaf0;text-shadow:3px 3px 0 #1b1622;white-space:nowrap;letter-spacing:.5px}
+#attract #loadVer{top:10px}#attract #news{top:56px;max-height:52%;background:rgba(20,14,34,.78)}
 @keyframes sbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09);background:#ffe98a}}
 #place{position:absolute;left:14px;bottom:14px;color:#fff;font:700 18px system-ui;text-shadow:2px 2px 0 #2a2236,-1px -1px 0 #2a2236,1px -1px 0 #2a2236,-1px 1px 0 #2a2236;pointer-events:none}
 #speed{position:absolute;right:14px;bottom:14px;background:#2a2236;color:#ffd34d;font:700 16px system-ui;padding:6px 10px;border-radius:4px;pointer-events:none}
@@ -381,12 +387,14 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.53',d:'14 Dec 2026',notes:[
- ['Gunfight view: with Heat and a pistol out on foot, the camera goes low top-down and holds still. Press (or click) on an officer to shoot that way while you run any direction; hold to keep firing','gunfight'],
- ['Right-thumb swipes only swing the camera: the way you walk stays put while your left thumb is on the stick. No more snapping back to 45°',null],
- ['You wade in the shallows and only start swimming past about 1.2 m deep (no more swimming through sand)','wade'],
- ['Shoreline: waves run up and drain back with broken foam, wet sand above, turquoise shallows below','wade']],
- old:['0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
+var BUILD={v:'Beta 0.54',d:'14 Dec 2026',notes:[
+ ['New title screen: hard cuts between slow pans of White Beach, Willy\'s Rock, the bangkas, kitesurfing, D\'Mall, the main road, Mt Luho, Puka Beach and Crocodile Island, with a pulsing START at the bottom. START drops you straight into play',null],
+ ['(0.53) Gunfight view: with Heat and a pistol out, low top-down camera; press on an officer to shoot that way while running any direction','gunfight'],
+ ['(0.53) You wade in the shallows and only swim past about 1.2 m; waves run up the sand','wade'],
+ ['(0.52) Swimming escapes the police: Heat cools out of sight in the water','swimescape'],
+ ['(0.51) Lifeguards tow you in when you run out of breath','rescue'],
+ ['(0.51) Pickpocket from behind only','pick']],
+ old:['0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
 const DEMO={
  _wait(f,ok){const t0=performance.now(),i=setInterval(()=>{let r=false;try{r=ok()}catch(e){}if(r||performance.now()-t0>20000){clearInterval(i);if(r)try{f()}catch(e){console.warn('demo',e)}}},250)},
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined')pAnim.head=face},
@@ -416,10 +424,12 @@ function newsRender(){const el=document.getElementById('news'),v=document.getEle
  el.querySelectorAll('button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();startGame(b.dataset.demo)}))}
 /* loading finished: wait for START (or a Try it) unless the page asks to start by itself (?nostart test pages, ?autostart) */
 function startReady(){if(/[?&](nostart|autostart)\b/.test(location.search)){startGame(null);return}
- const lm=document.getElementById('loadMsg'),lb=document.getElementById('loadBar'),sb=document.getElementById('startBtn');if(lm)lm.textContent='Ready!';if(lb)lb.style.display='none';
- document.querySelectorAll('#news button').forEach(b=>b.disabled=false);if(sb){sb.style.display='block';sb.onclick=e=>{e.stopPropagation();startGame(null)}}
- addEventListener('keydown',function k(e){if(e.key==='Enter'||e.key===' '){removeEventListener('keydown',k);startGame(null)}})}
-function startGame(demo){const L=document.getElementById('load');if(!L)return;L.remove();if(demo&&DEMO[demo]){INTRO.t=Math.max(0,INTRO.dur-.6);DEMO[demo]()}else INTRO.t=0}
+ const L=document.getElementById('load'),A=document.createElement('div');A.id='attract';A.innerHTML='<div id="attCap"></div>';
+ for(const id of ['news','loadVer','startBtn']){const e=document.getElementById(id);if(e)A.appendChild(e)}(document.getElementById('frame')||document.body).appendChild(A);if(L)L.remove();const fr=document.getElementById('frame');if(fr)fr.classList.add('attr');
+ document.querySelectorAll('#news button').forEach(b=>b.disabled=false);const sb=document.getElementById('startBtn');if(sb)sb.onclick=e=>{e.stopPropagation();startGame(null)};
+ ATTRACT.begin();addEventListener('keydown',function k(e){if(e.key==='Enter'||e.key===' '){removeEventListener('keydown',k);startGame(null)}})}
+function startGame(demo){if(STARTED)return;STARTED=true;const L=document.getElementById('load');if(L)L.remove();ATTRACT.end();INTRO.t=/[?&]nostart\b/.test(location.search)?0:INTRO.dur;if(demo&&DEMO[demo])DEMO[demo]()}
+var STARTED=false;
 try{newsRender()}catch(e){console.warn('news',e)}
 const loadEl=document.getElementById('load'),loadMsg=document.getElementById('loadMsg'),loadBarEl=document.querySelector('#loadBar s'),placeEl=document.getElementById('place'),cv=document.getElementById('c'), frame=document.getElementById('frame'), tag=document.getElementById('tag'), hint=document.getElementById('hint'), speedEl=document.getElementById('speed');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:false});
@@ -7941,6 +7951,33 @@ function aoRun(){const T0=performance.now(),bar=v=>{if(loadBarEl)loadBarEl.style
  return Promise.race([run().catch(e=>{console.warn('AO',e)}),to]).then(()=>{clearTimeout(tm);AO.ms.total=Math.round(performance.now()-T0);console.log('AO',JSON.stringify(AO.ms))})}
 // ---------- opening fly-in (flyover): from high above the island, drop down to one landmark, fly on to a second, then come
 // down behind the player. The two landmarks are picked at random from INTRO_SPOTS every game. Any key or tap skips to the end.
+/* ATTRACT: the title loop before START. Hard cuts between slow pans of the island's sights (a low pass along White
+   Beach, Willy's Rock, the bangkas off Station 2, kitesurfing at Bulabog, D'Mall, the main road, Mt Luho, Puka Beach,
+   Crocodile Island), round and round, with the START button pulsing at the bottom and What's new on the left. */
+var ATTRACT={on:false,i:0,t:0,DUR:5.5,save:null,
+ SHOTS:[
+  {cap:'White Beach',fly:1},
+  {cap:"Willy's Rock",c:()=>[-1243,4,483],a:.25,r:42,h:10},
+  {cap:'Bangka rides off Station 2',c:()=>[-575,.5,1384],a:-Math.PI/2+.6,r:38,h:7},
+  {cap:'Kitesurfing at Bulabog',c:()=>[260,1,960],a:-1.2,r:140,h:26},
+  {cap:"D'Mall",c:()=>[-530,7,1155],a:-.6,r:44,h:18},
+  {cap:'The main road',c:()=>[70,1.5,1718],a:.8,r:34,h:11},
+  {cap:'I ♥ Boracay',c:()=>[-143,2.2,750],a:-Math.PI/2-.55,r:20,h:4.5},
+  {cap:'Mt Luho',c:()=>[-116,heightAt(-116,-486)+3,-486],a:-2.3,r:62,h:22},
+  {cap:'Puka Beach',c:()=>[-1160,1,-2705],a:-1.9,r:120,h:28},
+  {cap:'Crocodile Island',c:()=>[2341,6,2500],a:-2.2,r:90,h:24}],
+ begin(){if(this.on)return;this.on=true;this.i=0;this.t=0;this.save={far:pcam.far,near:pcam.near,fn:scene.fog.near,ff:scene.fog.far}},
+ end(){if(!this.on)return;this.on=false;const S=this.save;if(S){pcam.far=S.far;pcam.near=S.near;pcam.updateProjectionMatrix();scene.fog.near=S.fn;scene.fog.far=S.ff}if(ISL.seaFly)ISL.seaFly.value=0;
+  const a=document.getElementById('attract');if(a)a.remove();const fr=document.getElementById('frame');if(fr)fr.classList.remove('attr')},
+ cam(dt){if(!this.on)return;this.t+=Math.min(dt,.05);if(this.t>=this.DUR){this.t=0;this.i=(this.i+1)%this.SHOTS.length}
+  let sh=this.SHOTS[this.i];if(sh.fly&&!(typeof NPPL!=='undefined'&&NPPL.path)){this.i=(this.i+1)%this.SHOTS.length;sh=this.SHOTS[this.i]}
+  const u=this.t/this.DUR;let P,L;
+  if(sh.fly){const s0=NPPL.plen*.2,s=s0+u*NPPL.plen*.22,[x,z,tx,tz]=NPPL.at(s),[x2,z2]=NPPL.at(Math.min(NPPL.plen-1,s+60)),l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;
+   if(islandElev(x+nx*8,z+nz*8)>islandElev(x-nx*8,z-nz*8)){nx=-nx;nz=-nz}P=new THREE.Vector3(x+nx*45,16,z+nz*45);L=new THREE.Vector3(x2-nx*10,2,z2-nz*10)}
+  else{const c=sh.c(),a=sh.a+(u-.5)*.42;P=new THREE.Vector3(c[0]+Math.sin(a)*sh.r,Math.max(c[1],heightAt(c[0],c[2]))+sh.h,c[2]+Math.cos(a)*sh.r);L=new THREE.Vector3(c[0],c[1],c[2])}
+  pcam.position.copy(P);pcam.up.set(0,1,0);pcam.lookAt(L);const S=this.save;pcam.near=S.near;pcam.far=Math.max(S.far,P.distanceTo(L)*3,900);pcam.updateProjectionMatrix();
+  scene.fog.near=Math.max(S.fn,120);scene.fog.far=Math.max(S.ff,900);
+  const cp=document.getElementById('attCap');if(cp&&cp.textContent!==sh.cap)cp.textContent=sh.cap}};
 var INTRO={t:-1,dur:20,p:new THREE.Vector3(),q:new THREE.Quaternion(),fq:new THREE.Quaternion(),m:new THREE.Matrix4(),cap:''};
 addEventListener('keydown',()=>{if(INTRO.t>=0&&INTRO.t<INTRO.dur-.6)INTRO.t=INTRO.dur-.6});addEventListener('pointerdown',()=>{if(INTRO.t>.4&&INTRO.t<INTRO.dur-.6)INTRO.t=INTRO.dur-.6});
 /* each spot: cap (caption), c() the point looked at, a (bearing the camera starts from: 0 = from the south/+z, PI/2 = from the east),
@@ -8037,7 +8074,7 @@ var RSTART=null;
    if(nm==='plane'||nm==='chute'||(typeof HELI!=='undefined'&&HELI.on&&HELI.mode==='player'))st='fly';
    else if(nm||(typeof car!=='undefined'&&car.driving))st='drive'}catch(e){}
   for(const n of ['foot','drive','fly'])sec(n).classList.toggle('on',n===st);
-  const intro=typeof INTRO!=='undefined'&&INTRO.t>=0&&INTRO.t<INTRO.dur,map=typeof MAP!=='undefined'&&MAP.open,ld=!!document.getElementById('load');
+  const intro=typeof INTRO!=='undefined'&&INTRO.t>=0&&INTRO.t<INTRO.dur,map=typeof MAP!=='undefined'&&MAP.open,ld=!!document.getElementById('load')||!!document.getElementById('attract');
   el.classList.toggle('hide',intro||map||ld)},250)})();
 /* CRUISELIGHTS: at night the cruise ship is a lit landmark out at sea off Station 2.
    - If the real ship (SB.ship) is out and visible, its lights are hung on it (no duplicate); stealing/boarding it works as always.
@@ -10739,7 +10776,7 @@ function loop(){
   else if(MODE&&MODE.focus){const p=MODE.focus;tx=p.x;tz=p.z;ty=p.y+1.5;behind=MODE.yaw!=null?MODE.yaw-Math.PI/2:chase.walkBehind;D=MODE.camD||10.5;Hh=MODE.camH||3.6;chase.walkBehind=behind}
   else{const p=player.position;tx=p.x;tz=p.z;ty=p.y+1.5;behind=chase.walkBehind;D=9;Hh=3.4}
   CAMX.place(dt,tx,ty,tz,behind);   // camera presets (V): see CAMX
-  introCam(dt,tx,ty,tz);PRAG.cam(pcam);
+  introCam(dt,tx,ty,tz);try{ATTRACT.cam(dt)}catch(e){console.warn('attract',e);ATTRACT.end()}PRAG.cam(pcam);
   {const sx=tx-Math.sin(az)*40,sz=tz-Math.cos(az)*40;sun.position.set(sx-120,200,sz+72);sun.target.position.set(sx,ty,sz)}
   updateSprite();updateSky();drawMap(dt);drawBars();drawCrimeHud(dt);if(typeof poleCam==='function')poleCam(pcam);PROPCULL.refresh(pcam);R.render(scene,pcam);drawFlare();requestAnimationFrame(loop);return;
  }
