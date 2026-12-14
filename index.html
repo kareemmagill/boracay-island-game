@@ -1303,6 +1303,18 @@ function buildDetails(D,H){
  for(const [x,y] of coastPoints(D,7)){if(y<-3400)continue;const wb=x<-350&&y>-2500&&y<-150;if(R()>(wb?.75:.12))continue;
   const z=-y,g=grad(x,z),gl=Math.hypot(g[0],g[1]);if(gl<1e-3)continue;const o=8+R()*22,px=x+g[0]/gl*o,pz=z+g[1]/gl*o;
   if(free(px,pz,1)&&!onRd(px,pz)){L.palms[PALM.pick(PALM.mix.row,R())].push([px,G(px,pz),pz,Math.atan2(g[1],-g[0])+(R()-.5)*1.2,.85+R()*.4]);addC(px,pz,.3)}}
+ // the White Beach grove (from a photo of Station 2): not one row but a wood of tall, straight, pale-trunked coconut palms
+ // several deep, young bushy palms under them and wispy agoho pines, on both sides of the beach path (9 m up from the water,
+ // kept clear), from 3 m above the waterline back to the shopfronts. Trunks keep 2.4 m apart.
+ {const SP=new Map(),key=(x,z)=>Math.floor(x/4)*100000+Math.floor(z/4),near=(x,z,r)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of SP.get(key(x,z)+a*100000+b)||[])if(Math.hypot(q[0]-x,q[1]-z)<r)return true;return false},
+   mark=(x,z)=>{const k=key(x,z);(SP.get(k)||SP.set(k,[]).get(k)).push([x,z])};
+  for(const l of L.palms)for(const a of l)if(a[0]<-300&&a[2]>100&&a[2]<2600)mark(a[0],a[2]);
+  let n=0;for(const [x,y] of coastPoints(D,2.6)){if(!(x<-350&&y>-2500&&y<-150))continue;const z=-y,g=grad(x,z),gl=Math.hypot(g[0],g[1]);if(gl<1e-3||g[0]<=0)continue;const nx=g[0]/gl,nz=g[1]/gl,tx=-nz,tz=nx;
+   for(let k=0;k<3;k++){if(R()>.5)continue;const band=R(),o=band<.45?3+R()*3.4:12+R()*18,j=(R()-.5)*2.4,px=x+nx*o+tx*j,pz=z+nz*o+tz*j;
+    if(near(px,pz,2.4)||!free(px,pz,1.4)||onRd(px,pz)||(ISL.wbSand&&!ISL.wbSand(px,pz)))continue;
+    const r=R();let t,sc,yw;if(r<.2){t=8;sc=.75+R()*.4;yw=R()*6.3}else if(r<.42){t=3;sc=.8+R()*.4;yw=R()*6.3}else{t=R()<.55?1:12;sc=1+R()*.35;yw=Math.atan2(g[1],-g[0])+(R()-.5)*1.6}
+    TREES.push([t,px,G(px,pz),pz,sc,yw]);mark(px,pz);addC(px,pz,t===3?.4:.3);n++}}
+  ISL.grove=n}
  // add everything to the scene
  {const a=place(M.pole,L.pole),b=place(M.poleT,L.poleT);if(typeof POLES!=='undefined'){POLES.im=[a,b];POLES.geo=[M.pole,M.poleT]}}
  L.palms.forEach((l,i)=>l.forEach(a=>TREES.push([PALM.T[i],a[0],a[1],a[2],a[4]||1,a[3]])));L.trees.forEach((l,i)=>l.forEach(a=>TREES.push([4+i,a[0],a[1],a[2],a[4]||1])));
@@ -1670,7 +1682,14 @@ function buildBeachfront(D){ISL.deckG=new Map();
 const TREES=[];   // [type,x,y,z,scale,yaw]: yaw (palms only, optional) turns the palm's +x lean that way
 const TK=['palm','palm tall','palm leaning','young palm','rain tree','big rain tree','flame tree','mango','agoho pine','banana','bush','bougainvillea','palm slim','palm skirt','palm clump','palm windswept'];
 function treeModels(){if(treeModels.c)return treeModels.c;
- const casuarina=kit([[CY(.16,.26,9,6),'#6e5238',[0,4.5,0]],...[[2.3,3.2,'#4d7a4a'],[2,5.2,'#5a8a55'],[1.6,7,'#4d7a4a'],[1.1,8.6,'#5f915a'],[.6,9.8,'#557f50']].map(([r,y,c])=>[new THREE.ConeGeometry(r,2.6,7),c,[0,y,0]])]);
+ // agoho (casuarina): a tall thin pale trunk with a light kink, open spreading branches, and the foliage hanging in loose
+ // dark grey-green drapes and strands, wide at the top and tapering down (from a White Beach photo), not a stacked fir
+ const casuarina=(()=>{const P=[[CY(.12,.22,6.2,6),'#7d6d5c',[0,3.1,0]],[CY(.08,.12,4.6,6),'#7d6d5c',[.22,8.3,.08],[0,0,-.09]]];
+  for(const [r,y,a,c] of [[1.7,5.6,0,'#4f6e4c'],[1.5,6.7,2.1,'#5a7a55'],[1.8,7.7,4.2,'#4a6848'],[1.3,8.7,1.1,'#58775a'],[1.6,9.5,3.2,'#4f6e4c'],[1,10.4,5.2,'#5b7d56'],[.3,11,0,'#557a52']]){
+   const x=Math.cos(a)*r+.15,z=Math.sin(a)*r;P.push([CY(.03,.05,r*1.05,4),'#6e5f50',[x/2,y-.15,z/2],[0,-a,Math.PI/2-.25]]);
+   P.push([new THREE.ConeGeometry(.75+r*.3,2.4,6),c,[x,y-1.05,z],[Math.PI,a,0]]);
+   for(let k=0;k<3;k++){const b=a+k*2.1+.5;P.push([new THREE.ConeGeometry(.3,1.9,4),c,[x+Math.cos(b)*.75,y-2.1,z+Math.sin(b)*.75],[Math.PI,0,0]])}}
+  return kit(P)})();
  const banana=kit([[CY(.2,.26,2.4,7),'#7f8a4a',[0,1.2,0]],...[0,1,2,3,4,5].map(k=>{const a=k/6*Math.PI*2+.3;return[B(2.4,.06,.8),k===4?'#a88a4a':k%2?'#7cc04a':'#6aae40',[Math.cos(a)*1.05,2.7,Math.sin(a)*1.05],[0,-a,k===4?-.9:.45]]})]);
  const bush=(c1,c2,c3)=>kit([[ICO(1.05),c1,[0,.85,0]],[ICO(.85),c2,[.75,.65,.3]],[ICO(.8),c3,[-.7,.7,-.25]],[ICO(.7),c2,[.1,1.35,-.4]]]);
  const mango=kit([[CY(.3,.45,2.6,7),'#5e4630',[0,1.3,0]],[ICO(2.7),'#2f6a2e',[0,4.3,0]],[ICO(2.1),'#3a7a34',[1.5,3.8,.8]],[ICO(2),'#356f30',[-1.4,3.9,-.7]],[ICO(1.8),'#2c6229',[.1,5.6,-.3]]]);
@@ -8083,6 +8102,9 @@ var TOUT={list:[],tries:0,built:false,N:4,cardTex:null,
    them) work by day: one crouched carving the wall, one leaning in patting a tower into shape, one standing hands on hips with
    his face wrapped against the sun. The castle is solid on foot; drive into it and it is flattened, the builders stop and stare,
    then build it back up over about 2 minutes. */
+/* is there a tree trunk within r of (x,z)? (a 4 m grid over TREES, built on first use) */
+function trunkAt(x,z,r){let G=trunkAt.G;if(!G||trunkAt.n!==TREES.length){trunkAt.n=TREES.length;G=trunkAt.G=new Map();for(const t of TREES){const k=Math.floor(t[1]/4)*100000+Math.floor(t[3]/4);(G.get(k)||G.set(k,[]).get(k)).push(t)}}
+ const c=Math.floor(x/4),d=Math.floor(z/4),m=Math.ceil(r/4);for(let a=-m;a<=m;a++)for(let b=-m;b<=m;b++)for(const t of G.get((c+a)*100000+d+b)||[])if(Math.hypot(t[1]-x,t[3]-z)<r)return true;return false}
 var SANDC={list:[],tries:0,built:false,FR:[.3,.5,.71],
  castleGeo(){const T=THREE,G=new T.Group(),sand='#dcc79c',dark='#c6ad7c',win='#5a4630';
   const m=(geo,c,x,y,z,ry)=>{const o=new T.Mesh(geo,new T.MeshBasicMaterial({color:c}));o.position.set(x,y,z);if(ry)o.rotation.y=ry;G.add(o);return o};
@@ -8107,7 +8129,8 @@ var SANDC={list:[],tries:0,built:false,FR:[.3,.5,.71],
  worker(L){const M=personModel({skin:'#8a5a3a',top:L.top,topKind:'tee',bottom:L.bottom,bottomKind:'shorts',hair:'#15110f',hat:L.hat,hatC:L.hatC,bare:true});
   const R=rigModel(M.g);R.mesh.castShadow=true;scene.add(R.mesh);return {M,R}},
  build(){if(this.built)return true;if(++this.tries>30||typeof NPPL==='undefined'||!NPPL.path)return false;const G=this.castleGeo();
-  for(const fr of this.FR){const [x0,z0,tx,tz]=NPPL.at(NPPL.plen*fr),l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x0+nx*6,z0+nz*6)<islandElev(x0-nx*6,z0-nz*6)){nx=-nx;nz=-nz}
+  for(const fr0 of this.FR){let fr=fr0;for(let k=0;k<16;k++){const q=fr0+(k%2?1:-1)*Math.ceil(k/2)*4/NPPL.plen,[a0,b0]=NPPL.at(NPPL.plen*q);if(!trunkAt(a0,b0,4.2)){fr=q;break}}
+   const [x0,z0,tx,tz]=NPPL.at(NPPL.plen*fr),l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x0+nx*6,z0+nz*6)<islandElev(x0-nx*6,z0-nz*6)){nx=-nx;nz=-nz}
    /* 1 m toward the sea from the walkers' line; the castle's long side faces along the beach */
    const x=x0-nx*1,z=z0-nz*1,y=Math.max(heightAt(x,z),.05),yaw=Math.atan2(-nx,-nz),mk=(geo,mat)=>{const o=new THREE.Mesh(geo,mat||kitMat);o.position.set(x,y,z);o.rotation.y=yaw;o.castShadow=true;o.receiveShadow=true;scene.add(o);return o};
    const c={x,z,y,yaw,ux:Math.cos(yaw),uz:-Math.sin(yaw),fx:Math.sin(yaw),fz:Math.cos(yaw),top:mk(G.top),plinth:mk(G.plinth),kit:mk(G.kit),flat:mk(G.flat,this.flatMat||(this.flatMat=toon({color:'#d3bc8c'}))),st:'ok',t:0,k:1,W:this.LOOK.map(L=>this.worker(L)),T:Math.random()*9};
@@ -8194,7 +8217,8 @@ var STALL={list:[],tries:0,built:false,FR:[.2,.4,.6,.84],PRICE:100,
  build(){if(this.built)return true;if(++this.tries>30||typeof NPPL==='undefined'||!NPPL.path)return false;const geo=this.stallGeo(),wm=toon({map:this.wallTex()});
   for(const fr of this.FR){const [x0,z0,tx,tz]=NPPL.at(NPPL.plen*fr),l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x0+nx*6,z0+nz*6)<islandElev(x0-nx*6,z0-nz*6)){nx=-nx;nz=-nz}
    /* back from the walkers' line, on open sand clear of buildings */let off=0;for(let o=12;o<=34;o+=2){const qx=x0+nx*o,qz=z0+nz*o;let ok=!blocked(qx,qz);
-    for(const a of [-3.3,0,3.3])for(const b of [-1,1.8]){const px=qx+(tz/l)*a+nx*b*-1,pz=qz-(tx/l)*a+nz*b*-1;if(blocked(px,pz)||pushOutB(px,pz,.6))ok=false}if(ok){off=o;break}}
+    for(const a of [-3.3,0,3.3])for(const b of [-1,1.8]){const px=qx+(tx/l)*a+nx*b*-1,pz=qz+(tz/l)*a+nz*b*-1;if(blocked(px,pz)||pushOutB(px,pz,.6))ok=false}
+    if(ok)for(let a=-3.4;a<=3.4&&ok;a+=.85)for(const b of [-.6,.4,1.4,2.4]){const px=qx+(tx/l)*a+nx*b*-1,pz=qz+(tz/l)*a+nz*b*-1;if(trunkAt(px,pz,.6)){ok=false;break}}if(ok){off=o;break}}
    if(!off)continue;const x=x0+nx*off,z=z0+nz*off,y=Math.max(heightAt(x,z),.05),yaw=Math.atan2(-nx,-nz);
    const g=new THREE.Mesh(geo,kitMat);g.position.set(x,y,z);g.rotation.y=yaw;g.castShadow=g.receiveShadow=true;scene.add(g);
    const w=new THREE.Mesh(new THREE.PlaneGeometry(6.2,2.42),wm);w.position.set(x+Math.sin(yaw)*-.02,y+1.42,z+Math.cos(yaw)*-.02);w.rotation.y=yaw;scene.add(w);
@@ -8231,7 +8255,7 @@ var STALL={list:[],tries:0,built:false,FR:[.2,.4,.6,.84],PRICE:100,
 var LOUNGE={list:[],tries:0,built:false,FR:[.1,.15,.25,.35,.45,.55,.65,.77,.91,.96],
  rowGeo(n,R,palms){const T=THREE,G=new T.Group(),m=(geo,c,x,y,z,rx)=>{const o=new T.Mesh(geo,new T.MeshBasicMaterial({color:c}));o.position.set(x,y,z);if(rx)o.rotation.x=rx;G.add(o);return o};
   const W='#f1f0ea',NAVY='#232c46',OFF='#f4f4ef',YEL='#f2cf3a',sp=1.45,x0=-(n-1)*sp/2;this._xs=[];
-  for(let i=0;i<n;i++){const x=x0+i*sp+(R()-.5)*.15,kind=R();this._xs.push(x);
+  for(let i=0;i<n;i++){const x=x0+i*sp+(R()-.5)*.15,kind=R();if(this._blk&&this._blk(x)){this._xs.push(null);continue}this._xs.push(x);
    /* wicker frame: the flat bed, sea end at +z; four legs; the backrest raised at the inland end */
    m(B(.7,.08,1.4),W,x,.32,.25);for(const [lx,lz] of [[-.3,-.6],[.3,-.6],[-.3,.9],[.3,.9]])m(B(.06,.3,.06),W,x+lx,.15,lz);
    const back=m(B(.7,.07,.78),W,x,.62,-.72,-.85);
@@ -8254,7 +8278,8 @@ var LOUNGE={list:[],tries:0,built:false,FR:[.1,.15,.25,.35,.45,.55,.65,.77,.91,.
    if(!best)continue;const {n,cx,cz}=best,y=Math.max(heightAt(cx,cz),.05),hw=(n-1)*1.45/2+.6;
    /* palm trunks standing in or just behind the row */const palms=[];for(const t of TREES){if(!PALM.T.includes(t[0]))continue;const lx=(t[1]-cx)*ux+(t[3]-cz)*uz,lz=(t[1]-cx)*fx+(t[3]-cz)*fz;
     if(Math.abs(lx)<hw+2&&lz>-4&&lz<3)palms.push([lx,lz])}
-   const g=new THREE.Mesh(this.rowGeo(n,R,palms.slice(0,8)),kitMat);g.position.set(cx,y,cz);g.rotation.y=yaw;g.castShadow=g.receiveShadow=true;scene.add(g);
+   this._blk=lx=>{for(let b=-1.2;b<=1.1;b+=.4){if(trunkAt(cx+ux*lx+fx*b,cz+uz*lx+fz*b,.55))return true}return false};
+   const g=new THREE.Mesh(this.rowGeo(n,R,palms.slice(0,8)),kitMat);this._blk=null;g.position.set(cx,y,cz);g.rotation.y=yaw;g.castShadow=g.receiveShadow=true;scene.add(g);
    this.list.push({x:cx,z:cz,y,yaw,ux,uz,fx,fz,hw,n,g,xs:this._xs})}
   try{HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.act())}catch(e){}
   this.hook();return this.built=true},
@@ -8263,7 +8288,7 @@ var LOUNGE={list:[],tries:0,built:false,FR:[.1,.15,.25,.35,.45,.55,.65,.77,.91,.
  PRICE:150,lie:null,
  slot(){if(car.driving||(typeof MODE!=='undefined'&&MODE)||CRIME.state||where!=='island'||FIGHT.downT>0)return null;const p=player.position;
   for(const r of this.list){if(Math.hypot(p.x-r.x,p.z-r.z)>r.hw+3)continue;const lx=(p.x-r.x)*r.ux+(p.z-r.z)*r.uz,lz=(p.x-r.x)*r.fx+(p.z-r.z)*r.fz;
-   if(lz<.6||lz>2.4)continue;let bi=-1,bd=.75;r.xs.forEach((x,i)=>{const d=Math.abs(lx-x);if(d<bd){bd=d;bi=i}});if(bi>=0)return {r,i:bi}}return null},
+   if(lz<.6||lz>2.4)continue;let bi=-1,bd=.75;r.xs.forEach((x,i)=>{if(x==null)return;const d=Math.abs(lx-x);if(d<bd){bd=d;bi=i}});if(bi>=0)return {r,i:bi}}return null},
  hint(){if(this.lie){const h=Math.round(FIGHT.hp);return 'On your sunbed: resting'+(h<100?' (health '+h+')':'')+(CRIME.heat?(CRIME.seen?' · an officer can see you!':' · lying low, Heat cooling'):'')+' · move to get up'}
   const s=this.slot();return s?(APP||usedTouch?'Tap the yellow button to ':'Press E to ')+'rent a sunbed (₱'+this.PRICE+') and lie down':''},
  act(){return this.lie?'GET UP':this.slot()?'LIE DOWN':''},
