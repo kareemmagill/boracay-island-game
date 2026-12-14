@@ -3614,7 +3614,7 @@ const TRAF=(()=>{
   const fx=Math.cos(yaw),fz=-Math.sin(yaw),hl=Math.max(0,T.len/2-T.wid/2);for(let k=-1;k<=1;k++)if(pushOutB(px+fx*hl*k,pz+fz*hl*k,T.wid/2+.3))return false;
   for(const w of S.list){const dx=w.x-px,dz=w.z-pz;if(dx*dx+dz*dz<81||w.r===r&&w.dir===d&&Math.abs(w.s-q.s)<16)return false}
   const SC=ISL.start&&ISL.start.car;if(car.spawned&&Math.hypot(car.x-px,car.z-pz)<12||SC&&Math.hypot(SC.x-px,SC.z-pz)<12||Math.hypot(player.position.x-px,player.position.z-pz)<(warp?30:12))return false;
-  const v=addVeh(ti,Math.floor(Math.random()*4),px,pz,yaw,'ai',{r,s:q.s,dir:d,off,kq,ph,vm:.85+Math.random()*.25,A:Math.min(T.P.acc*.45,2.8),nx:undefined,at:0,sd:0,xi:0,i:1,j:1,wait:0,ghost:0,gv:null,pt:0,pq:0,pl:null,tt:0,go:false});
+  const v=addVeh(ti,vehCi(ti,Math.random(),4),px,pz,yaw,'ai',{r,s:q.s,dir:d,off,kq,ph,vm:.85+Math.random()*.25,A:Math.min(T.P.acc*.45,2.8),nx:undefined,at:0,sd:0,xi:0,i:1,j:1,wait:0,ghost:0,gv:null,pt:0,pq:0,pl:null,tt:0,go:false});
   v.v=Math.min(VCAP[ti],r.vl)*v.vm*.8;S.list.push(v);return true}
  // every quarter second: recycle what is far off (out of sight), top up what is missing
  function manage(){
@@ -4669,7 +4669,7 @@ function sbJettyBuild(){const L=sbLabel('Cagban');if(!L||!ISL.D)return null;let 
  const shed=new THREE.Mesh(kit(P),kitMat);shed.position.set(lx,y0,lz);shed.rotation.y=yaw;shed.castShadow=shed.receiveShadow=true;scene.add(shed);J.shed=shed;
 
  // waiting trikes on the road at the land end
- for(let k=0,placed=0;k<40&&placed<5;k++){const r=10+k*1.2,x=lx-ux*r+nx*(k%2?4:-4),z=lz-uz*r+nz*(k%2?4:-4);if(blocked(x,z)||islandElev(x,z)<.3)continue;try{const v=addVeh(k%3?1:2,k%2,x,z,Math.atan2(nx,nz)+(k%2?Math.PI:0),'parked');if(v){J.trikes.push(v);placed++}}catch(e){break}}
+ for(let k=0,placed=0;k<40&&placed<5;k++){const r=10+k*1.2,x=lx-ux*r+nx*(k%2?4:-4),z=lz-uz*r+nz*(k%2?4:-4);if(blocked(x,z)||islandElev(x,z)<.3)continue;try{const v=addVeh(k%3?1:2,vehCi(k%3?1:2,Math.random(),2),x,z,Math.atan2(nx,nz)+(k%2?Math.PI:0),'parked');if(v){J.trikes.push(v);placed++}}catch(e){break}}
  // ferries (pump boats from Caticlan) on a loop: come in, tie up, unload and load, leave
  for(let k=0;k<2;k++){const m=new THREE.Mesh(M.bangkas[k%M.bangkas.length],kitMat);m.scale.setScalar(1.35);m.castShadow=true;scene.add(m);J.ferries.push({m,st:k?'away':'in',t:k?-50:0,x:k?J.far[0]:J.sea[0]+J.ux*90,z:k?J.far[1]:J.sea[1]+J.uz*90,yaw:J.dockYaw,sp:0})}
  // people: arrivals with bags, a queue to board, porters with carts, guards at the shed
@@ -9657,10 +9657,10 @@ const VT=(()=>{const GL='#2b3a55',GLS='#9fd3e8',DK='#2a2830',CH='#d9d6de',LMP='#
  {n:'pickup',wr:.4,ww:.34,len:4.8,wid:2.1,cols:['#f2a51c','#e8372c','#2f7fd1'],wh:[[1.5,.95],[1.5,-.95],[-1.45,.95],[-1.45,-.95]],seat:[-.1,.98,-.45],P:{acc:12,top:34,brk:15,steer:.62,wb:2.95,grip:26},
   parts:[[B(4.7,.62,2.05),'$',[0,.91,0]],[B(4.72,.14,2.07),'#d8401f',[0,.89,0]],[B(1.35,.62,1.86),GL,[-.15,1.53,0]],[B(1.3,.1,1.9),'$',[-.2,1.88,0]],[B(1.5,.08,1.75),'#7a4a28',[-1.55,1.24,0]],
    [B(1.6,.26,.12),'$',[-1.55,1.35,.97]],[B(1.6,.26,.12),'$',[-1.55,1.35,-.97]],[B(.12,.26,2.05),'$',[-2.33,1.35,0]],[B(.18,.24,2.2),CH,[2.42,.77,0]],[B(.18,.24,2.2),CH,[-2.42,.77,0]],...lights(2.36,.99,.7,-2.36)]},
- {n:'e-trike',wr:.3,ww:.16,len:3.2,wid:1.45,cols:['#3aa655','#2f7fd1'],wh:[[1.2,0],[-1,.62],[-1,-.62]],seat:[.55,.95,0],pass:[[-.8,1.0,.3]],P:{acc:6,top:11,brk:10,steer:.7,wb:2.2,grip:16},
+ {n:'e-trike',wr:.3,ww:.16,len:3.2,wid:1.45,cols:['#3aa655','#2f7fd1','#f2c230'],cw:[5,4,1],wh:[[1.2,0],[-1,.62],[-1,-.62]],seat:[.55,.95,0],pass:[[-.8,1.0,.3]],P:{acc:6,top:11,brk:10,steer:.7,wb:2.2,grip:16},
   parts:[[B(2.9,.6,1.35),'$',[0,.8,0]],[B(2.92,.1,1.37),WH,[0,1.08,0]],[B(3.1,.08,1.45),WH,[0,2.05,0]],...[[1.3,.66],[1.3,-.66],[-1.4,.66],[-1.4,-.66]].map(([x,z])=>[B(.08,1,.08),WH,[x,1.55,z]]),
    [B(.05,.75,1.25),GLS,[1.38,1.55,0],[0,0,-.12]],[B(.5,.75,.55),'$',[1.35,.75,0]],[B(.9,.4,1.2),DK,[-.8,1.05,0]],[B(.06,.15,.3),LMP,[1.62,.95,0]],[B(.06,.12,.3),TL,[-1.46,.9,.4]],[B(.06,.12,.3),TL,[-1.46,.9,-.4]]]},
- {n:'tricycle',wr:.28,ww:.12,len:2.6,wid:1.8,cols:['#f2c230','#e8372c','#3aa655'],wh:[[1.0,-.4],[-.3,-.4],[-.1,.78]],seat:[0,.92,-.4],ride:1,pass:[[-.1,.75,.45]],P:{acc:7,top:15,brk:9,steer:.6,wb:1.3,grip:14},
+ {n:'tricycle',wr:.28,ww:.12,len:2.6,wid:1.8,cols:['#3aa655','#2f7fd1','#f2c230'],cw:[5,4,1],wh:[[1.0,-.4],[-.3,-.4],[-.1,.78]],seat:[0,.92,-.4],ride:1,pass:[[-.1,.75,.45]],P:{acc:7,top:15,brk:9,steer:.6,wb:1.3,grip:14},
   parts:[[B(1.5,.25,.2),'#d23b32',[.35,.65,-.4]],[B(.5,.25,.3),'#d23b32',[.55,.85,-.4]],[B(.7,.12,.28),DK,[0,.92,-.4]],[B(.06,.7,.06),CH,[.95,.75,-.4],[0,0,.3]],[B(.06,.06,.7),DK,[.85,1.12,-.4]],
    [B(1.6,.7,.9),'$',[-.1,.8,.45]],[B(.05,.5,.8),GLS,[.7,1.4,.45]],[B(2.4,.06,1.6),'#2f7fd1',[-.2,1.95,.15]],[B(.06,1.2,.06),CH,[.65,1.35,.85]],[B(.06,1.2,.06),CH,[-.95,1.35,.85]],[B(.06,1.2,.06),CH,[-.95,1.35,-.55]],[B(.06,.15,.2),LMP,[1.05,1.0,-.4]]]},
  {n:'multicab',wr:.28,ww:.2,len:3.4,wid:1.5,cols:[WH,'#f2a51c'],wh:[[1.05,.65],[1.05,-.65],[-1.0,.65],[-1.0,-.65]],seat:[1.05,.95,-.35],P:{acc:7,top:22,brk:12,steer:.65,wb:2.05,grip:20},
@@ -9719,6 +9719,8 @@ function seatedGroup(look,seat,ride){const M=personModel(look),g=new THREE.Group
  if(ride){M.legs.forEach((l,i)=>{l.rotation.x=-.95;l.rotation.z=(i?-1:1)*.18});M.arms.forEach(a=>a.rotation.x=-1.05)}else{M.legs.forEach(l=>l.rotation.x=-Math.PI/2);M.arms.forEach(a=>a.rotation.x=-1.2)}
  return {g,M}}
 const _vgeo=new Map();
+/* trikeCols: a type with cw picks its colour by those weights */
+function vehCi(ti,r,n){const W=VT[ti]&&VT[ti].cw;if(!W)return Math.floor(r*n);let a=r*W.reduce((p,q)=>p+q,0);for(let i=0;i<W.length;i++){a-=W[i];if(a<0)return i}return W.length-1}
 function vehGeo(ti,ci,driver,pass){const key=ti+'|'+ci+'|'+driver+'|'+pass;if(_vgeo.has(key))return _vgeo.get(key);const T=VT[ti],col=T.cols[ci%T.cols.length];
  const parts=T.parts.map(p=>p[1]==='$'?[p[0],col,...p.slice(2)]:p);
  for(const [f,s] of T.wh){parts.push([CY(T.wr,T.wr,T.ww,10),'#2a2830',[f,T.wr,s],[Math.PI/2,0,0]],[CY(T.wr*.5,T.wr*.5,T.ww+.02,8),'#d9d6de',[f,T.wr,s],[Math.PI/2,0,0]])}
@@ -9773,15 +9775,15 @@ function buildVehicles(D){
   C.sort((a,b)=>a[0]-b[0]);
   outer:for(const [,r,s] of C)for(const side of [1,-1]){const q=kerb(r,VT[0],s,side);if(okAt(q[0],q[1],VT[0],q[2])){S.car={x:q[0],z:q[1],yaw:q[2]};break outer}}}
  const wbR=routes.filter(r=>r.wb);
- for(let ti=1;ti<VT.length;ti++)for(let tries=0;tries<60;tries++){const r=wbR[Math.floor(R()*wbR.length)],q=kerb(r,VT[ti],R()*r.len,R()<.5?1:-1);if(okAt(q[0],q[1],VT[ti],q[2])){addVeh(ti,Math.floor(R()*4),q[0],q[1],q[2],'parked');break}}
+ for(let ti=1;ti<VT.length;ti++)for(let tries=0;tries<60;tries++){const r=wbR[Math.floor(R()*wbR.length)],q=kerb(r,VT[ti],R()*r.len,R()<.5?1:-1);if(okAt(q[0],q[1],VT[ti],q[2])){addVeh(ti,vehCi(ti,R(),4),q[0],q[1],q[2],'parked');break}}
  // parked along the kerbs, most of them on the White Beach side
  const big=routes.filter(r=>r.len>150&&r.c!=='service'),wb=routes.filter(r=>r.wb);
  for(let n=0,tries=0;n<70&&tries<2000;tries++){const r=(R()<.75?wb:routes)[Math.floor(R()*(R()<.75?wb.length:routes.length))];if(!r)continue;
-  const ti=pickT(),T=VT[ti],[px,pz,yaw]=kerb(r,T,R()*r.len,R()<.5?1:-1);if(!okAt(px,pz,T,yaw))continue;addVeh(ti,Math.floor(R()*4),px,pz,yaw,'parked');n++}
+  const ti=pickT(),T=VT[ti],[px,pz,yaw]=kerb(r,T,R()*r.len,R()<.5?1:-1);if(!okAt(px,pz,T,yaw))continue;addVeh(ti,vehCi(ti,R(),4),px,pz,yaw,'parked');n++}
  for(let n=0,tries=0;n<26&&tries<600;tries++){const pool=wb.filter(r=>r.hw<=2.5&&r.len>20),r=pool[Math.floor(R()*pool.length)];if(!r)break;
   const side=R()<.5?1:-1,s0=4+R()*(r.len-14),k=3+Math.floor(R()*4);let put=0;
   for(let i=0;i<k;i++){const ti=R()<.5?5:6,T=VT[ti],[x,z,dx,dz]=routeAt(r,s0+i*1.0),o=r.hw-.35,px=x-dz*o*side,pz=z+dx*o*side,yaw=Math.atan2(-dz,dx)+side*.55+(side<0?Math.PI:0);
-   if(okAt(px,pz,{len:1,wid:.5},yaw)){addVeh(ti,Math.floor(R()*3),px,pz,yaw,'parked');put++}}
+   if(okAt(px,pz,{len:1,wid:.5},yaw)){addVeh(ti,vehCi(ti,R(),3),px,pz,yaw,'parked');put++}}
   if(put)n++}
  // driving: a ring of AI traffic kept round the player on every road (see TRAF)
  TRAF.build(D);
