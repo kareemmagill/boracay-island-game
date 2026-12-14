@@ -207,6 +207,16 @@ html.app,html.app body,html.app .frame{touch-action:none;-webkit-tap-highlight-c
 html.tap1 #tz{display:block}
 html.tap1:not([data-ctx=plane]):not([data-ctx=heli]) #mbt{display:none}
 html.tap1 #tCam{display:none!important}
+#tzb{position:absolute;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 14px);width:0;height:0}
+#tzb button{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;border-radius:50%;border:3px solid #2a2236;color:#2a2236;
+ font:900 11px/1.05 system-ui;letter-spacing:.2px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.35);touch-action:none;-webkit-user-select:none;user-select:none}
+#tzb button i svg{width:24px;height:24px;display:block}
+#tzb button i{display:block;font:900 20px/22px system-ui;font-style:normal}
+#tzb .g{background:rgba(150,228,120,.93)}#tzb .y{background:rgba(255,222,110,.93)}#tzb .r{background:rgba(255,150,136,.93)}
+#tzb .p0{right:0;bottom:0;width:88px;height:88px;font-size:12px}#tzb .p0 i{font-size:26px;line-height:28px}
+#tzb .p1{right:100px;bottom:6px;width:70px;height:70px}
+#tzb .p2{right:10px;bottom:100px;width:70px;height:70px}
+#tzb button.on{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35);filter:brightness(1.12)}
 #tzl{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 16px);font:800 13px/1.3 system-ui,sans-serif;color:#fff;text-align:right;
  text-shadow:0 1px 3px #000a;opacity:.85;pointer-events:none;letter-spacing:.04em}
 #tzl small{display:block;font-weight:600;font-size:11px;opacity:.75}
@@ -356,7 +366,7 @@ html.desk #deskKeys{display:block;position:absolute;left:14px;top:50%;transform:
  <div id="ebars"></div>
  <div id="hud"><span id="wIcon"></span><b id="wName">Unarmed</b><em class="heart">♥</em><i><s id="hpBar"></s></i></div>
  <div id="hurt"></div><div id="pops"></div><div id="fate" hidden><b></b><div id="tally" hidden></div><small></small></div><div id="gover" hidden></div>
- <div id="mob"><div id="stz" aria-label="Move stick"></div><div id="tz" aria-label="Tap to act"><div id="tzr"></div><b id="tzl"></b></div><div id="stk"><div id="knob"></div></div>
+ <div id="mob"><div id="stz" aria-label="Move stick"></div><div id="tz" aria-label="Tap to act"><div id="tzr"></div><div id="tzb"></div></div><div id="stk"><div id="knob"></div></div>
   <div id="mbt"><button id="tHit" type="button"></button><button id="tGet" type="button"></button><button id="tArm" type="button"></button><button id="tRun" type="button"></button><button id="tGas" type="button"></button><button id="tBrake" type="button"></button><button id="tHand" type="button"></button><button id="tUp" type="button"></button><button id="tDn" type="button"></button><button id="tCam" type="button"><i>◉</i><b>CHANGE<br>VIEWS</b><span>AUTO</span></button></div></div>
  <div id="crimeHud"><b id="cash">₱100</b><button id="lives" type="button" title="Lives · tap or press L for high scores"></button><span id="heat" title="Heat: how hard the police are looking for you"><em>HEAT</em><i></i><i></i><i></i><i></i><i></i></span></div>
  <div class="tag" id="toast" style="opacity:0"></div>
@@ -398,7 +408,7 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.11',d:'15 Dec 2026',notes:[['New phone controls: left thumb is the stick (push it all the way to sprint), tap the right side for everything, hold it to get out or draw the gun. The camera picks the view by itself',''],['Point and shoot: tap or click anywhere and the shot goes exactly there, or at the person you pointed at','gunfight'],['Tyre tracks in the sand from cars, bikes and bicycles, skid marks on the road round fast corners, hoof prints and skateboard lines; they fade after a minute',''],['Beach walkers hop aside when you walk into them, even from behind, and you step round people lying on the sand',''],['A man in a tall striped hat stands on White Beach, Station 1: a main character for later',''],['Deals sometimes say "meet me at the gorilla": the buyer waits by the Ambassador gorilla',''],['The Ambassador courtyard is clear of stray blocks; no more sunbathers on the tennis court or at Discovery; the loading screen shows only the title and the view',''],['Dragon boat paddlers now sit down on the floor of the boat instead of hovering above it','dragon'],
+var BUILD={v:'Beta 1.12',d:'15 Dec 2026',notes:[['Phone controls: left thumb is the stick (push it all the way to sprint); on the right up to three buttons, green for the main move, yellow for the other, red for the rough one; two fingers pinch to zoom and twist to turn the camera',''],['Point and shoot: tap or click anywhere and the shot goes exactly there, or at the person you pointed at','gunfight'],['Tyre tracks in the sand from cars, bikes and bicycles, skid marks on the road round fast corners, hoof prints and skateboard lines; they fade after a minute',''],['Beach walkers hop aside when you walk into them, even from behind, and you step round people lying on the sand',''],['A man in a tall striped hat stands on White Beach, Station 1: a main character for later',''],['Deals sometimes say "meet me at the gorilla": the buyer waits by the Ambassador gorilla',''],['The Ambassador courtyard is clear of stray blocks; no more sunbathers on the tennis court or at Discovery; the loading screen shows only the title and the view',''],['Dragon boat paddlers now sit down on the floor of the boat instead of hovering above it','dragon'],
  ['Discovery Boracay at Station 1, from your photos: beach bar, round glass tables, colourful mats with wedge cushions, a giant four-in-a-row game, a hoop and a badminton net. Tap BAR for drinks, a mat for the day or a Terra Wellness massage. Next door, where Fridays was, a bamboo fence: "We will be back soon!" And a lifeguard station with the yellow BORACAY LIFEGUARD board','discov'],
  ['Dragon boats off White Beach, from your photos at Kasbar: long white boats with orange scales, a dragon head and tail, and a crew of paddlers in orange. They paddle up and down near the shore by day. Swim up and JUMP IN for free to take the empty seat, then call FORWARD, BACK PADDLE or HOLD, and GET OUT to jump off. And Kasbar, the Moroccan shisha bar: white sofas, shisha, tagines, and full of diners at night','dragon'],
  ['The talisay trees at Station 1 just before Willy\'s Rock, from your photo: a wall of big sea-almond trees with wide tiered canopies and leaning trunks right on the sand, pale green leaves reaching out over the sand, people on mats in the deep shade, coral rocks and green algae toward the water. And, as on the real island, people sitting on mats under the big shade trees everywhere, most of all near the beach. At Station 1, tall coconut palms hang far out over the sand, and Jony\'s Beach Resort serves its famous fruit shakes behind a bamboo fence under a big tree hung with rattan lanterns. Along the same stretch: the beach hair braiders in front of a roofless ruin, 37 Degrees Coffee, V Boutique Hotel, Blake\'s Wings & Steaks, True Home, the Sunny Side Cafe, Paraw Beach Club with its cushions on the sand, Cafe Got Soul, Smooth, the Diamond Water Edge block with Jonah\'s shakes and New Wave Divers, the Mai Tai bar, and derelict ruins (and, all along the Station 1 sand, the big solid lumps left by fallen palms: root balls packed with coral rock) where you can HIDE to shed Heat','talisay'],
@@ -10299,7 +10309,7 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
   document.addEventListener('dblclick',e=>e.preventDefault())}
  // the stick: the base sits where the thumb lands and follows it if it slides past the rim
  const place=(s)=>{const r=frame.getBoundingClientRect();base.style.left=(s.x-r.left)+'px';base.style.top=(s.y-r.top)+'px'};
- const smove=e=>{const s=MOB.stick;let dx=e.clientX-s.x,dy=e.clientY-s.y,l=Math.hypot(dx,dy);
+ const smove=e=>{const s=MOB.stick;if(typeof TAP1!=='undefined'&&TAP1.pinch){pad.x=pad.y=0;return}let dx=e.clientX-s.x,dy=e.clientY-s.y,l=Math.hypot(dx,dy);
   if(Math.hypot(e.clientX-s.x0,e.clientY-s.y0)>10)s.moved=true;
   if(l>SR*1.35){const k=(l-SR*1.35)/l;s.x+=dx*k;s.y+=dy*k;dx-=dx*k;dy-=dy*k;l=SR*1.35;place(s)}
   const c=Math.min(1,l/SR),ux=l?dx/l:0,uy=l?dy/l:0,m=c<.14?0:(c-.14)/.86;
@@ -11783,62 +11793,79 @@ var TAPGO={c:null,v:new THREE.Vector3(),
   const sp=(d>4?5.2:2.6)*dt,k=Math.min(1,sp/d),nx=p.x+dx*k,nz=p.z+dz*k;if(!blocked(nx,nz)){p.x=nx;p.z=nz}else{p.x+=dz/d*sp;p.z-=dx/d*sp}pAnim.walk=true;pAnim.head=Math.atan2(dx,dz)}};
 (function(){let d0=null;addEventListener('pointerdown',e=>{if(e.target.tagName!=='CANVAS'||e.target.id!==R.domElement.id&&e.target!==R.domElement)return;if(e.pointerType==='mouse'&&(e.button!==0||FIGHT.w>0))return;d0={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId}});
  addEventListener('pointerup',e=>{if(!d0||e.pointerId!==d0.id)return;const q=d0;d0=null;if(performance.now()-q.t>350||Math.hypot(e.clientX-q.x,e.clientY-q.y)>14)return;try{TAPGO.tap(e.clientX,e.clientY)}catch(err){console.warn('tap',err)}})})();
-/* TAP1: the phone scheme. Left thumb: a floating stick (push it right out to sprint or gallop). Right half of the screen: one
-   tap zone. A TAP does whatever makes sense for where you are and what you tapped: a person (shoot them if armed, otherwise
-   walk up and rob them), a vehicle or horse (get in or on), a shop or rental next to you (use it), otherwise shoot where you
-   tapped, or at the nearest officer or attacker. In a car a tap slides the handbrake, or gets out once you have stopped;
-   on a kite or skateboard it jumps. A HOLD gets you out of anything, or on foot draws and puts away the gun. The camera
-   stays on the automatic view. Plane and helicopter keep their power buttons. */
-var TAP1={hold:null,lt:0,
+/* TAP1: the phone scheme. Left thumb: a floating stick (push it right out to sprint). Right thumb: up to three round buttons
+   that change with what you are doing: GREEN the friendly or main move (get in, rent, buy, jump, get out once stopped),
+   YELLOW the other one (put the gun away, handbrake, get off), RED the rough one (draw the gun, rob, shoot). Tapping the
+   empty right side does the green move, or with a gun out shoots exactly where you tapped (a person there gets hit).
+   Two fingers anywhere, moved apart or together, zoom; twisted, they turn the camera. Plane and helicopter keep their own
+   power buttons. ?buttons in the address brings the old layout back. */
+var TAP1={lt:0,opts:[],sig:'',g2:null,ptr:new Map(),pinch:false,
  on(){return APP&&!/[?&]buttons\b/.test(location.search)},
  init(){if(!this.on())return;document.documentElement.classList.add('tap1');try{if(CAMX.i!==0)CAMX.set(0,true)}catch(_){}
-  const z=document.getElementById('tz'),ring=document.getElementById('tzr'),fr=document.getElementById('frame');
-  const show=(e,c)=>{const r=z.getBoundingClientRect();ring.style.left=(e.clientX-r.left)+'px';ring.style.top=(e.clientY-r.top)+'px';ring.className='';void ring.offsetWidth;ring.className=c;if(c==='tap')setTimeout(()=>{ring.className=''},180)};
-  z.addEventListener('pointerdown',e=>{usedTouch=true;e.preventDefault();try{z.setPointerCapture(e.pointerId)}catch(_){}
-   if(document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});
-   const h={id:e.pointerId,x:e.clientX,y:e.clientY,done:0};h.t=setTimeout(()=>{h.done=1;show(h,'');TAP1.long()},550);this.hold=h;show(e,'on')});
-  z.addEventListener('pointermove',e=>{const h=this.hold;if(h&&h.id===e.pointerId&&Math.hypot(e.clientX-h.x,e.clientY-h.y)>40){clearTimeout(h.t);this.hold=null;ring.className=''}});
-  const end=e=>{const h=this.hold;if(!h||h.id!==e.pointerId)return;clearTimeout(h.t);this.hold=null;if(h.done)return;
-   if(e.type==='pointerup'){show(h,'tap');try{TAP1.tap(h.x,h.y)}catch(err){console.warn('tap1',err)}}else ring.className=''};
-  z.addEventListener('pointerup',end);z.addEventListener('pointercancel',end)},
- pulse(k,ms){K[k]=true;setTimeout(()=>{K[k]=false},ms)},
+  const z=document.getElementById('tz'),ring=document.getElementById('tzr'),bx=document.getElementById('tzb');this.bx=bx;
+  const flash=(x,y)=>{const r=z.getBoundingClientRect();ring.style.left=(x-r.left)+'px';ring.style.top=(y-r.top)+'px';ring.className='';void ring.offsetWidth;ring.className='tap';setTimeout(()=>{ring.className=''},180)};
+  const fs=()=>{if(document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{})};
+  // buttons
+  bx.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();usedTouch=true;fs();try{b.setPointerCapture(e.pointerId)}catch(_){}
+   const o=this.opts[+b.dataset.k];if(!o)return;b.classList.add('on');if(o.hold){K[o.hold]=true;b.held=o.hold}else{try{o.f()}catch(err){console.warn('tap1',err)}}this.lt=0});
+  const bup=e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;b.classList.remove('on');if(b.held){K[b.held]=false;b.held=null}};
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])bx.addEventListener(ev,bup);
+  // the empty right side
+  let d=null;
+  z.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;usedTouch=true;e.preventDefault();fs();d={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}});
+  z.addEventListener('pointerup',e=>{if(!d||d.id!==e.pointerId)return;const q=d;d=null;if(this.pinch||performance.now()-q.t>400||Math.hypot(e.clientX-q.x,e.clientY-q.y)>18)return;flash(q.x,q.y);try{this.tap(q.x,q.y)}catch(err){console.warn('tap1',err)}});
+  z.addEventListener('pointercancel',()=>{d=null});
+  // two fingers anywhere: pinch to zoom, twist to turn the camera
+  const P=this.ptr,two=()=>{const [a,b]=[...P.values()];return{d:Math.hypot(b.x-a.x,b.y-a.y)||1,a:Math.atan2(b.y-a.y,b.x-a.x)}};
+  addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){const f=two();this.g2={d0:f.d,z0:chase.zoom,la:f.a,turn:0,off0:chase.off,moved:0}}},true);
+  addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;const g=this.g2;if(!g||P.size<2)return;const f=two();
+   let da=f.a-g.la;da=Math.atan2(Math.sin(da),Math.cos(da));g.la=f.a;g.turn+=da;
+   if(!this.pinch&&(Math.abs(f.d-g.d0)>22||Math.abs(g.turn)>.15)){this.pinch=true;pad.x=pad.y=0;g.d0=f.d;g.z0=chase.zoom;g.turn=0;g.off0=chase.off}
+   if(this.pinch){chase.zoom=Math.max(.45,Math.min(2.6,g.z0*g.d0/f.d));chase.off=g.off0-g.turn;pad.x=pad.y=0}},true);
+  const pend=e=>{P.delete(e.pointerId);if(P.size<2){this.g2=null;if(this.pinch&&P.size===0)this.pinch=false}};
+  addEventListener('pointerup',pend,true);addEventListener('pointercancel',pend,true)},
  threat(){const p=player.position,W=WEAPONS[FIGHT.w];let b=null,bd=(W?W.range:40)+2;
   if(typeof POLICE!=='undefined')for(const c of POLICE.cops)if(c.hp>0&&!c.car){const d=Math.hypot(c.x-p.x,c.z-p.z);if(d<bd){bd=d;b={x:c.x,z:c.z,a:c}}}
   for(const a of FIGHT.actors)if(a.st==='fight'&&a.hp>0){const d=Math.hypot(a.x-p.x,a.z-p.z);if(d<bd){bd=d;b={x:a.x,z:a.z,a}}}
   return b},
- /* with a gun out, a tap on your own character uses what is next to you; anywhere else it fires */
- onMe(cx,cy){const r=R.domElement.getBoundingClientRect(),p=player.position,v=new THREE.Vector3(p.x,p.y+1,p.z).project(pcam);return Math.hypot(r.left+(v.x+1)/2*r.width-cx,r.top+(1-v.y)/2*r.height-cy)<70},
+ fire(){const th=this.threat(),p=player.position;if(th){pAnim.head=Math.atan2(th.x-p.x,th.z-p.z);AIMAT={x:th.x,z:th.z,c:th}}attack();AIMAT=null},
  veh(){const p=player.position;let b=null,bd=7;for(const v of VEH){if(v.mode==='wreck')continue;const d=Math.hypot(p.x-v.x,p.z-v.z)-VT[v.ti].len/2;if(d<bd){bd=d;b=v}}
   if(car.spawned&&!car.driving){const d=Math.hypot(p.x-car.x,p.z-car.z)-car.P.len/2;if(d<bd)b=car}return b},
  action(){try{for(const f of MOB.acts){const a=f();if(a)return a}}catch(_){}return ''},
- tap(cx,cy){
-  if(WHEEL.open){closeWheel(true);return}if(MAP.open||CRIME.state)return;
-  if(car.driving){const sp=Math.hypot(car.vx,car.vz);if(sp<3.5)useKey();else this.pulse(' ',420);return}
+ robbable(){const p=player.position;return !!((typeof POLICE!=='undefined'&&POLICE.sun)||crowdNear(p.x,p.z,2.2).length)},
+ use(){if(this.action()||nearVeh(player.position.x,player.position.z)){useKey();return}const v=this.veh();if(v)enterVeh(v);else useKey()},
+ // the buttons for right now: [colour, icon, label, what it does, key held while pressed]
+ list(){const o=[],add=(c,i,t,f,hold)=>o.push({c,i,t,f,hold});
+  if(CRIME.state||MAP.open)return o;
+  if(car.driving){const sp=Math.hypot(car.vx,car.vz),a=typeof SHOPS!=='undefined'&&SHOPS.driveAct();
+   if(sp<3.5)add('g','⇱',a||'GET OUT',()=>useKey());else if(a)add('g','🔧',a,()=>useKey());
+   add('y','⟲','HAND BRAKE',null,' ');if(sp>=3.5)add('r','⇱','JUMP OUT',()=>exitCar());return o}
   if(MODE){const n=MODE.name;
-   if(n==='horse'){if(FIGHT.w>0){const th=TAPGO.pick(cx,cy,40)?null:this.threat();if(th){pAnim.head=Math.atan2(th.x-player.position.x,th.z-player.position.z);AIMAT={x:th.x,z:th.z,c:th};attack()}else TAPGO.shoot(cx,cy)}else{MOB.sprint=!MOB.sprint;K.shift=MOB.sprint;toast(MOB.sprint?'Gallop':'Trot',.7)}return}
-   if(n==='skate'||n==='kite'&&!(KITE.P&&KITE.P.st==='land')){this.pulse(' ',160);return}
-   if(n==='plane'||n==='heli')return;   // their own power buttons; hold to get out
-   useKey();return}
-  if(FIGHT.downT>0)return;
-  const c=TAPGO.pick(cx,cy,40);
-  if(c&&c.cop&&FIGHT.w===0&&CRIME.heat>0)armToggle();
-  if(c&&FIGHT.w>0){TAPGO.shoot(cx,cy);return}
-  if(tapCar(cx,cy))return;
-  if(c&&!c.cop){TAPGO.tap(cx,cy);return}
-  const me=this.onMe(cx,cy);
-  if((FIGHT.w===0||me)&&(this.action()||nearVeh(player.position.x,player.position.z))){useKey();return}
-  if(FIGHT.w===0||me){const v=this.veh();if(v){enterVeh(v);return}}
-  if(FIGHT.w>0){const th=this.threat();if(th){pAnim.head=Math.atan2(th.x-player.position.x,th.z-player.position.z);AIMAT={x:th.x,z:th.z,c:th};attack()}else TAPGO.shoot(cx,cy);return}
-  for(const u of USES)if(u())return;
-  if(typeof polPinch==='function')polPinch()},
- long(){if(CRIME.state)return;if(car.driving||MODE){useKey();return}armToggle()},
- label(){if(car.driving){const sp=Math.hypot(car.vx,car.vz),a=typeof SHOPS!=='undefined'&&SHOPS.driveAct();return [sp<3.5?(a||'GET OUT'):'HANDBRAKE','HOLD: GET OUT']}
-  if(MODE){const n=MODE.name;const o=n==='horse'?(FIGHT.w?'SHOOT':'GALLOP'):n==='skate'||n==='kite'?'JUMP':n==='plane'||n==='heli'?'':'GET OUT';return [o,'HOLD: GET OFF']}
+   if(n==='horse'){add('g','»',MOB.sprint?'TROT':'GALLOP',()=>{MOB.sprint=!MOB.sprint;K.shift=MOB.sprint});add('y','⇱','GET OFF',()=>useKey());
+    add('r',WICON[3],FIGHT.w?'SHOOT':'DRAW GUN',()=>{if(FIGHT.w)this.fire();else armToggle()});return o}
+   if(n==='skate'||n==='kite'&&!(KITE.P&&KITE.P.st==='land')){add('g','⤒','JUMP',null,' ');add('y','⇱',n==='kite'?'LET GO':'GET OFF',()=>useKey());return o}
+   if(n==='plane'||n==='heli')return o;
+   if(n==='chute'){if(!CH.open)add('g','☂','OPEN CHUTE',()=>useKey());return o}
+   add('y','⇱','GET OUT',()=>useKey());return o}
+  if(FIGHT.downT>0)return o;
   const a=this.action(),v=nearVeh(player.position.x,player.position.z)||this.veh();
-  return FIGHT.w?['SHOOT',(a||v?'TAP YOURSELF: '+(a||'GET IN')+' · ':'')+'HOLD: PUT GUN AWAY']:[a||(v?'GET IN':'ROB · ACT'),'HOLD: DRAW GUN']},
+  if(a||v)add('g','✋',a||'GET IN',()=>this.use());
+  if(FIGHT.w){add('y','✋','PUT AWAY',()=>armToggle());add('r',WICON[3],'SHOOT',()=>this.fire())}
+  else{if(this.robbable())add('y','✋','ROB',()=>polPinch());add('r',WICON[3],'DRAW GUN',()=>armToggle())}
+  return o},
+ // a tap on the empty right side
+ tap(cx,cy){if(WHEEL.open){closeWheel(true);return}if(MAP.open||CRIME.state)return;
+  const onH=MODE&&MODE.name==='horse';
+  if(FIGHT.w>0&&!car.driving&&(!MODE||onH)&&FIGHT.downT<=0){TAPGO.shoot(cx,cy);return}
+  if(!car.driving&&!MODE&&FIGHT.downT<=0){if(tapCar(cx,cy))return;const c=TAPGO.pick(cx,cy,40);if(c&&!c.cop){TAPGO.tap(cx,cy);return}}
+  const g=this.opts.find(o=>o.c==='g');if(g){if(g.hold)this.pulseK(g.hold);else g.f()}},
+ pulseK(k){K[k]=true;setTimeout(()=>{K[k]=false},180)},
  step(dt){if(!this.on())return;
-  if(MOB.stick&&!car.driving&&(!MODE||MODE.name==='horse'||MODE.name==='kite'&&KITE.P&&KITE.P.st==='land')){const m=Math.hypot(pad.x,pad.y),sp=m>.9;if(sp!==!!K.shift&&!(MODE&&MODE.name==='horse')){K.shift=sp;MOB.sprint=sp}}
-  if((this.lt-=dt)>0)return;this.lt=.25;const L=this.label(),el=document.getElementById('tzl'),h=(L[0]?'TAP: '+L[0]:'')+'<small>'+L[1]+'</small>';if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}}};
+  if(MOB.stick&&!car.driving&&!MODE){const sp=Math.hypot(pad.x,pad.y)>.9;if(sp!==!!K.shift){K.shift=sp;MOB.sprint=sp}}
+  if((this.lt-=dt)>0)return;this.lt=.2;const L=this.list(),sig=L.map(o=>o.c+o.t).join('|');
+  if(sig===this.sig){this.opts=L;return}
+  for(const b of this.bx.querySelectorAll('button'))if(b.held)K[b.held]=false;   // a held button that vanishes lets go
+  this.sig=sig;this.opts=L;this.bx.innerHTML=L.map((o,k)=>`<button type="button" class="${o.c} p${k}" data-k="${k}"><i>${o.i}</i><span>${o.t}</span></button>`).join('')}};
 try{TAP1.init()}catch(e){console.warn('tap1 init',e)}
 /* ARMED: with a weapon in your hand every seller is robbed instead of paid (you get the goods, Heat goes up and it's reported),
    and people nearby run from you and someone calls the police. Unarmed, sellers are friendly and you pay as normal. */
