@@ -12546,14 +12546,15 @@ var ROW={built:false,err:0,P:[],
   const quick=now-k.lastT<.5;k.lastT=now;if(!quick){k.sel=(k.sel+1)%k.O.length;const o=k.O[k.sel];toast(k.who+': '+o[0]+', ₱'+o[1].toLocaleString()+'. Double-tap '+k.K+' to buy',2.4);return true}
   k.lastT=-9;const [n,pr,hp,st]=k.O[k.sel];if(CRIME.cash<pr){toast(n+': ₱'+pr.toLocaleString()+". You can't afford it",2);return true}addCash(-pr);if(hp)FIGHT.hp=Math.min(100,FIGHT.hp+hp);if(st){try{STATUS.add(st)}catch(e){}}toast(k.who+': '+n+'. ₱'+pr.toLocaleString()+(hp?', +'+hp+' health':'')+(st?', Status +'+st:''),3);return true},
  step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('row',e);if(++this.err>5)this.built=true}}}};
-/* DEAL: the fenced derelict lot by Willy's Rock is a meeting point. From dusk to dawn a contact in a cap waits inside the fence.
+/* DEAL: the fenced derelict lot by Willy's Rock is a meeting point. From dusk to dawn a contact waits inside the fence: red cap, mirrored blue shades, grey tee, black knee shorts, barefoot (an
+   invented character; only the beach look comes from a photo).
    Talk to him and he hands you a taped-up package and a drop point somewhere along White Beach (a purple blip on the radar).
    Get it there before the clock runs out and the buyer pays; sometimes the buyer is a plant and Heat comes down on you.
    Getting ARRESTED, running out of time or going HOLIDAY OVER loses the package. */
 var DEAL={built:false,err:0,job:null,cd:0,
  build(){if(this.built)return true;if(typeof ROW==='undefined'||!ROW.built||typeof NPPL==='undefined'||!NPPL.plen)return false;
   const h=ROW.P.filter(p=>p.hide).sort((a,b)=>Math.hypot(a.x+1243,a.z-483)-Math.hypot(b.x+1243,b.z-483))[0];if(!h)return this.built=true;
-  this.x=h.x;this.z=h.z;const M=personModel({skin:'#8a5a3a',top:'#2a2a2e',topKind:'tee',bottom:'#1c1c1e',bottomKind:'shorts',hair:'#111',hat:'cap'});this.who=M.g;M.g.position.set(h.x,Math.max(0,heightAt(h.x,h.z)),h.z);scene.add(M.g);
+  this.x=h.x;this.z=h.z;const M=personModel({skin:'#9a6440',top:'#6a6c70',topKind:'tee',trim:'#f4f4f4',bottom:'#141416',bottomKind:'shorts',hair:'#111',hat:'cap',hatC:'#e04a5a',shades:true,bare:true});this.who=M.g;M.g.position.set(h.x,Math.max(0,heightAt(h.x,h.z)),h.z);scene.add(M.g);
   this.buyer=personModel({skin:'#b07a52',top:'#e8e4da',topKind:'tee',bottom:'#4a5a6a',bottomKind:'shorts',hair:'#222',hat:null}).g;this.buyer.visible=false;scene.add(this.buyer);
   this.blip={kind:'deal',col:'#b04ae0',x:0,z:0};
   HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());return this.built=true},
