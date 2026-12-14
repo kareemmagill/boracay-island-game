@@ -706,6 +706,21 @@ function buildIsland(D){
  for(const k of ['resid','comm','constr','grass','scrub','wood','golf','pitch','wetland','rock','reef','beach','water','pool'])
   for(const a of D.areas)if(a.k===k){g.globalAlpha=ALPHA[k]||.95;g.fillStyle=AREA[k];g.beginPath();for(let i=0;i<a.p.length;i+=2){const [u,v]=tp(a.p[i],a.p[i+1]);i?g.lineTo(u,v):g.moveTo(u,v)}g.closePath();g.fill()}
  g.globalAlpha=1;
+ /* White Beach: open sand runs from the water, past the palm line and the path, right up to the shopfronts; no grass
+    in between. From every few metres of the White Beach coast, walk inland until the first building and paint it sand.
+    ISL.wbSand(x,z) answers "is this on that sand" for everything else (vendors, dogs, stalls). */
+ try{const BG=new Map(),BL=[];for(const b of D.buildings){const p=b.p,n=p.length/2;if(n<3)continue;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<n;i++){x0=Math.min(x0,p[2*i]);x1=Math.max(x1,p[2*i]);y0=Math.min(y0,p[2*i+1]);y1=Math.max(y1,p[2*i+1])}
+   if(x0>-250||y1<-2700||y0>0)continue;const k=BL.push({p,n,x0,x1,y0,y1})-1;for(let a=Math.floor(x0/16);a<=Math.floor(x1/16);a++)for(let c=Math.floor(y0/16);c<=Math.floor(y1/16);c++){const key=a*100000+c;(BG.get(key)||BG.set(key,[]).get(key)).push(k)}}
+  const inB=(x,y)=>{for(const k of BG.get(Math.floor(x/16)*100000+Math.floor(y/16))||[]){const B=BL[k];if(x<B.x0||x>B.x1||y<B.y0||y>B.y1)continue;const p=B.p,n=B.n;let c=false;for(let i=0,j=n-1;i<n;j=i++){if((p[2*i+1]>y)!==(p[2*j+1]>y)&&x<(p[2*j]-p[2*i])*(y-p[2*i+1])/(p[2*j+1]-p[2*i+1])+p[2*i])c=!c}if(c)return true}return false};
+  const E=ISL.elev,ROW=[];for(const [x,y] of coastPoints(D,3)){if(!(x<-350&&y>-2600&&y<-120))continue;let gx=E(x+4,y)-E(x-4,y),gy=E(x,y+4)-E(x,y-4),gl=Math.hypot(gx,gy);if(gl<1e-3||gx<=0)continue;gx/=gl;gy/=gl;
+   let s=0;for(let t=1;t<=75;t+=1){if(inB(x+gx*t,y+gy*t))break;s=t}if(s<6)continue;ROW.push([x,y,gx,gy,Math.max(0,s-.6)])}
+  g.fillStyle=AREA.beach;g.globalAlpha=1;for(let i=1;i<ROW.length;i++){const a=ROW[i-1],b=ROW[i];if(Math.hypot(a[0]-b[0],a[1]-b[1])>7)continue;
+   const q=[[a[0],a[1]],[b[0],b[1]],[b[0]+b[2]*b[4],b[1]+b[3]*b[4]],[a[0]+a[2]*a[4],a[1]+a[3]*a[4]]];g.beginPath();q.forEach(([x,y],k)=>{const [u,v]=tp(x,y);k?g.lineTo(u,v):g.moveTo(u,v)});g.closePath();g.fill()}
+  /* a 1 m mask of the same sand for ISL.wbSand */let X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9;for(const r of ROW){X0=Math.min(X0,r[0],r[0]+r[2]*r[4]);X1=Math.max(X1,r[0],r[0]+r[2]*r[4]);Y0=Math.min(Y0,r[1],r[1]+r[3]*r[4]);Y1=Math.max(Y1,r[1],r[1]+r[3]*r[4])}
+  if(ROW.length){X0=Math.floor(X0)-2;Y0=Math.floor(Y0)-2;const MW=Math.ceil(X1-X0)+4,MH=Math.ceil(Y1-Y0)+4,M=new Uint8Array(MW*MH);
+   for(const [x,y,gx,gy,s] of ROW)for(let t=0;t<=s;t+=.5)for(const [ox,oy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const c=Math.floor(x+gx*t-X0)+ox,r=Math.floor(y+gy*t-Y0)+oy;if(c>=0&&r>=0&&c<MW&&r<MH)M[r*MW+c]=1}
+   ISL.wbSand=(x,z)=>{const c=Math.floor(x-X0),r=Math.floor(-z-Y0);return c>=0&&r>=0&&c<MW&&r<MH&&M[r*MW+c]===1}}
+  ISL.wbRows=ROW.length}catch(e){console.warn('wbsand',e)}
  const tex=new THREE.CanvasTexture(cvs);tex.magFilter=THREE.LinearFilter;tex.anisotropy=4;
 
  // terrain
@@ -10172,7 +10187,7 @@ function buildVehicles(D){
   const len=cum[cum.length-1];if(len<40)continue;routes.push({pts,cum,len,hw,c:r.c,wb:r.p[0]<700&&r.p[1]>-2900&&r.p[1]<300})}
  const sandP=D.areas.filter(a=>a.k==='beach').map(a=>{const q=[];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<a.p.length;i+=2){const x=a.p[i],z=-a.p[i+1];q.push(x,z);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}return{q,x0,x1,z0,z1}});
  const onSand=(x,z)=>sandP.some(a=>{if(x<a.x0||x>a.x1||z<a.z0||z>a.z1)return false;let c=false;const q=a.q,n=q.length/2;for(let i=0,j=n-1;i<n;j=i++){if((q[2*i+1]>z)!==(q[2*j+1]>z)&&x<(q[2*j]-q[2*i])*(z-q[2*i+1])/(q[2*j+1]-q[2*i+1])+q[2*i])c=!c}return c});
- ISL.onSand=onSand;
+ ISL.onSand=(x,z)=>onSand(x,z)||!!(ISL.wbSand&&ISL.wbSand(x,z));
  const okAt=(x,z,T,yaw)=>{const q=Math.max(0,T.len/2-T.wid/2),fx=Math.cos(yaw||0),fz=-Math.sin(yaw||0);for(const k of [-1,0,1]){const px=x+fx*q*k,pz=z+fz*q*k;if(islandElev(px,pz)<.3||onSand(px,pz)||pushOutB(px,pz,T.wid/2+.4))return false}return true};
  // how common each kind is on the Street View roads: e-trikes, scooters and motorbikes everywhere, a few vans and
  // multicabs, the odd SUV, truck or jeepney; golf carts and ATVs are rare
