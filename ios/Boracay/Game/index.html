@@ -388,7 +388,7 @@ if(APP)document.documentElement.classList.add('app');else document.documentEleme
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
 var BUILD={v:'Beta 0.90',d:'14 Dec 2026',notes:[
- ['The speedboat is rebuilt from your photo: a sleek sports cruiser with navy topsides and portholes, a white deck and hardtop, a raked windscreen and a flag at the stern','speedboat'],
+ ['The luxury speedboat for rent is rebuilt from your photo: a sleek sports cruiser with navy topsides and portholes, a white deck and hardtop, a raked windscreen and a flag at the stern','speedboat'],
  ['(0.89) Playa is a restaurant by day and a packed bar at night: a dancing crowd on the sand, coloured lights, music, and DRINK (₱300 cocktails). Boats follow the ARMED rule too: unarmed you rent, armed you steal and get Heat','playanight'],
  ['(0.88) Every White Beach shop is named on the minimap with an icon (clothes, jewellery, souvenirs, hats, tattoo…). Lose your Heat by paddling a kayak or paddleboard far out to sea, or with a new T-shirt or a tattoo. The dinghy has a deep new engine note and knocks kitesurfers down','shoplabels'],
  ['(0.87) Playa and Club Tropicana at Station 1, from a photo: yellow front, thatched awning, white beach sofas, neon palm and DANCE poster. EAT at Playa (₱450, +35 health); the club plays at night','playa'],
@@ -11784,7 +11784,7 @@ var PARAWS={built:false,err:0,list:[],PRICE:1500,NAMES:['WIND SONG','ONLY SON','
     if(sp)g=this.speed();else if(dv)g=this.dive(['NEW WAVE 1','NEW WAVE 2','NEW WAVE 3'][ST.findIndex(q=>q[0]===sx)]||'NEW WAVE');else if(pw)g=this.model(this.NAMES[k%this.NAMES.length],k%4===1);else{g=new THREE.Group();const h=new THREE.Mesh(M.bangkas[mi],kitMat);h.castShadow=true;g.add(h)}
     g.position.set(bx,pw?-.05:dv||sp?-.15:0,bz);g.rotation.y=yaw;scene.add(g);let crew=null;
     if(k%2===0&&!sp){try{const P=personModel({skin:'#7a4a2a',top:k%4?'#f4f4f2':'#2a5fb8',topKind:'tee',bottom:'#1c1c22',bottomKind:'shorts',hair:'#121010'});P.g.position.set(bx-nx*3+nz*1.5,-.3,bz-nz*3-nx*1.5);P.g.rotation.y=Math.atan2(bx-P.g.position.x,bz-P.g.position.z);scene.add(P.g);crew=P.g}catch(e){}}
-    this.list.push({g,x:bx,z:bz,nx,nz,yaw,crew,pw,dv,sp,mi,name:sp?'Speedboat':dv?'Dive boat':pw?this.NAMES[k%this.NAMES.length]:'Motor bangka'});k++}}
+    this.list.push({g,x:bx,z:bz,nx,nz,yaw,crew,pw,dv,sp,mi,name:sp?'Luxury speedboat':dv?'Dive boat':pw?this.NAMES[k%this.NAMES.length]:'Motor bangka'});k++}}
   /* the moored bangkas off White Beach now gather only at the three stations */
   try{for(const b of life.boats){if(b.taken||b.x==null)continue;const nearSt=ST.some(([sx,sz])=>Math.hypot(b.x-sx,b.z-sz)<220);if(nearSt)continue;let wb=false;for(let q=0;q<NPPL.plen&&!wb;q+=25){const a=NPPL.at(q);if(Math.hypot(a[0]-b.x,a[1]-b.z)<180)wb=true}
    if(wb&&b.im){b.taken={};b.im.setMatrixAt(b.j,SEA_M0);b.im.instanceMatrix.needsUpdate=true}}}catch(e){console.warn('moor',e)}
@@ -11794,9 +11794,9 @@ var PARAWS={built:false,err:0,list:[],PRICE:1500,NAMES:['WIND SONG','ONLY SON','
  price(o){return o.pw?this.PRICE:o.sp?8000:o.dv?5000:3000},
  use(){const o=this.near();if(!o)return false;const pr=this.price(o),arm=typeof FIGHT!=='undefined'&&FIGHT.w>0;if(!arm&&CRIME.cash<pr){toast((o.pw?'Paraw':o.name)+': ₱'+pr.toLocaleString()+'. You can\'t afford it',2);return true}
   if(arm){try{grabHeat('robbery');SFX.P.whistle(o.x,o.z);scare(o.x,o.z,20,6,4)}catch(e){}}else{addCash(-pr);try{SFX.play&&SFX.play('cash')}catch(e){}}
-  o.gone=1;o.g.visible=false;const Bt=seaBoat(o.pw?1:0,o.pw?0:o.mi,o.x+o.nx*3,o.z+o.nz*3,o.yaw+Math.PI,0,0);Bt.rented=1;if(o.dv||o.sp){Bt.g.children[0].visible=false;const m=o.sp?this.speed():this.dive('NEW WAVE');m.position.y=-.3;Bt.g.add(m);Bt.lab=o.sp?'speedboat':'dive boat'}seaTake(Bt,'f');
-  if(arm){toast('You wave the gun and the boatmen scatter. You take the '+(o.sp?'speedboat':o.dv?'dive boat':o.pw?'paraw':'bangka')+'. Heat up!',3);return true}
-  toast(o.sp?'Speedboat rented, ₱8,000. Open her up!':o.dv?'Dive boat rented, ₱5,000. Tanks full, twin engines: she\'s yours to drive':o.pw?'The crew of '+o.name+' push you off and unfurl the sail. She\'s yours to steer: catch the wind!':'Motor bangka rented, ₱3,000. The boatman starts the engine for you: she\'s yours',3.5);return true},
+  o.gone=1;o.g.visible=false;const Bt=seaBoat(o.pw?1:0,o.pw?0:o.mi,o.x+o.nx*3,o.z+o.nz*3,o.yaw+Math.PI,0,0);Bt.rented=1;if(o.dv||o.sp){Bt.g.children[0].visible=false;const m=o.sp?this.speed():this.dive('NEW WAVE');m.position.y=-.3;Bt.g.add(m);Bt.lab=o.sp?'luxury speedboat':'dive boat'}seaTake(Bt,'f');
+  if(arm){toast('You wave the gun and the boatmen scatter. You take the '+(o.sp?'luxury speedboat':o.dv?'dive boat':o.pw?'paraw':'bangka')+'. Heat up!',3);return true}
+  toast(o.sp?'Luxury speedboat rented, ₱8,000. Cream leather, twin engines: open her up!':o.dv?'Dive boat rented, ₱5,000. Tanks full, twin engines: she\'s yours to drive':o.pw?'The crew of '+o.name+' push you off and unfurl the sail. She\'s yours to steer: catch the wind!':'Motor bangka rented, ₱3,000. The boatman starts the engine for you: she\'s yours',3.5);return true},
  step(dt){if(!this.built){if((this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('paraws',e);if(++this.err>5)this.built=true}}return}
   if((this.rT=(this.rT||0)-dt)<=0){this.rT=2;if(!MODE)for(const o of this.list)if(o.gone&&Math.hypot(player.position.x-o.x,player.position.z-o.z)>150){o.gone=0;o.g.visible=true}}}};
 /* PRONE: sunbathers lying on their fronts on towels and mats along White Beach, back up, chin on folded arms; some of the women
