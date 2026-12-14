@@ -387,13 +387,13 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.62',d:'14 Dec 2026',notes:[
- ['Beach security: pairs of guards in black with neon SECURITY vests outside Epic (now with its "epic" balcony and white umbrellas) and along the beachfront. A crime they see goes straight to the police, and they run you down: sprint or be held for arrest','security'],
+var BUILD={v:'Beta 0.63',d:'14 Dec 2026',notes:[
+ ['D\'Mall security: pairs of guards in black with neon SECURITY vests at every way into D\'Mall: outside Epic (now with its "epic" balcony and white umbrellas), at the lanes off the beach and under the arch on the main road. A crime they see goes straight to the police, and they run you down: sprint or be held for arrest','security'],
  ['(0.61) Paddleboards for rent along the waterfront: walk up to one and tap RENT','supedge'],
  ['(0.59) Massage touts all along White Beach calling "Sir, massage?"','massage'],
  ['(0.58) Real Coffee and the 10/10 MiniMart at Station 2','realcoffee'],
  ['(0.57) Robbing someone sitting or lying down: you kneel and search their things','kneel']],
- old:['0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
+ old:['0.62: beachfront security guards, Epic front','0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
 const DEMO={
  _wait(f,ok){const t0=performance.now(),i=setInterval(()=>{let r=false;try{r=ok()}catch(e){}if(r||performance.now()-t0>20000){clearInterval(i);if(r)try{f()}catch(e){console.warn('demo',e)}}},250)},
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined'){pAnim.head=face;if(typeof chase!=='undefined'){chase.walkBehind=face+Math.PI;chase.off=0;az=chase.walkBehind}}},
@@ -417,7 +417,7 @@ const DEMO={
  swimwear(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*6+c.ux*10,c.z+c.fz*6+c.uz*10,Math.atan2(c.ux,c.uz));
   toast('DEMO: bikinis and swimsuits in the water and on the sand; regular clothes up on the path by the shops.',6)},()=>LIFEG.built&&LIFEG.list.length)},
  security(){this._wait(()=>{const P=GUARDS.posts[0],a=P.G[0],fx=Math.sin(a.face),fz=Math.cos(a.face);this._put(P.x-fx*9,P.z-fz*9,Math.atan2(fx,fz));
-  toast('DEMO: security outside Epic. Commit a crime in front of them and they come for you: SPRINT to get away.',6)},()=>typeof GUARDS!=='undefined'&&GUARDS.built&&GUARDS.posts.length)},
+  toast('DEMO: D\'Mall security outside Epic. Commit a crime in front of them and they come for you: SPRINT to get away.',6)},()=>typeof GUARDS!=='undefined'&&GUARDS.built&&GUARDS.posts.length)},
  supedge(){this._wait(()=>{const e=SUPS.edge.find(q=>q.b)||SUPS.edge[0];this._put(e.x-e.nx*4,e.z-e.nz*4,Math.atan2(e.nx,e.nz));if(CRIME.cash<400)addCash(400-CRIME.cash);
   toast('DEMO: a paddleboard at the water\'s edge. Walk up to it and tap RENT, then paddle out.',6)},()=>typeof SUPS!=='undefined'&&SUPS.built&&SUPS.edge.length)},
  sup(){this._wait(()=>{const o=SUPS.list[1]||SUPS.list[0];this._put(o.x-o.nx*5,o.z-o.nz*5,Math.atan2(o.nx,o.nz));if(CRIME.cash<400)addCash(400-CRIME.cash);
@@ -10778,7 +10778,7 @@ const {updateSky,drawFlare}=(()=>{
    Coffee and a calamansi muffin: ₱180, +30 health. Cold water: ₱40, +15 health and a full breath for swimming.
    MASSAGE: touts in white along the beach path offer an hour's massage (₱500): full health, Heat down by one if nobody
    is watching, an hour of the day gone. They come up to you by day; not at night, and not while police are after you. */
-/* ---------- GUARDS: beachfront security, after a photo outside Epic on White Beach: pairs of guards in black uniforms and
+/* ---------- GUARDS: D'Mall security, after a photo outside Epic at D'Mall's beachfront on White Beach: pairs of guards in black uniforms and
    neon-yellow vests marked SECURITY on the back, a first-aid pouch on the belt, standing on the sand watching the bars.
    Epic gets its front: big white lowercase "epic" on a dark wood balcony over a terrace of white umbrellas.
    A crime a guard sees (20 m, 8 m for a sneaky theft) goes straight to the police by radio, and the pair runs you down:
@@ -10805,9 +10805,16 @@ var GUARDS={built:false,tries:0,list:[],posts:[],
   this.posts.push({x,z,G:P})},
  build(){if(this.built)return true;if(++this.tries>60||typeof NPPL==='undefined'||!NPPL.path||!ISL.ready||typeof FRONTS==='undefined'||!FRONTS.built)return false;
   try{const e=this.epic();if(e)this.post(e.x,e.z,e.fx,e.fz)}catch(err){console.warn('epic',err)}
-  /* more pairs along the beachfront: on the path, looking in at the bars */
-  for(const f of [.15,.38,.62,.88]){const [x,z,tx,tz]=NPPL.at(NPPL.plen*f),l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x+nx*8,z+nz*8)>islandElev(x-nx*8,z-nz*8)){nx=-nx;nz=-nz}
-   if(this.posts.some(p=>Math.hypot(p.x-x,p.z-z)<120))continue;this.post(x+nx*2,z+nz*2,-nx,-nz)}
+  /* the mall's security: a pair at each way into D'Mall, at the lane mouths on the beach path and under the arch on the main road,
+     standing just outside and looking in down the lane */
+  try{const D=ISL.D,peds=D.roads.filter(r=>r.c==='pedestrian'&&Math.hypot(r.p[0]+470,r.p[1]+1200)<380),ends=[];
+   for(const r of peds)for(const e of [0,r.p.length/2-1]){const x=r.p[2*e],z=-r.p[2*e+1],o=e?e-1:1,ix=r.p[2*o]-x,iz=-r.p[2*o+1]-z;ends.push({x,z,ix,iz})}
+   const onBeach=q=>{const b=FRONTS.nearPath(q.x,q.z);return b&&Math.hypot(b[0]-q.x,b[1]-q.z)<12&&NPPL.path.some(([px,pz])=>Math.hypot(px-q.x,pz-q.z)<30)};
+   let arch=null,ad=1e9;for(const q of ends)for(const m of D.roads){if(!['secondary','primary','tertiary'].includes(m.c))continue;for(let i=0;i<m.p.length/2;i++){const d=Math.hypot(m.p[2*i]-q.x,-m.p[2*i+1]-q.z);if(d<ad){ad=d;arch=q}}}
+   const pick=[];for(const q of ends.filter(onBeach))if(pick.length<3&&!pick.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<25)&&!this.posts.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<15))pick.push(q);
+   if(arch&&ad<40)pick.push(arch);
+   for(const q of pick){const l=Math.hypot(q.ix,q.iz)||1,ix=q.ix/l,iz=q.iz/l;let x=q.x-ix*2.5,z=q.z-iz*2.5;if(pushOutB(x,z,.8)){x=q.x;z=q.z}this.post(x,z,ix,iz);this.posts[this.posts.length-1].lane=1}}
+  catch(err){console.warn('dmall guards',err)}
   CRIME.on('crime',(kind,x,z,o)=>{try{this.saw(kind,x,z,o)}catch(e){}});CRIME.on('respawn',()=>{for(const G of this.list){G.st='post';G.x=G.hx;G.z=G.hz}});
   return this.built=true},
  saw(kind,x,z,o){if(CRIME.state||where!=='island'||(CRIME.graceT>t))return;const C=CRIMES[kind];if(!C)return;const p=player.position,R=o&&o.stealth?8:Math.max(14,Math.min(20,C.r*1.3));
