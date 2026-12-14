@@ -12471,6 +12471,7 @@ var ROW={built:false,err:0,P:[],
   {id:'maitai',poi:[-972,-662],w:9,name:'Mai Tai Beach Bar',ic:'🗿',col:'#1e5a3a',K:'MAITAI',O:[['Mai tai',320,5,1],['Rooftop round of rum',600,0,2],['Pineapple tiki punch',280,8,0]]},
   {id:'ruin3',poi:[-964,-668],w:12,ruin:3},
   {id:'ruin4',poi:[-1232,-445],w:26,ruin:4},
+  {id:'kasbar',poi:[-1443.2,-119.8],w:16,name:'Kasbar, Flavors of Morocco',ic:'🫖',col:'#2a8a9a',K:'SHISHA',O:[['Shisha on a white sofa (apple, mint or grape)',700,0,2],['Chicken tagine with flatbread',480,45,0],['Mixed kebab platter',640,55,0],['Happy hour: buy one get one cocktail',270,10,1],['Moroccan mint tea',150,10,0]]},
   {id:'ambass',poi:[-1390.6,-94.9],w:30,name:'Al Fresco, Ambassador in Paradise',ic:'🦍',col:'#e0603a',K:'BUFFET',O:[['Breakfast buffet (6:30 to 10 am)',850,100,1],['Island-hopping trip from the activity desk',2500,0,2],['Seafood pasta under the bamboo',680,50,0],['Mango daiquiri at the stone bar',350,10,1],['Lounger and thatched umbrella for the day',600,0,1]]}],
  build(){if(this.built)return true;if(typeof JONY==='undefined'||!JONY.built||typeof RCX==='undefined'||!RCX.built||!SPA.w)return false;const F=FRONTS,sw=SPA.w;
   const taken=[WATS.w,TAPA.w,SPA.w,ASTO.w,JONY.w,WILLY&&WILLY.w,HAVA&&HAVA.w,PLAYA&&PLAYA.w].filter(Boolean).map(o=>({x:o.x,z:o.z,r:9}));
@@ -12523,6 +12524,30 @@ var ROW={built:false,err:0,P:[],
    sign('37° COFFEE.','#e8857a','#fff','700 54px system-ui',3.6,.6,-3,3.4,-.42);const tr=new THREE.Mesh(new THREE.CylinderGeometry(.3,.35,7,8),toon({color:'#6ab890'}));tr.position.set(-h-.5,3.5,1.5);g.add(tr);post(sp.K,sp.O,sp.name,-3)}
   if(sp.id==='vhotel'){b(W,7,6,'#f4f4f2',0,3.5,-3.5);b(W/2,3.5,.1,'#a8583a',-h/2,5.2,-.5);b(3,3,.08,'#20262a',-h/2,5.2,-.42);b(W,.4,1.2,'#ece8de',0,3.2,-.3);for(const [x,a] of [[-4,.4],[-1,-.4],[2,.4],[5,-.4]]){const sl=new THREE.Mesh(new THREE.PlaneGeometry(3,2),toon({color:'#b8743a',side:THREE.DoubleSide}));sl.position.set(x,8.2,-2);sl.rotation.set(-1.2,0,a);g.add(sl)}
    for(let i=0;i<3;i++){const l=b(.7,.3,2,'#2a2420',2+i*1.4,.25,3);b(.5,.25,.3,'#e8742a',2+i*1.4,.5,3.7)}sign('V  BOUTIQUE HOTEL','#f4f4f2','#2a8ac8','700 40px system-ui',3.6,.6,3,2.4,-.42);post(sp.K,sp.O,sp.name,0)}
+  if(sp.id==='kasbar'){/* Kasbar, Station 1, from photos: a turquoise bar with a gold stencilled frieze, glass racks over the counter,
+   brass lanterns and white tasselled parasol lamps; in front, under a bamboo frame with a clear roof and cream drapes, white wicker
+   sofas with deep-red mandala cushions, glass-topped low tables each with a shisha pipe and a woven tissue box, light-blue shell
+   chairs on wooden legs; a turquoise menu board and the hanging KASBAR sign. A waiter in a blue polo, khaki shorts and white clogs. */
+   b(W,7,6,'#ecece6',0,3.5,-4);b(W-1,3.2,3.5,'#2ab0b0',0,1.6,-2.2);b(W-1,.5,.1,'#2ab0b0',0,3.4,-.42);
+   const fr=F.tex(256,24,(c,Wd,Hd)=>{c.fillStyle='#2ab0b0';c.fillRect(0,0,Wd,Hd);c.fillStyle='#e0b840';for(let i=0;i<16;i++){const x=8+i*16;c.beginPath();c.arc(x,12,5,0,7);c.fill();c.fillRect(x+5,10,6,4)}});F.plane(W-1,.45,fr,0,3.4,-.36,g);
+   b(5,1.1,.6,'#2ab0b0',-2,.55,-.9);b(5.2,.08,.8,'#6a4a2a',-2,1.12,-.9);for(let i=0;i<14;i++)b(.05,.22,.05,'#d8e8ec',-4.2+i*.33,2.6,-1.2);for(let i=0;i<6;i++)b(.08,.3,.08,['#e0b840','#5a7a3a','#c8c8c8'][i%3],-3.6+i*.6,1.3,-1);
+   for(const x of [-h+.6,-3,1.6,h-.6])b(.35,3.2,.35,'#2ab0b0',x,1.6,-.5);
+   for(const x of [-5,3]){b(.04,1.3,.04,'#c8a050',x,1.5,-.3);const pl=new THREE.Mesh(new THREE.ConeGeometry(.45,.35,10),toon({color:'#f4f2ea'}));pl.position.set(x,2.2,-.3);g.add(pl)}
+   for(let x=-h+.5;x<=h-.5;x+=W/3)b(.14,3,.14,'#d8c08a',x,1.5,5);b(W,.14,.14,'#d8c08a',0,3,5);b(W,.14,.14,'#d8c08a',0,3.1,0);
+   const rf=new THREE.Mesh(new THREE.BoxGeometry(W,.03,5.2),new THREE.MeshBasicMaterial({color:'#e8f4f4',transparent:true,opacity:.3}));rf.position.set(0,3.15,2.5);g.add(rf);
+   for(let i=0;i<5;i++){const d=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,W/5,8,1,true,0,Math.PI),toon({color:i%2?'#c8e8e0':'#f4ecd0',side:THREE.DoubleSide}));d.rotation.z=Math.PI/2;d.position.set(-h+W/10+i*W/5,2.95,5);g.add(d)}
+   const cush=F.tex(64,64,(c,Wd,Hd)=>{c.fillStyle='#6a1a1e';c.fillRect(0,0,Wd,Hd);c.strokeStyle='#e8c890';c.lineWidth=2;c.strokeRect(5,5,Wd-10,Hd-10);c.fillStyle='#1a2a4a';c.beginPath();c.moveTo(32,10);c.lineTo(54,32);c.lineTo(32,54);c.lineTo(10,32);c.fill();c.fillStyle='#e8c890';for(let k=0;k<8;k++){const a=k*Math.PI/4;c.beginPath();c.arc(32+Math.cos(a)*11,32+Math.sin(a)*11,3.5,0,7);c.fill()}c.fillStyle='#c84a2a';c.beginPath();c.arc(32,32,6,0,7);c.fill()});
+   const cm=new THREE.MeshLambertMaterial({map:cush});
+   for(const [x,z] of [[-4.5,1.6],[0,1.6],[4.5,1.6]]){b(3.2,.45,1,'#f4f4f0',x,.23,z);b(3.2,.75,.25,'#f4f4f0',x,.75,z-.4);
+    for(const s of [-.8,.8]){const c=new THREE.Mesh(new THREE.BoxGeometry(.6,.6,.12),cm);c.position.set(x+s,.78,z-.2);c.rotation.x=-.15;g.add(c)}
+    b(2.6,.4,1.1,'#f4f4f0',x,.2,z+1.4);const gl=new THREE.Mesh(new THREE.BoxGeometry(2.7,.03,1.2),new THREE.MeshBasicMaterial({color:'#a8d8d4',transparent:true,opacity:.6}));gl.position.set(x,.42,z+1.4);g.add(gl);
+    b(.25,.03,.25,'#1a1a1a',x+.3,1.05,z+1.4);b(.04,.45,.04,'#1a1a1a',x+.3,.8,z+1.4);const vb=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),new THREE.MeshLambertMaterial({color:'#3a3a30',transparent:true,opacity:.85}));vb.scale.y=1.3;vb.position.set(x+.3,.6,z+1.4);g.add(vb);b(.2,.15,.2,'#b89a68',x-.3,.5,z+1.4);
+    for(const s of [-.7,.7]){b(.45,.06,.45,'#8ad0dc',x+s,.48,z+2.5);const bk=b(.45,.5,.06,'#8ad0dc',x+s,.75,z+2.75);bk.rotation.x=-.2;for(const [dx,dz] of [[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]])b(.04,.45,.04,'#9a5a2a',x+s+dx,.22,z+2.5+dz)}}
+   b(.08,1.8,.08,'#2ab0b0',h-1.2,.9,4.4);b(.08,1.8,.08,'#2ab0b0',h-.2,.9,4.4);const mn=F.tex(64,128,(c,Wd,Hd)=>{c.fillStyle='#f4f8fa';c.fillRect(0,0,Wd,Hd);c.fillStyle='#3a5aa8';for(let i=0;i<8;i++)c.fillRect((i%4)*16,(i>>2)*8,15,7);c.fillStyle='#555';for(let i=0;i<18;i++)c.fillRect(6,22+i*5,i%3?50:30,2)});F.plane(.9,1.5,mn,h-.7,1.2,4.45,g);
+   const ks=F.tex(128,160,(c,Wd,Hd)=>{c.fillStyle='#f4f4f2';c.fillRect(0,0,Wd,Hd);c.fillStyle='#2a3aa8';c.textAlign='center';c.font='bold 34px Georgia,serif';c.fillText('KASBAR',Wd/2,96);c.font='italic 14px Georgia,serif';c.fillText('Flavors of Morocco',Wd/2,124)});
+   b(.12,5,.12,'#6a5a4a',-h+.4,2.5,5.6);b(1.4,1.8,.12,'#9aa0a6',-h+.4,4.4,5.62);F.plane(1.3,1.7,ks,-h+.4,4.4,5.69,g);
+   {const P=personModel({skin:'#a8724a',top:'#2a4ad8',topKind:'tee',bottom:'#7a6a42',bottomKind:'shorts',hair:'#111',hat:null,bare:true});P.g.position.set(1.8,0,4);P.g.rotation.y=.3;g.add(P.g);for(const L of P.legs){const cl=new THREE.Mesh(B(.15,.1,.26),toon({color:'#f4f4f4'}));cl.position.set(0,-.86,.04);L.add(cl)}const mm=new THREE.Mesh(B(.32,.02,.24),toon({color:'#eef2f6'}));mm.position.set(0,1.05,.32);P.body.add(mm)}
+   post(sp.K,sp.O,sp.name,h-.7)}
   if(sp.id==='ambass'){/* Al Fresco at Ambassador in Paradise, Station 1, from photos: a cream three-storey resort behind, a big open
    restaurant under an orange awning on cream columns with a stone-faced bar and lit bottle shelves, a bamboo pergola with a clear roof
    in front, grey wicker tables with orange napkins on the sand, thatched umbrellas over wicker loungers, waiters in orange and white,
