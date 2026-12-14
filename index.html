@@ -2505,7 +2505,7 @@ function mapIcon(X,kind,x,y,s,col){   // a blip in screen space, s = size in pix
  else if(kind&&kind.startsWith('shop_')){X.fillStyle=col||'#ffd34d';X.lineWidth=Math.max(1,s*.18);X.beginPath();X.arc(x,y,s*.82,0,7);X.fill();X.stroke();X.fillStyle=kind==='shop_garage'?'#1b1622':'#fffaf0';X.font='900 '+Math.round(s*1.15)+'px system-ui';X.textAlign='center';X.textBaseline='middle';X.fillText(kind==='shop_bank'?'B':kind==='shop_clothes'?'C':kind==='shop_garage'?'G':((typeof SHOPS!=='undefined'&&SHOPS.KIND[kind.slice(5)])||{lt:'?'}).lt,x,y+.5)}
  else{X.fillStyle=col||'#ffd34d';X.beginPath();X.arc(x,y,s*.45,0,7);X.fill();X.stroke()}
 }
-function drawMap(dt){wpStep(dt);try{NEAR.step(dt)}catch(e){}try{NPPL.step(dt)}catch(e){if(!NPPL.err){NPPL.err=1;console.warn('nightpeople',e)}}try{TAHO.step(dt)}catch(e){if(!TAHO.err){TAHO.err=1;console.warn('taho',e)}}try{TOUT.step(dt)}catch(e){if(!TOUT.err){TOUT.err=1;console.warn('tout',e)}}try{SANDC.step(dt)}catch(e){if(!SANDC.err){SANDC.err=1;console.warn('sandc',e)}}try{STALL.step(dt)}catch(e){if(!STALL.err){STALL.err=1;console.warn('stall',e)}}try{LOUNGE.step(dt)}catch(e){if(!LOUNGE.err){LOUNGE.err=1;console.warn('lounge',e)}}
+function drawMap(dt){wpStep(dt);try{NEAR.step(dt)}catch(e){}try{NPPL.step(dt)}catch(e){if(!NPPL.err){NPPL.err=1;console.warn('nightpeople',e)}}try{TAHO.step(dt)}catch(e){if(!TAHO.err){TAHO.err=1;console.warn('taho',e)}}try{TOUT.step(dt)}catch(e){if(!TOUT.err){TOUT.err=1;console.warn('tout',e)}}try{SANDC.step(dt)}catch(e){if(!SANDC.err){SANDC.err=1;console.warn('sandc',e)}}try{STALL.step(dt)}catch(e){if(!STALL.err){STALL.err=1;console.warn('stall',e)}}try{LOUNGE.step(dt)}catch(e){if(!LOUNGE.err){LOUNGE.err=1;console.warn('lounge',e)}}try{HENANN.step(dt)}catch(e){if(!HENANN.err){HENANN.err=1;console.warn('henann',e)}}
  const show=!!MAP.img&&where==='island';mmEl.hidden=!show;if(!show){if(MAP.open)toggleBigMap(false);return}
  const [px,pz,hx,hz]=mapSelf(),sp=car.driving?Math.hypot(car.vx,car.vz):MODE&&MODE.speed?Math.abs(MODE.speed):0;
  MAP.range+=(Math.min(520,170+Math.max(0,sp-4)*12)-MAP.range)*Math.min(1,dt*1.2);   // see further at speed
@@ -8295,6 +8295,62 @@ var LOUNGE={list:[],tries:0,built:false,FR:[.1,.15,.25,.35,.45,.55,.65,.77,.91,.
    if(!drv&&!this.lie&&d<r.hw+3){const lx=(p.x-r.x)*r.ux+(p.z-r.z)*r.uz,lz=(p.x-r.x)*r.fx+(p.z-r.z)*r.fz;
     if(Math.abs(lx)<r.hw&&lz>-1.15&&lz<1.05){const dz=lz<0?-1.15-lz:1.05-lz,dx=(lx<0?-r.hw:r.hw)-lx;
      if(Math.abs(dz)<=Math.abs(dx)){p.x+=r.fx*dz;p.z+=r.fz*dz}else{p.x+=r.ux*dx;p.z+=r.uz*dx}}}}}};
+
+/* Henann Regency's beach entrance at Station 2, from photos: a square gate house of blue-green mosaic tiles with an arched
+   opening on every side, a huge spray of bamboo slats (tan, orange, red) bursting from its top, gold ribbons wrapped round it;
+   beside it the cream stone sign wall (gold H, HENANN REGENCY, RESORT & SPA, BORACAY) behind a bed of green plants; and
+   next door the pale blue Sea Breeze Restaurant sign hung out over the path from a black steel bracket. Anchored on the
+   Sea Breeze Cafe in the map data. */
+var HENANN={built:false,tries:0,A:[-369.9,1596.4],
+ tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t},
+ build(){if(this.built)return true;if(++this.tries>40||!ISL.ready||typeof pushOutB!=='function')return false;const T=THREE;
+  /* the shopfront line: from the anchor, step toward the sea until clear of buildings and onto the sand */
+  let [x,z]=this.A;const gx0=islandElev(x+5,z)-islandElev(x-5,z),gz0=islandElev(x,z+5)-islandElev(x,z-5),gl=Math.hypot(gx0,gz0)||1,ix=gx0/gl,iz=gz0/gl;   // inland
+  for(let k=0;k<80&&(pushOutB(x,z,.4)||!(ISL.onSand&&ISL.onSand(x,z)));k++){x-=ix*.5;z-=iz*.5}
+  const fx=-ix,fz=-iz;let ux=iz,uz=-ix;if(uz>0){ux=-ux;uz=-uz}   // f: toward the sea; u: along the beach, north
+  const yaw=Math.atan2(fx,fz),at=(a,o)=>[x+ux*a+fx*o,z+uz*a+fz*o],G=new T.Group();scene.add(G);this.g=G;
+  const put=(o,a,b,y)=>{const [px,pz]=at(a,b);o.position.set(px,Math.max(heightAt(px,pz),.05)+y,pz);o.rotation.y=yaw;G.add(o);return o};
+  /* --- the gate house --- */
+  const mos=this.tex(128,128,(g,W,H)=>{g.fillStyle='#2a6f86';g.fillRect(0,0,W,H);for(let i=0;i<16;i++)for(let j=0;j<16;j++){const v=Math.random();g.fillStyle=v<.5?'#3f8fa3':v<.8?'#4fa3a8':'#5d8f9e';g.fillRect(i*8+1,j*8+1,6,6)}});
+  mos.wrapS=mos.wrapT=T.RepeatWrapping;mos.repeat.set(2,3);const mm=toon({map:mos});
+  const gate=new T.Group();put(gate,14,2.6,0);const P=1.0,S=3.6,Hh=3.6,op=2.6;
+  for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const m=new T.Mesh(B(P,Hh,P),mm);m.position.set(a*(S-P)/2,Hh/2,b*(S-P)/2);gate.add(m)}
+  for(const r of [0,Math.PI/2]){for(const b of [-1,1]){const m=new T.Mesh(B(S-2*P+.02,Hh-op,P),mm);m.position.set(0,op+(Hh-op)/2,b*(S-P)/2);m.rotation.y=0;const w=new T.Group();w.rotation.y=r;w.add(m);gate.add(w);
+    /* the round top of each arch: a half disc cut into the lintel */const ar=new T.Mesh(new T.CylinderGeometry((S-2*P)/2,(S-2*P)/2,P*.98,12,1,false,0,Math.PI),mm);ar.rotation.z=Math.PI/2;ar.rotation.y=Math.PI/2;ar.position.set(0,op,b*(S-P)/2);ar.scale.set(1,1,.35);w.add(ar)}}
+  const cap=new T.Mesh(B(S,.3,S),mm);cap.position.y=Hh+.15;gate.add(cap);
+  /* the bamboo spray: slats fanning out and down from a point above the roof */
+  {const K=new T.Group(),cols=['#c99a5a','#d8b27a','#e07a2a','#c8402a','#b8864a','#e8c890'];for(let i=0;i<90;i++){const a=i/90*Math.PI*2+Math.random()*.05,len=3.2+Math.random()*1.6,dr=.6+Math.random()*.35;
+    const sl=new T.Mesh(B(.06,.025,len),new T.MeshBasicMaterial({color:cols[i%cols.length]}));const p=new T.Group();p.position.y=Hh+2.4;p.rotation.y=a;sl.position.z=len/2;sl.rotation.x=0;const q=new T.Group();q.rotation.x=dr;q.add(sl);p.add(q);K.add(p)}
+   const kg=new T.Mesh(mergeGroup(K),kitMat);kg.castShadow=true;gate.add(kg);const pole=new T.Mesh(CY(.05,.08,2.6,6),new T.MeshBasicMaterial({color:'#9a7448'}));pole.position.y=Hh+1.2;gate.add(new T.Mesh(mergeGroup((()=>{const q=new T.Group();q.add(pole);return q})()),kitMat))}
+  /* gold ribbons wrapped round it, printed HENANN GROUP OF RESORTS */
+  {const rt=this.tex(512,48,(g,W,H)=>{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#b08a4a');gr.addColorStop(.5,'#d9b56a');gr.addColorStop(1,'#a07a3a');g.fillStyle=gr;g.fillRect(0,0,W,H);g.fillStyle='#fbf3e0';g.font='bold 26px Georgia,serif';g.textAlign='center';g.fillText('HENANN GROUP OF RESORTS',W/2,33)});
+   const rm=toon({map:rt,side:T.DoubleSide});for(const [y,rz,side] of [[1.2,.42,1],[2.3,-.38,1],[1.7,.3,-1]]){const r=new T.Mesh(new T.PlaneGeometry(S+.6,.42),rm);r.position.set(0,y,side*(S/2+.03));r.rotation.z=rz;if(side<0)r.rotation.y=Math.PI;gate.add(r)}}
+  /* --- the sign wall --- */
+  {const st=this.tex(512,224,(g,W,H)=>{g.fillStyle='#e4ddcf';g.fillRect(0,0,W,H);g.strokeStyle='rgba(120,110,95,.25)';for(let i=1;i<4;i++){g.beginPath();g.moveTo(i*W/4,0);g.lineTo(i*W/4,H);g.stroke()}g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();
+     g.fillStyle='#c9a45e';g.fillRect(36,28,78,78);g.fillStyle='#f6f1e6';g.font='bold 64px Georgia,serif';g.textAlign='center';g.fillText('H',75,91);
+     g.fillStyle='#2f6fb3';g.font='bold 54px Georgia,serif';g.textAlign='left';g.fillText('HENANN',132,76);g.font='bold 34px Georgia,serif';g.fillText('R E G E N C Y',134,118);
+     g.fillStyle='#9a7a40';g.font='22px Georgia,serif';g.textAlign='center';g.fillText('R E S O R T  &  S P A',300,154);g.fillRect(120,166,370,2);g.fillText('B O R A C A Y',300,198)});
+   const wall=new T.Group();put(wall,8.5,1.4,0);const wm=new T.Mesh(B(4.4,1.9,.45),toon({color:'#e4ddcf'}));wm.position.y=.95;wall.add(wm);
+   const face=new T.Mesh(new T.PlaneGeometry(4.3,1.85),toon({map:st}));face.position.set(0,.95,.231);wall.add(face);
+   const bed=new T.Group();for(let i=0;i<14;i++){const c=new T.Mesh(new T.ConeGeometry(.16,.55+Math.random()*.25,5),new T.MeshBasicMaterial({color:i%3?'#5fa548':'#7cc04a'}));c.position.set(-2+i*.31,.3,.55+(i%2)*.18);bed.add(c)}
+   wall.add(new T.Mesh(mergeGroup(bed),kitMat));this.wall=at(8.5,1.4)}
+  /* --- Sea Breeze Restaurant sign, out over the path on a black bracket --- */
+  {const sb=this.tex(512,192,(g,W,H)=>{g.fillStyle='#f4f6f2';g.fillRect(0,0,W,H);const r=26;g.fillStyle='#9fd8dc';g.beginPath();g.moveTo(r+6,6);g.arcTo(W-6,6,W-6,H-6,r);g.arcTo(W-6,H-6,6,H-6,r);g.arcTo(6,H-6,6,6,r);g.arcTo(6,6,W-6,6,r);g.fill();
+     g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.moveTo(40,110);g.quadraticCurveTo(260,40,480,60);g.quadraticCurveTo(260,90,40,130);g.fill();
+     g.fillStyle='#8a7350';g.font='italic 78px Georgia,serif';g.textAlign='center';g.fillText('Sea breeze',W/2,108);g.font='28px Georgia,serif';g.fillText('R E S T A U R A N T',W/2,160)});
+   const sg=new T.Group();put(sg,0,.2,0);const post=new T.Mesh(B(.14,4.3,.14),new T.MeshBasicMaterial({color:'#1c1c20'}));post.position.set(0,2.15,-.3);
+   const arm=new T.Mesh(B(.1,.1,2.3),new T.MeshBasicMaterial({color:'#1c1c20'}));arm.position.set(0,4.25,.75);const k=new T.Group();k.add(post);k.add(arm);sg.add(new T.Mesh(mergeGroup(k),kitMat));
+   const board=new T.Mesh(B(3.0,1.12,.08),toon({color:'#f4f6f2'}));board.position.set(0,3.55,1.4);board.rotation.y=Math.PI/2;sg.add(board);
+   const sm=toon({map:sb});for(const s2 of [1,-1]){const f2=new T.Mesh(new T.PlaneGeometry(2.96,1.1),sm);f2.position.set(s2*.045,3.55,1.4);f2.rotation.y=s2*Math.PI/2;sg.add(f2)}}
+  /* blue rope barrier posts along the shopfront */{const R=new T.Group();for(let i=0;i<7;i++){const p=new T.Mesh(CY(.05,.06,.9,6),new T.MeshBasicMaterial({color:'#2a5fd0'}));p.position.set(0,.45,0);const w=new T.Group();w.position.set(0,0,0);const [px,pz]=at(-1-i*1.4,.5);
+    p.position.set(px-x,.45,pz-z);R.add(p);if(i){const [qx,qz]=at(-1-(i-1)*1.4,.5),rp=new T.Mesh(B(.03,.03,1.4),new T.MeshBasicMaterial({color:'#3a7ae0'}));rp.position.set((px+qx)/2-x,.78,(pz+qz)/2-z);rp.rotation.y=yaw+Math.PI/2;R.add(rp)}}
+   const rm=new T.Mesh(mergeGroup(R),kitMat);rm.position.set(x,Math.max(heightAt(x,z),.05),z);G.add(rm)}
+  G.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  /* the gate's pillars and the sign wall are solid */this.solid=[...[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>{const [px,pz]=at(14+a*(S-P)/2,2.6+b*(S-P)/2);return [px,pz,.55,.55]}),[...this.wall,2.25,.4]];
+  this.ux=ux;this.uz=uz;this.fx=fx;this.fz=fz;this.x=x;this.z=z;return this.built=true},
+ step(){if(where!=='island'){if(this.g)this.g.visible=false;return}if(!this.built&&!this.build())return;const p=player.position,d=Math.hypot(p.x-this.x,p.z-this.z);this.g.visible=d<400;
+  if(car.driving||d>30)return;for(const [sx,sz,hu,hf] of this.solid){const lu=(p.x-sx)*this.ux+(p.z-sz)*this.uz,lf=(p.x-sx)*this.fx+(p.z-sz)*this.fz,ru=hu+.3,rf=hf+.3;
+   if(Math.abs(lu)<ru&&Math.abs(lf)<rf){if(ru-Math.abs(lu)<rf-Math.abs(lf)){const o=Math.sign(lu||1)*ru-lu;p.x+=this.ux*o;p.z+=this.uz*o}else{const o=Math.sign(lf||1)*rf-lf;p.x+=this.fx*o;p.z+=this.fz*o}}}}};
 
 var CRUISELIGHTS={grp:null,lit:null,glow:null,on:false,tw:0,
  build(){const T=THREE,G=new T.Group();
