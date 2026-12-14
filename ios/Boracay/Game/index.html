@@ -1567,10 +1567,15 @@ function buildLandmarks(D,LMB){
      beach end a stone block with a pebble-faced platform, knobbly grey concrete railings, a curving stair down to the sand,
      a cave under the overhang, a palm and a lamp pole, and the white-arched blue niche with the praying Virgin and flowers */
   const RK='#575049',RK2='#6a645a',CON='#8a857c';
-  const rock=(r,px,py,pz,sx,sy,sz,c)=>{const m=lmMesh(new THREE.DodecahedronGeometry(r,1),c||RK,[px,py,pz]);m.scale.set(sx,sy,sz);m.rotation.set(px*.3,px,pz*.2);g.add(m);return m};
+  /* craggy coral limestone: every vertex pushed in or out at random so the faces go jagged and pitted, like the close-up photos */
+  let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const crag=r=>{const G=new THREE.IcosahedronGeometry(r,2),P=G.attributes.position,keep={};for(let i=0;i<P.count;i++){const k=P.getX(i).toFixed(3)+','+P.getY(i).toFixed(3)+','+P.getZ(i).toFixed(3);const f=keep[k]||(keep[k]=.72+rnd()*.5);P.setXYZ(i,P.getX(i)*f,P.getY(i)*f,P.getZ(i)*f)}G.computeVertexNormals();return G};
+  const rock=(r,px,py,pz,sx,sy,sz,c)=>{const m=lmMesh(crag(r),c||RK,[px,py,pz]);m.scale.set(sx,sy,sz);m.rotation.set(px*.3,px,pz*.2);g.add(m);return m};
   for(let i=0;i<7;i++)rock(2.2,-14+i*3.6,.6,(i%2-.5)*1.4,1.5,.45,1.2,i%2?RK:RK2);          /* the low shelf */
   rock(2.6,-9,3.4,0,.7,1.25,.7);rock(1.9,-9.4,6.2,.2,1.3,.7,1.2);                              /* stack 1 */
   rock(2.8,-3.5,3.6,.3,.75,1.2,.75);rock(2.3,-3.3,6.3,.3,1.35,.6,1.25);                         /* stack 2 */
+  for(const [ax,az,ar] of [[-9,0,2],[-3.5,.3,2.2],[-14,0,2.4],[-6,0,2.6],[1,0,2.4]]){const a=lmMesh(CY(ar*1.15,ar*1.3,.5,10),'#5f7a3a',[ax,.25,az],null,false);g.add(a)}   /* green weed round the waterline */
+  const bt=lmMesh(CY(.09,.09,.5,6),'#9ad0e8',[-8.4,3.2,1.7],[0,0,1.2],false);g.add(bt);   /* a plastic bottle someone wedged in a hole */
   const tr=(px,py,pz,s)=>{const t=new THREE.Mesh(M.trees[0],kitMat);t.position.set(px,py,pz);t.scale.setScalar(s);g.add(t)};tr(-9.6,7,0,.5);tr(-3.3,7.2,.4,.6);
   rock(3.4,3,2,0,1.25,.75,1.1,RK2);g.add(lmMesh(B(6.4,3.2,5),'#77726a',[3.4,4.4,0]));          /* the shrine block */
   g.add(lmMesh(B(6.6,.25,5.2),'#5e5a55',[3.4,6.1,0]));
