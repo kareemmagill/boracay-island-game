@@ -388,6 +388,7 @@ if(APP)document.documentElement.classList.add('app');else document.documentEleme
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
 var BUILD={v:'Beta 1.07',d:'14 Dec 2026',notes:[
+ ['Discovery Boracay at Station 1, from your photos: beach bar, round glass tables, colourful mats with wedge cushions, a giant four-in-a-row game, a hoop and a badminton net. Tap BAR for drinks, a mat for the day or a Terra Wellness massage. Next door, where Fridays was, a bamboo fence: "We will be back soon!" And a lifeguard station with the yellow BORACAY LIFEGUARD board','discov'],
  ['Dragon boats off White Beach, from your photos at Kasbar: long white boats with orange scales, a dragon head and tail, and a crew of paddlers in orange. They paddle up and down near the shore by day. Swim up and JUMP IN for free to take the empty seat, then call FORWARD, BACK PADDLE or HOLD, and GET OUT to jump off. And Kasbar, the Moroccan shisha bar: white sofas, shisha, tagines, and full of diners at night','dragon'],
  ['The talisay trees at Station 1 just before Willy\'s Rock, from your photo: a wall of big sea-almond trees with wide tiered canopies and leaning trunks right on the sand, pale green leaves reaching out over the sand, people on mats in the deep shade, coral rocks and green algae toward the water. And, as on the real island, people sitting on mats under the big shade trees everywhere, most of all near the beach. At Station 1, tall coconut palms hang far out over the sand, and Jony\'s Beach Resort serves its famous fruit shakes behind a bamboo fence under a big tree hung with rattan lanterns. Along the same stretch: the beach hair braiders in front of a roofless ruin, 37 Degrees Coffee, V Boutique Hotel, Blake\'s Wings & Steaks, True Home, the Sunny Side Cafe, Paraw Beach Club with its cushions on the sand, Cafe Got Soul, Smooth, the Diamond Water Edge block with Jonah\'s shakes and New Wave Divers, the Mai Tai bar, and derelict ruins (and, all along the Station 1 sand, the big solid lumps left by fallen palms: root balls packed with coral rock) where you can HIDE to shed Heat','talisay'],
  ['(1.06) Floating cube piers at Stations 1, 2 and 3, from your photos: pink and blue float cubes curving 70 m out to a glass-bottom boat, a dark canopy boat and the white canopy speedboat (rent it for ₱4,000; speedboats only rent from the pier ends), with tour speedboats full of people going out and back, solar lamp posts, orange anchor floats, a steel ramp. Walk out and tap BOARD for a glass-bottom ride. On the sand: the Tourist Information Desk and Water Sports Association tents (tap DESK to book)','pont'],
@@ -8525,8 +8526,9 @@ var LIFEG={list:[],tries:0,built:false,N:10,wT:0,res:null,
    const gap=len/(this.N-.2);let acc=gap*.3,lx=null,ly=null;
    for(const [x,y] of P){if(lx!=null){const e=Math.hypot(x-lx,y-ly);if(e<40)acc+=e}lx=x;ly=y;if(acc>=gap){acc=0;sites.push([x,-y])}}}
   const grd=(x,z)=>{const gx=islandElev(x+4,z)-islandElev(x-4,z),gz=islandElev(x,z+4)-islandElev(x,z-4),l=Math.hypot(gx,gz)||1;return[gx/l,gz/l]};
+  sites.push([-1502,60]);this.yb=sites.length-1;/* Station 1, between Fridays and Discovery (from photo) */
   this.sites=sites;
-  sites.forEach(([sx,sz])=>{let ok=null;const [gx,gz]=grd(sx,sz);
+  sites.forEach(([sx,sz],si)=>{let ok=si===this.yb?[-1509,73,.836,-.548]:null;const [gx,gz]=grd(sx,sz);
    for(let k=0;k<17&&!ok;k++){const sh=(k%2?1:-1)*Math.ceil(k/2)*6,bx=sx-gz*sh,bz=sz+gx*sh,nx=gx,nz=gz;
     for(const o of [9,11,7,13,15,5]){const x=bx+nx*o,z=bz+nz*o;if(islandElev(x,z)<.22||blocked(x,z)||trunkAt(x,z,3.4)||trunkAt(x-nx*3,z-nz*3,1.6)||trunkAt(x+nx*3,z+nz*3,1.8))continue;
      if(typeof SANDC!=='undefined'&&SANDC.list.some(c=>Math.hypot(c.x-x,c.z-z)<10))continue;
@@ -8538,6 +8540,8 @@ var LIFEG={list:[],tries:0,built:false,N:10,wT:0,res:null,
    const sm=toon({map:bt}),bd=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.35),sm);bd.position.set(-.45,3.75,1.3);g.add(bd);
    const bk=bd.clone();bk.rotation.y=Math.PI;bk.position.z=-1.3;bk.position.x=.62;g.add(bk);
    const fm=toon({map:this.fasciaTex(c.n)});for(const [rx,rz,ry] of [[0,1.76,0],[0,-1.76,Math.PI]]){const f=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.36),fm);f.position.set(rx,5.3,rz);f.rotation.y=ry;g.add(f)}
+   if(si===this.yb){/* a yellow rescue board bolted across the front stilts: BORACAY LIFEGUARD, HOTLINE 106 */const yt=this.tex(512,96,(x,W,H)=>{x.fillStyle='#f6cc1a';x.fillRect(0,0,W,H);x.fillStyle='#c8262c';x.textAlign='center';x.font='bold 22px system-ui,sans-serif';x.fillText('B O R A C A Y',W/2+30,26);x.font='bold 46px system-ui,sans-serif';x.fillText('LIFEGUARD',W/2+30,70);x.fillRect(64,10,44,76);x.fillStyle='#fff';x.font='bold 30px system-ui,sans-serif';x.fillText('106',86,60)});
+    const yb=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.08,20),toon({color:'#f6cc1a'}));yb.scale.set(3.6,1,1);yb.rotation.x=Math.PI/2;yb.position.set(0,2.2,1.45);g.add(yb);const yp=new THREE.Mesh(new THREE.PlaneGeometry(3.6,.68),toon({map:yt,transparent:true}));yp.position.set(0,2.2,1.5);g.add(yp)}
    this.list.push(c)});
   try{HINTS.unshift(()=>this.hint())}catch(e){}
   return this.built=true},
@@ -12473,6 +12477,8 @@ var ROW={built:false,err:0,P:[],
   {id:'maitai',poi:[-972,-662],w:9,name:'Mai Tai Beach Bar',ic:'🗿',col:'#1e5a3a',K:'MAITAI',O:[['Mai tai',320,5,1],['Rooftop round of rum',600,0,2],['Pineapple tiki punch',280,8,0]]},
   {id:'ruin3',poi:[-964,-668],w:12,ruin:3},
   {id:'ruin4',poi:[-1232,-445],w:26,ruin:4},
+  {id:'discov',poi:[-1464.6,-67.6],w:34,name:'Discovery Boracay beach bar',ic:'🍸',col:'#c8a878',K:'BAR',O:[['Beach mat and wedge cushions for the day',900,10,1],['Signature cocktail',420,10,1],['Mango shake',280,15,0],['Club sandwich and fries',650,50,0],['Terra Wellness massage, 60 min',2800,100,2]]},
+  {id:'fridays',poi:[-1526.4,-14.7],w:30,ruin:5},
   {id:'kasbar',poi:[-1443.2,-119.8],w:16,name:'Kasbar, Flavors of Morocco',ic:'🫖',col:'#2a8a9a',K:'SHISHA',O:[['Shisha on a white sofa (apple, mint or grape)',700,0,2],['Chicken tagine with flatbread',480,45,0],['Mixed kebab platter',640,55,0],['Happy hour: buy one get one cocktail',270,10,1],['Moroccan mint tea',150,10,0]]},
   {id:'ambass',poi:[-1390.6,-94.9],w:30,name:'Al Fresco, Ambassador in Paradise',ic:'🦍',col:'#e0603a',K:'BUFFET',O:[['Breakfast buffet (6:30 to 10 am)',850,100,1],['Island-hopping trip from the activity desk',2500,0,2],['Seafood pasta under the bamboo',680,50,0],['Mango daiquiri at the stone bar',350,10,1],['Lounger and thatched umbrella for the day',600,0,1]]}],
  build(){if(this.built)return true;if(typeof JONY==='undefined'||!JONY.built||typeof RCX==='undefined'||!RCX.built||!SPA.w)return false;const F=FRONTS,sw=SPA.w;
@@ -12491,6 +12497,14 @@ var ROW={built:false,err:0,P:[],
   const thatch=(w2,y,z,d)=>{const m=b(w2,.35,d||1.6,'#9a7a52',0,y,z);m.rotation.x=.28};
   const post=(K,O,who,x)=>{const v=new THREE.Vector3(x,0,2.4);g.localToWorld(v);this.P.push({x:v.x,z:v.z,K,O,who,sel:0,lastT:-9})};
   if(sp.ruin){const grime=['#d8d2bc','#cfc8ae','#bdb59a'];
+   if(sp.ruin===5){/* where Fridays was: a long bamboo fence on the sand, palms and an empty white block behind, three framed boards (from photo) */
+    b(W-4,8,8,'#e6e4dc',0,4,-9);for(let x=-h;x<h;x+=.16){const hh=2.4+((x*37)%1+1)%1*.5;b(.13,hh,.13,['#c8b88a','#b8a878','#d4c69a'][Math.abs(Math.round(x*6))%3],x,hh/2,0)}
+    const pic=(draw,x)=>{b(4.3,2.1,.06,'#8a6a3a',x,2.1,.12);F.plane(4.1,1.9,F.tex(256,118,draw),x,2.1,.16,g)};
+    pic((c,Wd,Hd)=>{const gr=c.createLinearGradient(0,0,0,Hd);gr.addColorStop(0,'#3a7ae0');gr.addColorStop(.6,'#bfe6f4');gr.addColorStop(1,'#f4f4ee');c.fillStyle=gr;c.fillRect(0,0,Wd,Hd);c.fillStyle='#2ab0c0';c.fillRect(0,72,Wd,14);c.strokeStyle='#5a4a2a';c.lineWidth=4;for(const x of [60,150,210]){c.beginPath();c.moveTo(x,118);c.lineTo(x+30,20);c.stroke();c.fillStyle='#2a8a3a';c.beginPath();c.arc(x+30,20,18,0,7);c.fill()}},-4.6);
+    pic((c,Wd,Hd)=>{c.fillStyle='#3a9a4a';c.fillRect(0,0,Wd,Hd);c.fillStyle='#8a7a5a';c.beginPath();c.moveTo(80,70);c.lineTo(128,25);c.lineTo(176,70);c.fill();c.fillStyle='#f4f4ee';c.fillRect(0,78,Wd,26);for(let i=0;i<12;i++){c.fillStyle='#fff';c.fillRect(8+i*20,74,14,6)}c.fillStyle='#5ad0e0';c.fillRect(0,104,Wd,14)},0);
+    pic((c,Wd,Hd)=>{c.fillStyle='#f4f6fa';c.fillRect(0,0,Wd,Hd);c.fillStyle='#111';c.textAlign='center';c.font='bold 17px system-ui,sans-serif';c.fillText('WE WILL BE BACK SOON!',Wd/2,40);c.font='bold 13px system-ui,sans-serif';c.fillText('STAY TUNED',Wd/2,64);c.font='15px system-ui,sans-serif';c.fillText('F R I D A Y S',Wd/2,96)},4.6);
+    for(const x of [-h+1,h-2])b(.12,4,.12,'#4a3a2a',x,2,.8);
+    HINTS.push(()=>Math.hypot(player.position.x-g.position.x,player.position.z-g.position.z)<16?'Fridays used to be here. Now just a bamboo fence: "We will be back soon!"':'')}
    if(sp.ruin===1){b(W,9,8,grime[0],0,4.5,-4.5);for(let f=0;f<3;f++)for(let i=0;i<4;i++)b(1.2,1.4,.1,'#2a2a26',-h+2+i*3.3,1.6+f*3,-.45);b(3,6,4,'#eae6da',h-2,6,-1);b(.15,4,2.4,'#5a3a2a',h-3.5,5,-.6);for(let k=0;k<6;k++)b(1.2,.15,.6,'#6a4a32',h-3.4+k*.1,3+k*.6,-1.5+k*.2);
     for(let i=0;i<6;i++)b(.3,1+i%3*.4,.3,'#8a6a4a',-h+1+i*.6,7.5+i*.2,-3);b(W,.3,8.4,'#7a6a5a',0,9.1,-4.5)}
    if(sp.ruin===2){b(W,1,6,'#8a7a6a',0,4.4,-3);for(let i=0;i<=8;i++){const x=-h+i*W/8;b(.18,3.9,.18,'#7a6a5a',x,1.95,-.1);if(i<8)for(let r=0;r<3;r++)b(W/8-.25,1.1,.04,['#6a7276','#8a9296','#aeb4b0','#5a6266'][(i+r)%4],x+W/16,.7+r*1.2,-.1)}for(let i=0;i<7;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,1.6,8),toon({color:'#efe8d4'}));c.position.set(-h+1+i*W/6.5,5.7,-1);g.add(c)}
@@ -12526,6 +12540,33 @@ var ROW={built:false,err:0,P:[],
    sign('37° COFFEE.','#e8857a','#fff','700 54px system-ui',3.6,.6,-3,3.4,-.42);const tr=new THREE.Mesh(new THREE.CylinderGeometry(.3,.35,7,8),toon({color:'#6ab890'}));tr.position.set(-h-.5,3.5,1.5);g.add(tr);post(sp.K,sp.O,sp.name,-3)}
   if(sp.id==='vhotel'){b(W,7,6,'#f4f4f2',0,3.5,-3.5);b(W/2,3.5,.1,'#a8583a',-h/2,5.2,-.5);b(3,3,.08,'#20262a',-h/2,5.2,-.42);b(W,.4,1.2,'#ece8de',0,3.2,-.3);for(const [x,a] of [[-4,.4],[-1,-.4],[2,.4],[5,-.4]]){const sl=new THREE.Mesh(new THREE.PlaneGeometry(3,2),toon({color:'#b8743a',side:THREE.DoubleSide}));sl.position.set(x,8.2,-2);sl.rotation.set(-1.2,0,a);g.add(sl)}
    for(let i=0;i<3;i++){const l=b(.7,.3,2,'#2a2420',2+i*1.4,.25,3);b(.5,.25,.3,'#e8742a',2+i*1.4,.5,3.7)}sign('V  BOUTIQUE HOTEL','#f4f4f2','#2a8ac8','700 40px system-ui',3.6,.6,3,2.4,-.42);post(sp.K,sp.O,sp.name,0)}
+  if(sp.id==='discov'){/* Discovery Boracay from photos: white modern blocks with long glass, a dark timber pergola roof with curtain lights,
+   a long beach bar with bottle shelves, wooden-slat high tables and rattan high stools on a deck, round white pedestal tables with glass tops and
+   white woven chairs on the sand, a timber cocktail kiosk, the Terra Wellness stone sign, then on the sand: big two-colour beach mats with folding
+   wedge cushions and blue towels, a giant four-in-a-row game and a basketball hoop, and a badminton net near the water. No Christmas inflatables. */
+   b(W,10,9,'#f2f2ee',0,5,-6);for(let f=0;f<2;f++)b(W-2,2.2,.1,'#3a4a52',0,3.4+f*3.4,-1.45);b(W,.25,1.6,'#f2f2ee',0,5.6,-.8);
+   b(W-2,.25,5,'#3a2a1e',0,4.4,1);for(let i=0;i<24;i++)b(.03,.5,.03,'#f8f0c0',-h+1.5+i*(W-3)/23,4.05,3.5);
+   for(const x of [-h+3,-2,h-4])b(.6,4.4,.6,'#f4f4f0',x,2.2,3);
+   b(W-6,.2,6,'#6a5a4a',0,.1,1.4);b(12,1.1,.6,'#3a2a1e',-2,.65,-.6);b(12.4,.08,.8,'#e8e8e0',-2,1.24,-.6);for(let i=0;i<10;i++)b(.08,.3,.08,['#e0b840','#c8c8c8','#5a7a3a'][i%3],-7+i*1.1,2.3,-1.3);
+   for(let i=0;i<5;i++){const x=-9+i*3.4;const tb=new THREE.Mesh(CY(.32,.45,1.1,10),toon({color:'#7a5a3a'}));tb.position.set(x,.75,2.4);g.add(tb);b(.7,.04,.7,'#f4f4f0',x,1.32,2.4);for(const s of [-.6,.6]){b(.4,.05,.4,'#c8b490',x+s,.85,2.4);b(.4,.5,.05,'#c8b490',x+s,1.1,2.6)}}
+   b(1.8,2.2,1.2,'#b88a52',h-7,1.1,3.4);b(2.2,.08,1.6,'#f4f4f0',h-7,2.6,3.4);for(const s of [-.9,.9])b(.08,1,.08,'#b88a52',h-7+s,2.1,3.4);
+   for(const [x,z] of [[-8,7],[-2,8],[4,7]]){const pd=new THREE.Mesh(CY(.6,.45,.75,14),toon({color:'#f4f4f0'}));pd.position.set(x,.38,z);g.add(pd);const gl=new THREE.Mesh(CY(.62,.62,.04,14),new THREE.MeshBasicMaterial({color:'#bfe0dc',transparent:true,opacity:.75}));gl.position.set(x,.77,z);g.add(gl);
+    for(let k=0;k<4;k++){const a=k*Math.PI/2+.4,cx=x+Math.cos(a)*1,cz=z+Math.sin(a)*1;b(.45,.05,.45,'#f4f4f0',cx,.45,cz);const bk=b(.45,.45,.05,'#f4f4f0',cx+Math.cos(a)*.2,.7,cz+Math.sin(a)*.2);bk.rotation.y=-a+Math.PI/2}}
+   b(2.4,1.4,.4,'#d8ccb0',-h+2,.7,6);const tw=F.tex(128,64,(c,Wd,Hd)=>{c.fillStyle='#d8ccb0';c.fillRect(0,0,Wd,Hd);c.fillStyle='#a8823a';c.textAlign='center';c.font='italic 26px Georgia,serif';c.fillText('Terra',Wd/2,30);c.font='italic 13px Georgia,serif';c.fillText('Wellness Spa',Wd/2,50)});F.plane(2.3,1.2,tw,-h+2,.75,6.21,g);
+   /* the mats: two-colour rectangles, wedge back-rest and a seat cushion, a towel over them */
+   const MC=[['#f08a3a','#3a3a5a'],['#7a6ad0','#5a4aa8'],['#3a8a5a','#6a6a7a'],['#d89aa0','#6a6a7a']],CU=['#5a8ad8','#f0b040','#3aa8b8','#e88a3a'];
+   for(let i=0;i<8;i++){const x=-h+3+(i%4)*7.5,z=12+(i>>2)*5;const m=MC[i%4];b(3,.02,2.4,m[0],x,.02,z);b(.7,.025,2.4,m[1],x-1.15,.025,z);
+    const w=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.9,3),toon({color:CU[i%4]}));w.rotation.z=Math.PI/2;w.position.set(x-.4,.38,z-.4);g.add(w);b(.9,.18,.9,CU[(i+1)%4],x+.3,.1,z-.4);b(1.3,.05,.85,'#1a5ab0',x,.5,z-.4);
+    if(i===2||i===5){const P=personModel({skin:'#f0c8a0',top:'#e8508a',topKind:'tee',bottom:'#e8508a',bottomKind:'shorts',hair:'#5a3a1a',bare:true});P.g.rotation.x=-1.2;P.g.position.set(x+.6,.35,z-.4);P.g.rotation.y=-Math.PI/2;g.add(P.g)}}
+   /* giant four-in-a-row and a hoop */
+   {const fx=6,fz=10;for(const s of [-1,1]){b(.14,1.6,.14,'#2a4ad0',fx+s*.95,.8,fz);b(.14,.1,.7,'#2a4ad0',fx+s*.95,.05,fz)}
+    const cf=F.tex(140,120,(c,Wd,Hd)=>{c.fillStyle='#d8262c';c.fillRect(0,0,Wd,Hd);for(let r=0;r<6;r++)for(let k=0;k<7;k++){c.fillStyle=(r*7+k)%3?((r+k)%2?'#2a4ab0':'#2a8a5a'):'#ffffff';c.beginPath();c.arc(12+k*19,12+r*19,7,0,7);c.fill()}});
+    b(1.8,1.3,.08,'#d8262c',fx,1.05,fz);F.plane(1.75,1.25,cf,fx,1.05,fz+.05,g);
+    b(.08,2.9,.08,'#1a1a1a',fx+3,1.45,fz-1);b(.9,.6,.04,'#2a4ab0',fx+3,2.9,fz-.95);const rim=new THREE.Mesh(new THREE.TorusGeometry(.22,.02,6,14),toon({color:'#e83a1a'}));rim.rotation.x=Math.PI/2;rim.position.set(fx+3,2.7,fz-.7);g.add(rim)}
+   /* a pop-up badminton net nearer the water */
+   {const nz=24;for(const s of [-1,1]){const pl=new THREE.Mesh(CY(.03,.03,2.2),toon({color:'#1a1a1a'}));pl.position.set(s*2.4,1.1,nz);pl.rotation.z=-s*.35;g.add(pl)}const nt=new THREE.Mesh(new THREE.PlaneGeometry(4.6,.55),new THREE.MeshBasicMaterial({color:'#2a2a2a',transparent:true,opacity:.45,side:THREE.DoubleSide}));nt.position.set(0,1.8,nz);g.add(nt)}
+   {const P=personModel({skin:'#a8724a',top:'#f4f4f4',topKind:'tee',bottom:'#d8c8a0',bottomKind:'pants',hair:'#111',hat:null});P.g.position.set(h-7,0,4.6);g.add(P.g)}
+   post(sp.K,sp.O,sp.name,h-7)}
   if(sp.id==='kasbar'){/* Kasbar, Station 1, from photos: a turquoise bar with a gold stencilled frieze, glass racks over the counter,
    brass lanterns and white tasselled parasol lamps; in front, under a bamboo frame with a clear roof and cream drapes, white wicker
    sofas with deep-red mandala cushions, glass-topped low tables each with a shisha pipe and a woven tissue box, light-blue shell
