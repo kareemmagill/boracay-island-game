@@ -408,7 +408,7 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.12',d:'15 Dec 2026',notes:[['Phone controls: left thumb is the stick (push it all the way to sprint); on the right up to three buttons, green for the main move, yellow for the other, red for the rough one; two fingers pinch to zoom and twist to turn the camera',''],['Point and shoot: tap or click anywhere and the shot goes exactly there, or at the person you pointed at','gunfight'],['Tyre tracks in the sand from cars, bikes and bicycles, skid marks on the road round fast corners, hoof prints and skateboard lines; they fade after a minute',''],['Beach walkers hop aside when you walk into them, even from behind, and you step round people lying on the sand',''],['A man in a tall striped hat stands on White Beach, Station 1: a main character for later',''],['Deals sometimes say "meet me at the gorilla": the buyer waits by the Ambassador gorilla',''],['The Ambassador courtyard is clear of stray blocks; no more sunbathers on the tennis court or at Discovery; the loading screen shows only the title and the view',''],['Dragon boat paddlers now sit down on the floor of the boat instead of hovering above it','dragon'],
+var BUILD={v:'Beta 1.13',d:'15 Dec 2026',notes:[['Beach frisbee: pairs throw a disc at the water\'s edge along White Beach. Walk up and press FRISBEE to join, CATCH it as it comes in, then face your partner and THROW',''],['Phone controls: left thumb is the stick (push it all the way to sprint); on the right up to three buttons, green for the main move, yellow for the other, red for the rough one; two fingers pinch to zoom and twist to turn the camera',''],['Point and shoot: tap or click anywhere and the shot goes exactly there, or at the person you pointed at','gunfight'],['Tyre tracks in the sand from cars, bikes and bicycles, skid marks on the road round fast corners, hoof prints and skateboard lines; they fade after a minute',''],['Beach walkers hop aside when you walk into them, even from behind, and you step round people lying on the sand',''],['A man in a tall striped hat stands on White Beach, Station 1: a main character for later',''],['Deals sometimes say "meet me at the gorilla": the buyer waits by the Ambassador gorilla',''],['The Ambassador courtyard is clear of stray blocks; no more sunbathers on the tennis court or at Discovery; the loading screen shows only the title and the view',''],['Dragon boat paddlers now sit down on the floor of the boat instead of hovering above it','dragon'],
  ['Discovery Boracay at Station 1, from your photos: beach bar, round glass tables, colourful mats with wedge cushions, a giant four-in-a-row game, a hoop and a badminton net. Tap BAR for drinks, a mat for the day or a Terra Wellness massage. Next door, where Fridays was, a bamboo fence: "We will be back soon!" And a lifeguard station with the yellow BORACAY LIFEGUARD board','discov'],
  ['Dragon boats off White Beach, from your photos at Kasbar: long white boats with orange scales, a dragon head and tail, and a crew of paddlers in orange. They paddle up and down near the shore by day. Swim up and JUMP IN for free to take the empty seat, then call FORWARD, BACK PADDLE or HOLD, and GET OUT to jump off. And Kasbar, the Moroccan shisha bar: white sofas, shisha, tagines, and full of diners at night','dragon'],
  ['The talisay trees at Station 1 just before Willy\'s Rock, from your photo: a wall of big sea-almond trees with wide tiered canopies and leaning trunks right on the sand, pale green leaves reaching out over the sand, people on mats in the deep shade, coral rocks and green algae toward the water. And, as on the real island, people sitting on mats under the big shade trees everywhere, most of all near the beach. At Station 1, tall coconut palms hang far out over the sand, and Jony\'s Beach Resort serves its famous fruit shakes behind a bamboo fence under a big tree hung with rattan lanterns. Along the same stretch: the beach hair braiders in front of a roofless ruin, 37 Degrees Coffee, V Boutique Hotel, Blake\'s Wings & Steaks, True Home, the Sunny Side Cafe, Paraw Beach Club with its cushions on the sand, Cafe Got Soul, Smooth, the Diamond Water Edge block with Jonah\'s shakes and New Wave Divers, the Mai Tai bar, and derelict ruins (and, all along the Station 1 sand, the big solid lumps left by fallen palms: root balls packed with coral rock) where you can HIDE to shed Heat','talisay'],
@@ -11848,6 +11848,7 @@ var TAP1={lt:0,opts:[],sig:'',g2:null,ptr:new Map(),pinch:false,
    if(n==='chute'){if(!CH.open)add('g','☂','OPEN CHUTE',()=>useKey());return o}
    add('y','⇱','GET OUT',()=>useKey());return o}
   if(FIGHT.downT>0)return o;
+  if(typeof FRIS!=='undefined'&&FRIS.opts(add))return o;
   const a=this.action(),v=nearVeh(player.position.x,player.position.z)||this.veh();
   if(a||v)add('g','✋',a||'GET IN',()=>this.use());
   if(FIGHT.w){add('y','✋','PUT AWAY',()=>armToggle());add('r',WICON[3],'SHOOT',()=>this.fire())}
@@ -12929,6 +12930,87 @@ var MAINP={built:false,tries:0,
  hint(){if(!this.built||car.driving)return '';return Math.hypot(player.position.x-this.x,player.position.z-this.z)<4?'The man in the striped hat looks you over. "Not yet, friend. I\'ll find you when I need you."':''},
  step(dt){if(!this.built){this.build();return}const d=Math.hypot(player.position.x-this.x,player.position.z-this.z);
   if(d<12){const want=Math.atan2(player.position.x-this.x,player.position.z-this.z);let df=want-this.P.g.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));this.P.g.rotation.y+=df*Math.min(1,dt*3)}}};
+/* FRIS: beach frisbee at the water's edge (Kareem's photo: one man on the wet sand, his friend wading knee deep, an orange
+   disc between them; outfits only, no real faces). A few pairs along White Beach throw back and forth on their own. Walk
+   up and press FRISBEE to join: the one on the sand throws to you. Get under the disc and press CATCH as it comes in (miss
+   and it drops: PICK UP), then face your partner and THROW. Throw wide and they run for it. Count your catches in a row. */
+var FRIS={built:false,tries:0,pairs:[],play:null,best:0,
+ LOOK:[[{skin:'#c99068',bottom:'#1a1f2e'},{skin:'#d8a47a',bottom:'#16181c'}],[{skin:'#8a5a3a',bottom:'#2c5aa0'},{skin:'#6e4630',bottom:'#e0e0d8'}],
+  [{skin:'#e8c09a',bottom:'#c83a3a',top:'#c83a3a',topKind:'bikini'},{skin:'#d9a57c',bottom:'#2a6a4a'}],[{skin:'#a8704a',bottom:'#f0a030'},{skin:'#7a4c30',bottom:'#1c1c22'}]],
+ DISC:['#ff6a28','#ffd23a','#38c8ff','#ff4fa0'],
+ site(x,z){const e=islandElev(x,z);if(e<.25||e>1.1||pushOutB(x,z,1.5))return null;if(ISL.onSand&&!ISL.onSand(x,z))return null;
+  for(let a=0;a<6.28;a+=.26){const dx=Math.sin(a),dz=Math.cos(a),bx=x+dx*13,bz=z+dz*13,be=islandElev(bx,bz);
+   if(be<-.15&&be>-.6&&islandElev(x+dx*20,z+dz*20)<-.2&&islandElev(x-dx*5,z-dz*5)>e-.05)return{x,z,bx,bz}}return null},
+ build(){if(this.built||this.tries>5||!ISL.ready)return;if((this.w=(this.w||0)+1)%45)return;this.tries++;
+  const C=[[-1492,96],[-1580,-40],[-1450,260],[-1660,-200],[-1530,180],[-1620,-120]],got=[];
+  for(const c of C){if(got.length>=4)break;let s=null;for(let r=0;r<90&&!s;r+=4)for(let a=0;a<6.28&&!s;a+=.5)s=this.site(c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r);
+   if(s&&got.every(g=>Math.hypot(g.x-s.x,g.z-s.z)>70))got.push(s)}
+  if(!got.length)return;this.built=true;
+  got.forEach((s,k)=>{const L=this.LOOK[k%4],mk=(o,x,z)=>{const P=personModel(Object.assign({top:'#ddd',topKind:'none',trim:'#fff',bottomKind:'shorts',hair:'#1a1410',hat:null,bare:true},o));
+    P.g.position.set(x,Math.max(-.55,heightAt(x,z)),z);scene.add(P.g);return{P,x,z,hx:x,hz:z}};
+   const A=mk(L[0],s.x,s.z),B=mk(L[1],s.bx,s.bz);
+   const d=new THREE.Mesh(CY(.14,.14,.035,16),toon({color:this.DISC[k%4]}));scene.add(d);
+   this.pairs.push({A,B,M:[A,B],d,hold:0,wait:1+Math.random()*2,fl:null,fetch:null})});
+  HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use())},
+ hand(m){return{x:m.x,y:(m.P?m.P.g.position.y:player.position.y)+1.25,z:m.z}},
+ face(m,x,z){if(m.P)m.P.g.rotation.y=Math.atan2(x-m.x,z-m.z)},
+ // throw the disc from m toward (tx,tz): flight time from the distance, a lift in the middle and a gentle curve
+ toss(p,m,tx,tz,to){const h=this.hand(m),D=Math.hypot(tx-h.x,tz-h.z);p.fl={x0:h.x,y0:h.y,z0:h.z,tx,tz,T:.45+D/12,u:0,c:(Math.random()-.5)*2.4,to};p.hold=-1;
+  if(m.P){this.face(m,tx,tz);m.arm=.35}},
+ where(f){const u=f.u/f.T,dx=f.tx-f.x0,dz=f.tz-f.z0,L=Math.hypot(dx,dz)||1,px=-dz/L,pz=dx/L,b=Math.sin(Math.PI*u);
+  return{x:f.x0+dx*u+px*b*f.c,z:f.z0+dz*u+pz*b*f.c,y:f.y0+(1.05-f.y0)*u+b*(1+.04*L),u}},
+ mover(m,tx,tz,sp,dt){const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);if(d<.15)return true;const k=Math.min(1,sp*dt/d);m.x+=dx*k;m.z+=dz*k;
+  if(m.P){m.P.g.position.set(m.x,Math.max(-.55,heightAt(m.x,m.z)),m.z);this.face(m,tx,tz);m.walk=(m.walk||0)+dt*sp*2.2}return false},
+ // the buttons for the phone scheme; true when the game is on (then nothing else is offered)
+ opts(add){if(!this.built)return false;const p=this.play,me=player.position;
+  if(!p){const q=this.near(6);if(q)add('g','🥏','FRISBEE',()=>this.join(q));return false}
+  const s=this.state();if(s==='catch')add('g','🥏','CATCH',()=>this.act());else if(s==='hold')add('g','🥏','THROW',()=>this.act());else if(s==='pick')add('g','✋','PICK UP',()=>this.act());
+  add('y','⇱','STOP',()=>this.leave('You wave and leave the game'));return true},
+ near(r){const me=player.position;for(const p of this.pairs)if(Math.hypot(p.A.x-me.x,p.A.z-me.z)<r||Math.hypot(p.B.x-me.x,p.B.z-me.z)<r)return p;return null},
+ state(){const p=this.play;if(!p)return '';if(p.hold===2)return 'hold';const f=p.fl;
+  if(f&&f.to===2){const w=this.where(f),me=player.position;if(w.u>.55&&Math.hypot(w.x-me.x,w.z-me.z)<2.4)return 'catch'}
+  if(p.hold===-2&&Math.hypot(p.d.position.x-player.position.x,p.d.position.z-player.position.z)<1.8)return 'pick';return ''},
+ use(){const s=this.state();if(s){this.act();return true}if(!this.play&&!car.driving&&!MODE){const q=this.near(4);if(q){this.join(q);return true}}return false},
+ join(p){if(car.driving||MODE)return;this.play=p;p.streak=0;p.fetch=null;if(p.hold===1||p.hold===-2&&p.fetchBy===p.B){/* B hands it over */}
+  p.B.idle=true;toast('You join the game. Watch the disc and press CATCH when it reaches you',3)},
+ leave(msg){const p=this.play;if(!p)return;this.play=null;p.B.idle=false;if(p.hold===2||p.fl&&p.fl.to===2){p.fl=null;p.hold=0;p.wait=1.5}if(msg)toast(msg+(p.streak?' · '+p.streak+' in a row':''),2)},
+ act(){const p=this.play;if(!p)return;const s=this.state(),me=player.position;
+  if(s==='catch'){p.fl=null;p.hold=2;p.streak=(p.streak||0)+1;if(p.streak>this.best)this.best=p.streak;pAnim.atk=.3;toast(p.streak>1?'Caught! '+p.streak+' in a row':'Caught!',1.1);if(p.streak%5===0)try{FIGHT.hp=Math.min(100,FIGHT.hp+5)}catch(_){}return}
+  if(s==='pick'){p.hold=2;return}
+  if(s==='hold'){const hx=Math.sin(pAnim.head),hz=Math.cos(pAnim.head),D=Math.max(8,Math.min(24,Math.hypot(p.A.x-me.x,p.A.z-me.z)));
+   pAnim.atk=.3;this.toss(p,{x:me.x,z:me.z},me.x+hx*D,me.z+hz*D,0);p.fl.y0=me.y+1.25;
+   const f=p.fl,run=Math.hypot(f.tx-p.A.x,f.tz-p.A.z);p.A.chase=run<f.T*5.2+1.2?'catch':'fetch'}},
+ hint(){if(!this.built||car.driving||MODE)return '';const s=this.state();
+  if(this.play)return s==='catch'?'CATCH it now!':s==='hold'?'Face your partner and THROW':s==='pick'?'PICK UP the disc':'Frisbee: watch the disc'+(this.play.streak?' · '+this.play.streak+' in a row':'');
+  return this.near(4)?'Beach frisbee: '+(APP?'press FRISBEE':'press E')+' to join in':''},
+ step(dt){if(!this.built){this.build();return}const me=player.position;
+  if(this.play&&(car.driving||MODE||Math.hypot(this.play.A.x-me.x,this.play.A.z-me.z)>30))this.leave('You wander off from the frisbee');
+  for(const p of this.pairs){const pl=this.play===p;
+   if(Math.hypot(p.A.x-me.x,p.A.z-me.z)>260){continue}
+   for(const m of p.M){if(m.arm>0){m.arm-=dt;m.P.arms[1].rotation.x=-1.6*Math.max(0,m.arm/.35)}else if(!m.up)m.P.arms[1].rotation.x*=.85;
+    if(m.up>0){m.up-=dt;m.P.arms[1].rotation.x=-2.6;m.P.arms[0].rotation.x=-2.2}else m.P.arms[0].rotation.x*=.85;
+    const sw=Math.sin(m.walk||0)*.5*(m.moving?1:0);m.P.legs[0].rotation.x=sw;m.P.legs[1].rotation.x=-sw;m.moving=false}
+   // the disc
+   if(p.fl){const f=p.fl;f.u+=dt;const w=this.where(f);p.d.position.set(w.x,w.y,w.z);p.d.rotation.set(.18*Math.sin(f.u*3),f.u*18,.12);
+    if(f.to===0||f.to===1){const m=f.to===0?p.A:p.B;
+     if(pl&&f.to===0&&p.A.chase){m.moving=!this.mover(m,f.tx,f.tz,5.2,dt)}else m.moving=!this.mover(m,f.tx,f.tz,2.2,dt);this.face(m,w.x,w.z);
+     if(f.u>=f.T-.25&&Math.hypot(m.x-f.tx,m.z-f.tz)<1.2&&!(pl&&p.A.chase==='fetch')){m.up=.4;p.fl=null;p.hold=f.to;p.wait=.9+Math.random()*1.4;if(pl)toast('Nice throw',.8)}
+     else if(f.u>=f.T){p.fl=null;p.hold=-2;p.fetchBy=m;if(pl&&p.streak){toast('Dropped! '+p.streak+' in a row',1.2);p.streak=0}}}
+    else if(f.u>=f.T){p.fl=null;p.hold=-2;p.fetchBy=null;if(pl){toast('Missed! '+(p.streak?p.streak+' in a row · ':'')+'PICK UP the disc',1.6);p.streak=0}}}
+   else if(p.hold>=0&&p.hold<2){const m=p.M[p.hold],h=this.hand(m);p.d.position.set(h.x+.25,h.y,h.z);p.d.rotation.set(0,0,0);
+    // walk back toward the home spot between throws
+    m.moving=!this.mover(m,m.hx,m.hz,1.4,dt)&&false;const o=p.M[1-p.hold];
+    if((p.wait-=dt)<=0&&Math.hypot(m.x-m.hx,m.z-m.hz)<4){if(pl&&p.hold===0){const lead=.9;this.toss(p,m,me.x+(Math.random()-.5)*4,me.z+(Math.random()-.5)*4,2)}
+     else if(pl&&p.hold===1){this.toss(p,m,p.A.x,p.A.z,0);p.A.chase=null}
+     else this.toss(p,m,o.x+(Math.random()-.5)*2.5,o.z+(Math.random()-.5)*2.5,1-p.hold)}
+    else this.face(m,pl&&p.hold===0?me.x:o.x,pl&&p.hold===0?me.z:o.z)}
+   else if(p.hold===2){const h={x:me.x+Math.sin(pAnim.head)*.3,z:me.z+Math.cos(pAnim.head)*.3};p.d.position.set(h.x,me.y+1.1,h.z);this.face(p.A,me.x,me.z)}
+   else if(p.hold===-2){p.d.position.y=Math.max(heightAt(p.d.position.x,p.d.position.z),-.05)+.03;p.d.rotation.set(0,0,0);
+    if(p.fetchBy){const m=p.fetchBy;m.moving=true;if(this.mover(m,p.d.position.x,p.d.position.z,3.4,dt)){p.hold=p.M.indexOf(m);p.wait=1.2;p.fetchBy=null}}
+    else if(!pl){p.fetchBy=Math.hypot(p.A.x-p.d.position.x,p.A.z-p.d.position.z)<Math.hypot(p.B.x-p.d.position.x,p.B.z-p.d.position.z)?p.A:p.B}}
+   // the one left out of a game with you stands and watches; home spots pull them back
+   for(const m of p.M)if(!(p.fl&&((p.fl.to===0&&m===p.A)||(p.fl.to===1&&m===p.B)))&&p.fetchBy!==m&&Math.hypot(m.x-m.hx,m.z-m.hz)>.5&&!(p.hold>=0&&p.M[p.hold]===m)){m.moving=!this.mover(m,m.hx,m.hz,2,dt)}
+   if(pl&&p.B.idle)this.face(p.B,me.x,me.z)}}};
 /* lieAvoid: on foot you walk round people lying or sitting on the sand instead of through them (Kareem) */
 function lieAvoid(){const C=ISL.crowd;if(!C||!C.lie||MODE||(typeof car!=='undefined'&&car.driving))return;const G=crowdGrid(),A=C.lie.C.array,p=player.position,i=Math.floor(p.x/G.S),j=Math.floor(p.z/G.S);
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=G.L.get(G.k(i+a,j+b));if(L)for(const n of L){const dx=p.x-A[n*3],dz=p.z-A[n*3+2],d=Math.hypot(dx,dz),r=1.05;if(d<r&&Math.abs(p.y-A[n*3+1])<1.5){const u=d>.01?1/d:0;p.x=A[n*3]+(d>.01?dx*u:1)*r;p.z=A[n*3+2]+(d>.01?dz*u:0)*r}}}}
@@ -13147,7 +13229,7 @@ function loop(){
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
- if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{ROW.step(dt)}catch(e){}try{ROOTS.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{DEAL.step(dt)}catch(e){}try{VOLLEY.step(dt)}catch(e){}try{DRAGON.step(dt)}catch(e){}try{MAINP.step(dt)}catch(e){}try{lieAvoid()}catch(e){}try{TRACKS.step(dt)}catch(e){}try{HAWK.step(dt)}catch(e){if(!HAWK.err){HAWK.err=1;console.warn('hawk',e)}}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
+ if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{ROW.step(dt)}catch(e){}try{ROOTS.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{DEAL.step(dt)}catch(e){}try{VOLLEY.step(dt)}catch(e){}try{DRAGON.step(dt)}catch(e){}try{MAINP.step(dt)}catch(e){}try{FRIS.step(dt)}catch(e){if(!FRIS.err){FRIS.err=1;console.warn('fris',e)}}try{lieAvoid()}catch(e){}try{TRACKS.step(dt)}catch(e){}try{HAWK.step(dt)}catch(e){if(!HAWK.err){HAWK.err=1;console.warn('hawk',e)}}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
