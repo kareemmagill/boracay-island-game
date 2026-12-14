@@ -2490,7 +2490,7 @@ function mapIcon(X,kind,x,y,s,col){   // a blip in screen space, s = size in pix
  else if(kind&&kind.startsWith('shop_')){X.fillStyle=col||'#ffd34d';X.lineWidth=Math.max(1,s*.18);X.beginPath();X.arc(x,y,s*.82,0,7);X.fill();X.stroke();X.fillStyle=kind==='shop_garage'?'#1b1622':'#fffaf0';X.font='900 '+Math.round(s*1.15)+'px system-ui';X.textAlign='center';X.textBaseline='middle';X.fillText(kind==='shop_bank'?'B':kind==='shop_clothes'?'C':kind==='shop_garage'?'G':((typeof SHOPS!=='undefined'&&SHOPS.KIND[kind.slice(5)])||{lt:'?'}).lt,x,y+.5)}
  else{X.fillStyle=col||'#ffd34d';X.beginPath();X.arc(x,y,s*.45,0,7);X.fill();X.stroke()}
 }
-function drawMap(dt){wpStep(dt);try{NEAR.step(dt)}catch(e){}try{NPPL.step(dt)}catch(e){if(!NPPL.err){NPPL.err=1;console.warn('nightpeople',e)}}try{TAHO.step(dt)}catch(e){if(!TAHO.err){TAHO.err=1;console.warn('taho',e)}}try{TOUT.step(dt)}catch(e){if(!TOUT.err){TOUT.err=1;console.warn('tout',e)}}try{SANDC.step(dt)}catch(e){if(!SANDC.err){SANDC.err=1;console.warn('sandc',e)}}try{STALL.step(dt)}catch(e){if(!STALL.err){STALL.err=1;console.warn('stall',e)}}
+function drawMap(dt){wpStep(dt);try{NEAR.step(dt)}catch(e){}try{NPPL.step(dt)}catch(e){if(!NPPL.err){NPPL.err=1;console.warn('nightpeople',e)}}try{TAHO.step(dt)}catch(e){if(!TAHO.err){TAHO.err=1;console.warn('taho',e)}}try{TOUT.step(dt)}catch(e){if(!TOUT.err){TOUT.err=1;console.warn('tout',e)}}try{SANDC.step(dt)}catch(e){if(!SANDC.err){SANDC.err=1;console.warn('sandc',e)}}try{STALL.step(dt)}catch(e){if(!STALL.err){STALL.err=1;console.warn('stall',e)}}try{LOUNGE.step(dt)}catch(e){if(!LOUNGE.err){LOUNGE.err=1;console.warn('lounge',e)}}
  const show=!!MAP.img&&where==='island';mmEl.hidden=!show;if(!show){if(MAP.open)toggleBigMap(false);return}
  const [px,pz,hx,hz]=mapSelf(),sp=car.driving?Math.hypot(car.vx,car.vz):MODE&&MODE.speed?Math.abs(MODE.speed):0;
  MAP.range+=(Math.min(520,170+Math.max(0,sp-4)*12)-MAP.range)*Math.min(1,dt*1.2);   // see further at speed
@@ -8209,6 +8209,46 @@ var STALL={list:[],tries:0,built:false,FR:[.2,.4,.6,.84],PRICE:100,
     if(i===0){/* head down over his phone */b.rotation.x=.3;M.arms[0].rotation.x=M.arms[1].rotation.x=-1.05;M.arms[0].rotation.z=-.3;M.arms[1].rotation.z=.3;M.arms[1].rotation.x+=Math.sin(T*2.3)*.06}
     else{/* watching the beach, elbow on knee */b.rotation.x=.15;M.arms[0].rotation.x=-.7;M.arms[1].rotation.x=-.4+Math.sin(T*.6)*.1}
     s.R.pose()})}}};
+
+/* resort loungers under the beachfront palms: rows of white wicker sun loungers, most with navy-and-white striped cushions,
+   some with a yellow-striped towel over the back, little wicker side tables between pairs, sand heaped up round the palm
+   trunks, the odd child's bucket and spade. One merged mesh per row. */
+var LOUNGE={list:[],tries:0,built:false,FR:[.1,.15,.25,.35,.45,.55,.65,.77,.91,.96],
+ rowGeo(n,R,palms){const T=THREE,G=new T.Group(),m=(geo,c,x,y,z,rx)=>{const o=new T.Mesh(geo,new T.MeshBasicMaterial({color:c}));o.position.set(x,y,z);if(rx)o.rotation.x=rx;G.add(o);return o};
+  const W='#f1f0ea',NAVY='#232c46',OFF='#f4f4ef',YEL='#f2cf3a',sp=1.45,x0=-(n-1)*sp/2;
+  for(let i=0;i<n;i++){const x=x0+i*sp+(R()-.5)*.15,kind=R();
+   /* wicker frame: the flat bed, sea end at +z; four legs; the backrest raised at the inland end */
+   m(B(.7,.08,1.4),W,x,.32,.25);for(const [lx,lz] of [[-.3,-.6],[.3,-.6],[-.3,.9],[.3,.9]])m(B(.06,.3,.06),W,x+lx,.15,lz);
+   const back=m(B(.7,.07,.78),W,x,.62,-.72,-.85);
+   if(kind<.78){/* striped cushion across the bed and up the back */for(let k=0;k<8;k++)m(B(.66,.06,.17),k%2?OFF:NAVY,x,.39,-.4+k*.175);
+    for(let k=0;k<4;k++){const t=-.72+(-.3+k*.2)*Math.cos(.85),o=m(B(.66,.06,.2),k%2?OFF:NAVY,x,.66+(.3-k*.2)*Math.sin(.85)*.95,t,-.85)}
+    if(kind<.32)/* a yellow-striped towel thrown over the back */for(let k=0;k<5;k++)m(B(.5,.03,.16),k%2?OFF:YEL,x+.03,.73+(.32-k*.16)*Math.sin(.85),-.75+(-.32+k*.16)*Math.cos(.85),-.85)}
+   if(i%2===0&&i<n-1)m(B(.48,.34,.48),W,x+sp/2,.17,.1)}
+  /* sand heaped round the palm trunks in the row */for(const [px,pz] of palms){m(CY(.3,1.15,.6,9),'#eadfc8',px,.26,pz)}
+  /* a bucket and spade or two */if(R()<.7){const bx=x0+R()*(n-1)*sp;m(CY(.1,.08,.14,8),'#ff4a7a',bx,.07,1.35);m(B(.08,.03,.25),'#40c0e0',bx+.2,.02,1.3)}
+  return mergeGroup(G)},
+ clear(x,z){const near=(L,r)=>L&&L.some(c=>Math.hypot(c.x-x,c.z-z)<r);return !(typeof SANDC!=='undefined'&&near(SANDC.list,12))&&!(typeof STALL!=='undefined'&&near(STALL.list,11))},
+ build(){if(this.built)return true;if(++this.tries>30||typeof NPPL==='undefined'||!NPPL.path)return false;if(typeof STALL!=='undefined'&&!STALL.built)return false;
+  let sd=11;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  for(const fr of this.FR){const [x0,z0,tx,tz]=NPPL.at(NPPL.plen*fr),l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x0+nx*6,z0+nz*6)<islandElev(x0-nx*6,z0-nz*6)){nx=-nx;nz=-nz}
+   const yaw=Math.atan2(-nx,-nz),ux=Math.cos(yaw),uz=-Math.sin(yaw),fx=Math.sin(yaw),fz=Math.cos(yaw);
+   /* the longest run of free loungers, 3-5 m inland of the walkers' line */let best=null;
+   for(let o=3;o<=9&&!best;o+=1.5){const cx=x0+nx*o,cz=z0+nz*o;if(!this.clear(cx,cz))continue;let n=0;
+    for(let k=8;k>=4;k--){const hw=(k-1)*1.45/2+.5;let ok=true;for(let a=-hw;a<=hw&&ok;a+=.7)for(const b of [-1.2,1.1]){const px=cx+ux*a+fx*b,pz=cz+uz*a+fz*b;if(blocked(px,pz)||pushOutB(px,pz,.3))ok=false}
+     if(ok){n=k;break}}if(n)best={o,n,cx,cz}}
+   if(!best)continue;const {n,cx,cz}=best,y=Math.max(heightAt(cx,cz),.05),hw=(n-1)*1.45/2+.6;
+   /* palm trunks standing in or just behind the row */const palms=[];for(const t of TREES){if(!PALM.T.includes(t[0]))continue;const lx=(t[1]-cx)*ux+(t[3]-cz)*uz,lz=(t[1]-cx)*fx+(t[3]-cz)*fz;
+    if(Math.abs(lx)<hw+2&&lz>-4&&lz<3)palms.push([lx,lz])}
+   const g=new THREE.Mesh(this.rowGeo(n,R,palms.slice(0,8)),kitMat);g.position.set(cx,y,cz);g.rotation.y=yaw;g.castShadow=g.receiveShadow=true;scene.add(g);
+   this.list.push({x:cx,z:cz,ux,uz,fx,fz,hw,n,g})}
+  return this.built=true},
+ step(dt){if(where!=='island'){for(const r of this.list)r.g.visible=false;return}if(!this.built&&!this.build())return;
+  const p=player.position,drv=car.driving;
+  for(const r of this.list){const d=Math.hypot(p.x-r.x,p.z-r.z);r.g.visible=d<300||drv&&Math.hypot(car.x-r.x,car.z-r.z)<300;
+   /* walkers step round the loungers (the gaps between them are too tight to walk through) */
+   if(!drv&&d<r.hw+3){const lx=(p.x-r.x)*r.ux+(p.z-r.z)*r.uz,lz=(p.x-r.x)*r.fx+(p.z-r.z)*r.fz;
+    if(Math.abs(lx)<r.hw&&lz>-1.15&&lz<1.05){const dz=lz<0?-1.15-lz:1.05-lz,dx=(lx<0?-r.hw:r.hw)-lx;
+     if(Math.abs(dz)<=Math.abs(dx)){p.x+=r.fx*dz;p.z+=r.fz*dz}else{p.x+=r.ux*dx;p.z+=r.uz*dx}}}}}};
 
 var CRUISELIGHTS={grp:null,lit:null,glow:null,on:false,tw:0,
  build(){const T=THREE,G=new T.Group();
