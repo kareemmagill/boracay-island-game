@@ -8254,7 +8254,7 @@ var STALL={list:[],tries:0,built:false,FR:[.2,.4,.6,.84],PRICE:100,
    the deck rail, a yellow rescue board with an orange shirt hung on it against the ladder, and a red-over-yellow flag on a pole
    (swimming area with lifeguards). By day one lifeguard sits up in the hut and one stands on the sand in front, yellow polo
    with a red collar and orange shorts. Swim out too deep near a station and he blows his whistle and calls you back. */
-var LIFEG={list:[],tries:0,built:false,FR:[.17,.44,.79],wT:0,
+var LIFEG={list:[],tries:0,built:false,GAP:300,wT:0,res:null,
  tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t},
  fasciaTex(n){return this.tex(512,64,(x,W,H)=>{x.fillStyle='#2b6cb0';x.fillRect(0,0,W,H);x.fillStyle='#ffe23a';x.font='bold 40px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
   x.strokeStyle='#123a66';x.lineWidth=5;x.strokeText('LIFEGUARD STATION '+n,W/2,H/2+2);x.fillText('LIFEGUARD STATION '+n,W/2,H/2+2)})},
@@ -8281,17 +8281,21 @@ var LIFEG={list:[],tries:0,built:false,FR:[.17,.44,.79],wT:0,
   return this.geo=mergeGroup(G)},
  person(sit){const M=personModel({skin:'#8a5a3a',top:'#f4dc22',topKind:'polo',trim:'#d8323a',bottom:'#ff5a1f',bottomKind:'shorts',hair:'#111'});
   const R=rigModel(M.g);R.mesh.castShadow=true;scene.add(R.mesh);return {M,R,sit}},
- build(){if(this.built)return true;if(++this.tries>30||typeof NPPL==='undefined'||!NPPL.path)return false;const geo=this.towerGeo(),bt=this.boardTex();
-  this.FR.forEach((fr0,n)=>{let ok=null;
-   for(let k=0;k<20&&!ok;k++){const fr=fr0+(k%2?1:-1)*Math.ceil(k/2)*5/NPPL.plen,[x0,z0,tx,tz]=NPPL.at(NPPL.plen*fr),l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;
-    if(islandElev(x0+nx*6,z0+nz*6)<islandElev(x0-nx*6,z0-nz*6)){nx=-nx;nz=-nz}
-    /* by the walking line at the edge of the palms, on dry sand, clear of trunks, loungers and castles */
-    for(const o of [3,2,4,1,-2.5,-4]){const x=x0-nx*o,z=z0-nz*o;if(islandElev(x,z)<.22||blocked(x,z)||trunkAt(x,z,3.4)||trunkAt(x-nx*3,z-nz*3,1.6)||trunkAt(x+nx*3,z+nz*3,1.8))continue;
+ build(){if(this.built)return true;if(++this.tries>30||typeof NPPL==='undefined'||!NPPL.path||!ISL.D)return false;const geo=this.towerGeo(),bt=this.boardTex();
+  /* one every GAP metres down the whole of White Beach: walk its shoreline (map coast, north to south) and at each mark
+     look inland from the water for open dry sand, clear of trunks, stalls, castles and loungers */
+  const D=ISL.D,sites=[];if(D&&D.coast){const P=coastPoints(D,3).filter(([x,y])=>x<-350&&y>-2500&&y<-150).sort((a,b)=>b[1]-a[1]);let acc=this.GAP/2,lx=null,ly=null;
+   for(const [x,y] of P){if(lx!=null){const e=Math.hypot(x-lx,y-ly);if(e<40)acc+=e}lx=x;ly=y;if(acc>=this.GAP){acc=0;sites.push([x,-y])}}}
+  const grd=(x,z)=>{const gx=islandElev(x+4,z)-islandElev(x-4,z),gz=islandElev(x,z+4)-islandElev(x,z-4),l=Math.hypot(gx,gz)||1;return[gx/l,gz/l]};
+  sites.forEach(([sx,sz])=>{let ok=null;const [gx,gz]=grd(sx,sz);
+   for(let k=0;k<11&&!ok;k++){const sh=(k%2?1:-1)*Math.ceil(k/2)*6,bx=sx-gz*sh,bz=sz+gx*sh,nx=gx,nz=gz;
+    for(const o of [9,11,7,13,15,5]){const x=bx+nx*o,z=bz+nz*o;if(islandElev(x,z)<.22||blocked(x,z)||trunkAt(x,z,3.4)||trunkAt(x-nx*3,z-nz*3,1.6)||trunkAt(x+nx*3,z+nz*3,1.8))continue;
      if(typeof SANDC!=='undefined'&&SANDC.list.some(c=>Math.hypot(c.x-x,c.z-z)<10))continue;
+     if(typeof STALL!=='undefined'&&STALL.list.some(c=>Math.hypot(c.x-x,c.z-z)<10))continue;
      if(typeof LOUNGE!=='undefined'&&LOUNGE.list.some(r=>Math.hypot(r.x-x,r.z-z)<12))continue;ok=[x,z,nx,nz];break}}
    if(!ok)return;const [x,z,nx,nz]=ok,y=Math.max(heightAt(x,z),.05),yaw=Math.atan2(-nx,-nz);
    const g=new THREE.Mesh(geo,kitMat);g.position.set(x,y,z);g.rotation.y=yaw;g.castShadow=g.receiveShadow=true;scene.add(g);
-   const c={x,z,y,yaw,ux:Math.cos(yaw),uz:-Math.sin(yaw),fx:Math.sin(yaw),fz:Math.cos(yaw),g,n:n+1,T:Math.random()*9,P:[this.person(false),this.person(true)]};
+   const c={x,z,y,yaw,ux:Math.cos(yaw),uz:-Math.sin(yaw),fx:Math.sin(yaw),fz:Math.cos(yaw),g,n:this.list.length+1,T:Math.random()*9,P:[this.person(false),this.person(true)]};
    const sm=toon({map:bt}),bd=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.35),sm);bd.position.set(-.45,3.75,1.3);g.add(bd);
    const bk=bd.clone();bk.rotation.y=Math.PI;bk.position.z=-1.3;bk.position.x=.62;g.add(bk);
    const fm=toon({map:this.fasciaTex(c.n)});for(const [rx,rz,ry] of [[0,1.76,0],[0,-1.76,Math.PI]]){const f=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.36),fm);f.position.set(rx,5.3,rz);f.rotation.y=ry;g.add(f)}
@@ -8309,13 +8313,42 @@ var LIFEG={list:[],tries:0,built:false,FR:[.17,.44,.79],wT:0,
    if(day&&!drv&&typeof SEA!=='undefined'&&SEA.sw&&this.wT<=0&&d<140&&seaDepth(p.x,p.z)>2.5){this.wT=25;
     try{if(typeof SFX!=='undefined'&&SFX.ready)SFX.P.whistle(c.x,c.z)}catch(e){}toast('Lifeguard: *whistle!* "Sir! Too far out, come back in to the flags!"',3.2)}
    c.T+=dt;const T=c.T;
-   c.P.forEach((q,i)=>{const M=q.M;q.R.mesh.visible=vis&&day&&d<160;if(!q.R.mesh.visible)return;const b=M.body;b.rotation.set(0,0,0);b.position.y=0;for(const L of M.legs)L.rotation.set(0,0,0);for(const A of M.arms)A.rotation.set(0,0,0);
+   c.P.forEach((q,i)=>{const M=q.M;q.R.mesh.visible=vis&&day&&(d<160||q.act);if(!q.R.mesh.visible||q.act)return;const b=M.body;b.rotation.set(0,0,0);b.position.y=0;for(const L of M.legs)L.rotation.set(0,0,0);for(const A of M.arms)A.rotation.set(0,0,0);
     if(q.sit){/* on the deck, sat on a stool behind the rail, watching the water */const wx=c.x+c.ux*.2+c.fx*.4,wz=c.z+c.uz*.2+c.fz*.4;M.g.position.set(wx,c.y+3.0,wz);M.g.rotation.y=c.yaw+Math.sin(T*.25)*.5;
      b.position.y=-.45;M.legs[0].rotation.x=M.legs[1].rotation.x=-1.45;M.arms[0].rotation.x=M.arms[1].rotation.x=-.5}
     else{/* standing on the sand seaward of the hut, hands clasped in front */const wx=c.x-c.ux*1.6+c.fx*3.4,wz=c.z-c.uz*1.6+c.fz*3.4;M.g.position.set(wx,Math.max(heightAt(wx,wz),.05),wz);
      const look=Math.hypot(p.x-wx,p.z-wz)<9&&!drv?Math.atan2(p.x-wx,p.z-wz):c.yaw+Math.sin(T*.18)*.7;M.g.rotation.y=look;
      M.arms[0].rotation.set(-.45,0,-.38);M.arms[1].rotation.set(-.45,0,.38)}
-    q.R.pose()})}}};
+    q.R.pose()})}
+  this.rescue(dt,day)},
+ /* rescues: by day, a station's standing lifeguard runs down the sand and swims out (fast, with his board strapped on) to
+    a swimmer in trouble within 150 m of his station: one about to drown (breath low), or one the police are after (they
+    won't swim, he will). He grabs you, tows you back to the sand by the station and leaves you there. Breath can't run
+    out while he is on his way. */
+ post(c){const x=c.x-c.ux*1.6+c.fx*3.4,z=c.z-c.uz*1.6+c.fz*3.4;return islandElev(x,z)>.05?[x,z]:[c.x+c.fx*1.5,c.z+c.fz*1.5]},
+ rescue(dt,day){const p=player.position,S=typeof S3!=='undefined'?S3:null;let r=this.res;
+  const able=day&&where==='island'&&!car.driving&&!(typeof MODE!=='undefined'&&MODE)&&typeof SEA!=='undefined'&&SEA.sw&&!(CRIME.state&&CRIME.state!=='wanted');
+  if(!r){if(!able)return;const tired=S&&(S.drown!=null||(S.sta!=null&&S.sta<.35));
+   const chased=CRIME.heat>0&&typeof POLICE!=='undefined'&&POLICE.cops.some(o=>!o.dead&&o.hp>0&&Math.hypot(o.x-p.x,o.z-p.z)<120);
+   if(!tired&&!chased)return;let best=null,bd=150;for(const c of this.list){const e=Math.hypot(c.x-p.x,c.z-p.z);if(e<bd){bd=e;best=c}}if(!best)return;
+   const q=best.P[0],[hx,hz]=this.post(best);r=this.res={c:best,q,st:'go',x:hx,z:hz,why:chased&&!tired?'cop':'tired',t:0};q.act=1;q.R.mesh.visible=true;
+   try{if(typeof SFX!=='undefined'&&SFX.ready)SFX.P.whistle(best.x,best.z)}catch(e){}
+   toast(r.why==='cop'?'Lifeguard: *whistle!* "Hoy! No hiding in my water!" He is coming out for you':'Lifeguard: *whistle!* "Hold on, sir, I\'m coming!"',3)}
+  const q=r.q,M=q.M,c=r.c;r.t+=dt;
+  if(S&&r.st!=='back'){if(S.drown!=null){S.drown=null;p.y=.05}if(S.sta!=null)S.sta=Math.max(S.sta,.06)}
+  const wet=seaDepth(r.x,r.z)>1.1,mv=(tx,tz,sp)=>{const dx=tx-r.x,dz=tz-r.z,e=Math.hypot(dx,dz);if(e<1e-3)return 0;const k=Math.min(1,sp*dt/e);r.x+=dx*k;r.z+=dz*k;r.yaw=Math.atan2(dx,dz);return e};
+  if(r.st==='go'){if(!able||r.t>60){r.st='back'}else if(mv(p.x,p.z,wet?4.2:6.5)<1.3){r.st='tow';toast(r.why==='cop'?'The lifeguard grabs you in a rescue hold and hauls you back to the beach':'The lifeguard grabs you: "Relax, I have you"',2.6)}}
+  else if(r.st==='tow'){const [hx,hz]=this.post(c);const e=mv(hx,hz,wet?2.6:2);const bx=r.x+Math.sin(r.yaw)*-1.1,bz=r.z+Math.cos(r.yaw)*-1.1;
+   if(car.driving||(typeof MODE!=='undefined'&&MODE)){r.st='back'}else{p.x=bx;p.z=bz;if(seaDepth(bx,bz)>1.1){SEA.sw=true;p.y=.05;pAnim.pose='swim'}else{SEA.sw=false;p.y=heightAt(bx,bz);if(pAnim.pose==='swim')pAnim.pose=undefined}}
+   if(e<.8){r.st='back';SEA.sw=false;p.y=heightAt(p.x,p.z);if(pAnim.pose==='swim')pAnim.pose=undefined;if(S){S.sta=1;S.drown=null}
+    if(typeof FIGHT!=='undefined')FIGHT.hp=Math.min(100,FIGHT.hp+15);
+    toast(r.why==='cop'?'Dumped on the sand. "Stay out of the water, sir." The police are still coming…':'Back on the sand. "Rest here, sir. Swim between the flags!"',3.2)}}
+  else{const [hx,hz]=this.post(c);if(mv(hx,hz,wet?3:2.4)<.4||r.t>120){q.act=0;this.res=null}}
+  /* draw him */const y=seaDepth(r.x,r.z)>1.1?-.95:Math.max(heightAt(r.x,r.z),.05);M.g.position.set(r.x,y,r.z);M.g.rotation.y=r.yaw||0;
+  const b=M.body;b.rotation.set(0,0,0);b.position.y=0;const ph=r.t*(y<0?5:9);
+  if(y<0){b.rotation.x=-.9;M.arms[0].rotation.set(-2.6+Math.sin(ph),0,0);M.arms[1].rotation.set(-2.6-Math.sin(ph),0,0);M.legs[0].rotation.x=Math.sin(ph)*.4;M.legs[1].rotation.x=-Math.sin(ph)*.4}
+  else{M.legs[0].rotation.x=Math.sin(ph)*.9;M.legs[1].rotation.x=-Math.sin(ph)*.9;M.arms[0].rotation.set(-Math.sin(ph)*.9,0,0);M.arms[1].rotation.set(Math.sin(ph)*.9,0,0)}
+  if(r.st==='tow')M.arms[1].rotation.set(-2.2,0,.2);q.R.pose()}};
 
 /* resort loungers under the beachfront palms: rows of white wicker sun loungers, most with navy-and-white striped cushions,
    some with a yellow-striped towel over the back, little wicker side tables between pairs, sand heaped up round the palm
