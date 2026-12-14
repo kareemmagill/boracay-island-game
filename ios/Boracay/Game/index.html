@@ -387,13 +387,13 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.68',d:'14 Dec 2026',notes:[
- ['Night at Station 2: Exit Bar becomes the island\'s busiest club (a packed dance floor, coloured lights and club music) and Red Coconut has a live band next door','exitnight'],
+var BUILD={v:'Beta 0.69',d:'14 Dec 2026',notes:[
+ ['Mountain bikes leaning on palms at the top of White Beach, each minded by a kid with a coconut. Pay him ₱250 to borrow it. Can\'t pay? Grab it and ride off, but it\'s theft in front of everyone','mtb'],
+ ['(0.68) Night at Station 2: Exit Bar becomes the island\'s busiest club (a packed dance floor, coloured lights and club music) and Red Coconut has a live band next door','exitnight'],
  ['(0.67) Red Coconut (homemade ice cream ₱120, tiki statues, carved balcony), Exit Brew\'s coffee stall (₱150) and Exit Bar between them, all at Station 2','redcoconut'],
  ['(0.66) The District at Station 2 rebuilt from a photo: the mustard entrance with the big "D", glass doors, three storeys under a white tent roof, and white umbrellas with loungers on the sand','district'],
- ['(0.65) White inflatable kayaks along White Beach, each with its "KAYAK FOR RENT" flag: ₱500, tap RENT and paddle out','ikayak'],
- ['(0.64) Water bikes and clear kayaks for rent on White Beach, with the sellers calling out (recorded on the beach). Walk up to one, tap RENT and pedal or paddle out. Also: green algae on the wet sand and red-and-yellow swim flags','watersports']],
- old:['0.67: Red Coconut, Exit Brew and Exit Bar at Station 2','0.66: The District rebuilt from a photo','0.65: inflatable kayaks for rent with their flags','0.64: water bikes and clear kayaks for rent, beach algae, swim flags, Epic, Jammers and the d*mall sign','0.63: D\'Mall security guards at Epic, the lanes and the arch','0.62: beachfront security guards, Epic front','0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
+ ['(0.65) White inflatable kayaks along White Beach, each with its "KAYAK FOR RENT" flag: ₱500, tap RENT and paddle out','ikayak']],
+ old:['0.68: Exit Bar club nights and Red Coconut\'s live band','0.67: Red Coconut, Exit Brew and Exit Bar at Station 2','0.66: The District rebuilt from a photo','0.65: inflatable kayaks for rent with their flags','0.64: water bikes and clear kayaks for rent, beach algae, swim flags, Epic, Jammers and the d*mall sign','0.63: D\'Mall security guards at Epic, the lanes and the arch','0.62: beachfront security guards, Epic front','0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
 const DEMO={
  _wait(f,ok){const t0=performance.now(),i=setInterval(()=>{let r=false;try{r=ok()}catch(e){}if(r||performance.now()-t0>20000){clearInterval(i);if(r)try{f()}catch(e){console.warn('demo',e)}}},250)},
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined'){pAnim.head=face;if(typeof chase!=='undefined'){chase.walkBehind=face+Math.PI;chase.off=0;az=chase.walkBehind}}},
@@ -416,6 +416,7 @@ const DEMO={
   toast('DEMO: sunset on White Beach. Tap the clock under Heat to step on to night, then morning.',6)},()=>LIFEG.built&&LIFEG.list.length&&TOD.base)},
  swimwear(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*6+c.ux*10,c.z+c.fz*6+c.uz*10,Math.atan2(c.ux,c.uz));
   toast('DEMO: bikinis and swimsuits in the water and on the sand; regular clothes up on the path by the shops.',6)},()=>LIFEG.built&&LIFEG.list.length)},
+ mtb(){this._wait(()=>{const o=MTBS.list[0];TOD.go(1,true);this._put(o.x+Math.cos(o.v.yaw+1.57)*4,o.z-Math.sin(o.v.yaw+1.57)*4,Math.atan2(o.x-(o.x+Math.cos(o.v.yaw+1.57)*4),o.z-(o.z-Math.sin(o.v.yaw+1.57)*4)));toast('DEMO: a mountain bike and its owner. Walk up and tap RENT (₱250). Short of cash? You can GRAB it instead, but the kid will shout',6)},()=>typeof MTBS!=='undefined'&&MTBS.list.length)},
  exitnight(){this._wait(()=>{const w=RCX.bw;TOD.go(3,true);this._put(w.x+w.nx*15,w.z+w.nz*15,Math.atan2(-w.nx,-w.nz));toast('DEMO: night at Exit Bar, the busiest club on the island. Red Coconut\'s live band is just to the side',6)},()=>typeof RCX!=='undefined'&&RCX.bw)},
  redcoconut(){this._wait(()=>{const w=RCX.rw;this._put(w.x+w.nx*12,w.z+w.nz*12,Math.atan2(-w.nx,-w.nz));if(CRIME.cash<300)addCash(300-CRIME.cash);toast('DEMO: Red Coconut. Walk to the ice-cream window on the left and tap ICE CREAM; Exit Brew is a few steps along',6)},()=>typeof RCX!=='undefined'&&RCX.rw)},
  district(){this._wait(()=>{const w=DISTRICT.w;this._put(w.x+w.nx*16,w.z+w.nz*16,Math.atan2(-w.nx,-w.nz));toast('DEMO: The District, from the beach',5)},()=>typeof DISTRICT!=='undefined'&&DISTRICT.w)},
@@ -6155,7 +6156,7 @@ function policeJack(v,T){
  if(where!=='island')return false;const S=POLICE;
  if(v.mode==='police'){const P=v.pol;if(P){if(P.crewIn){polCrewOut(v,true);S.hostileT=12;polReport('copassault',v.x,v.z,null)}for(const m of P.lamps)v.mesh.remove(m);const i=S.cars.indexOf(v);if(i>=0)S.cars.splice(i,1);polUnblip(v.blip)}
   S.barNext=v.ti;crime('theft',v.x,v.z);return true}
- if(v.mode==='parked'){crime('theft',v.x,v.z,{stealth:true});return false}
+ if(v.mode==='parked'){if(v.paid)return false;const ks=v.kidSees&&v.kidSees();crime('theft',v.x,v.z,ks?undefined:{stealth:true});if(ks)toast('The kid jumps up: "Hoy! My bike!" Everyone turns to look',2.6);return false}
  if(v.mode!=='ai'||v.drv==null||v.own)return false;
  crime('carjack',v.x,v.z);
  if(polArmed()||Math.random()<.2||S.owners.length>=2){CRIME.calls.push({kind:'carjack',x:v.x,z:v.z,t:t+8+Math.random()*4});return false}
@@ -9216,7 +9217,7 @@ coin(n){const o=out(null,null,.8,1);const f=[1568,2093,2637];const k=n>300?3:n>8
  function step(dt){if(!S.ready||!dt)return;const c=S.ctx,now=c.currentTime;S.t+=dt;const e=ear(),ex=e[0],ez=e[1];
   // car engine, skids, crashes
   const drv=typeof car!=='undefined'&&car.driving;let sp=0;
-  const vn=drv&&typeof VT!=='undefined'&&VT[car.type]?VT[car.type].n:'',elec=vn==='e-trike'||vn==='golf cart',pedal=vn==='bicycle'||vn==='pedicab';
+  const vn=drv&&typeof VT!=='undefined'&&VT[car.type]?VT[car.type].n:'',elec=vn==='e-trike'||vn==='golf cart',pedal=vn==='bicycle'||vn==='pedicab'||vn==='mountain bike';
   if(drv&&(elec||pedal)){sp=Math.hypot(car.vx,car.vz);set(S.L.eng,0,.15);const E=S.L.ev;
    if(E){const w=elec?Math.min(1,sp/3):0;E.a.g.gain.setTargetAtTime(.35*w,now,.1);E.b.g.gain.setTargetAtTime(.08*w,now,.1);
     E.a.o.frequency.setTargetAtTime(170+sp*48,now,.08);E.b.o.frequency.setTargetAtTime(2*(170+sp*48)+7,now,.08);E.t.f.frequency.setTargetAtTime(180+sp*25,now,.1);
@@ -10038,7 +10039,7 @@ let MODE=null;const USES=[],HINTS=[];
    condition x what that mechanic pays (40-60%), knocked down while the police are after you; refused while they can see you,
    or when it is on fire. One car per workshop every 90 s. API: MECH.list, MECH.price(o), MECH.sell(), MECH.at(). */
 var MECH={list:[],ready:false,tried:0,coolS:90,
- VAL:{'pickup':36000,'e-trike':18000,'tricycle':16000,'multicab':24000,'van':40000,'scooter':10000,'motorbike':14000,'bicycle':1600,'pedicab':2400,
+ VAL:{'pickup':36000,'e-trike':18000,'tricycle':16000,'multicab':24000,'van':40000,'scooter':10000,'motorbike':14000,'bicycle':1600,'mountain bike':4500,'pedicab':2400,
   'hatchback':32000,'SUV':52000,'shuttle':44000,'golf cart':12000,'box truck':48000,'ATV':18000,'jeepney':40000,'4x4':60000,'trail pickup':56000},
  SPOTS:[['Manoc-Manoc Motors',1397,3455,.6],["D'Mall Auto Repair",null,null,.45,"D'Mall"],['Balabag Vulcanizing & Repair',-1085,453,.5],['Yapak Garage',-1497,-2178,.4]],
  init(){if(this.ready||typeof SHOPS==='undefined'||!SHOPS.ready||!ISL.grid||!ISL.bl||!MAP.labels)return;if(++this.tried>3)return;this.ready=true;
@@ -10501,6 +10502,11 @@ const VT=(()=>{const GL='#2b3a55',GLS='#9fd3e8',DK='#2a2830',CH='#d9d6de',LMP='#
    [B(.08,.75,.08),CH,[-.65,1.98,.86]],[B(.08,.75,.08),CH,[-.65,1.98,-.86]],[B(.08,.08,1.8),CH,[-.65,2.35,0]],[B(.5,.08,.08),CH,[-.4,2.2,.86],[0,0,.5]],[B(.5,.08,.08),CH,[-.4,2.2,-.86],[0,0,.5]],
    [B(.2,.12,1.4),DK,[.3,2.4,0]],...[-.5,-.17,.17,.5].map(z=>[B(.05,.09,.26),LMP,[.41,2.4,z]]),[B(.14,.5,1.6),CH,[2.55,1.05,0]],[B(.1,.1,1.8),DK,[2.6,1.32,0]],
    ...[[1.6,1.02],[1.6,-1.02],[-1.55,1.02],[-1.55,-1.02]].map(([x,z])=>[B(1.15,.12,.22),DK,[x,1.04,z]]),...lights(2.48,1.28,.72,-2.48)]},
+ /* a mountain bike, after a photo on White Beach: black front, white rear triangle, orange fork, fat knobbly tyres, flat bars */
+ {n:'mountain bike',wr:.37,ww:.07,len:1.8,wid:.7,bike:1,cols:['#18181c','#18181c','#2a2a30'],wh:[[.56,0],[-.54,0]],seat:[-.27,.98,0],ride:1,P:{acc:4.2,top:11,brk:9,steer:.8,wb:1.1,grip:20},
+  parts:[[B(.62,.06,.06),'$',[.02,.86,0],[0,0,-.12]],[B(.8,.07,.07),'$',[.12,.6,0],[0,0,.62]],[B(.06,.5,.06),'#f2f2ee',[-.24,.66,0],[0,0,.12]],[B(.5,.05,.05),'#f2f2ee',[-.32,.38,0]],
+   [B(.05,.48,.05),'#f2f2ee',[-.38,.62,0],[0,0,-.75]],[B(.05,.52,.05),'#ff9a2e',[.5,.62,.05],[0,0,.3]],[B(.05,.52,.05),'#ff9a2e',[.5,.62,-.05],[0,0,.3]],[B(.06,.2,.06),DK,[.44,.98,0],[0,0,.25]],
+   [B(.06,.06,.7),DK,[.42,1.08,0]],[B(.26,.05,.13),DK,[-.3,1.0,0]],[CY(.12,.12,.03,10),'#d9d6de',[.56,.37,.07],[PI2,0,0]],[CY(.1,.1,.03,10),'#3a3a40',[-.06,.32,.05],[PI2,0,0]],[B(.08,.2,.08),'#1d2a3a',[.08,.7,.05],[0,0,.62]]]},
  ]})();
 VT.forEach(T=>{T.ride=T.ride||0;T.P.wr=T.wr;T.P.len=T.len;T.P.wid=T.wid;T.P.bike=!!T.bike;T.rideH=T.wr+.288});
 // a person sitting (or astride) in a seat, merged into one vertex-coloured geometry
@@ -11358,6 +11364,30 @@ var RCX={built:false,err:0,shops:[],
   if(ne&&!this.tE){this.tE=1;toast('Exit Bar: the busiest club on the island. Everyone ends up here',3)}else if(!ne&&this.bw&&Math.hypot(this.bw.x-p.x,this.bw.z-p.z)>40)this.tE=0;
   if(nr&&!ne&&!this.tR){this.tR=1;toast('Red Coconut: live band tonight',2.6)}else if(!nr&&this.rw&&Math.hypot(this.rw.x-p.x,this.rw.z-p.z)>40)this.tR=0},
  step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('rcx',e);if(++this.err>5)this.built=true}}if(this.built)this.night(dt)}};
+/* MTBS: mountain bikes leaning on palms at the top of White Beach, each with its owner, a kid sitting in the shade with a
+   coconut (after a photo). Pay him to borrow it (RENT ₱250), or just ride off on it: if he sees, it's theft in front of everyone */
+var MTBS={built:false,list:[],PRICE:250,
+ build(){if(this.built)return true;if(typeof NPPL==='undefined'||!NPPL.path||!NPPL.plen||typeof VT==='undefined'||typeof addVeh!=='function'||!TREES.length)return false;
+  const ti=VT.findIndex(t=>t.n==='mountain bike');if(ti<0)return this.built=true;
+  this.miss=[];for(const f0 of [.12,.37,.6,.84])for(let tr=0;tr<6;tr++){const f=f0+tr*.012;const [x,z,tx,tz]=NPPL.at(NPPL.plen*f),l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x+nx*8,z+nz*8)<islandElev(x-nx*8,z-nz*8)){nx=-nx;nz=-nz}
+   let best=null,bd=1e9;for(const T of TREES){const dx=T[1]-x,dz=T[3]-z;if(Math.abs(dx)>25||Math.abs(dz)>25)continue;const d=Math.hypot(dx,dz);if(d<bd&&d>2&&islandElev(T[1],T[3])>.15){bd=d;best=T}}if(!best){this.miss.push([f,'tree']);continue}
+   const ux=tx/l,uz=tz/l,r=.45*(best[4]||1),side=-1;let bx=best[1]+(x-best[1])/bd*(r+.35),bz=best[3]+(z-best[3])/bd*(r+.35);if(pushOutB(bx,bz,.5)){this.miss.push([f,'blk']);continue}
+   const yaw=Math.atan2(-uz,ux),v=addVeh(ti,0,bx,bz,yaw,'parked');if(!v)continue;v.mesh.rotation.x=.16;
+   const P=personModel({skin:'#7e5233',top:'#f06ab0',topKind:'jersey',trim:'#38b8e8',bottom:'#3a6ad8',bottomKind:'shorts',hair:'#121010'});P.g.scale.setScalar(.72);
+   const kx=bx-(x-best[1])/bd*.5-ux*1.5,kz=bz-(z-best[3])/bd*.5-uz*1.5;P.g.position.set(kx,Math.max(0,heightAt(kx,kz))-.28,kz);P.g.rotation.y=Math.atan2(best[1]-kx,best[3]-kz);
+   P.legs[0].rotation.x=P.legs[1].rotation.x=-1.4;P.arms[0].rotation.x=P.arms[1].rotation.x=-.9;scene.add(P.g);
+   const co=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),toon({color:'#5f9a2a'}));co.position.set(kx+ux*.4,Math.max(0,heightAt(kx,kz))+.13,kz+uz*.4);scene.add(co);
+   const o={v,P,co,x:bx,z:bz};v.kidSees=()=>this.kidOn()&&Math.hypot(player.position.x-kx,player.position.z-kz)<14;this.list.push(o);break}
+  HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.act());return this.built=true},
+ kidOn(){return !(typeof NIGHT!=='undefined'&&NIGHT.on)},
+ near(){if(car.driving||MODE||CRIME.state||where!=='island'||SEA.sw||!this.kidOn())return null;const p=player.position;
+  for(const o of this.list)if(!o.v.paid&&VEH.includes(o.v)&&o.v.mode==='parked'&&Math.hypot(o.v.x-p.x,o.v.z-p.z)<2.6)return o;return null},
+ hint(){const o=this.near();if(!o)return '';const t=APP||usedTouch?'Tap':'Press E';return CRIME.cash>=this.PRICE?'Mountain bike: '+t+' to RENT it from the kid (₱'+this.PRICE+')':'Mountain bike: ₱'+this.PRICE+' to rent and you can\'t pay. '+t+' to grab it and ride off (theft)'},
+ act(){return this.near()?(CRIME.cash>=this.PRICE?'RENT':'GRAB'):''},
+ use(){const o=this.near();if(!o)return false;if(CRIME.cash<this.PRICE)return false;addCash(-this.PRICE);try{SFX.play&&SFX.play('cash')}catch(e){}
+  o.v.paid=1;toast('The kid grins: "Sige, sir!" The bike is yours for the day. Get on and ride',3);return true},
+ step(dt){if(!this.built){if((this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('mtb',e);this.built=true}}return}
+  const on=this.kidOn()&&where==='island';for(const o of this.list){o.P.g.visible=on;o.co.visible=on}}};
 /* ---------- TOD: the holiday's day, in four parts: morning, daytime, sunset and night ----------
    Morning is the beach as it was built (castle builders, sellers, joggers). Daytime: a higher, whiter sun. Sunset: the sky
    bands, sun, haze and shade go gold and pink. Night hands over to NIGHT (lights, parties). A hotel check-in that changes
@@ -11454,7 +11484,7 @@ function loop(){
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
- if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
+ if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
