@@ -2524,7 +2524,7 @@ function mapIcon(X,kind,x,y,s,col){   // a blip in screen space, s = size in pix
  else if(kind&&kind.startsWith('shop_')){X.fillStyle=col||'#ffd34d';X.lineWidth=Math.max(1,s*.18);X.beginPath();X.arc(x,y,s*.82,0,7);X.fill();X.stroke();X.fillStyle=kind==='shop_garage'?'#1b1622':'#fffaf0';X.font='900 '+Math.round(s*1.15)+'px system-ui';X.textAlign='center';X.textBaseline='middle';X.fillText(kind==='shop_bank'?'B':kind==='shop_clothes'?'C':kind==='shop_garage'?'G':((typeof SHOPS!=='undefined'&&SHOPS.KIND[kind.slice(5)])||{lt:'?'}).lt,x,y+.5)}
  else{X.fillStyle=col||'#ffd34d';X.beginPath();X.arc(x,y,s*.45,0,7);X.fill();X.stroke()}
 }
-function drawMap(dt){wpStep(dt);try{NEAR.step(dt)}catch(e){}try{NPPL.step(dt)}catch(e){if(!NPPL.err){NPPL.err=1;console.warn('nightpeople',e)}}try{TAHO.step(dt)}catch(e){if(!TAHO.err){TAHO.err=1;console.warn('taho',e)}}try{TOUT.step(dt)}catch(e){if(!TOUT.err){TOUT.err=1;console.warn('tout',e)}}try{SANDC.step(dt)}catch(e){if(!SANDC.err){SANDC.err=1;console.warn('sandc',e)}}try{STALL.step(dt)}catch(e){if(!STALL.err){STALL.err=1;console.warn('stall',e)}}try{LOUNGE.step(dt)}catch(e){if(!LOUNGE.err){LOUNGE.err=1;console.warn('lounge',e)}}try{HENANN.step(dt)}catch(e){if(!HENANN.err){HENANN.err=1;console.warn('henann',e)}}
+function drawMap(dt){wpStep(dt);try{NEAR.step(dt)}catch(e){}try{NPPL.step(dt)}catch(e){if(!NPPL.err){NPPL.err=1;console.warn('nightpeople',e)}}try{TAHO.step(dt)}catch(e){if(!TAHO.err){TAHO.err=1;console.warn('taho',e)}}try{TOUT.step(dt)}catch(e){if(!TOUT.err){TOUT.err=1;console.warn('tout',e)}}try{SANDC.step(dt)}catch(e){if(!SANDC.err){SANDC.err=1;console.warn('sandc',e)}}try{STALL.step(dt)}catch(e){if(!STALL.err){STALL.err=1;console.warn('stall',e)}}try{LOUNGE.step(dt)}catch(e){if(!LOUNGE.err){LOUNGE.err=1;console.warn('lounge',e)}}try{HENANN.step(dt)}catch(e){if(!HENANN.err){HENANN.err=1;console.warn('henann',e)}}try{LIFEG.step(dt)}catch(e){if(!LIFEG.err){LIFEG.err=1;console.warn('lifeg',e)}}
  const show=!!MAP.img&&where==='island';mmEl.hidden=!show;if(!show){if(MAP.open)toggleBigMap(false);return}
  const [px,pz,hx,hz]=mapSelf(),sp=car.driving?Math.hypot(car.vx,car.vz):MODE&&MODE.speed?Math.abs(MODE.speed):0;
  MAP.range+=(Math.min(520,170+Math.max(0,sp-4)*12)-MAP.range)*Math.min(1,dt*1.2);   // see further at speed
@@ -8249,6 +8249,74 @@ var STALL={list:[],tries:0,built:false,FR:[.2,.4,.6,.84],PRICE:100,
     else{/* watching the beach, elbow on knee */b.rotation.x=.15;M.arms[0].rotation.x=-.7;M.arms[1].rotation.x=-.4+Math.sin(T*.6)*.1}
     s.R.pose()})}}};
 
+/* lifeguard stations on White Beach (from photos of one): a white hut on four round white stilts under the palms, a railed
+   lookout deck, a dark shingled hip roof with a yellow-lettered fascia, a ladder up one side, a beach-warning-flags board on
+   the deck rail, a yellow rescue board with an orange shirt hung on it against the ladder, and a red-over-yellow flag on a pole
+   (swimming area with lifeguards). By day one lifeguard sits up in the hut and one stands on the sand in front, yellow polo
+   with a red collar and orange shorts. Swim out too deep near a station and he blows his whistle and calls you back. */
+var LIFEG={list:[],tries:0,built:false,FR:[.17,.44,.79],wT:0,
+ tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t},
+ fasciaTex(n){return this.tex(512,64,(x,W,H)=>{x.fillStyle='#2b6cb0';x.fillRect(0,0,W,H);x.fillStyle='#ffe23a';x.font='bold 40px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.strokeStyle='#123a66';x.lineWidth=5;x.strokeText('LIFEGUARD STATION '+n,W/2,H/2+2);x.fillText('LIFEGUARD STATION '+n,W/2,H/2+2)})},
+ boardTex(){if(this.bt)return this.bt;return this.bt=this.tex(256,300,(x,W,H)=>{x.fillStyle='#fbfbf6';x.fillRect(0,0,W,H);x.fillStyle='#f6dc2a';x.fillRect(0,0,W,30);x.fillRect(0,H-62,W,62);
+  x.fillStyle='#d8262c';x.font='bold 21px system-ui,sans-serif';x.textAlign='center';x.fillText('BEACH WARNING FLAGS',W/2,22);
+  const row=(y,a,b,t1,t2)=>{x.fillStyle=a;x.fillRect(14,y,62,b?22:44);if(b){x.fillStyle=b;x.fillRect(14,y+22,62,22)}x.fillStyle='#111';x.textAlign='left';x.font='bold 17px system-ui,sans-serif';x.fillText(t1,86,y+20);x.font='12px system-ui,sans-serif';x.fillText(t2,86,y+38)};
+  row(42,'#d8262c','#d8262c','VERY DANGEROUS','water closed');x.fillStyle='#fff';x.fillRect(14,62,62,4);row(104,'#d8262c',null,'NO SWIMMING','high hazard');row(166,'#d8262c','#f6dc2a','SWIMMING AREA','with lifeguards');
+  x.fillStyle='#d8262c';x.font='bold 17px system-ui,sans-serif';x.textAlign='center';x.fillText('IN CASE OF EMERGENCY',W/2,H-38);x.fillStyle='#111';x.font='bold 19px system-ui,sans-serif';x.fillText('HOTLINE 106',W/2,H-14)})},
+ towerGeo(){if(this.geo)return this.geo;const T=THREE,G=new T.Group(),m=(geo,c,x,y,z,r)=>{const o=new T.Mesh(geo,new T.MeshBasicMaterial({color:c}));o.position.set(x,y,z);if(r)o.rotation.set(r[0],r[1],r[2]);G.add(o);return o};
+  const W='#f6f6f2',D=2.6;
+  /* four round stilts and the deck */for(const a of [-1,1])for(const b of [-1,1])m(CY(.19,.19,2.75,12),W,a*.95,1.37,b*.95);
+  m(B(D,.28,D),W,0,2.86,0);for(let i=0;i<5;i++)m(B(D+.2,.08,.12),W,0,2.68,-1.2+i*.6);
+  /* rails on the deck: corner posts, a top rail and a mid rail, open at the ladder (inland, -z) on the left half */
+  for(const a of [-1,1])for(const b of [-1,1])m(B(.1,2.6,.1),W,a*1.25,4.2,b*1.25);
+  for(const y of [3.55,4.05]){m(B(D,.08,.08),W,0,y,1.25);m(B(.08,.08,D),W,-1.25,y,0);m(B(.08,.08,D),W,1.25,y,0);m(B(1.3,.08,.08),W,.65,y,-1.25)}
+  /* half-height back wall inland, a peach-painted side panel */m(B(1.3,1,.06),W,.65,3.5,-1.27);m(B(.06,1.5,1.2),'#f0c7a6',1.28,3.75,-.6);
+  /* roof: a dark shingled hip with white eaves */const r=m(new T.ConeGeometry(2.55,1.05,4),'#4a4d52',0,5.95,0,[0,Math.PI/4,0]);
+  m(B(3.5,.1,3.5),W,0,5.42,0);
+  /* ladder up the inland side, left half */for(const a of [-1.15,-.35])m(B(.08,3.6,.1),W,a,1.6,-2.1,[-.62,0,0]);for(let i=0;i<9;i++){const t=i/8;m(B(.8,.05,.16),W,-.75,.2+t*2.6,-2.95+t*1.75)}
+  /* yellow rescue board leant on the inland right stilt, an orange shirt hung on it */const rb=m(B(.5,2.6,.09),'#f3d21b',.95,1.3,-1.35,[-.12,0,0]);m(B(.28,.42,.03),'#ff6a1a',.95,1.25,-1.45,[-.12,0,0]);
+  m(B(.08,.5,.03),'#1c1c1c',.95,1.6,-1.42,[-.12,0,0]);
+  /* water jug on the deck */m(CY(.13,.13,.38,8),'#bfe0f2',-.8,3.2,.8);
+  /* flagpole on the sand seaward, red over yellow */m(CY(.04,.05,4.2,6),'#cfcfcf',1.9,2.1,2.0);m(B(.04,.42,.9),'#d8262c',1.9,3.86,2.47);m(B(.04,.42,.9),'#f6dc2a',1.9,3.44,2.47);
+  return this.geo=mergeGroup(G)},
+ person(sit){const M=personModel({skin:'#8a5a3a',top:'#f4dc22',topKind:'polo',trim:'#d8323a',bottom:'#ff5a1f',bottomKind:'shorts',hair:'#111'});
+  const R=rigModel(M.g);R.mesh.castShadow=true;scene.add(R.mesh);return {M,R,sit}},
+ build(){if(this.built)return true;if(++this.tries>30||typeof NPPL==='undefined'||!NPPL.path)return false;const geo=this.towerGeo(),bt=this.boardTex();
+  this.FR.forEach((fr0,n)=>{let ok=null;
+   for(let k=0;k<20&&!ok;k++){const fr=fr0+(k%2?1:-1)*Math.ceil(k/2)*5/NPPL.plen,[x0,z0,tx,tz]=NPPL.at(NPPL.plen*fr),l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;
+    if(islandElev(x0+nx*6,z0+nz*6)<islandElev(x0-nx*6,z0-nz*6)){nx=-nx;nz=-nz}
+    /* by the walking line at the edge of the palms, on dry sand, clear of trunks, loungers and castles */
+    for(const o of [3,2,4,1,-2.5,-4]){const x=x0-nx*o,z=z0-nz*o;if(islandElev(x,z)<.22||blocked(x,z)||trunkAt(x,z,3.4)||trunkAt(x-nx*3,z-nz*3,1.6)||trunkAt(x+nx*3,z+nz*3,1.8))continue;
+     if(typeof SANDC!=='undefined'&&SANDC.list.some(c=>Math.hypot(c.x-x,c.z-z)<10))continue;
+     if(typeof LOUNGE!=='undefined'&&LOUNGE.list.some(r=>Math.hypot(r.x-x,r.z-z)<12))continue;ok=[x,z,nx,nz];break}}
+   if(!ok)return;const [x,z,nx,nz]=ok,y=Math.max(heightAt(x,z),.05),yaw=Math.atan2(-nx,-nz);
+   const g=new THREE.Mesh(geo,kitMat);g.position.set(x,y,z);g.rotation.y=yaw;g.castShadow=g.receiveShadow=true;scene.add(g);
+   const c={x,z,y,yaw,ux:Math.cos(yaw),uz:-Math.sin(yaw),fx:Math.sin(yaw),fz:Math.cos(yaw),g,n:n+1,T:Math.random()*9,P:[this.person(false),this.person(true)]};
+   const sm=toon({map:bt}),bd=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.35),sm);bd.position.set(-.45,3.75,1.3);g.add(bd);
+   const bk=bd.clone();bk.rotation.y=Math.PI;bk.position.z=-1.3;bk.position.x=.62;g.add(bk);
+   const fm=toon({map:this.fasciaTex(c.n)});for(const [rx,rz,ry] of [[0,1.76,0],[0,-1.76,Math.PI]]){const f=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.36),fm);f.position.set(rx,5.3,rz);f.rotation.y=ry;g.add(f)}
+   this.list.push(c)});
+  try{HINTS.unshift(()=>this.hint())}catch(e){}
+  return this.built=true},
+ hint(){if(car.driving||where!=='island'||(typeof NIGHT!=='undefined'&&NIGHT.on))return null;const p=player.position;
+  for(const c of this.list)if(Math.hypot(p.x-c.x,p.z-c.z)<6)return 'Lifeguard Station '+c.n+': red over yellow flag, swimming area with lifeguards';return null},
+ step(dt){const isl=where==='island',day=!(typeof NIGHT!=='undefined'&&NIGHT.on);
+  if(!isl){for(const c of this.list){c.g.visible=false;for(const q of c.P)q.R.mesh.visible=false}return}
+  if(!this.built&&!this.build())return;const p=player.position,drv=car.driving,px=drv?car.x:p.x,pz=drv?car.z:p.z;if(this.wT>0)this.wT-=dt;
+  for(const c of this.list){const d=Math.hypot(px-c.x,pz-c.z),vis=d<320;c.g.visible=vis;
+   /* the stilts and the rescue board are solid on foot */if(!drv)for(const a of [-1,1])for(const b of [-1,1]){const sx=c.x+c.ux*a*.95+c.fx*b*.95,sz=c.z+c.uz*a*.95+c.fz*b*.95,dx=p.x-sx,dz=p.z-sz,e=Math.hypot(dx,dz);if(e<.5&&e>1e-4){p.x=sx+dx/e*.5;p.z=sz+dz/e*.5}}
+   /* too far out: whistle and call back (daytime, within 140 m of the station, in water over 2.5 m) */
+   if(day&&!drv&&typeof SEA!=='undefined'&&SEA.sw&&this.wT<=0&&d<140&&seaDepth(p.x,p.z)>2.5){this.wT=25;
+    try{if(typeof SFX!=='undefined'&&SFX.ready)SFX.P.whistle(c.x,c.z)}catch(e){}toast('Lifeguard: *whistle!* "Sir! Too far out, come back in to the flags!"',3.2)}
+   c.T+=dt;const T=c.T;
+   c.P.forEach((q,i)=>{const M=q.M;q.R.mesh.visible=vis&&day&&d<160;if(!q.R.mesh.visible)return;const b=M.body;b.rotation.set(0,0,0);b.position.y=0;for(const L of M.legs)L.rotation.set(0,0,0);for(const A of M.arms)A.rotation.set(0,0,0);
+    if(q.sit){/* on the deck, sat on a stool behind the rail, watching the water */const wx=c.x+c.ux*.2+c.fx*.4,wz=c.z+c.uz*.2+c.fz*.4;M.g.position.set(wx,c.y+3.0,wz);M.g.rotation.y=c.yaw+Math.sin(T*.25)*.5;
+     b.position.y=-.45;M.legs[0].rotation.x=M.legs[1].rotation.x=-1.45;M.arms[0].rotation.x=M.arms[1].rotation.x=-.5}
+    else{/* standing on the sand seaward of the hut, hands clasped in front */const wx=c.x-c.ux*1.6+c.fx*3.4,wz=c.z-c.uz*1.6+c.fz*3.4;M.g.position.set(wx,Math.max(heightAt(wx,wz),.05),wz);
+     const look=Math.hypot(p.x-wx,p.z-wz)<9&&!drv?Math.atan2(p.x-wx,p.z-wz):c.yaw+Math.sin(T*.18)*.7;M.g.rotation.y=look;
+     M.arms[0].rotation.set(-.45,0,-.38);M.arms[1].rotation.set(-.45,0,.38)}
+    q.R.pose()})}}};
+
 /* resort loungers under the beachfront palms: rows of white wicker sun loungers, most with navy-and-white striped cushions,
    some with a yellow-striped towel over the back, little wicker side tables between pairs, sand heaped up round the palm
    trunks, the odd child's bucket and spade. One merged mesh per row. */
@@ -8859,6 +8927,11 @@ var SFX=(function(){
   clip(key,b64,x,z,rate,vol){rate=rate||1;const c=S.ctx;if(!c)return;S.clips=S.clips||{};const C=S.clips[key]||(S.clips[key]={buf:null,req:0});
    if(!C.req&&typeof b64==='string'){C.req=1;try{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);c.decodeAudioData(u.buffer,b=>{C.buf=b},()=>{})}catch(e){}}
    if(!C.buf)return false;const o=out(x,z,vol||1.3,C.buf.duration/rate+.1,60);if(!o)return true;const b=c.createBufferSource();b.buffer=C.buf;b.playbackRate.value=rate;b.connect(o);b.start();return true},
+  /* a lifeguard's pea whistle: two sharp trilled blasts */
+  whistle(x,z){const c=S.ctx,o=out(x,z,1.3,1.3,160);if(!o)return;const t0=c.currentTime;
+   for(const [st,dur] of [[0,.38],[.55,.6]]){const s=c.createOscillator(),g=c.createGain(),tr=c.createOscillator(),tg=c.createGain();s.type='square';s.frequency.value=2900;
+    tr.frequency.value=34;tg.gain.value=260;tr.connect(tg);tg.connect(s.frequency);g.gain.setValueAtTime(0,t0+st);g.gain.linearRampToValueAtTime(.16,t0+st+.02);g.gain.setValueAtTime(.16,t0+st+dur-.05);g.gain.linearRampToValueAtTime(0,t0+st+dur);
+    s.connect(g);g.connect(o);s.start(t0+st);tr.start(t0+st);s.stop(t0+st+dur+.02);tr.stop(t0+st+dur+.02)}},
   taho(x,z,rate){rate=rate||1;const c=S.ctx;
    if(S.tahoBuf){const o=out(x,z,1.5,S.tahoBuf.duration/rate+.1,120);if(!o)return;const b=c.createBufferSource();b.buffer=S.tahoBuf;b.playbackRate.value=rate;b.connect(o);b.start();return}
    if(!S.tahoReq&&typeof TAHO_MP3==='string'){S.tahoReq=1;try{const bin=atob(TAHO_MP3),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
