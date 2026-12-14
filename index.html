@@ -8254,7 +8254,7 @@ var STALL={list:[],tries:0,built:false,FR:[.2,.4,.6,.84],PRICE:100,
    the deck rail, a yellow rescue board with an orange shirt hung on it against the ladder, and a red-over-yellow flag on a pole
    (swimming area with lifeguards). By day one lifeguard sits up in the hut and one stands on the sand in front, yellow polo
    with a red collar and orange shorts. Swim out too deep near a station and he blows his whistle and calls you back. */
-var LIFEG={list:[],tries:0,built:false,GAP:300,wT:0,res:null,
+var LIFEG={list:[],tries:0,built:false,N:10,wT:0,res:null,
  tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t},
  fasciaTex(n){return this.tex(512,64,(x,W,H)=>{x.fillStyle='#2b6cb0';x.fillRect(0,0,W,H);x.fillStyle='#ffe23a';x.font='bold 40px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
   x.strokeStyle='#123a66';x.lineWidth=5;x.strokeText('LIFEGUARD STATION '+n,W/2,H/2+2);x.fillText('LIFEGUARD STATION '+n,W/2,H/2+2)})},
@@ -8284,18 +8284,22 @@ var LIFEG={list:[],tries:0,built:false,GAP:300,wT:0,res:null,
  build(){if(this.built)return true;if(++this.tries>30||typeof NPPL==='undefined'||!NPPL.path||!ISL.D)return false;const geo=this.towerGeo(),bt=this.boardTex();
   /* one every GAP metres down the whole of White Beach: walk its shoreline (map coast, north to south) and at each mark
      look inland from the water for open dry sand, clear of trunks, stalls, castles and loungers */
-  const D=ISL.D,sites=[];if(D&&D.coast){const P=coastPoints(D,3).filter(([x,y])=>x<-350&&y>-2500&&y<-150).sort((a,b)=>b[1]-a[1]);let acc=this.GAP/2,lx=null,ly=null;
-   for(const [x,y] of P){if(lx!=null){const e=Math.hypot(x-lx,y-ly);if(e<40)acc+=e}lx=x;ly=y;if(acc>=this.GAP){acc=0;sites.push([x,-y])}}}
+  const D=ISL.D,sites=[];if(D&&D.coast){const all=coastPoints(D,3),mn=new Map();for(const [x,y] of all){const k=Math.floor(y/20);if(!(mn.get(k)<x))mn.set(k,x)}
+   /* the west shore from Diniwid point round to Station 3: the westernmost coast in each 20 m band */
+   const P=all.filter(([x,y])=>y>-2460&&y<-545&&x<mn.get(Math.floor(y/20))+40).sort((a,b)=>b[1]-a[1]);let len=0;for(let i=1;i<P.length;i++){const e=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(e<40)len+=e}
+   const gap=len/(this.N-.2);let acc=gap*.3,lx=null,ly=null;
+   for(const [x,y] of P){if(lx!=null){const e=Math.hypot(x-lx,y-ly);if(e<40)acc+=e}lx=x;ly=y;if(acc>=gap){acc=0;sites.push([x,-y])}}}
   const grd=(x,z)=>{const gx=islandElev(x+4,z)-islandElev(x-4,z),gz=islandElev(x,z+4)-islandElev(x,z-4),l=Math.hypot(gx,gz)||1;return[gx/l,gz/l]};
+  this.sites=sites;
   sites.forEach(([sx,sz])=>{let ok=null;const [gx,gz]=grd(sx,sz);
-   for(let k=0;k<11&&!ok;k++){const sh=(k%2?1:-1)*Math.ceil(k/2)*6,bx=sx-gz*sh,bz=sz+gx*sh,nx=gx,nz=gz;
+   for(let k=0;k<17&&!ok;k++){const sh=(k%2?1:-1)*Math.ceil(k/2)*6,bx=sx-gz*sh,bz=sz+gx*sh,nx=gx,nz=gz;
     for(const o of [9,11,7,13,15,5]){const x=bx+nx*o,z=bz+nz*o;if(islandElev(x,z)<.22||blocked(x,z)||trunkAt(x,z,3.4)||trunkAt(x-nx*3,z-nz*3,1.6)||trunkAt(x+nx*3,z+nz*3,1.8))continue;
      if(typeof SANDC!=='undefined'&&SANDC.list.some(c=>Math.hypot(c.x-x,c.z-z)<10))continue;
      if(typeof STALL!=='undefined'&&STALL.list.some(c=>Math.hypot(c.x-x,c.z-z)<10))continue;
      if(typeof LOUNGE!=='undefined'&&LOUNGE.list.some(r=>Math.hypot(r.x-x,r.z-z)<12))continue;ok=[x,z,nx,nz];break}}
    if(!ok)return;const [x,z,nx,nz]=ok,y=Math.max(heightAt(x,z),.05),yaw=Math.atan2(-nx,-nz);
    const g=new THREE.Mesh(geo,kitMat);g.position.set(x,y,z);g.rotation.y=yaw;g.castShadow=g.receiveShadow=true;scene.add(g);
-   const c={x,z,y,yaw,ux:Math.cos(yaw),uz:-Math.sin(yaw),fx:Math.sin(yaw),fz:Math.cos(yaw),g,n:this.list.length+1,T:Math.random()*9,P:[this.person(false),this.person(true)]};
+   const c={x,z,y,yaw,ux:Math.cos(yaw),uz:-Math.sin(yaw),fx:Math.sin(yaw),fz:Math.cos(yaw),g,n:(()=>{let b=1,bd=1e9;[[-863,851.2],[-524.9,1384.5],[-23.5,2265.6]].forEach(([sx,sz],i)=>{const e=Math.hypot(sx-x,sz-z);if(e<bd){bd=e;b=i+1}});return b})(),T:Math.random()*9,P:[this.person(false),this.person(true)]};
    const sm=toon({map:bt}),bd=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.35),sm);bd.position.set(-.45,3.75,1.3);g.add(bd);
    const bk=bd.clone();bk.rotation.y=Math.PI;bk.position.z=-1.3;bk.position.x=.62;g.add(bk);
    const fm=toon({map:this.fasciaTex(c.n)});for(const [rx,rz,ry] of [[0,1.76,0],[0,-1.76,Math.PI]]){const f=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.36),fm);f.position.set(rx,5.3,rz);f.rotation.y=ry;g.add(f)}
