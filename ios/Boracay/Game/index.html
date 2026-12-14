@@ -387,13 +387,13 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.60',d:'14 Dec 2026',notes:[
- ['Paddleboard rentals on White Beach: boards on the sand (one with BORACAY painted on it), the attendant napping on the stack. Tap RENT (₱300), then paddle out with the stick, turn, and step off when you are done','sup'],
+var BUILD={v:'Beta 0.61',d:'14 Dec 2026',notes:[
+ ['Paddleboards for rent lie along the waterfront all down White Beach. Walk up to one and tap RENT (₱300) to push off on that very board; step off and it goes back on the sand','supedge'],
+ ['(0.60) Paddleboard rental stands with the attendant napping on the stack','sup'],
  ['(0.59) Massage touts all along White Beach calling "Sir, massage?"','massage'],
  ['(0.58) Real Coffee and the 10/10 MiniMart at Station 2','realcoffee'],
- ['(0.57) Robbing someone sitting or lying down: you kneel and search their things','kneel'],
- ['(0.56) Morning → Daytime → Sunset → Night clock; swimwear by place','sunset']],
- old:['0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
+ ['(0.57) Robbing someone sitting or lying down: you kneel and search their things','kneel']],
+ old:['0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
 const DEMO={
  _wait(f,ok){const t0=performance.now(),i=setInterval(()=>{let r=false;try{r=ok()}catch(e){}if(r||performance.now()-t0>20000){clearInterval(i);if(r)try{f()}catch(e){console.warn('demo',e)}}},250)},
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined'){pAnim.head=face;if(typeof chase!=='undefined'){chase.walkBehind=face+Math.PI;chase.off=0;az=chase.walkBehind}}},
@@ -416,6 +416,8 @@ const DEMO={
   toast('DEMO: sunset on White Beach. Tap the clock under Heat to step on to night, then morning.',6)},()=>LIFEG.built&&LIFEG.list.length&&TOD.base)},
  swimwear(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*6+c.ux*10,c.z+c.fz*6+c.uz*10,Math.atan2(c.ux,c.uz));
   toast('DEMO: bikinis and swimsuits in the water and on the sand; regular clothes up on the path by the shops.',6)},()=>LIFEG.built&&LIFEG.list.length)},
+ supedge(){this._wait(()=>{const e=SUPS.edge.find(q=>q.b)||SUPS.edge[0];this._put(e.x-e.nx*4,e.z-e.nz*4,Math.atan2(e.nx,e.nz));if(CRIME.cash<400)addCash(400-CRIME.cash);
+  toast('DEMO: a paddleboard at the water\'s edge. Walk up to it and tap RENT, then paddle out.',6)},()=>typeof SUPS!=='undefined'&&SUPS.built&&SUPS.edge.length)},
  sup(){this._wait(()=>{const o=SUPS.list[1]||SUPS.list[0];this._put(o.x-o.nx*5,o.z-o.nz*5,Math.atan2(o.nx,o.nz));if(CRIME.cash<400)addCash(400-CRIME.cash);
   toast('DEMO: the paddleboard rental is in front of you. Walk up and tap RENT, then paddle out to sea.',6)},()=>typeof SUPS!=='undefined'&&SUPS.built&&SUPS.list.length)},
  realcoffee(){this._wait(()=>{const c=FRONTS.list.find(o=>o.k==='coffee');this._put(c.x+c.nx*6,c.z+c.nz*6,Math.atan2(-c.nx,-c.nz));if(CRIME.cash<300)addCash(300-CRIME.cash);
@@ -10779,7 +10781,7 @@ const {updateSky,drawFlare}=(()=>{
    on a post, tubs of leashes and fins, and the attendant in an orange rash vest napping on the stack. No brand umbrellas.
    Walk up and tap RENT (₱300): you push off from the water's edge standing on the board. Stick / W paddles, A/D turn,
    S back-paddles; GET OUT / E steps off: onto the sand in the shallows, into the water out deep (the board goes back). */
-var SUPS={built:false,tries:0,list:[],R:null,PRICE:300,
+var SUPS={built:false,tries:0,list:[],edge:[],R:null,PRICE:300,
  tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t},
  /* a board along local z (nose +z), deck up; deck and bottom pictures */
  board(kind,L){L=L||3.2;const g=new THREE.Group(),W=.78,sh=new THREE.Shape();
@@ -10815,17 +10817,24 @@ var SUPS={built:false,tries:0,list:[],R:null,PRICE:300,
   for(const f of [.27,.52,.77]){const [x,z,tx,tz]=NPPL.at(NPPL.plen*f),l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x+nx*8,z+nz*8)>islandElev(x-nx*8,z-nz*8)){nx=-nx;nz=-nz}
    let wet=null;for(let d=4;d<90;d+=1){if(seaDepth(x+nx*d,z+nz*d)>0){wet=d;break}}if(wet==null)continue;
    let d0=Math.max(5,wet-14),px=x+nx*d0,pz=z+nz*d0;for(let k=0;k<8&&pushOutB(px,pz,2.5);k++){d0+=1;px=x+nx*d0;pz=z+nz*d0}this.spot(px,pz,nx,nz)}
+  /* the waterfront: boards for rent lying on the wet sand right at the water's edge, nose to the sea, all along White Beach */
+  const KINDS=['pink','blue','navy'];let n=0;for(let k=0;k<14;k++){const [x,z,tx,tz]=NPPL.at(NPPL.plen*(k+.5)/14),l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x+nx*8,z+nz*8)>islandElev(x-nx*8,z-nz*8)){nx=-nx;nz=-nz}
+   let wet=null;for(let d=4;d<90;d+=.5){if(seaDepth(x+nx*d,z+nz*d)>0){wet=d;break}}if(wet==null)continue;
+   for(const off of (k%3===1?[-1.1,1.1]:[0])){const ux=nz,uz=-nx,bx=x+nx*(wet-1.6)+ux*off,bz=z+nz*(wet-1.6)+uz*off;if(pushOutB(bx,bz,1.2))continue;
+    const b=this.board(KINDS[n++%3],3.1);b.position.set(bx,Math.max(0,heightAt(bx,bz))+.07,bz);b.rotation.set(0,Math.atan2(nx,nz)+Math.PI,0);b.rotateZ((n%2?1:-1)*.05);scene.add(b);
+    this.edge.push({b,x:bx,z:bz,nx,nz,edge:1})}}
   HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.act());
   return this.built=true},
- near(){if(car.driving||MODE||CRIME.state||where!=='island'||SEA.sw)return null;const p=player.position;for(const o of this.list)if(Math.hypot(o.x-p.x,o.z-p.z)<4)return o;return null},
+ near(){if(car.driving||MODE||CRIME.state||where!=='island'||SEA.sw)return null;const p=player.position;let best=null,bd=1e9;for(const o of this.edge)if(o.b){const d=Math.hypot(o.x-p.x,o.z-p.z);if(d<2.6&&d<bd){bd=d;best=o}}if(best)return best;
+  for(const o of this.list)if(Math.hypot(o.x-p.x,o.z-p.z)<4)return o;return null},
  tap(){return (APP||usedTouch?'Tap ':'Press E: ')},
- hint(){const o=this.near();if(!o)return '';if(typeof NIGHT!=='undefined'&&NIGHT.on)return 'Paddleboards: closed for the night';return 'Paddleboard rental: '+this.tap()+'RENT (₱'+this.PRICE+')'},
+ hint(){const o=this.near();if(!o)return '';if(typeof NIGHT!=='undefined'&&NIGHT.on)return 'Paddleboards: closed for the night';return (o.edge?'Paddleboard for rent: ':'Paddleboard rental: ')+this.tap()+'RENT (₱'+this.PRICE+') and go paddling'},
  act(){const o=this.near();return o&&!(typeof NIGHT!=='undefined'&&NIGHT.on)?'RENT':''},
  use(){const o=this.near();if(!o||(typeof NIGHT!=='undefined'&&NIGHT.on))return false;if(CRIME.cash<this.PRICE){toast('Not enough cash: ₱'+this.PRICE+' for a paddleboard',2);return true}
   addCash(-this.PRICE);try{SFX.play&&SFX.play('cash')}catch(e){}this.ride(o);toast('Paddleboard: ₱'+this.PRICE+'. Push off: paddle with the stick or W, turn with A/D',3);return true},
  /* start paddling from the water's edge in front of the stand */
  ride(o){let x=o.x,z=o.z;for(let d=0;d<120;d+=1){const qx=o.x+o.nx*d,qz=o.z+o.nz*d;if(seaDepth(qx,qz)>.45){x=qx;z=qz;break}}
-  const kind=Math.random()<.5?'pink':'blue',b=this.board(kind,3.2);scene.add(b);const S={o,b,x,z,yaw:Math.atan2(-o.nz,o.nx),v:0,ph:0,side:1,stroke:0,pd:this.paddle()};scene.add(S.pd);
+  let b;if(o.edge){b=o.b;o.b=null}else{b=this.board(Math.random()<.5?'pink':'blue',3.2);scene.add(b)}const S={o,b,x,z,yaw:Math.atan2(-o.nz,o.nx),v:0,ph:0,side:1,stroke:0,pd:this.paddle()};scene.add(S.pd);
   /* yaw: forward is (cos yaw, -sin yaw), the convention the chase camera takes from MODE.yaw */
   MODE={name:'sup',S,focus:new THREE.Vector3(x,.3,z),yaw:S.yaw,camD:9,camH:3.4,speed:0,hint:'',step:supStep,exit:supExit};SEA.sw=false;pAnim.pose=undefined;pAnim.walk=false;supStep.call(MODE,0)}};
 function supStep(dt){const S=this.S;if(!S){MODE=null;return}const I=driveInput(),tc=usedTouch||APP;
@@ -10843,7 +10852,9 @@ function supStep(dt){const S=this.S;if(!S){MODE=null;return}const I=driveInput()
  this.focus.set(S.x,.3,S.z);this.yaw=S.yaw;this.speed=Math.abs(S.v);
  this.hint=Math.abs(S.v)<.3?(tc?'Stick up: paddle · left/right: turn · GET OUT to step off':'W paddle · A/D turn · S back · Shift harder · E to step off'):'';
  if(paddling&&u<.05&&!S.spl){S.spl=1;try{SFX.P.splash&&SFX.P.splash(S.x+rx*.5,S.z+rz*.5,.4)}catch(e){}}else if(u>.1)S.spl=0}
-function supExit(force){const S=this.S;MODE=null;if(!S)return;scene.remove(S.b);scene.remove(S.pd);pAnim.pose=undefined;
+function supExit(force){const S=this.S;MODE=null;if(!S)return;scene.remove(S.pd);
+ /* a waterfront board goes back to its place on the sand; a stand's board back on the stack */
+ if(S.o.edge){S.o.b=S.b;S.b.position.set(S.o.x,Math.max(0,heightAt(S.o.x,S.o.z))+.07,S.o.z);S.b.rotation.set(0,Math.atan2(S.o.nx,S.o.nz)+Math.PI,0)}else scene.remove(S.b);pAnim.pose=undefined;
  const dep=seaDepth(S.x,S.z);player.position.set(S.x,0,S.z);player.visible=true;if(!force&&typeof chase!=='undefined')chase.walkBehind=pAnim.head+Math.PI;
  if(dep>1.2&&!force){if(typeof CLOTHES!=='undefined'){CLOTHES.dry=null;CLOTHES.wasSw=true}   /* you went out on the board: your things are with you */
   SEA.sw=true;pAnim.pose='swim';player.position.y=.05;toast('You slide off into the water. The board drifts back to the stand',2.6)}
