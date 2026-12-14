@@ -12466,11 +12466,17 @@ var ROW={built:false,err:0,P:[],
   {id:'smooth',poi:[-1013.9,-617.5],w:16,name:'Smooth Cafe & Lounge',ic:'🍹',col:'#20305a',K:'SMOOTH',O:[['Lounger with a cocktail',550,10,1],['Iced coffee',220,10,0],['Truffle fries',340,25,0],['Seafood pasta',620,45,0]]},
   {id:'diamond',poi:[-982.3,-645],w:30,name:'Diamond Water Edge',ic:'💎',col:'#5a3a2a',K:'JONAH',O:[["Jonah's mango shake",170,15,0],["Jonah's chocolate-banana shake",190,18,0],['Ripe mango and yogurt shake',190,18,0]],K2:'DIVE',O2:[['Discover scuba dive, New Wave Divers',3500,0,2],['Fun dive for certified divers',2400,0,1],['Snorkel trip to Crocodile Island',1200,10,1]]},
   {id:'maitai',poi:[-972,-662],w:9,name:'Mai Tai Beach Bar',ic:'🗿',col:'#1e5a3a',K:'MAITAI',O:[['Mai tai',320,5,1],['Rooftop round of rum',600,0,2],['Pineapple tiki punch',280,8,0]]},
-  {id:'ruin3',poi:[-964,-668],w:12,ruin:3}],
+  {id:'ruin3',poi:[-964,-668],w:12,ruin:3},
+  {id:'ruin4',poi:[-1232,-445],w:26,ruin:4}],
  build(){if(this.built)return true;if(typeof JONY==='undefined'||!JONY.built||typeof RCX==='undefined'||!RCX.built||!SPA.w)return false;const F=FRONTS,sw=SPA.w;
   const taken=[WATS.w,TAPA.w,SPA.w,ASTO.w,JONY.w,WILLY&&WILLY.w,HAVA&&HAVA.w,PLAYA&&PLAYA.w].filter(Boolean).map(o=>({x:o.x,z:o.z,r:9}));
-  for(const sp of this.SPEC){let best=null,bd=1e9;for(let off=-500;off<=500;off+=3){const c=RCX.front(sw.px+sw.tx*off-sw.nx*6,sw.pz+sw.tz*off-sw.nz*6);if(!c||c.hit>=16||c.nx*sw.nx+c.nz*sw.nz<.6)continue;if(taken.some(o=>Math.hypot(o.x-c.x,o.z-c.z)<o.r+sp.w/2))continue;const d=Math.hypot(c.x-sp.poi[0],c.z+sp.poi[1]);if(d<bd){bd=d;best=c}}
-   if(!best)continue;taken.push({x:best.x,z:best.z,r:sp.w/2});try{this.one(sp,best,F)}catch(e){console.warn('row',sp.id,e)}}
+  for(const sp of this.SPEC){let best=null,bd=1e9;const px0=sp.poi[0],pz0=-sp.poi[1],cands=[];
+   /* probe round the real spot itself: the shore curves towards Willy's Rock, so a front counts when it faces the sea there
+      (the ground 20 m out along its normal is lower than 20 m behind it) */
+   for(let gx=-70;gx<=70;gx+=5)for(let gz=-70;gz<=70;gz+=5){const c=RCX.front(px0+gx,pz0+gz);if(!c||c.hit>=16)continue;const sea=islandElev(c.x+c.nx*20,c.z+c.nz*20)<islandElev(c.x-c.nx*20,c.z-c.nz*20)-.3;if(sea)cands.push([c,c.nx,c.nz])}
+   for(let off=-900;off<=900;off+=3)cands.push([RCX.front(sw.px+sw.tx*off-sw.nx*6,sw.pz+sw.tz*off-sw.nz*6),sw.nx,sw.nz]);
+   for(const [c,snx,snz] of cands){if(!c||c.hit>=16||c.nx*snx+c.nz*snz<.6)continue;if(taken.some(o=>Math.hypot(o.x-c.x,o.z-c.z)<o.r+sp.w/2))continue;const d=Math.hypot(c.x-sp.poi[0],c.z+sp.poi[1]);if(d<bd){bd=d;best=c}}
+   if(!best)continue;(this.dist=this.dist||{})[sp.id]=bd|0;taken.push({x:best.x,z:best.z,r:sp.w/2});try{this.one(sp,best,F)}catch(e){console.warn('row',sp.id,e)}}
   HINTS.unshift(()=>{const k=this.at();if(!k)return '';const t=APP||usedTouch?'Tap':'Press E:';if(k.hide)return k.who+': empty and half-collapsed. '+t+' HIDE to lie low and shed Heat';const o=k.O[k.sel];return k.who+': '+o[0]+', ₱'+o[1].toLocaleString()+(o[2]?', +'+o[2]+' health':'')+(o[3]?', Status +'+o[3]:'')+'. '+t+' '+k.K+' for the next, double-tap to buy'});
   USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>{const k=this.at();return k?k.hide?'HIDE':k.K:''});return this.built=true},
  one(sp,w,F){const g=RCX.grp(w.x+w.nx*1.6,w.z+w.nz*1.6,w.nx,w.nz);g.updateMatrixWorld(true);const b=(a,c,d,col,x,y,z)=>F.box(a,c,d,col,x,y,z,g),W=sp.w,h=W/2;
@@ -12482,6 +12488,18 @@ var ROW={built:false,err:0,P:[],
     for(let i=0;i<6;i++)b(.3,1+i%3*.4,.3,'#8a6a4a',-h+1+i*.6,7.5+i*.2,-3);b(W,.3,8.4,'#7a6a5a',0,9.1,-4.5)}
    if(sp.ruin===2){b(W,1,6,'#8a7a6a',0,4.4,-3);for(let i=0;i<=8;i++){const x=-h+i*W/8;b(.18,3.9,.18,'#7a6a5a',x,1.95,-.1);if(i<8)for(let r=0;r<3;r++)b(W/8-.25,1.1,.04,['#6a7276','#8a9296','#aeb4b0','#5a6266'][(i+r)%4],x+W/16,.7+r*1.2,-.1)}for(let i=0;i<7;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,1.6,8),toon({color:'#efe8d4'}));c.position.set(-h+1+i*W/6.5,5.7,-1);g.add(c)}
     for(const [x,c] of [[-h-.8,'#3a7a8a'],[-h-1.6,'#a8502a'],[-h-2.4,'#5a6a5a']])b(.8,2.6,.05,c,x,1.3,-.2)}
+   if(sp.ruin===4){/* the fenced-off derelict lot near Willy's Rock: a rusty corrugated fence on bamboo posts, an empty pavilion of white
+     columns under a dark hip roof, a peeling two-storey block, a big drooping ironwood tree, heaps of bamboo lattice and pipes,
+     and a hand-painted NO TRESPASSING board */
+    for(let i=0;i<13;i++){const x=-h+1+i*2;const p=b(1.95,1.3,.06,['#8a5a3a','#a8a49c','#7a4a32','#b0aca4'][i%4],x,.65,.4);p.rotation.y=(i%3-1)*.06;b(.12,2.2,.12,'#c8b88a',x-1,1.1,.45)}b(W,.1,.1,'#c8b88a',0,1.9,.45);
+    for(const [x,z] of [[-6,-4],[-2,-4],[2,-4],[-6,-8],[-2,-8],[2,-8]])b(.5,3,.5,'#e4e0d4',x,1.5,z);const rf=new THREE.Mesh(new THREE.ConeGeometry(6.4,2,4),toon({color:'#4a3a32',flatShading:true}));rf.position.set(-2,4,-6);rf.rotation.y=Math.PI/4;g.add(rf);
+    b(8,6.5,6,'#d8d4c6',h-5,3.25,-7);for(let i=0;i<3;i++)b(1.6,1.3,.08,'#2a2a26',h-7.5+i*2.5,4.6,-3.95);b(8.6,.3,7,'#6a3a2a',h-5,6.7,-7);
+    const ct=new THREE.Mesh(new THREE.CylinderGeometry(.45,.6,9,7),toon({color:'#5a3a2a'}));ct.position.set(-h+4,4.5,-1.5);ct.rotation.z=.15;g.add(ct);
+    for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(6-k*1.1,3.4,9),toon({color:k%2?'#6a8a52':'#7a9a5e',flatShading:true}));c.position.set(-h+5+k*.4,7.2+k*1.6,-1.5);g.add(c)}
+    for(let i=0;i<8;i++){const l=b(4.5,.12,.12,['#c8b88a','#d8d0c0','#c84a2a','#4a9a6a'][i%4],-h+6+(i%3)*.6,.3+(i%3)*.15,2+(i%4)*.4);l.rotation.y=.4+(i%5)*.15;l.rotation.z=.08*(i%3)}
+    for(let i=0;i<3;i++){const lt=b(2.4,1.6,.05,'#b8a888',-h+12+i*2.2,.9,1.6+i*.3);lt.rotation.set(-.5,(i-1)*.4,0)}
+    const nt=F.tex(128,80,(c,Wd,Hd)=>{c.fillStyle='#f0ece2';c.beginPath();c.ellipse(Wd/2,Hd/2,Wd/2-2,Hd/2-2,0,0,7);c.fill();c.fillStyle='#111';c.font='bold 17px Impact,system-ui';c.textAlign='center';c.fillText('NO',Wd/2,22);c.fillText('TRESPASSING',Wd/2,42);c.font='bold 13px system-ui';c.fillText('PRIVATE PROPERTY',Wd/2,62)});
+    b(.08,2.6,.08,'#8a7a5a',3,1.3,.8);F.plane(1.4,.9,nt,3,2.3,.85,g)}
    if(sp.ruin===3){b(W,.4,6,'#d8d0b8',0,3.6,-2);for(const x of [-h+.3,-1,2.2,h-.3])b(.6,3.4,.6,'#e0d8c0',x,1.7,.6);for(let i=0;i<9;i++)b(.1,2.6,.1,'#b8ae94',-h+1.2+i*.5,1.3,.4);b(3,2.4,.05,'#8a8a82',3,1.3,.3);b(W,.5,1.6,'#9a8a6a',0,3.9,.4)}
    /* fallen palms' root balls on the sand (photo): a tangle of dark roots packed with coral rock, a stub of trunk */
    for(let r=0;r<(sp.ruin===1?3:2);r++){const sc=1.4+(r%2)*.4,v=new THREE.Vector3(-h+2+r*(W/3)+(r%2),0,5.5+r*1.3);const gb=rootBall(v.x,0,v.z,sc,r+sp.ruin*3,g);g.localToWorld(v);if(typeof addCirc==='function')addCirc(v.x,v.z,1.3*sc)}
