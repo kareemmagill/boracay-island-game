@@ -276,7 +276,7 @@ html.desk #deskKeys{display:block;position:absolute;left:14px;top:50%;transform:
  <script>
  // the loading card: a pixel sunset over White Beach with Willy's Rock and paraw sailboats, painted before anything else loads
  (()=>{const c=document.getElementById('loadC'),x=c.getContext('2d'),W=320,H=180,HZ=112;
-  const TIPS=['Drag yourself on the map to travel (not while the police are after you)','Right mouse or Tab opens the weapon wheel','People you punch will punch back',
+  const TIPS=['Drag yourself on the map to travel (not while the police are after you)','Tab or right mouse: arm or put the gun away','People you punch will punch back',
    'No witnesses, no Heat: bystanders call the police','Stay out of sight and the Heat dies down','Get arrested and you walk out of the station with no cash',
    'Press E near any car, bike or trike to take it','Press M for the island map'];
   let tip=Math.floor(Math.random()*TIPS.length);const tipEl=document.getElementById('loadTip');tipEl.textContent='Tip: '+TIPS[tip];
@@ -348,7 +348,7 @@ html.desk #deskKeys{display:block;position:absolute;left:14px;top:50%;transform:
  <span><kbd>Q</kbd><kbd>Z</kbd> rotate camera</span>
  <span><kbd>P</kbd> pixel filter</span>
  <span><kbd>M</kbd> island map: pauses the game · zoom, tap to set your goal</span>
- <span>Right mouse or hold <kbd>Tab</kbd> weapon wheel, <kbd>1</kbd>-<kbd>4</kbd> pick, click or <kbd>F</kbd> attack</span>
+ <span><kbd>Tab</kbd> or right mouse: armed / unarmed, click or <kbd>F</kbd> attack</span>
  <span><kbd>C</kbd> camera: follow / top-down when driving, map on foot</span> <span><kbd>V</kbd> camera presets</span> <span><kbd>L</kbd> high scores</span>
  <span>On a phone it opens full screen (best held sideways): put a thumb down anywhere in the lower left to get a stick for walking and steering; the buttons on the right change with what you are doing (attack, get in, take a kite or boat, sprint and weapons on foot; gas, brake, handbrake and exit in a car; throttle in a boat; jump on a kite); drag the rest of the screen to look around, pinch to zoom, twist with two fingers to turn</span>
 </div>
@@ -360,7 +360,7 @@ html.desk #deskKeys{display:block;position:absolute;left:14px;top:50%;transform:
  <button id="zin" type="button">Zoom in</button>
  <button id="pix" type="button">Toggle pixel filter</button>
 </div>
-<p class="note">Boracay at real scale on a hand-drawn ground (clean sand with wet sand and lapping foam at the waterline, grass, woods and town in a small palette, with fine grain up close): every mapped road and building (orange hotels, pink shops, yellow food and drink, white houses, purple public buildings), plus street detail modelled from what lines the roads in Street View: concrete power poles and their sagging cables, small corner shops, billboards, shade trees, potted plants on the promenades, lamps and leaning coconut palms on the White Beach path, umbrellas on the sand, bangkas moored offshore, paraws sailing. Every building facing White Beach has a beachfront front from Street View: thatched or canvas terraces, bamboo bars and glass resort lobbies, signs, string lights, and tables, umbrellas and bean bags on the sand. D'Mall is rebuilt shop by shop from Street View: steep thatched gables with red bargeboards, glass shopfronts, signs and awnings, grey paved lanes with long stone planters, palms and acacias, twin-lantern lamp posts, benches, menu boards, round thatched kiosks and a white tent, and the lake beside it has a brick promenade with a white railing, lamps, potted plants and an info board. Other landmarks modelled from Street View and photos: Willy's Rock with its Virgin Mary niche, the Holy Rosary church in Balabag with its star-shaped mosaic gable, CityMall with its angled canopy, the thatched D'Mall entrance arch and tree planters down its lanes, and the cream Henann resorts with terracotta roofs and poolside cabanas. Pavements, painted kerbs, compound walls with posters and murals, shop signs, awnings and planters follow Street View of the main road; buildings keep at least 2 m of walking space between them. Buildings wear facades painted after Street View (louvred windows, roll-up shutters, balconies over glass shopfronts, plank houses with teal trim, grey hollow block, resort wood shutters, glass offices, window grilles). Sixteen kinds of vehicle seen on Boracay's streets (e-trikes, tricycles with sidecars, multicabs, vans, scooters, motorbikes, bicycles, pedicabs, hatchbacks, SUVs, resort shuttles, golf carts, box trucks, ATVs, jeepneys and the pickup) are parked along the kerbs or driven around with people inside; each handles differently, and you can get into any of them, pulling the driver out if it is moving. Shop and restaurant signs carry the real names of the places mapped there. Right mouse (or hold Tab) opens a weapon wheel with fists, a knife and a pistol: bystanders you hit run off or fight back, and they bleed; get knocked out and you come round back on White Beach. The island is flattened to a low plain a metre or so above the sea. The game starts on White Beach, where 2.5D people walk the beach path and the wet sand, sunbathe on towels (seen from every side) and swim off the shore, while about fifty paraws sail up and down and island-hopping bangkas motor past further out. Roads have pixel textures: concrete main roads with wheel tracks, joints, white edge lines and dashed yellow or white centre lines, patched and cracked side streets, brick pavers in D'Mall, sandy footpaths, rutted dirt tracks and plank piers. Trees are 2.5D pixel sprites of twelve kinds (coconut palms, young palms, rain trees, flame trees, mangos, agoho pines, and bananas) planted across the woods and open land in the map data, each still casting a shadow. Other buildings have windows floor by floor, tin roofs on the small houses and shops, steep thatched roofs around D'Mall, and water tanks and air-con units on the flat roofs. Buildings, poles, trees and deep water stop the car. Press T for the test track from the video. The chase view has a banded tropical sky with drifting pixel clouds, a sun on the same bearing as the shadows, and a pixelated lens flare when you face it.</p>
+<p class="note">Boracay at real scale on a hand-drawn ground (clean sand with wet sand and lapping foam at the waterline, grass, woods and town in a small palette, with fine grain up close): every mapped road and building (orange hotels, pink shops, yellow food and drink, white houses, purple public buildings), plus street detail modelled from what lines the roads in Street View: concrete power poles and their sagging cables, small corner shops, billboards, shade trees, potted plants on the promenades, lamps and leaning coconut palms on the White Beach path, umbrellas on the sand, bangkas moored offshore, paraws sailing. Every building facing White Beach has a beachfront front from Street View: thatched or canvas terraces, bamboo bars and glass resort lobbies, signs, string lights, and tables, umbrellas and bean bags on the sand. D'Mall is rebuilt shop by shop from Street View: steep thatched gables with red bargeboards, glass shopfronts, signs and awnings, grey paved lanes with long stone planters, palms and acacias, twin-lantern lamp posts, benches, menu boards, round thatched kiosks and a white tent, and the lake beside it has a brick promenade with a white railing, lamps, potted plants and an info board. Other landmarks modelled from Street View and photos: Willy's Rock with its Virgin Mary niche, the Holy Rosary church in Balabag with its star-shaped mosaic gable, CityMall with its angled canopy, the thatched D'Mall entrance arch and tree planters down its lanes, and the cream Henann resorts with terracotta roofs and poolside cabanas. Pavements, painted kerbs, compound walls with posters and murals, shop signs, awnings and planters follow Street View of the main road; buildings keep at least 2 m of walking space between them. Buildings wear facades painted after Street View (louvred windows, roll-up shutters, balconies over glass shopfronts, plank houses with teal trim, grey hollow block, resort wood shutters, glass offices, window grilles). Sixteen kinds of vehicle seen on Boracay's streets (e-trikes, tricycles with sidecars, multicabs, vans, scooters, motorbikes, bicycles, pedicabs, hatchbacks, SUVs, resort shuttles, golf carts, box trucks, ATVs, jeepneys and the pickup) are parked along the kerbs or driven around with people inside; each handles differently, and you can get into any of them, pulling the driver out if it is moving. Shop and restaurant signs carry the real names of the places mapped there. Tab (or right mouse) draws or holsters your pistol: bystanders you hit run off or fight back, and they bleed; get knocked out and you come round back on White Beach. The island is flattened to a low plain a metre or so above the sea. The game starts on White Beach, where 2.5D people walk the beach path and the wet sand, sunbathe on towels (seen from every side) and swim off the shore, while about fifty paraws sail up and down and island-hopping bangkas motor past further out. Roads have pixel textures: concrete main roads with wheel tracks, joints, white edge lines and dashed yellow or white centre lines, patched and cracked side streets, brick pavers in D'Mall, sandy footpaths, rutted dirt tracks and plank piers. Trees are 2.5D pixel sprites of twelve kinds (coconut palms, young palms, rain trees, flame trees, mangos, agoho pines, and bananas) planted across the woods and open land in the map data, each still casting a shadow. Other buildings have windows floor by floor, tin roofs on the small houses and shops, steep thatched roofs around D'Mall, and water tanks and air-con units on the flat roofs. Buildings, poles, trees and deep water stop the car. Press T for the test track from the video. The chase view has a banded tropical sky with drifting pixel clouds, a sun on the same bearing as the shadows, and a pixelated lens flare when you face it.</p>
 <p class="note">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL), places from Overture Maps (CDLA-Permissive-2.0), terrain from AWS Open Data Terrain Tiles. Heights and depths are approximate.</p>
 </main>
 <script src="three.min.js"></script>
@@ -2098,22 +2098,22 @@ function buildPeople(D){
   if(Rn()<.35*dn){const o=7+Rn()*25,px=x-gx*o,pz=z-gz*o,e=islandElev(px,pz);if(e<-.3&&e>-3.5){const l=3+Rn()*8;swimmers.push([[px,-.04,pz],[px+tx*l,-.04,pz+tz*l],[Rn(),.3+Rn()*.3,Math.floor(Rn()*3),1]])}}
  }
  // the other beaches people start on (Puka, Bulabog, Diniwid) get crowds of their own
- const shore2=[];{const C=['Puka Beach','Bulabog Beach','Diniwid Beach'].map(n=>{const a=D.areas.find(a=>a.n===n);if(!a)return null;let cx=0,cy=0;const m=a.p.length/2;for(let k=0;k<a.p.length;k+=2){cx+=a.p[k];cy+=a.p[k+1]}return[cx/m,cy/m]}).filter(Boolean);
+ const shore2=[];let BUL=null;{const C=['Puka Beach','Bulabog Beach','Diniwid Beach'].map(n=>{const a=D.areas.find(a=>a.n===n);if(!a)return null;let cx=0,cy=0;const m=a.p.length/2;for(let k=0;k<a.p.length;k+=2){cx+=a.p[k];cy+=a.p[k+1]}if(n==='Bulabog Beach')BUL=[cx/m,-cy/m];return[cx/m,cy/m]}).filter(Boolean);
   for(const [x,y] of coastPoints(D,6)){if(!C.some(c=>Math.hypot(c[0]-x,c[1]-y)<300))continue;const z=-y,g=grad(x,z),gl=Math.hypot(g[0],g[1]);if(gl<1e-3)continue;shore2.push([x,z,g[0]/gl,g[1]/gl])}}
- for(let i=0;i<shore2.length;i++){const [x,z,gx,gz]=shore2[i],tx=-gz,tz=gx,dn=1.25,sea=Math.atan2(-gx,-gz);
+ for(let i=0;i<shore2.length;i++){const [x,z,gx,gz]=shore2[i],tx=-gz,tz=gx,dn=1.25,sea=Math.atan2(-gx,-gz),kb=!!BUL&&Math.hypot(x-BUL[0],z-BUL[1])<320;   /* kiteOnly: Bulabog's water is for kitesurfers */
   // a few sunbathers between the water and the path
   if(Rn()<.4*dn){const o=7+Rn()*16,px=x+gx*o+tx*(Rn()-.5)*4,pz=z+gz*o+tz*(Rn()-.5)*4;if(sandOK(px,pz))liers[Math.floor(Rn()*4)].push([px,H(px,pz)+.04,pz,Math.atan2(gx,gz)+(Rn()-.5)*.6+(Rn()<.5?Math.PI:0),Math.floor(Rn()*V)])}
   // small groups sitting on the sand facing the sea, and some in the shade at the top of the beach
   for(const [pr,o0,o1] of [[.75,5,18],[.25,18,30]])if(Rn()<pr*dn){const n=1+Math.floor(Rn()*Rn()*4),cx=x+gx*(o0+Rn()*(o1-o0))+tx*(Rn()-.5)*4,cz=z+gz*(o0+Rn()*(o1-o0))+tz*(Rn()-.5)*4;
    for(let k=0;k<n;k++){const px=cx+tx*(k-(n-1)/2)*.9+(Rn()-.5)*.4,pz=cz+tz*(k-(n-1)/2)*.9+(Rn()-.5)*.4;if(sandOK(px,pz))sitters.push([px,H(px,pz)+.02,pz,sea+(Rn()-.5)*.7,V+Math.floor(Rn()*V)])}}
   // people standing knee-deep in the shallows, shifting about
-  for(let q=0;q<3;q++)if(Rn()<.5*dn){const o=1+Rn()*22,px=x-gx*o+tx*(Rn()-.5)*5,pz=z-gz*o+tz*(Rn()-.5)*5,e=islandElev(px,pz);if(e<-.08&&e>-.65){const l=.3+Rn()*.8;
+  if(!kb)for(let q=0;q<3;q++)if(Rn()<.5*dn){const o=1+Rn()*22,px=x-gx*o+tx*(Rn()-.5)*5,pz=z-gz*o+tz*(Rn()-.5)*5,e=islandElev(px,pz);if(e<-.08&&e>-.65){const l=.3+Rn()*.8;
    walkers.push([[px,e,pz],[px+tx*l,e,pz+tz*l],[Rn(),.12+Rn()*.15,Math.floor(Rn()*V),Rn()<.12?.7:.95+Rn()*.1]])}}
   // walkers along the wet sand
   if(Rn()<.4*dn&&i+7<shore2.length){const o=2.5+Rn()*4,j=i+4+Math.floor(Rn()*4),[x2,z2,g2x,g2z]=shore2[j];const a=[x+gx*o,0,z+gz*o],b=[x2+g2x*o,0,z2+g2z*o];
    if(Math.hypot(b[0]-a[0],b[2]-a[2])<60&&islandElev(a[0],a[2])>.15&&islandElev(b[0],b[2])>.15){a[1]=H(a[0],a[2]);b[1]=H(b[0],b[2]);walkers.push([a,b,[Rn(),.9+Rn()*.6,Math.floor(Rn()*V),Rn()<.08?.7:.95+Rn()*.1]])}}
   // swimmers off the beach
-  if(Rn()<.35*dn){const o=7+Rn()*25,px=x-gx*o,pz=z-gz*o,e=islandElev(px,pz);if(e<-.3&&e>-3.5){const l=3+Rn()*8;swimmers.push([[px,-.04,pz],[px+tx*l,-.04,pz+tz*l],[Rn(),.3+Rn()*.3,Math.floor(Rn()*3),1]])}}
+  if(!kb&&Rn()<.35*dn){const o=7+Rn()*25,px=x-gx*o,pz=z-gz*o,e=islandElev(px,pz);if(e<-.3&&e>-3.5){const l=3+Rn()*8;swimmers.push([[px,-.04,pz],[px+tx*l,-.04,pz+tz*l],[Rn(),.3+Rn()*.3,Math.floor(Rn()*3),1]])}}
  }
  // walkers on the White Beach path
  for(const r of D.roads){if(!(r.c==='footway'||r.c==='path'))continue;const p=r.p;if(!(p[0]<-300&&p[1]>-2650&&p[1]<-40))continue;
@@ -2181,7 +2181,7 @@ function whiteBeachStart(D){
 
 
 // ---------- weapons, fights and blood ----------
-// Right mouse (or hold Tab) opens the weapon wheel; time slows while it is open. 1-4 pick a weapon directly.
+// Tab or right mouse (or the ARMED button) toggles between unarmed and the pistol; 1 unarmed, 2 armed.
 // Click or F attacks. Bystanders who are hit step out of the crowd as their own figures: most run, some fight back.
 const WEAPONS=[{n:'Unarmed',k:'none'},{n:'Fist',k:'fist',range:1.7,dmg:21,cd:.38,cone:1},{n:'Knife',k:'knife',range:1.9,dmg:60,cd:.5,cone:1},{n:'Pistol',k:'gun',range:45,dmg:70,cd:.32,cone:.28}];
 const FIGHT={w:0,hp:100,hurtT:0,downT:0,cd:0,tip:0,actors:[],bodies:[],flash:0,noise:null};   // noise: {x,z,r,t} of the last attack, for anyone nearby to react to
@@ -2392,6 +2392,7 @@ function buildWheel(){
  el.addEventListener('click',e=>{if(WHEEL.mode!=='tap')return;const s=e.target.closest('[data-i]');if(s){equip(+s.dataset.i);closeWheel(false)}else closeWheel(false);e.preventDefault()});
  el.addEventListener('contextmenu',e=>e.preventDefault());
 }
+function armToggle(){equip(FIGHT.w===3?0:3);toast(FIGHT.w?'Armed':'Unarmed',.9)}   /* armToggle: holding the gun or not */
 function openWheel(mode){if(car.driving&&mode!=='tap'){}WHEEL.open=true;WHEEL.mode=mode;WHEEL.sel=FIGHT.w;const el=document.getElementById('wheel'),r=document.getElementById('frame').getBoundingClientRect();WHEEL.cx=r.left+r.width/2;WHEEL.cy=r.top+r.height/2;el.hidden=false;markWheel()}
 function closeWheel(pick){if(!WHEEL.open)return;WHEEL.open=false;document.getElementById('wheel').hidden=true;if(pick)equip(WHEEL.sel)}
 function markWheel(){for(const s of document.querySelectorAll('#wheel .seg'))s.classList.toggle('on',+s.dataset.i===WHEEL.sel)}
@@ -3801,13 +3802,13 @@ function KITE_build(D){try{
  const cg=new Map();for(const [x,y] of coastPoints(D,8)){const z=-y;if(Math.abs(x-cx)>1300||Math.abs(z-cz)>1300)continue;const k=Math.floor(x/40)*100000+Math.floor(z/40);(cg.get(k)||cg.set(k,[]).get(k)).push(x,z)}
  const cdist=(x,z)=>{let d2=1e9;const i0=Math.floor(x/40),j0=Math.floor(z/40);for(let i=i0-2;i<=i0+2;i++)for(let j=j0-2;j<=j0+2;j++){const L=cg.get(i*100000+j);if(L)for(let k=0;k<L.length;k+=2)d2=Math.min(d2,(L[k]-x)**2+(L[k+1]-z)**2)}return Math.sqrt(d2)};
  const boats=(life.boats||[]).filter(b=>Math.abs(b.x-cx)<900&&Math.abs(b.z-cz)<900);
- const wet=(x,z)=>{if(islandElev(x,z)>-.9||cdist(x,z)<30)return false;KITE_sd(x,z,sd);return sd[1]<290&&sd[0]>s0+25&&sd[0]<s1-25&&!boats.some(b=>Math.abs(b.x-x)<16&&Math.abs(b.z-z)<16)};
+ const wet=(x,z,nr)=>{if(islandElev(x,z)>(nr?-.45:-.9)||cdist(x,z)<(nr?11:30))return false;KITE_sd(x,z,sd);return sd[1]<290&&sd[0]>s0+25&&sd[0]<s1-25&&!boats.some(b=>Math.abs(b.x-x)<16&&Math.abs(b.z-z)<16)};
  // riders: each reaches back and forth across the wind on its own lane in the lagoon
  const lanes=[];
  for(let n=0;n<600&&lanes.length<14;n++){
-  const s=s0+60+R()*(s1-s0-120),[x0,z0]=at(s,35+Math.pow(R(),1.3)*230);let A=50+R()*90,ok=false;
-  for(let k=0;k<5;k++){ok=true;for(let f=-1;f<=1.001;f+=.125){const o=Math.abs(f)>.9?6:0;if(!wet(x0+w.rx*A*f+w.x*o,z0+w.rz*A*f+w.z*o)){ok=false;break}}if(ok)break;A*=.78}
-  if(!ok||A<30||lanes.some(l=>{const dx=l.x0-x0,dz=l.z0-z0;return Math.abs(dx*w.x+dz*w.z)<14&&Math.abs(dx*w.rx+dz*w.rz)<l.A+A+10}))continue;
+  const nr=lanes.length<5&&n<420,s=s0+60+R()*(s1-s0-120),[x0,z0]=at(s,nr?14+R()*14:35+Math.pow(R(),1.3)*230);let A=nr?40+R()*60:50+R()*90,ok=false;   /* nearShore: five riders cruise just off the beach */
+  for(let k=0;k<5;k++){ok=true;for(let f=-1;f<=1.001;f+=.125){const o=Math.abs(f)>.9?6:0;if(!wet(x0+w.rx*A*f+w.x*o,z0+w.rz*A*f+w.z*o,nr)){ok=false;break}}if(ok)break;A*=.78}
+  if(!ok||A<30||lanes.some(l=>{const dx=l.x0-x0,dz=l.z0-z0;return Math.abs(dx*w.x+dz*w.z)<(nr?9:14)&&Math.abs(dx*w.rx+dz*w.rz)<l.A+A+10}))continue;
   lanes.push({x0,z0,A,tx:w.rx,tz:w.rz,wx:w.x,wz:w.z,kt:-9,om:(7+R()*4)/A,ph:R()*6.283,c0:.78+R()*.25,ph2:R()*6.283,jn:4+R()*20,j0:-1,jd:2,jh:3,spin:0,sc:lanes.length%4,rl:lanes.length%2,li:lanes.length})}
  // kite schools: the kite places along this beach, grouped; two kites on the dry sand in front of each, a flag between
  // them, and a hut with a board rack behind every other one
@@ -6868,8 +6869,8 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
     /* moving: the framing must also hold where you will be in 0.45 s, so it steps out before a corner, not after */
     const fx=tx+S.vx*.45,fz=tz+S.vz*.45,fut=!S.aSlow&&Math.hypot(S.vx,S.vz)>4,ok=(y,L)=>S.aVis(tx,ty,tz,y,L,own)&&(!fut||S.aVis(fx,ty,fz,y,L,-1e9));
     const curOK=S.aR>=r0&&ok(base+S.aY,LD[S.aR]);
-    let best=N-1,by=0;
-    search:for(let r=r0;r<N;r++){for(const y of ys)if(ok(base+y,LD[r])){best=r;by=y;break search}if(r>=S.aR&&curOK){best=S.aR;by=S.aY;break}}
+    const NC=veh?N-1:N;let best=NC-1,by=0;   /* in a vehicle, a blocked view rises to a high follow view, not straight down */
+    search:for(let r=r0;r<NC;r++){for(const y of ys)if(ok(base+y,LD[r])){best=r;by=y;break search}if(r>=S.aR&&curOK){best=S.aR;by=S.aY;break}}
     S.aDw=(S.aDw||0)+.1;
     if(!curOK){S.aIn=0;S.aOut+=.1;if(S.aOut>=.25||S.aR<r0){if(S.aR!==best||S.aY!==by){S.aSw++;S.aDw=0;if(best>S.aR)S.aHot=Math.min(3,(S.aHot||0)+1)}S.aR=best;S.aY=by;S.aOut=0}}
     else{S.aOut=0;if(best<S.aR||(best===S.aR&&Math.abs(by)<Math.abs(S.aY)-1e-6)){S.aIn+=.1;if(S.aIn>=1.5+(S.aHot||0)&&S.aDw>=1.2){S.aR=best;S.aY=by;S.aIn=0;S.aSw++;S.aDw=0}}else S.aIn=0}}}
@@ -9331,7 +9332,7 @@ addEventListener('keydown',e=>{
  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&document.activeElement.tagName!=='BUTTON')e.preventDefault();
  if(k==='c')camCycle();if(k==='v')CAMX.next(e.shiftKey?-1:1); if(k==='p')togglePix(); if(k==='q'){tAz=snapAz(tAz-Math.PI/2);chase.off=snapOff(chase.off-Math.PI/2)} if(k==='z'){tAz=snapAz(tAz+Math.PI/2);chase.off=snapOff(chase.off+Math.PI/2)}
  if(k==='e'||k==='enter'&&document.activeElement.tagName!=='BUTTON')useKey();
- if(k==='f')attack(); if(k==='m')toggleBigMap(); if(k==='escape'&&MAP.open)toggleBigMap(false); if(k>='1'&&k<='4'){equip(+k-1);WHEEL.sel=+k-1;markWheel()} if(k==='tab'){e.preventDefault();if(!WHEEL.open)openWheel('key')}
+ if(k==='f')attack(); if(k==='m')toggleBigMap(); if(k==='escape'&&MAP.open)toggleBigMap(false); if(k==='1')equip(0);if(k==='2')equip(3); if(k==='tab'){e.preventDefault();if(!e.repeat)armToggle()}
  if(k==='t')travel(); if(k==='-'||k==='_')zoomBy(1.25); if(k==='='||k==='+')zoomBy(1/1.25);
 });
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();K[k]=false;if(k==='tab'&&WHEEL.mode==='key')closeWheel(true);if(k==='meta')for(const q in K)K[q]=false});
@@ -9367,7 +9368,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('pointermove',e=>wheelMove(e.clientX,e.clientY));
 addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&WHEEL.mode==='mouse')closeWheel(true)});
 cv.addEventListener('pointerdown',e=>{
- if(e.pointerType==='mouse'&&e.button===2){openWheel('mouse');e.preventDefault();return}
+ if(e.pointerType==='mouse'&&e.button===2){armToggle();e.preventDefault();return}
  if(e.pointerType==='mouse'&&e.button===0&&FIGHT.w>0&&!car.driving){attack()}
  if(e.pointerType==='touch')usedTouch=true;
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t0:performance.now()});try{cv.setPointerCapture(e.pointerId)}catch(_){}
@@ -9428,9 +9429,9 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  const down=(b,e)=>{usedTouch=true;fs();try{b.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();e.stopPropagation();const id=b.id;
   if(HOLD[id]){K[HOLD[id]]=true;b.t0=performance.now();b.classList.add('on');return}
   if(id==='tHit'){if(FIGHT.w===0){if(typeof polPinch==='function')polPinch();return}MOB.atk=true;b.classList.add('on');attack();return}
-  if(id==='tGet'){if(MOB.ctx==='foot'){b.lpOpen=0;const cx=e.clientX,cy=e.clientY;clearTimeout(b.lp);b.lp=setTimeout(()=>{b.lpOpen=1;openWheel('flick');WHEEL.cx=cx;WHEEL.cy=cy;b.classList.add('on')},380);return}useKey();return}
+  if(id==='tGet'){useKey();return}
   if(id==='tCam'){CAMX.press(b);return}
-  if(id==='tArm'){openWheel('flick');WHEEL.cx=e.clientX;WHEEL.cy=e.clientY;b.classList.add('on');return}
+  if(id==='tArm'){armToggle();return}
   if(id==='tRun'){MOB.sprint=!MOB.sprint;K.shift=MOB.sprint;b.classList.toggle('on',MOB.sprint)}};
  const up=(b,now)=>{const id=b.id;if(id==='tCam')CAMX.release(b);if(id==='tGet'&&b.lp!=null){clearTimeout(b.lp);b.lp=null;if(b.lpOpen){b.lpOpen=0;b.classList.remove('on');if(WHEEL.open&&WHEEL.mode==='flick')closeWheel(true)}else useKey();return}if(id==='tArm'){b.classList.remove('on');if(WHEEL.open&&WHEEL.mode==='flick')closeWheel(true);return}if(HOLD[id]&&b.classList.contains('on')){const d=performance.now()-(b.t0||0);   // a quick tap still lasts a few frames
    if(d<90&&!now){setTimeout(()=>up(b,1),90-d);return}K[HOLD[id]]=false;b.classList.remove('on')}if(id==='tHit'){MOB.atk=false;b.classList.remove('on')}};
@@ -9441,7 +9442,7 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  const ATK=['ROB','PUNCH','STAB','SHOOT'];
  const icon=(t,l)=>`<i>${t}</i><span>${l}</span>`;
  const LAYS={
-  foot:a=>[['tHit','s1',icon(FIGHT.w?WICON[FIGHT.w]:'✋',FIGHT.w?ATK[FIGHT.w]:'ROB'),FIGHT.w||MOB.robNear?'r':'r dim'],a?['tGet','s3',icon('✋',a),'y']:['tArm','s3',icon(WICON[FIGHT.w],'WEAPON'),''],['tRun','s4',icon('»','SPRINT'),'']],
+  foot:a=>[['tHit','s1',icon(FIGHT.w?WICON[FIGHT.w]:'✋',FIGHT.w?ATK[FIGHT.w]:'ROB'),FIGHT.w||MOB.robNear?'r':'r dim'],a?['tGet','s3',icon('✋',a),'y']:['tArm','s3',icon(WICON[3],FIGHT.w?'ARMED':'UNARMED'),FIGHT.w?'r':''],['tRun','s4',icon('»','SPRINT'),'']],
   swim:a=>[['tRun','s1',icon('»','SWIM FAST'),''],a&&['tGet','s2',icon('✋',a),'y']],
   drive:a=>[['tGet','s3',a?icon('🔧',a):icon('⇱','EXIT'),'y'],['tHand','s4',icon('⟲','HAND BRAKE'),'']],   /* the left stick drives: up = gas, down = brake/reverse */
   boat:()=>[['tGet','s3',icon('⇱','GET OUT'),'y']],
@@ -9449,8 +9450,8 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
   kite:()=>[['tHand','s1',icon('⤒','JUMP'),'g'],['tGet','s3',icon('⇱','LET GO'),'y']],
   kiteland:()=>[['tRun','s1',icon('»','SPRINT'),''],['tGet','s3',icon('⇱','DROP KITE'),'y']],
   sunk:()=>[['tGet','s1',icon('⇱','GET OUT'),'y']],
-  horse:()=>FIGHT.w?[['tHit','s1',icon(WICON[FIGHT.w],ATK[FIGHT.w]),'r'],['tRun','s4',icon('»','GALLOP'),''],['tArm','s2',icon(WICON[FIGHT.w],'WEAPON'),''],['tGet','s3',icon('⇱','GET OFF'),'y']]
-   :[['tRun','s1',icon('»','GALLOP'),''],['tArm','s2',icon(WICON[0],'WEAPON'),''],['tGet','s3',icon('⇱','GET OFF'),'y']],
+  horse:()=>FIGHT.w?[['tHit','s1',icon(WICON[FIGHT.w],ATK[FIGHT.w]),'r'],['tRun','s4',icon('»','GALLOP'),''],['tArm','s2',icon(WICON[3],FIGHT.w?'ARMED':'UNARMED'),FIGHT.w?'r':''],['tGet','s3',icon('⇱','GET OFF'),'y']]
+   :[['tRun','s1',icon('»','GALLOP'),''],['tArm','s2',icon(WICON[3],'UNARMED'),''],['tGet','s3',icon('⇱','GET OFF'),'y']],
   skate:()=>[['tHand','s1',icon('⤒','JUMP'),'g'],['tGet','s3',icon('⇱','GET OFF'),'y']],
   plane:()=>{const P=S3.pl,air=P&&!P.water&&!P.gnd;return [['tGas','s1',icon('▲','POWER'),'g'],['tBrake','s2',icon('▼','POWER'),''],['tGet','s3',air?icon('⏏','EJECT'):icon('⇱','GET OUT'),air?'r':'y']]},
   heli:()=>{const air=heliAlt()>=HELI_BAIL;return [['tUp','s4',icon('▲','UP'),'g'],['tDn','s2',icon('▼','DOWN'),''],['tGet','s3',air?icon('⏏','BAIL OUT'):icon('⇱','GET OUT'),air?'r':'y']]},
@@ -9801,6 +9802,7 @@ function nearVeh(x,z){let best=null,bd=1e9;
  if(car.spawned){const d=Math.hypot(x-car.x,z-car.z)-car.P.len/2;if(d<2.5&&d<bd){bd=d;best=car}}
  for(const v of VEH){if(v.mode==='wreck')continue;const d=Math.hypot(x-v.x,z-v.z)-VT[v.ti].len/2;if(d<2.5&&d<bd){bd=d;best=v}}return best}
 function enterVeh(v){if(FIGHT.downT>0)return;
+ if(typeof CAMX!=='undefined'){CAMX.dTop=false;if(CAMX.i>=1&&CAMX.i<=3)CAMX.set(0,true)}   /* carFollow: every ride starts in the follow camera */
  if(v.mode==='wreck')return;   // a drowned wreck stays where it sank
  if(v===car){car.driving=true;player.visible=false;player.position.set(car.x,0,car.z);return}
  const T=VT[v.ti],mv=v.mode==='ai'?v.v:0;
