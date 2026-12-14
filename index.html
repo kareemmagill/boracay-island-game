@@ -387,15 +387,14 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.55',d:'14 Dec 2026',notes:[
- ['You start the holiday in Speedos. Off the beach people stare and police spot you from further away','speedo'],
- ['Clothes shops sell three looks with effects: Holiday shirt (nobody looks twice), Local tee (police must get closer to spot you), Smart linen (Heat cools faster)',null],
- ['Swim and your clothes and wallet stay on the sand where you went in. Walk back to them to pick them up','clothes'],
- ['Stay away too long and a kid runs out of the trees for your clothes: chase him to get them back. Later the wallet goes too, so bank your cash before a swim','clothes'],
- ['(0.54) New title screen: cuts between slow pans of the island with a pulsing START',null],
- ['(0.53) Gunfight view: press on an officer to shoot that way while running','gunfight'],
- ['(0.53) Wade in the shallows; swim only past about 1.2 m','wade']],
- old:['0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
+var BUILD={v:'Beta 0.56',d:'14 Dec 2026',notes:[
+ ['The day now runs Morning → Daytime → Sunset → Night (about 16 minutes round). The clock sits under Heat: tap it to skip ahead. Everything on the beach so far is the morning','sunset'],
+ ['Sunset: the sky, sun and haze turn gold and pink over White Beach','sunset'],
+ ['Swimwear by place: everyone in the sea in bikinis, swimsuits or trunks, about half on the sand, a fifth on the beach path by the shops, nobody inland. 10 new swimwear looks, and women swimmers out in the water','swimwear'],
+ ['(0.55) Start in Speedos; clothes shop looks with effects; clothes and wallet left on the sand when you swim; kids steal them','clothes'],
+ ['(0.54) New title screen with cuts between slow pans and a pulsing START',null],
+ ['(0.53) Gunfight view: press on an officer to shoot that way','gunfight']],
+ old:['0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
 const DEMO={
  _wait(f,ok){const t0=performance.now(),i=setInterval(()=>{let r=false;try{r=ok()}catch(e){}if(r||performance.now()-t0>20000){clearInterval(i);if(r)try{f()}catch(e){console.warn('demo',e)}}},250)},
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined')pAnim.head=face},
@@ -414,6 +413,10 @@ const DEMO={
  clothes(){this._wait(()=>{const c=this._st();let L=null;for(let o=-20;o<60;o+=.5){const x=c.x+c.fx*o,z=c.z+c.fz*o;if(seaDepth(x,z)<=0&&!blocked(x,z))L=[x,z];else if(L&&seaDepth(x,z)>0)break}
   this._put(L[0]-c.fx*2,L[1]-c.fz*2,Math.atan2(c.fx,c.fz));if(CLOTHES.cur==='speedos')CLOTHES.shopNext();if(CRIME.cash<400)CRIME.cash=400;CLOTHES.fast=1;
   toast('DEMO: walk into the sea until you swim. Your clothes and wallet stay on the sand. Swim 30 m out and wait: a kid comes for them in about 8 s.',7)},()=>LIFEG.built&&LIFEG.list.length)},
+ sunset(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*3+c.ux*8,c.z+c.fz*3+c.uz*8,Math.atan2(c.fx,c.fz));TOD.go(2);
+  toast('DEMO: sunset on White Beach. Tap the clock under Heat to step on to night, then morning.',6)},()=>LIFEG.built&&LIFEG.list.length&&TOD.base)},
+ swimwear(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*6+c.ux*10,c.z+c.fz*6+c.uz*10,Math.atan2(c.ux,c.uz));
+  toast('DEMO: bikinis and swimsuits in the water and on the sand; regular clothes up on the path by the shops.',6)},()=>LIFEG.built&&LIFEG.list.length)},
  gunfight(){this._wait(()=>{const c=this._st();this._put(c.x-c.fx*5+c.ux*12,c.z-c.fz*5+c.uz*12);equip(3);setHeat(2);
   for(let k=0;k<2;k++)try{const o=addCop(c.x-c.fx*5+c.ux*(26+k*3),c.z-c.fz*5+c.uz*(26+k*3),'resp');if(o)o.stun=2}catch(e){}
   toast('DEMO: pistol out, Heat 2, two officers coming. '+(APP?'Press on them':'Click on them')+' to shoot while you run with the left thumb.',6)},()=>LIFEG.built&&LIFEG.list.length)},
@@ -1970,13 +1973,29 @@ const LOOKS=[
  {skin:'#b98058',top:'#6d6a72',topKind:'long',bottom:'#c8b07a',bottomKind:'pants',hair:'#2a1e18',hat:'bucket',hatC:'#3aa655'},
  {skin:'#e8b48c',top:'#c23a2c',topKind:'shirt',bottom:'#23202a',bottomKind:'shorts',hair:'#6a4a32',pack:'#2f5fa8',shades:true},
  {skin:'#8e5a38',top:'#f6d34a',topKind:'bikini',bottom:'#f6d34a',bottomKind:'none',hair:'#15110f',long:true,hat:'sunhat'},
- {skin:'#efc3a0',top:'#f4efe4',topKind:'long',bottom:'#8fc3e6',bottomKind:'sarong',hair:'#c9c6c0',long:true,hat:'sunhat',shades:true}];
+ {skin:'#efc3a0',top:'#f4efe4',topKind:'long',bottom:'#8fc3e6',bottomKind:'sarong',hair:'#c9c6c0',long:true,hat:'sunhat',shades:true},
+ // more swimwear, each one different: one-piece swimsuits (topKind 'swim', an optional trim band), bikinis, trunks and board shorts
+ {skin:'#e8b48c',top:'#1f8fa8',topKind:'swim',trim:'#f4efe4',bottom:null,bottomKind:'none',hair:'#2a1e18',long:true,shades:true},
+ {skin:'#9c6440',top:'#e8372c',topKind:'swim',bottom:null,bottomKind:'none',hair:'#15110f',long:true},
+ {skin:'#f3cfb4',top:'#15131a',topKind:'swim',trim:'#f6d34a',bottom:null,bottomKind:'none',hair:'#e6c878',long:true,hat:'sunhat'},
+ {skin:'#c4875a',top:'#7fc8b8',topKind:'bikini',bottom:'#7fc8b8',bottomKind:'none',hair:'#4a2e1c',long:true,hat:'cap',hatC:'#f4efe4'},
+ {skin:'#d6a27a',top:'#6a2ca0',topKind:'bikini',bottom:'#f2832c',bottomKind:'none',hair:'#15110f',long:true,shades:true},
+ {skin:'#efc3a0',top:'#f4efe4',topKind:'bikini',bottom:'#2f7fd1',bottomKind:'none',hair:'#b8602e',long:true,hat:'straw'},
+ {skin:'#7a4a2e',top:null,topKind:'none',bottom:'#f6d34a',bottomKind:'trunks',hair:'#0f0c0b',shades:true},
+ {skin:'#e0a77c',top:null,topKind:'none',bottom:'#3aa655',bottomKind:'shorts',hair:'#8a5a2b',hat:'cap',hatC:'#e8372c'},
+ {skin:'#b07548',top:null,topKind:'none',bottom:'#e0489a',bottomKind:'shorts',hair:'#15110f'},
+ {skin:'#f0c6a4',top:'#e0489a',topKind:'swim',bottom:null,bottomKind:'none',hair:'#c9c6c0',hat:'sunhat',shades:true}];
+/* who wears swimwear: LOOK_SW (bikinis, swimsuits, bare chests, rash guards) and LOOK_REG (the rest); lookFor(p, r) picks one,
+   swimwear with chance p. The sea is all swimwear, the sand about half, the beachfront path a fifth, inland none. */
+const LOOK_SW=[],LOOK_REG=[];LOOKS.forEach((o,i)=>(['none','bikini','swim','rash'].includes(o.topKind)?LOOK_SW:LOOK_REG).push(i));
+const lookFor=(p,r)=>{const L=r()<p?LOOK_SW:LOOK_REG;return L[Math.floor(r()*L.length)]},regLook=i=>LOOKS[LOOK_REG[((i|0)%LOOK_REG.length+LOOK_REG.length)%LOOK_REG.length]];
 function personModel(o){
  const mat=c=>toon({color:c}),g=new THREE.Group(),body=new THREE.Group();g.add(body);
  const box=(w,h,d,c,x,y,z,p=body)=>{const m=new THREE.Mesh(B(w,h,d),mat(c));m.position.set(x,y,z);p.add(m);return m};
  const cyl=(a,b,h,c,y,p=body,s=10)=>{const m=new THREE.Mesh(CY(a,b,h,s),mat(c));m.position.y=y;p.add(m);return m};
  const S=o.skin,bare=o.topKind==='none'||o.topKind==='bikini';
- box(.4,.14,.23,['shorts','trunks','skirt','pants','sarong'].includes(o.bottomKind)?o.bottom:o.topKind==='dress'?o.top:S,0,.93,0);
+ box(.4,.14,.23,['shorts','trunks','skirt','pants','sarong'].includes(o.bottomKind)?o.bottom:(o.topKind==='dress'||o.topKind==='swim')?o.top:S,0,.93,0);
+ if(o.topKind==='swim'&&o.trim)box(.41,.06,.24,o.trim,0,1.1,0);
  box(.4,.5,.23,bare?S:o.top,0,1.2,0);
  if(o.topKind==='bikini')box(.41,.1,.24,o.top,0,1.31,0);
  if(o.topKind==='polo')box(.27,.05,.25,o.trim||o.top,0,1.44,0);
@@ -2153,6 +2172,7 @@ function peopleMesh(tex,list,u,defines,shadow){
 }
 function buildPeople(D){
  let rs=53;const Rn=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+ let rl=977;const Rl=()=>{rl=(rl*48271)%2147483647;return rl/2147483647},LF=p=>lookFor(p,Rl);
  const V=LOOKS.length;
  // --- walkers: PEOPLE_DIRS directions x 6 frames for each look; one model per look, re-posed for every cell
  const WH=2.3,WW=WH*40/60,ND=PEOPLE_DIRS;
@@ -2173,12 +2193,13 @@ function buildPeople(D){
   wr[v].pose();return [wsc,wcam]});
  disposeScene(wsc);
  // --- swimmers: head and shoulders above the water, 4-frame crawl, two caps
- const SWC=['#e8372c','#f6d34a','#2f7fd1'],SH=1.1,SW=1.6;
+ const SWC=['#e8372c','#f6d34a','#2f7fd1',null,null,null],SH=1.1,SW=1.6;
  const clip=[new THREE.Plane(new THREE.Vector3(0,1,0),0)];
  const swsc=lightScene(),swcam=new THREE.OrthographicCamera(-SW/2,SW/2,SH*.9,-SH*.1,.1,20),SE=.3;swcam.position.set(0,Math.sin(SE)*8,Math.cos(SE)*8);swcam.lookAt(0,0,0);
- const sr=SWC.map((cc,v)=>{const P=personModel({skin:['#c98b5e','#e0a77c','#a86b45'][v],top:null,topKind:'none',bottom:'#2f5fa8',bottomKind:'trunks',hair:'#2a1e18',hat:null});
+ const sr=SWC.map((cc,v)=>{const P=personModel(v<3?{skin:['#c98b5e','#e0a77c','#a86b45'][v],top:null,topKind:'none',bottom:'#2f5fa8',bottomKind:'trunks',hair:'#2a1e18',hat:null}:
+  {skin:['#efc3a0','#9c6440','#d6a27a'][v-3],top:['#e0489a','#1f8fa8','#f6d34a'][v-3],topKind:'bikini',bottom:'#2f5fa8',bottomKind:'none',hair:['#e6c878','#15110f','#4a2e1c'][v-3],long:true,hat:null});
   P.g.position.y=-1.3;P.g.rotation.x=.35;const r=rigModel(P.g,clip);r.P=P;swsc.add(r.mesh);
-  r.cap=new THREE.Mesh(new THREE.SphereGeometry(.15,8,6),toon({color:cc,clippingPlanes:clip}));r.cap.position.set(0,.47,.08);swsc.add(r.cap);return r});
+  r.cap=new THREE.Mesh(new THREE.SphereGeometry(cc?.15:.001,8,6),toon({color:cc||'#000',clippingPlanes:clip}));r.cap.position.set(0,.47,.08);swsc.add(r.cap);return r});
  const ico=ICO(1),spl=[-.32,.32,0].map(x=>{const sp=new THREE.Mesh(ico,new THREE.MeshBasicMaterial({color:'#f4fbff'}));sp.position.set(x,.02,.25);swsc.add(sp);return sp});
  const swimSheet=bakeCells(SWC.length*4,1,40,28,(col)=>{
   const v=Math.floor(col/4),f=col%4,P=sr[v].P;sr.forEach((r,i)=>{r.mesh.visible=r.cap.visible=i===v});
@@ -2220,43 +2241,43 @@ function buildPeople(D){
  const sandOK=(x,z)=>{const e=islandElev(x,z);return e>.3&&ISL.elev0(x,z)<4&&!pushOutB(x,z,.8)&&!inDeck(x,z,.5)&&!(ISL.start&&Math.hypot(x-ISL.start.x,z-ISL.start.z)<6)&&!onPath(x,z)};
  for(let i=0;i<shore.length;i++){const [x,z,gx,gz]=shore[i],tx=-gz,tz=gx,dn=dens(-z),sea=Math.atan2(-gx,-gz);
   // a few sunbathers between the water and the path
-  if(Rn()<.4*dn){const o=7+Rn()*16,px=x+gx*o+tx*(Rn()-.5)*4,pz=z+gz*o+tz*(Rn()-.5)*4;if(sandOK(px,pz))liers[Math.floor(Rn()*4)].push([px,H(px,pz)+.04,pz,Math.atan2(gx,gz)+(Rn()-.5)*.6+(Rn()<.5?Math.PI:0),Math.floor(Rn()*V)])}
+  if(Rn()<.4*dn){const o=7+Rn()*16,px=x+gx*o+tx*(Rn()-.5)*4,pz=z+gz*o+tz*(Rn()-.5)*4;if(sandOK(px,pz))liers[Math.floor(Rn()*4)].push([px,H(px,pz)+.04,pz,Math.atan2(gx,gz)+(Rn()-.5)*.6+(Rn()<.5?Math.PI:0),(Rn(),LF(.65))])}
   // small groups sitting on the sand facing the sea, and some in the shade at the top of the beach
   for(const [pr,o0,o1] of [[.75,5,18],[.25,18,30]])if(Rn()<pr*dn){const n=1+Math.floor(Rn()*Rn()*4),cx=x+gx*(o0+Rn()*(o1-o0))+tx*(Rn()-.5)*4,cz=z+gz*(o0+Rn()*(o1-o0))+tz*(Rn()-.5)*4;
-   for(let k=0;k<n;k++){const px=cx+tx*(k-(n-1)/2)*.9+(Rn()-.5)*.4,pz=cz+tz*(k-(n-1)/2)*.9+(Rn()-.5)*.4;if(sandOK(px,pz))sitters.push([px,H(px,pz)+.02,pz,sea+(Rn()-.5)*.7,V+Math.floor(Rn()*V)])}}
+   for(let k=0;k<n;k++){const px=cx+tx*(k-(n-1)/2)*.9+(Rn()-.5)*.4,pz=cz+tz*(k-(n-1)/2)*.9+(Rn()-.5)*.4;if(sandOK(px,pz))sitters.push([px,H(px,pz)+.02,pz,sea+(Rn()-.5)*.7,V+(Rn(),LF(.45))])}}
   // people standing knee-deep in the shallows, shifting about
   for(let q=0;q<3;q++)if(Rn()<.5*dn){const o=1+Rn()*22,px=x-gx*o+tx*(Rn()-.5)*5,pz=z-gz*o+tz*(Rn()-.5)*5,e=islandElev(px,pz);if(e<-.08&&e>-.65){const l=.3+Rn()*.8;
-   walkers.push([[px,e,pz],[px+tx*l,e,pz+tz*l],[Rn(),.12+Rn()*.15,Math.floor(Rn()*V),Rn()<.12?.7:.95+Rn()*.1]])}}
+   walkers.push([[px,e,pz],[px+tx*l,e,pz+tz*l],[Rn(),.12+Rn()*.15,(Rn(),LF(1)),Rn()<.12?.7:.95+Rn()*.1]])}}
   // walkers along the wet sand
   if(Rn()<.4*dn&&i+7<shore.length){const o=2.5+Rn()*4,j=i+4+Math.floor(Rn()*4),[x2,z2,g2x,g2z]=shore[j];const a=[x+gx*o,0,z+gz*o],b=[x2+g2x*o,0,z2+g2z*o];
-   if(Math.hypot(b[0]-a[0],b[2]-a[2])<60&&islandElev(a[0],a[2])>.15&&islandElev(b[0],b[2])>.15){a[1]=H(a[0],a[2]);b[1]=H(b[0],b[2]);walkers.push([a,b,[Rn(),.9+Rn()*.6,Math.floor(Rn()*V),Rn()<.08?.7:.95+Rn()*.1]])}}
+   if(Math.hypot(b[0]-a[0],b[2]-a[2])<60&&islandElev(a[0],a[2])>.15&&islandElev(b[0],b[2])>.15){a[1]=H(a[0],a[2]);b[1]=H(b[0],b[2]);walkers.push([a,b,[Rn(),.9+Rn()*.6,(Rn(),LF(.45)),Rn()<.08?.7:.95+Rn()*.1]])}}
   // swimmers off the beach
-  if(Rn()<.35*dn){const o=7+Rn()*25,px=x-gx*o,pz=z-gz*o,e=islandElev(px,pz);if(e<-.3&&e>-3.5){const l=3+Rn()*8;swimmers.push([[px,-.04,pz],[px+tx*l,-.04,pz+tz*l],[Rn(),.3+Rn()*.3,Math.floor(Rn()*3),1]])}}
+  if(Rn()<.35*dn){const o=7+Rn()*25,px=x-gx*o,pz=z-gz*o,e=islandElev(px,pz);if(e<-.3&&e>-3.5){const l=3+Rn()*8;swimmers.push([[px,-.04,pz],[px+tx*l,-.04,pz+tz*l],[Rn(),.3+Rn()*.3,(Rn(),Math.floor(Rl()*SWC.length)),1]])}}
  }
  // the other beaches people start on (Puka, Bulabog, Diniwid) get crowds of their own
  const shore2=[];let BUL=null;{const C=['Puka Beach','Bulabog Beach','Diniwid Beach'].map(n=>{const a=D.areas.find(a=>a.n===n);if(!a)return null;let cx=0,cy=0;const m=a.p.length/2;for(let k=0;k<a.p.length;k+=2){cx+=a.p[k];cy+=a.p[k+1]}if(n==='Bulabog Beach')BUL=[cx/m,-cy/m];return[cx/m,cy/m]}).filter(Boolean);
   for(const [x,y] of coastPoints(D,6)){if(!C.some(c=>Math.hypot(c[0]-x,c[1]-y)<300))continue;const z=-y,g=grad(x,z),gl=Math.hypot(g[0],g[1]);if(gl<1e-3)continue;shore2.push([x,z,g[0]/gl,g[1]/gl])}}
  for(let i=0;i<shore2.length;i++){const [x,z,gx,gz]=shore2[i],tx=-gz,tz=gx,dn=1.25,sea=Math.atan2(-gx,-gz),kb=!!BUL&&Math.hypot(x-BUL[0],z-BUL[1])<320;   /* kiteOnly: Bulabog's water is for kitesurfers */
   // a few sunbathers between the water and the path
-  if(Rn()<.4*dn){const o=7+Rn()*16,px=x+gx*o+tx*(Rn()-.5)*4,pz=z+gz*o+tz*(Rn()-.5)*4;if(sandOK(px,pz))liers[Math.floor(Rn()*4)].push([px,H(px,pz)+.04,pz,Math.atan2(gx,gz)+(Rn()-.5)*.6+(Rn()<.5?Math.PI:0),Math.floor(Rn()*V)])}
+  if(Rn()<.4*dn){const o=7+Rn()*16,px=x+gx*o+tx*(Rn()-.5)*4,pz=z+gz*o+tz*(Rn()-.5)*4;if(sandOK(px,pz))liers[Math.floor(Rn()*4)].push([px,H(px,pz)+.04,pz,Math.atan2(gx,gz)+(Rn()-.5)*.6+(Rn()<.5?Math.PI:0),(Rn(),LF(.65))])}
   // small groups sitting on the sand facing the sea, and some in the shade at the top of the beach
   for(const [pr,o0,o1] of [[.75,5,18],[.25,18,30]])if(Rn()<pr*dn){const n=1+Math.floor(Rn()*Rn()*4),cx=x+gx*(o0+Rn()*(o1-o0))+tx*(Rn()-.5)*4,cz=z+gz*(o0+Rn()*(o1-o0))+tz*(Rn()-.5)*4;
-   for(let k=0;k<n;k++){const px=cx+tx*(k-(n-1)/2)*.9+(Rn()-.5)*.4,pz=cz+tz*(k-(n-1)/2)*.9+(Rn()-.5)*.4;if(sandOK(px,pz))sitters.push([px,H(px,pz)+.02,pz,sea+(Rn()-.5)*.7,V+Math.floor(Rn()*V)])}}
+   for(let k=0;k<n;k++){const px=cx+tx*(k-(n-1)/2)*.9+(Rn()-.5)*.4,pz=cz+tz*(k-(n-1)/2)*.9+(Rn()-.5)*.4;if(sandOK(px,pz))sitters.push([px,H(px,pz)+.02,pz,sea+(Rn()-.5)*.7,V+(Rn(),LF(.45))])}}
   // people standing knee-deep in the shallows, shifting about
   if(!kb)for(let q=0;q<3;q++)if(Rn()<.5*dn){const o=1+Rn()*22,px=x-gx*o+tx*(Rn()-.5)*5,pz=z-gz*o+tz*(Rn()-.5)*5,e=islandElev(px,pz);if(e<-.08&&e>-.65){const l=.3+Rn()*.8;
-   walkers.push([[px,e,pz],[px+tx*l,e,pz+tz*l],[Rn(),.12+Rn()*.15,Math.floor(Rn()*V),Rn()<.12?.7:.95+Rn()*.1]])}}
+   walkers.push([[px,e,pz],[px+tx*l,e,pz+tz*l],[Rn(),.12+Rn()*.15,(Rn(),LF(1)),Rn()<.12?.7:.95+Rn()*.1]])}}
   // walkers along the wet sand
   if(Rn()<.4*dn&&i+7<shore2.length){const o=2.5+Rn()*4,j=i+4+Math.floor(Rn()*4),[x2,z2,g2x,g2z]=shore2[j];const a=[x+gx*o,0,z+gz*o],b=[x2+g2x*o,0,z2+g2z*o];
-   if(Math.hypot(b[0]-a[0],b[2]-a[2])<60&&islandElev(a[0],a[2])>.15&&islandElev(b[0],b[2])>.15){a[1]=H(a[0],a[2]);b[1]=H(b[0],b[2]);walkers.push([a,b,[Rn(),.9+Rn()*.6,Math.floor(Rn()*V),Rn()<.08?.7:.95+Rn()*.1]])}}
+   if(Math.hypot(b[0]-a[0],b[2]-a[2])<60&&islandElev(a[0],a[2])>.15&&islandElev(b[0],b[2])>.15){a[1]=H(a[0],a[2]);b[1]=H(b[0],b[2]);walkers.push([a,b,[Rn(),.9+Rn()*.6,(Rn(),LF(.45)),Rn()<.08?.7:.95+Rn()*.1]])}}
   // swimmers off the beach
-  if(!kb&&Rn()<.35*dn){const o=7+Rn()*25,px=x-gx*o,pz=z-gz*o,e=islandElev(px,pz);if(e<-.3&&e>-3.5){const l=3+Rn()*8;swimmers.push([[px,-.04,pz],[px+tx*l,-.04,pz+tz*l],[Rn(),.3+Rn()*.3,Math.floor(Rn()*3),1]])}}
+  if(!kb&&Rn()<.35*dn){const o=7+Rn()*25,px=x-gx*o,pz=z-gz*o,e=islandElev(px,pz);if(e<-.3&&e>-3.5){const l=3+Rn()*8;swimmers.push([[px,-.04,pz],[px+tx*l,-.04,pz+tz*l],[Rn(),.3+Rn()*.3,(Rn(),Math.floor(Rl()*SWC.length)),1]])}}
  }
  // walkers on the White Beach path
  for(const r of D.roads){if(!(r.c==='footway'||r.c==='path'))continue;const p=r.p;if(!(p[0]<-300&&p[1]>-2650&&p[1]<-40))continue;
   for(let i=0;i<p.length/2-1;i++){const ax=p[2*i],az=-p[2*i+1],bx=p[2*i+2],bz=-p[2*i+3],L=Math.hypot(bx-ax,bz-az);if(L<4)continue;
    const n=Math.floor(L/13*(.6+Rn()*.8)*(.4+1.4*dens(-az)));for(let k=0;k<n;k++){const s0=Rn()*.6,s1=s0+.25+Rn()*.4,lat=(Rn()-.5)*1.2,nx=-(bz-az)/L,nz=(bx-ax)/L;
     const a=[ax+(bx-ax)*s0+nx*lat,0,az+(bz-az)*s0+nz*lat],b=[ax+(bx-ax)*Math.min(1,s1)+nx*lat,0,az+(bz-az)*Math.min(1,s1)+nz*lat];if(islandElev(a[0],a[2])<.2||inDeck(a[0],a[2])||inDeck(b[0],b[2])||inDeck((a[0]+b[0])/2,(a[2]+b[2])/2))continue;
-    a[1]=H(a[0],a[2])+.12;b[1]=H(b[0],b[2])+.12;walkers.push([a,b,[Rn(),.8+Rn()*.7,Math.floor(Rn()*V),Rn()<.08?.7:.95+Rn()*.1],.12])}}}
+    a[1]=H(a[0],a[2])+.12;b[1]=H(b[0],b[2])+.12;walkers.push([a,b,[Rn(),.8+Rn()*.7,(Rn(),LF(.2)),Rn()<.08?.7:.95+Rn()*.1],.12])}}}
  // nobody walks through anybody: each walker's back-and-forth track must stay clear of every other track and of the people sitting
  // or lying on the sand; a clashing track is shifted sideways onto a free lane, or dropped
  {const G=new Map(),CS=8,key=(i,j)=>i*100000+j,segD=(a,b,c,d)=>{const pd=(p,q,r)=>{const ex=r[0]-q[0],ez=r[1]-q[1],l2=ex*ex+ez*ez||1e-9;let t=((p[0]-q[0])*ex+(p[1]-q[1])*ez)/l2;t=t<0?0:t>1?1:t;return Math.hypot(q[0]+ex*t-p[0],q[1]+ez*t-p[1])};
@@ -6102,7 +6123,7 @@ function policeJack(v,T){
  if(v.mode!=='ai'||v.drv==null||v.own)return false;
  crime('carjack',v.x,v.z);
  if(polArmed()||Math.random()<.2||S.owners.length>=2){CRIME.calls.push({kind:'carjack',x:v.x,z:v.z,t:t+8+Math.random()*4});return false}
- const M=personModel(LOOKS[v.drv%LOOKS.length]),side=T.seat[2]>0?1:-1,rx=Math.sin(v.yaw)*side,rz=Math.cos(v.yaw)*side;M.g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(M.g);
+ const M=personModel(regLook(v.drv)),side=T.seat[2]>0?1:-1,rx=Math.sin(v.yaw)*side,rz=Math.cos(v.yaw)*side;M.g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(M.g);
  S.owners.push({M,x:v.x+rx*(T.wid/2+.3),z:v.z+rz*(T.wid/2+.3),hx:rx,hz:rz,t:0,st:'out',pull:0,ti:v.ti,ci:v.ci});return true}
 function ownerGone(o,walk){const S=POLICE;S.owners.splice(S.owners.indexOf(o),1);if(walk){PEDS.push({M:o.M,x:o.x,z:o.z,hx:o.hx,hz:o.hz,t:walk})}else scene.remove(o.M.g)}
 function stepOwners(dt,px,pz){const S=POLICE;
@@ -6654,7 +6675,7 @@ function dmgShot(px,pz,hx,hz,maxD){
  if(car.spawned&&!car.driving){const s=dmgRay(car.x,car.z,car.yaw,car.P.len,car.P.wid,px,pz,hx,hz,best);if(s>=0){best=s;bv=car}}
  if(!bv)return null;const x=px+hx*best,z=pz+hz*best;DMG.hitP[0]=x;DMG.hitP[1]=z;
  dmgHit(bv,8+Math.random()*4);dmgSpark(x,gy(x,z)+.9,z,7);
- if(bv!==car&&bv.mode==='ai'&&bv.drv!=null&&VT[bv.ti].wid<1.45&&bv.hp>0&&bv.burnT==null){const T=VT[bv.ti],M=personModel(LOOKS[bv.drv%LOOKS.length]),side=T.seat[2]>0?1:-1;
+ if(bv!==car&&bv.mode==='ai'&&bv.drv!=null&&VT[bv.ti].wid<1.45&&bv.hp>0&&bv.burnT==null){const T=VT[bv.ti],M=personModel(regLook(bv.drv)),side=T.seat[2]>0?1:-1;
   let rx=Math.sin(bv.yaw)*side,rz=Math.cos(bv.yaw)*side;if(rx*hx+rz*hz<0){rx=-rx;rz=-rz}   // jump off on the side away from the gun
   M.g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(M.g);PEDS.push({M,x:bv.x+rx*(T.wid/2+.3),z:bv.z+rz*(T.wid/2+.3),hx:hx*.6+rx*.8,hz:hz*.6+rz*.8,t:0});
   const nv=addVeh(bv.ti,bv.ci,bv.x,bv.z,bv.yaw,'parked');nv.hp=bv.hp;removeVeh(bv);scare(x,z,20,12,8)}
@@ -10457,8 +10478,8 @@ function vehGeo(ti,ci,driver,pass){const key=ti+'|'+ci+'|'+driver+'|'+pass;if(_v
  const parts=T.parts.map(p=>p[1]==='$'?[p[0],col,...p.slice(2)]:p);
  for(const [f,s] of T.wh){parts.push([CY(T.wr,T.wr,T.ww,10),'#2a2830',[f,T.wr,s],[Math.PI/2,0,0]],[CY(T.wr*.5,T.wr*.5,T.ww+.02,8),'#d9d6de',[f,T.wr,s],[Math.PI/2,0,0]])}
  const list=[kit(parts)];
- if(driver!=null)list.push(mergeGroup(seatedGroup(LOOKS[driver%LOOKS.length],T.seat,T.ride).g));
- if(pass&&T.pass)T.pass.forEach((q,i)=>list.push(mergeGroup(seatedGroup(LOOKS[(driver+2+i)%LOOKS.length],q,0).g)));
+ if(driver!=null)list.push(mergeGroup(seatedGroup(regLook(driver),T.seat,T.ride).g));
+ if(pass&&T.pass)T.pass.forEach((q,i)=>list.push(mergeGroup(seatedGroup(regLook(driver+2+i),q,0).g)));
  const g=concatGeo(list);_vgeo.set(key,g);return g}
 // the player's vehicle: swap the model and handling on the shared physics object
 const ORIG_CAR={kids:[...car.body.children],wheels:[...car.wheels]};
@@ -10545,7 +10566,7 @@ function enterVeh(v){if(FIGHT.downT>0)return;
  // the old car stays where it was, parked
  if(car.spawned&&where==='island'){const pv=addVeh(car.type,car.ci,car.x,car.z,car.yaw,'parked');pv.hp=car.hp;pv.burnT=car.burnT}
  // whoever was driving gets pulled out and runs off
- if(!policeJack(v,T)&&v.mode==='ai'&&v.drv!=null){const M=personModel(LOOKS[v.drv%LOOKS.length]),side=T.seat[2]>0?1:-1,rx=Math.sin(v.yaw)*side,rz=Math.cos(v.yaw)*side;
+ if(!policeJack(v,T)&&v.mode==='ai'&&v.drv!=null){const M=personModel(regLook(v.drv)),side=T.seat[2]>0?1:-1,rx=Math.sin(v.yaw)*side,rz=Math.cos(v.yaw)*side;
   M.g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(M.g);
   PEDS.push({M,x:v.x+rx*(T.wid/2+.3),z:v.z+rz*(T.wid/2+.3),hx:rx,hz:rz,t:0})}
  removeVeh(v);setCarType(v.ti,v.ci);placeCar(v.x,v.z,v.yaw);car.hp=v.hp;car.burnT=v.burnT;car.es=car.ef=0;
@@ -10719,6 +10740,33 @@ const {updateSky,drawFlare}=(()=>{
   if(camMode!=='chase'||SK.vis<=0||(typeof NIGHT!=='undefined'&&NIGHT.on))return;const ac=R.autoClear;R.autoClear=false;R.render(fScene,fCam);R.autoClear=ac}
  return {updateSky,drawFlare};
 })();
+/* ---------- TOD: the holiday's day, in four parts: morning, daytime, sunset and night ----------
+   Morning is the beach as it was built (castle builders, sellers, joggers). Daytime: a higher, whiter sun. Sunset: the sky
+   bands, sun, haze and shade go gold and pink. Night hands over to NIGHT (lights, parties). A hotel check-in that changes
+   night and day moves the clock with it. The clock under Heat shows the part of the day and the time; tap it to skip ahead. */
+var TOD={ph:0,t:0,N:['Morning','Daytime','Sunset','Night'],IC:['🌅','☀️','🌇','🌙'],LEN:[240,300,150,300],H:[[6,11],[11,16.5],[16.5,18.5],[18.5,30]],
+ base:null,cur:null,el:null,wasNight:false,
+ PAL:{sunset:{band:['#ffb27a','#ffc58f','#f7a07a','#e98a86','#c97a9a','#9a73ad','#6f69b3','#4f5aa8','#3b4a99'],sun:'#ffa463',si:.62,amb:'#a07a9a',ai:.6,fog:'#f0b48a'}},
+ grab(){const d=NIGHT.dome;if(!d||!scene.fog)return false;const a=scene.children.find(o=>o.isAmbientLight);
+  this.base={band:d.material.uniforms.uC.value.map(c=>c.clone()),sun:sun.color.clone(),si:sun.intensity,amb:a.color.clone(),ai:a.intensity,fog:scene.fog.color.clone(),a};return true},
+ target(){const B=this.base;if(this.ph===2){const P=this.PAL.sunset;return{band:P.band.map(c=>new THREE.Color(c)),sun:new THREE.Color(P.sun),si:P.si,amb:new THREE.Color(P.amb),ai:P.ai,fog:new THREE.Color(P.fog)}}
+  return{band:B.band,sun:B.sun,si:this.ph===1?B.si*1.15:B.si,amb:B.amb,ai:this.ph===1?B.ai*1.05:B.ai,fog:B.fog}},
+ go(ph,quiet){this.ph=ph;this.t=0;const n=this.N[ph];
+  if(ph===3){if(!NIGHT.on)NIGHT.set(true)}else if(NIGHT.on)NIGHT.set(false);this.wasNight=NIGHT.on;
+  if(!quiet&&ph!==3&&ph!==0)toast(this.IC[ph]+' '+n+(ph===2?': the sky turns gold over White Beach':': the sun is high'),2.6);this.hud()},
+ clock(){const [a,b]=this.H[this.ph],h=a+(b-a)*Math.min(1,this.t/this.LEN[this.ph]),hh=Math.floor(h)%24,mm=Math.floor((h%1)*60/10)*10;return (hh%12||12)+':'+(mm<10?'0':'')+mm+(hh<12?' am':' pm')},
+ hud(){if(!this.el){const c=document.getElementById('crimeHud');if(!c)return;const e=document.createElement('button');e.id='todHud';e.type='button';e.title='Time of day · tap to skip ahead';
+   e.style.cssText='display:block;margin:4px 0 0 auto;font:800 12px system-ui;color:#fffaf0;background:rgba(27,22,34,.55);border:0;border-radius:8px;padding:2px 8px;text-shadow:1px 1px 0 #1b1622;cursor:pointer;pointer-events:auto';
+   e.onclick=ev=>{ev.stopPropagation();this.go((this.ph+1)%4)};c.appendChild(e);this.el=e}
+  this.el.textContent=this.IC[this.ph]+' '+this.N[this.ph]+' · '+this.clock()},
+ step(dt){if(!this.base&&!NIGHT.on&&!this.grab())return;
+  if(NIGHT.on!==this.wasNight){this.wasNight=NIGHT.on;if(NIGHT.on&&this.ph!==3){this.ph=3;this.t=0}else if(!NIGHT.on&&this.ph===3){this.ph=0;this.t=0}}
+  if(!(typeof ATTRACT!=='undefined'&&ATTRACT.on)){this.t+=dt;if(this.t>=this.LEN[this.ph])this.go((this.ph+1)%4)}
+  if((this.hT=(this.hT||0)-dt)<=0){this.hT=1;this.hud()}
+  if(NIGHT.on||!this.base)return;
+  const T=this.target(),k=Math.min(1,dt*.35),B=this.base,u=NIGHT.dome.material.uniforms.uC.value;
+  u.forEach((c,i)=>c.lerp(T.band[i],k));sun.color.lerp(T.sun,k);sun.intensity+=(T.si-sun.intensity)*k;B.a.color.lerp(T.amb,k);B.a.intensity+=(T.ai-B.a.intensity)*k;
+  scene.fog.color.lerp(T.fog,k);if(scene.background&&scene.background.isColor)scene.background.lerp(T.fog,k)}};
 /* ---------- CLOTHES: what you wear and what it does; the pile you leave on the sand when you swim ----------
    You start in Speedos. Each outfit has an effect (OUT[].fx). Walk into the sea past wading depth and your clothes
    and wallet stay on the sand where you went in: come back for them. Stay away and a kid runs out of the trees for
@@ -10788,7 +10836,7 @@ function loop(){
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
- if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}
+ if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
