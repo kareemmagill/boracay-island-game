@@ -387,7 +387,7 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.07',d:'14 Dec 2026',notes:[
+var BUILD={v:'Beta 1.08',d:'14 Dec 2026',notes:[['Dragon boat paddlers now sit down on the floor of the boat instead of hovering above it','dragon'],
  ['Discovery Boracay at Station 1, from your photos: beach bar, round glass tables, colourful mats with wedge cushions, a giant four-in-a-row game, a hoop and a badminton net. Tap BAR for drinks, a mat for the day or a Terra Wellness massage. Next door, where Fridays was, a bamboo fence: "We will be back soon!" And a lifeguard station with the yellow BORACAY LIFEGUARD board','discov'],
  ['Dragon boats off White Beach, from your photos at Kasbar: long white boats with orange scales, a dragon head and tail, and a crew of paddlers in orange. They paddle up and down near the shore by day. Swim up and JUMP IN for free to take the empty seat, then call FORWARD, BACK PADDLE or HOLD, and GET OUT to jump off. And Kasbar, the Moroccan shisha bar: white sofas, shisha, tagines, and full of diners at night','dragon'],
  ['The talisay trees at Station 1 just before Willy\'s Rock, from your photo: a wall of big sea-almond trees with wide tiered canopies and leaning trunks right on the sand, pale green leaves reaching out over the sand, people on mats in the deep shade, coral rocks and green algae toward the water. And, as on the real island, people sitting on mats under the big shade trees everywhere, most of all near the beach. At Station 1, tall coconut palms hang far out over the sand, and Jony\'s Beach Resort serves its famous fruit shakes behind a bamboo fence under a big tree hung with rattan lanterns. Along the same stretch: the beach hair braiders in front of a roofless ruin, 37 Degrees Coffee, V Boutique Hotel, Blake\'s Wings & Steaks, True Home, the Sunny Side Cafe, Paraw Beach Club with its cushions on the sand, Cafe Got Soul, Smooth, the Diamond Water Edge block with Jonah\'s shakes and New Wave Divers, the Mai Tai bar, and derelict ruins (and, all along the Station 1 sand, the big solid lumps left by fallen palms: root balls packed with coral rock) where you can HIDE to shed Heat','talisay'],
@@ -12761,7 +12761,7 @@ var DRAGON={built:false,tries:0,boats:[],path:null,
   spans.forEach(([a,b],k)=>{const g=this.hull();scene.add(g);const crew=[],pads=[];
    for(let i=0;i<10;i++){const row=i>>1,sd=i%2?1:-1,z=-4+row*2;const pd=this.paddle();pd.position.set(sd*.95,.9,z);g.add(pd);pads.push({pd,sd,ph:row*.15});
     if(k===0&&i===1){crew.push(null);continue}/* the free seat: back row, starboard */
-    const P=this.crew(i+k*3);P.g.position.set(sd*.38,.3,z);P.g.rotation.y=0;g.add(P.g);crew.push(P)}
+    const P=this.crew(i+k*3);P.g.position.set(sd*.38,.3,z);P.body.position.y=-.62;P.g.rotation.y=0;g.add(P.g);crew.push(P)}
    /* drum at the bow, as dragon boat crews have */
    const dr=new THREE.Mesh(CY(.28,.28,.4,12),toon({color:'#c8281e'}));dr.position.set(0,.55,5.4);g.add(dr);
    this.boats.push({g,crew,pads,a,b,s:a+(b-a)*(k?.3:.6),dir:k?1:-1,face:k?1:-1,yaw:0,v:0,ph:0,cmd:0,free:k===0?1:-1,x:0,z:0})});
@@ -12796,7 +12796,7 @@ function dragonStep(dt){const b=this.B;if(!b){MODE=null;return}const I=driveInpu
  else if(I.brk>.3&&!K.space&&b.cmd!==-1){b.cmd=-1;toast('"Back paddle!" The crew push the water forward and the boat slides backwards',1.8)}
  else if(K.space&&b.cmd!==0){b.cmd=0;toast('"Hold!" Paddles flat on the water',1.4)}
  const sx=Math.sin(b.yaw),sz=Math.cos(b.yaw),rx=sz,rz=-sx;/* seat: back row, starboard */
- player.position.set(b.x+rx*.38+sx*-4,.32+b.g.position.y,b.z+rz*.38+sz*-4);player.visible=true;pAnim.pose='boat';pAnim.head=b.yaw;
+ player.position.set(b.x+rx*.38+sx*-4,.12+b.g.position.y,b.z+rz*.38+sz*-4);player.visible=true;pAnim.pose='boat';pAnim.head=b.yaw;
  this.focus.set(b.x,.5,b.z);this.yaw=Math.atan2(-sz,sx);this.speed=Math.abs(b.v);
  this.hint=b.cmd===1?(tc?'Paddling forward · stick down: BACK · BRAKE: HOLD · GET OUT':'Forward! · S back paddle · Space hold · Shift race pace · E jump off'):b.cmd===-1?(tc?'Back paddling · stick up: FORWARD':'Back paddle · W forward · E jump off'):(tc?'Holding · stick up: FORWARD':'Holding · W forward · S back · E jump off')}
 function dragonExit(force){const b=this.B;MODE=null;pAnim.pose=undefined;if(!b)return;b.cmd=1;b.dir=b.face;
