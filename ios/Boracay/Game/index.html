@@ -8482,6 +8482,8 @@ coin(n){const o=out(null,null,.8,1);const f=[1568,2093,2637];const k=n>300?3:n>8
  function loops(){const c=S.ctx;
   loop('eng',g=>{const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.Q.value=2;lp.connect(g);const a=osc('sawtooth',50,lp,.6),b=osc('square',25,lp,.4),n=src(S.brown,'lowpass',400,.7,lp);return{lp,a,b}});
   loop('boat',g=>{const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;lp.connect(g);const a=osc('sawtooth',38,lp,.7),b=osc('square',76,lp,0);src(S.noise,'bandpass',300,.8,lp);return{a,b,lp}});   /* dinghy2: b = the outboard's whine */
+  /* ev: electric motors (e-trike, golf cart) hardly make a sound: a faint whine that rises with speed over tyre hum; pedal vehicles get only the tyres */
+  loop('ev',g=>{const a=osc('sine',180,g,.35),b=osc('triangle',360,g,.08),t=src(S.brown,'lowpass',260,.7,g);return{a,b,t}});
   loop('wind',g=>({n:src(S.noise,'bandpass',520,.6,g)}));
   loop('skid',g=>({n:src(S.noise,'bandpass',1300,4,g)}));
   loop('fire',g=>{const crack=c.createGain();crack.connect(g);src(S.noise,'highpass',1800,.7,crack);src(S.brown,'lowpass',380,.7,g);return{crack}});
@@ -8496,13 +8498,20 @@ coin(n){const o=out(null,null,.8,1);const f=[1568,2093,2637];const k=n>300?3:n>8
  function step(dt){if(!S.ready||!dt)return;const c=S.ctx,now=c.currentTime;S.t+=dt;const e=ear(),ex=e[0],ez=e[1];
   // car engine, skids, crashes
   const drv=typeof car!=='undefined'&&car.driving;let sp=0;
-  if(drv){sp=Math.hypot(car.vx,car.vz);const bike=car.P&&car.P.bike,gear=Math.min(4,Math.floor(sp/9)),r=(sp-gear*9)/9,base=bike?62:42,f=base*(1+gear*.22+r*.9);
+  const vn=drv&&typeof VT!=='undefined'&&VT[car.type]?VT[car.type].n:'',elec=vn==='e-trike'||vn==='golf cart',pedal=vn==='bicycle'||vn==='pedicab';
+  if(drv&&(elec||pedal)){sp=Math.hypot(car.vx,car.vz);set(S.L.eng,0,.15);const E=S.L.ev;
+   if(E){const w=elec?Math.min(1,sp/3):0;E.a.g.gain.setTargetAtTime(.35*w,now,.1);E.b.g.gain.setTargetAtTime(.08*w,now,.1);
+    E.a.o.frequency.setTargetAtTime(170+sp*48,now,.08);E.b.o.frequency.setTargetAtTime(2*(170+sp*48)+7,now,.08);E.t.f.frequency.setTargetAtTime(180+sp*25,now,.1);
+    set(E,sp<.4?0:Math.min(elec?.075:.05,.012+sp*.006))}
+   const va=sp>2?Math.atan2(car.vx,car.vz):null;let turn=0;if(va!=null&&S.prevVa!=null){let d=va-S.prevVa;d=Math.atan2(Math.sin(d),Math.cos(d));turn=Math.abs(d)/dt}S.prevVa=va;
+   set(S.L.skid,sp>6&&(K[' ']||turn>1.1)?Math.min(.15,.04+sp*.005):0,.05);if(S.prevSp-sp>4.5)P.crash(car.x,car.z,S.prevSp-sp);S.prevSp=sp}
+  else if(drv){if(S.L.ev)set(S.L.ev,0,.15);sp=Math.hypot(car.vx,car.vz);const bike=car.P&&car.P.bike,gear=Math.min(4,Math.floor(sp/9)),r=(sp-gear*9)/9,base=bike?62:42,f=base*(1+gear*.22+r*.9);
    const L=S.L.eng;L.a.o.frequency.setTargetAtTime(f,now,.05);L.b.o.frequency.setTargetAtTime(f/2,now,.05);L.lp.frequency.setTargetAtTime(500+sp*40+(bike?600:0),now,.1);
    const thr=(K.w||K.arrowup||(typeof MOB!=='undefined'&&MOB.gas))?1:0;set(L,(bike?.09:.13)+thr*.07+Math.min(.06,sp*.003));
    const va=sp>2?Math.atan2(car.vx,car.vz):null;let turn=0;if(va!=null&&S.prevVa!=null){let d=va-S.prevVa;d=Math.atan2(Math.sin(d),Math.cos(d));turn=Math.abs(d)/dt}S.prevVa=va;
    const skid=sp>6&&(K[' ']||turn>1.1)?Math.min(.22,.06+sp*.006):0;set(S.L.skid,skid,.05);
    if(S.prevSp-sp>4.5)P.crash(car.x,car.z,S.prevSp-sp);S.prevSp=sp}
-  else{set(S.L.eng,0,.15);set(S.L.skid,0,.05);S.prevSp=0;S.prevVa=null}
+  else{set(S.L.eng,0,.15);if(S.L.ev)set(S.L.ev,0,.15);set(S.L.skid,0,.05);S.prevSp=0;S.prevVa=null}
   // boats: motor, or wind for a sail
   const B=typeof MODE!=='undefined'&&MODE&&MODE.name==='boat'&&MODE.B;
   if(B){const u=Math.abs(B.u||0);if(B.k){set(S.L.boat,0);set(S.L.wind,.05+Math.min(.15,u*.025))}else{const dw=B.dg?95+u*24+Math.abs(B.thr||0)*40:0;S.L.boat.a.o.frequency.setTargetAtTime(B.dg?dw:B.fast?44+u*8:34+u*6,now,.08);S.L.boat.lp.frequency.setTargetAtTime(B.dg?1200+u*260:B.fast?460+u*120:300+u*90,now,.1);/* dinghy2: a screaming two-stroke, revs climb with speed and throttle */if(S.L.boat.b){S.L.boat.b.o.frequency.setTargetAtTime(B.dg?dw*2.03:76,now,.08);S.L.boat.b.g.gain.setTargetAtTime(B.dg?.22+Math.min(.2,u*.012):0,now,.1)}set(S.L.boat,B.dg?.1+Math.min(.16,u*.012):.08+Math.min(.12,u*.02));set(S.L.wind,Math.min(.06,u*.008))}}
