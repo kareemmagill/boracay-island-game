@@ -387,13 +387,13 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.74',d:'14 Dec 2026',notes:[
- ['Lost and found: if a kid runs off with your clothes or your wallet goes while you swim, go to a Tourist Information Desk. Your clothes and half your cash are usually handed in. More desks on the beach too','lostfound'],
+var BUILD={v:'Beta 0.75',d:'14 Dec 2026',notes:[
+ ['A tattoo stall at Chukista Ink, from a photo: PERMANENT and HENNA TATTOO board, bags and hats, and a gumball machine. MYSTERY TATTOO ₱1,000 inks a random design on your arm for good','tattoo'],
+ ['(0.74) Lost and found: if a kid runs off with your clothes or your wallet goes while you swim, go to a Tourist Information Desk. Your clothes and half your cash are usually handed in. More desks on the beach too','lostfound'],
  ['(0.73) The Tourist Information Desk rebuilt from a photo: the white gazebo with its name on all four sides, a TOURS / ACTIVITIES banner, a shade cloth, plastic chairs and accredited guides. Tap ASK for tips and tours','infodesk'],
  ['(0.72) More ugly construction hoardings all along White Beach: rusty corrugated walls with tarps, graffiti and scrawled signs, each one different','hoardings'],
- ['(0.71) The construction site next to Henann Crystal Sands: rusty corrugated hoarding with tarps over the top, graffiti and a solar lamp, and the Tourist Information Desk tent in front. Tap ASK for a tip','infodesk'],
- ['(0.70) Henann Crystal Sands rebuilt from a photo: the resort name on the stone wall, timber pillars under the white upper floor, rooftop palms and The Marketplace kiosk','crystalsands']],
- old:['0.73: Tourist Information Desk rebuilt from a photo','0.72: construction hoardings all along White Beach','0.71: construction hoarding and Tourist Information Desk next to Crystal Sands','0.70: Henann Crystal Sands, bikes allowed on White Beach (whistle only)','0.69: mountain bikes to rent from kids on White Beach','0.68: Exit Bar club nights and Red Coconut\'s live band','0.67: Red Coconut, Exit Brew and Exit Bar at Station 2','0.66: The District rebuilt from a photo','0.65: inflatable kayaks for rent with their flags','0.64: water bikes and clear kayaks for rent, beach algae, swim flags, Epic, Jammers and the d*mall sign','0.63: D\'Mall security guards at Epic, the lanes and the arch','0.62: beachfront security guards, Epic front','0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
+ ['(0.71) The construction site next to Henann Crystal Sands: rusty corrugated hoarding with tarps over the top, graffiti and a solar lamp, and the Tourist Information Desk tent in front. Tap ASK for a tip','infodesk']],
+ old:['0.74: lost and found at the Tourist Information Desks, more desks','0.73: Tourist Information Desk rebuilt from a photo','0.72: construction hoardings all along White Beach','0.71: construction hoarding and Tourist Information Desk next to Crystal Sands','0.70: Henann Crystal Sands, bikes allowed on White Beach (whistle only)','0.69: mountain bikes to rent from kids on White Beach','0.68: Exit Bar club nights and Red Coconut\'s live band','0.67: Red Coconut, Exit Brew and Exit Bar at Station 2','0.66: The District rebuilt from a photo','0.65: inflatable kayaks for rent with their flags','0.64: water bikes and clear kayaks for rent, beach algae, swim flags, Epic, Jammers and the d*mall sign','0.63: D\'Mall security guards at Epic, the lanes and the arch','0.62: beachfront security guards, Epic front','0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
 const DEMO={
  _wait(f,ok){const t0=performance.now(),i=setInterval(()=>{let r=false;try{r=ok()}catch(e){}if(r||performance.now()-t0>20000){clearInterval(i);if(r)try{f()}catch(e){console.warn('demo',e)}}},250)},
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined'){pAnim.head=face;if(typeof chase!=='undefined'){chase.walkBehind=face+Math.PI;chase.off=0;az=chase.walkBehind}}},
@@ -416,6 +416,7 @@ const DEMO={
   toast('DEMO: sunset on White Beach. Tap the clock under Heat to step on to night, then morning.',6)},()=>LIFEG.built&&LIFEG.list.length&&TOD.base)},
  swimwear(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*6+c.ux*10,c.z+c.fz*6+c.uz*10,Math.atan2(c.ux,c.uz));
   toast('DEMO: bikinis and swimsuits in the water and on the sand; regular clothes up on the path by the shops.',6)},()=>LIFEG.built&&LIFEG.list.length)},
+ tattoo(){this._wait(()=>{const m=TATTOO.machine,w=TATTOO.w;TOD.go(1,true);if(CRIME.cash<1000)addCash(1000-CRIME.cash);this._put(m.x+w.nx*1.8,m.z+w.nz*1.8,Math.atan2(-w.nx,-w.nz));toast('DEMO: the tattoo stall. Tap TATTOO for a ₱1,000 mystery tattoo (cash topped up)',6)},()=>typeof TATTOO!=='undefined'&&TATTOO.machine)},
  lostfound(){this._wait(()=>{const D=HOARD.desks[HOARD.desks.length-1],T=D.T,fx=Math.sin(T.rotation.y),fz=Math.cos(T.rotation.y);TOD.go(1,true);HOARD.lost({cur:'tourist',look:null});HOARD.lostCash(1200);CLOTHES.wear('speedos');this._put(D.p.x+fx*3.5,D.p.z+fz*3.5,Math.atan2(-fx,-fz));toast('DEMO: kids took your clothes and wallet while you swam. Walk to the desk and tap CLAIM',6)},()=>typeof HOARD!=='undefined'&&HOARD.desks&&HOARD.desks.length)},
  hoardings(){this._wait(()=>{const o=HOARD.extra[0];TOD.go(1,true);this._put(o.x+o.nx*18,o.z+o.nz*18,Math.atan2(-o.nx,-o.nz));toast('DEMO: one of the construction hoardings along White Beach. There are about ten of them',6)},()=>typeof HOARD!=='undefined'&&HOARD.extra&&HOARD.extra.length)},
  infodesk(){this._wait(()=>{const w=HOARD.w,d=HOARD.desk;TOD.go(1,true);this._put(d.x+w.nx*4,d.z+w.nz*4,Math.atan2(-w.nx,-w.nz));toast('DEMO: the construction hoarding and the Tourist Information Desk. Walk up and tap ASK',6)},()=>typeof HOARD!=='undefined'&&HOARD.desk)},
@@ -7156,6 +7157,7 @@ const PL3D={ok:null,v:{},cur:null,
    const limb=(x,y)=>{const g=new THREE.Group();g.position.set(x,y,0);body.add(g);return g};
    const legs=[-.1,.1].map(x=>{const g=limb(x,.92);if(LK.bare){box(.18,.07,.2,KHAKI,0,-.02,0,g);box(.15,.3,.17,SKIN,0,-.2,0,g)}else box(.17,.36,.19,KHAKI,0,-.17,0,g);box(.12,.42,.12,SKIN,0,-.55,0,g);box(.13,.05,.27,'#5a3a24',0,-.78,.04,g);return g});
    const arms=[-.27,.27].map(x=>{const g=limb(x,1.42);box(.14,.2,.16,SHIRT,0,-.08,0,g);box(.1,.38,.11,SKIN,0,-.36,0,g);box(.1,.1,.11,'#b87a50',0,-.58,0,g);return g});
+   if(PL3D.tat)for(const [y,h,w,c] of PL3D.tat.p){const H=Math.min(h*1.5,.3),W=Math.min(w*1.4,.115);box(.014,H,W,c,.056,y,0,arms[1]);box(.014,H,W,c,-.056,y,0,arms[0]);box(W*.9,H,.014,c,0,y,.058,arms[1])}
    const hand=arms[0];
    if(wk==='knife'){box(.05,.1,.05,'#3b2a20',0,-.66,0,hand);box(.03,.28,.08,'#dfe4ea',0,-.85,0,hand)}
    if(wk==='kite')box(.62,.045,.045,'#2a2830',.27,-.6,0,hand);
@@ -11540,6 +11542,57 @@ var HOARD={built:false,err:0,tipI:0,
    const D=this.tent(scene,cx,Math.max(0,heightAt(cx,cz)),cz,Math.atan2(nx*sd,nz*sd));this.desks.push(D);break}}},
  step(dt){if(!this.built){if((this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('hoard',e);if(++this.err>5)this.built=true}}return}
   if(this.g){const day=!(typeof NIGHT!=='undefined'&&NIGHT.on);for(const D of this.desks||[])for(const P of D.staff)P.g.visible=day}}};
+/* TATTOO: a tattoo stall at Chukista Ink (Station 2, next to Exit Brew), after a photo: the PERMANENT TATTOO / HENNA TATTOO
+   board, a gumball machine on a rusty stool ("MYSTERY TATTOO FOR ONLY 1000"), and the next stall's dry bags, straw beach bags
+   and hats. Tap MYSTERY TATTOO (₱1,000): the machine drops a capsule and the artist inks a random design on your forearm. It
+   stays on whatever you wear (PL3D.tat). */
+var TATTOO={built:false,err:0,PRICE:1000,
+ D:[{n:'a tribal band',p:[[-.22,.05,.11,'#1d2230'],[-.3,.03,.11,'#1d2230'],[-.38,.05,.11,'#1d2230']]},
+  {n:'an anchor',p:[[-.3,.16,.018,'#1d2a3a'],[-.24,.012,.06,'#1d2a3a'],[-.38,.018,.07,'#1d2a3a']]},
+  {n:'a red rose',p:[[-.28,.06,.05,'#c0283a'],[-.35,.08,.015,'#2a6a2a'],[-.33,.02,.04,'#2a6a2a']]},
+  {n:'a sea turtle',p:[[-.3,.07,.06,'#1f5a4a'],[-.25,.03,.025,'#1f5a4a'],[-.3,.02,.09,'#1f5a4a']]},
+  {n:'a heart with MOM',p:[[-.29,.06,.06,'#c0283a'],[-.36,.02,.08,'#1d2230']]},
+  {n:'a sunset palm',p:[[-.27,.05,.07,'#e8702a'],[-.33,.1,.012,'#3a2a1e'],[-.29,.012,.06,'#2a6a2a']]},
+  {n:'a shark',p:[[-.3,.035,.09,'#3a4a5a'],[-.27,.03,.02,'#3a4a5a']]},
+  {n:'"BORACY" (spelled wrong)',p:[[-.31,.03,.085,'#1d2230'],[-.36,.008,.09,'#1d2230']]}],
+ build(){if(this.built)return true;if(typeof RCX==='undefined'||!RCX.built||typeof FRONTS==='undefined'||!FRONTS.built)return false;const F=FRONTS,pois=ISL.D.pois;
+  const q=pois.find(p=>p.n==='Chukista Ink');let w=q&&RCX.front(q.x,-q.y);if(!w)return this.built=true;
+  /* keep clear of the Exit Brew stall: slide along the front away from Red Coconut */
+  let tx=w.nz,tz=-w.nx;if(RCX.rw&&((RCX.rw.x-w.x)*tx+(RCX.rw.z-w.z)*tz)>0){tx=-tx;tz=-tz}const ew=RCX.ew||RCX.bw;
+  let off=0;if(ew){while(off<14&&Math.hypot(w.x+tx*off-ew.x,w.z+tz*off-ew.z)<5.5)off+=.5}
+  const x=w.x+tx*off,z=w.z+tz*off;this.w={x,z,nx:w.nx,nz:w.nz};const g=RCX.grp(x,z,w.nx,w.nz);this.g=g;const s=Math.sign(tx*w.nz-tz*w.nx)||1;
+  /* the dark doorway and the blue tarp */
+  F.box(3.4,2.6,.1,'#141518',0,1.3,.05,g);F.box(1.2,2.4,.05,'#1f3f86',-2.2*s,1.2,.2,g);
+  /* the board */
+  const bt=F.tex(256,600,(c,W,H)=>{c.fillStyle='#c9d6e6';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.fillRect(8,540,W-16,56);c.fillStyle='#b8f04a';c.fillRect(8,40,W-16,70);
+   c.fillStyle='#8a96a6';c.font='20px Georgia';c.textAlign='center';c.fillText('INQUIRE  INSIDE',W/2,28);c.fillStyle='#2a2418';c.font='bold 22px Georgia';c.fillText('PERMANENT',W/2,64);c.font='900 38px Georgia';c.fillText('TATTOO',W/2,102);
+   const R=()=>Math.random();for(let r=0;r<3;r++)for(let k=0;k<5;k++){c.fillStyle=['#7a7470','#5a5552','#9a8a80','#6a6a72'][(r+k)%4];c.fillRect(10+k*47,118+r*58,44,54);c.strokeStyle='#2a2622';c.lineWidth=2;c.beginPath();for(let n=0;n<4;n++){c.moveTo(14+k*47+R()*36,122+r*58+R()*46);c.lineTo(14+k*47+R()*36,122+r*58+R()*46)}c.stroke()}
+   c.fillStyle='#b8f04a';c.fillRect(8,296,W-16,26);c.fillStyle='#2a2418';c.font='bold 22px Georgia';c.fillText('HENNA',W/2,317);c.fillStyle='#b8f04a';c.fillRect(W/2-22,322,44,216);c.fillStyle='#2a2418';c.font='900 30px Georgia';
+   'TATTOO'.split('').forEach((ch,i)=>c.fillText(ch,W/2,352+i*34));for(let r=0;r<5;r++)for(const k of [0,1,3,4]){c.fillStyle=['#d6d2ce','#b8b2ae','#8a8480'][(r+k)%3];c.fillRect(10+k*47-(k>2?-2:0),326+r*42,44,38)}});
+  F.box(1,2.35,.05,'#eaeaea',.2*s,1.18,.9,g);F.plane(.96,2.3,bt,.2*s,1.18,.93,g);
+  /* the gumball machine on a rusty stool, with its sign */
+  const gx=1.05*s;F.box(.05,.75,.05,'#8a8a84',gx,.37,.95,g);F.box(.5,.03,.5,'#7a7a74',gx,.76,.95,g);const ring=new THREE.Mesh(new THREE.TorusGeometry(.22,.015,6,16),toon({color:'#7a6a5a'}));ring.rotation.x=Math.PI/2;ring.position.set(gx,.3,.95);g.add(ring);
+  F.box(.24,.12,.24,'#5a5a5a',gx,.84,.95,g);const gl=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),new THREE.MeshLambertMaterial({color:'#dfe8ee',transparent:true,opacity:.35}));gl.position.set(gx,1.08,.95);g.add(gl);
+  for(let i=0;i<10;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.04,6,5),toon({color:'#f4f4f2'}));b.position.set(gx+(Math.random()-.5)*.22,.96+Math.random()*.1,.95+(Math.random()-.5)*.22);g.add(b)}
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.06,10),toon({color:'#6a6e72'}));cap.position.set(gx,1.3,.95);g.add(cap);
+  const st=F.tex(192,128,(c,W,H)=>{c.fillStyle='#fff';c.fillRect(0,0,W,H);c.strokeStyle='#888';c.lineWidth=4;c.strokeRect(2,2,W-4,H-4);c.fillStyle='#1a1a1a';c.font='bold 24px system-ui';c.textAlign='center';c.fillText('MYSTERY TATTOO',W/2,36);c.fillText('FOR ONLY',W/2,66);c.fillStyle='#d02a2a';c.font='900 34px system-ui';c.fillText('1000',W/2,108)});
+  F.plane(.36,.24,st,gx,.92,1.09,g);
+  /* the bag stall next door */
+  const bx=2.2*s;F.box(.05,2.4,.05,'#c8b89a',bx+.6*s,1.2,1.1,g);F.box(1.5,.05,.05,'#c8b89a',bx,2.2,1.1,g);
+  const dry=F.tex(128,192,(c,W,H)=>{c.fillStyle='#f6d020';c.fillRect(0,0,W,H);c.fillStyle='#1a1a1a';c.font='bold 26px system-ui';c.textAlign='center';c.fillText('DRY',W/2,70);c.fillText('BAG',W/2,100);c.font='900 44px system-ui';c.fillText('15',W/2,160)});
+  F.box(.42,.6,.2,'#f6d020',bx-.45*s,1.8,1.12,g);F.plane(.4,.58,dry,bx-.45*s,1.8,1.23,g);
+  const straw=(x,y,col,str)=>{const t=F.tex(64,64,(c,W,H)=>{c.fillStyle=col;c.fillRect(0,0,W,H);if(str){c.fillStyle=str;for(let i=0;i<4;i++)c.fillRect(0,i*16+4,W,7)}else{c.strokeStyle='rgba(120,90,50,.4)';for(let i=0;i<W;i+=4){c.beginPath();c.moveTo(i,0);c.lineTo(i,H);c.stroke()}}});
+   const m=new THREE.Mesh(B(.5,.45,.2),new THREE.MeshLambertMaterial({map:t}));m.position.set(x,y,1.12);g.add(m);F.box(.04,.25,.03,'#8a5a32',x-.12,y+.32,1.12,g);F.box(.04,.25,.03,'#8a5a32',x+.12,y+.32,1.12,g)};
+  straw(bx+.1*s,1.4,'#e8d8a8',null);straw(bx+.55*s,1.05,'#f4f0e8','#e88aa0');straw(bx-.1*s,.95,'#e8d8a8','#f4f0e8');
+  F.box(.45,.35,.35,'#f0c8d8',bx+.4*s,.17,1.5,g);const hat=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.03,14),toon({color:'#b08a60'}));hat.position.set(bx+.4*s,.38,1.5);g.add(hat);const crown=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.14,10),toon({color:'#b08a60'}));crown.position.set(bx+.4*s,.46,1.5);g.add(crown);
+  this.machine=new THREE.Vector3();gl.getWorldPosition(this.machine);
+  HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.near()?'TATTOO':'');return this.built=true},
+ near(){if(!this.machine||car.driving||MODE||CRIME.state||where!=='island')return false;const p=player.position;return Math.hypot(p.x-this.machine.x,p.z-this.machine.z)<2.6},
+ hint(){return this.near()?'Tattoo stall: '+(APP||usedTouch?'Tap':'Press E:')+' MYSTERY TATTOO (₱'+this.PRICE.toLocaleString()+'). You get whatever comes out of the machine':''},
+ use(){if(!this.near())return false;if(CRIME.cash<this.PRICE){toast('Mystery tattoo: ₱'+this.PRICE.toLocaleString()+'. You can\'t afford it',2);return true}
+  addCash(-this.PRICE);let i;do{i=Math.floor(Math.random()*this.D.length)}while(this.D.length>1&&PL3D.tat&&PL3D.tat.n===this.D[i].n);const d=this.D[i];PL3D.tat=d;
+  try{CLOTHES.rebuild()}catch(e){}toast('*clunk* The capsule says: '+d.n+'. Twenty minutes and a lot of buzzing later, it\'s on your forearm for good',4.5);return true},
+ step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('tattoo',e);if(++this.err>5)this.built=true}}}};
 /* ---------- TOD: the holiday's day, in four parts: morning, daytime, sunset and night ----------
    Morning is the beach as it was built (castle builders, sellers, joggers). Daytime: a higher, whiter sun. Sunset: the sky
    bands, sun, haze and shade go gold and pink. Night hands over to NIGHT (lights, parties). A hotel check-in that changes
@@ -11636,7 +11689,7 @@ function loop(){
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
- if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
+ if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
