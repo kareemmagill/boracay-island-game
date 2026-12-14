@@ -387,13 +387,13 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 0.87',d:'14 Dec 2026',notes:[
- ['Playa and Club Tropicana at Station 1, from a photo: yellow front, thatched awning, white beach sofas, neon palm and DANCE poster. EAT at Playa (₱450, +35 health); the club plays at night','playa'],
+var BUILD={v:'Beta 0.88',d:'14 Dec 2026',notes:[
+ ['Every White Beach shop is named on the minimap with an icon (clothes, jewellery, souvenirs, hats, tattoo…). Lose your Heat by paddling a kayak or paddleboard far out to sea, or with a new T-shirt or a tattoo. The dinghy has a deep new engine note and knocks kitesurfers down','shoplabels'],
+ ['(0.87) Playa and Club Tropicana at Station 1, from a photo: yellow front, thatched awning, white beach sofas, neon palm and DANCE poster. EAT at Playa (₱450, +35 health); the club plays at night','playa'],
  ['(0.86) A white speedboat moored off each boat station (RENT ₱8,000), and sunbathers lying on their fronts on towels along White Beach: some women sunbathe topless, back up, chest to the towel','speedboat'],
  ['(0.85) A dive boat at each boat station, from a photo: blue-and-white hull, blue canopy, orange life jackets, red rings, dive tanks, twin outboards. RENT it for ₱5,000 and drive','diveboat'],
- ['(0.84) Paraws and motor bangkas now gather only at Boat Stations 1, 2 and 3, pulled up in the shallows. Walk up to any boat and RENT it (paraw ₱1,500, bangka ₱3,000), then take the helm. Boats are rented, never stolen','paraws'],
- ['(0.82) From photos: the mountain bikes now belong to grown men in tank tops and shades, and Serina\'s boutique next to Starbucks sells a white BORACAY tee (₱700) and a sleeveless Respect The Locals tee (₱800)','serina']],
- old:['0.86: speedboats, sunbathers on their fronts','0.85: a dive boat at each boat station','0.83: paraws in the shallows','0.84: boats only at Stations 1-3, all rented','0.82: adult bike owners, Serina\'s boutique tees','0.81: tap to rob or shoot, ARMED/UNARMED decides buy or steal','0.80: one-knee pickpocket, one cop for a witnessed theft','0.79: beachfront Starbucks with coffee','0.78: beach shop goods and the dry bag','0.77: souvenir arcade with T-shirts','0.76: tattoos at every tattoo shop','0.75: tattoo stall with mystery tattoos','0.74: lost and found at the Tourist Information Desks, more desks','0.73: Tourist Information Desk rebuilt from a photo','0.72: construction hoardings all along White Beach','0.71: construction hoarding and Tourist Information Desk next to Crystal Sands','0.70: Henann Crystal Sands, bikes allowed on White Beach (whistle only)','0.69: mountain bikes to rent from kids on White Beach','0.68: Exit Bar club nights and Red Coconut\'s live band','0.67: Red Coconut, Exit Brew and Exit Bar at Station 2','0.66: The District rebuilt from a photo','0.65: inflatable kayaks for rent with their flags','0.64: water bikes and clear kayaks for rent, beach algae, swim flags, Epic, Jammers and the d*mall sign','0.63: D\'Mall security guards at Epic, the lanes and the arch','0.62: beachfront security guards, Epic front','0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
+ ['(0.84) Paraws and motor bangkas now gather only at Boat Stations 1, 2 and 3, pulled up in the shallows. Walk up to any boat and RENT it (paraw ₱1,500, bangka ₱3,000), then take the helm. Boats are rented, never stolen','paraws']],
+ old:['0.87: Playa and Club Tropicana','0.86: speedboats, sunbathers on their fronts','0.85: a dive boat at each boat station','0.83: paraws in the shallows','0.84: boats only at Stations 1-3, all rented','0.82: adult bike owners, Serina\'s boutique tees','0.81: tap to rob or shoot, ARMED/UNARMED decides buy or steal','0.80: one-knee pickpocket, one cop for a witnessed theft','0.79: beachfront Starbucks with coffee','0.78: beach shop goods and the dry bag','0.77: souvenir arcade with T-shirts','0.76: tattoos at every tattoo shop','0.75: tattoo stall with mystery tattoos','0.74: lost and found at the Tourist Information Desks, more desks','0.73: Tourist Information Desk rebuilt from a photo','0.72: construction hoardings all along White Beach','0.71: construction hoarding and Tourist Information Desk next to Crystal Sands','0.70: Henann Crystal Sands, bikes allowed on White Beach (whistle only)','0.69: mountain bikes to rent from kids on White Beach','0.68: Exit Bar club nights and Red Coconut\'s live band','0.67: Red Coconut, Exit Brew and Exit Bar at Station 2','0.66: The District rebuilt from a photo','0.65: inflatable kayaks for rent with their flags','0.64: water bikes and clear kayaks for rent, beach algae, swim flags, Epic, Jammers and the d*mall sign','0.63: D\'Mall security guards at Epic, the lanes and the arch','0.62: beachfront security guards, Epic front','0.61: rentable paddleboards along the waterfront','0.60: paddleboard rental stands and rideable paddleboards','0.59: massage touts all along White Beach with their recorded call','0.58: Real Coffee and the 10/10 MiniMart at Station 2, massage touts on the beach path','0.57: kneel to rob people on the sand, real helipad site, boat escapes with Coast Guard ramming under the heli','0.56: day clock with sunset; swimwear by zone with 10 new looks','0.55: start in Speedos, outfits with effects, clothes and wallet left on the sand when swimming, kid thieves','0.54: title screen of cut-together slow pans with a pulsing START','0.53: gunfight top-down view and press-to-shoot, camera swipes no longer steer you, wading in the shallows, realistic shoreline','0.52: swimming escapes police, arrest-on-shore fix, quieter sirens that stop on end screens','0.51: lifeguard rescues, 10 lifeguard stations, pickpocket from behind only, respawn unarmed, palm and agoho grove','0.50: lifeguard towers','0.49: White Beach sand, Henann Regency entrance, sunbeds, stalls, sand castles']};
 const DEMO={
  _wait(f,ok){const t0=performance.now(),i=setInterval(()=>{let r=false;try{r=ok()}catch(e){}if(r||performance.now()-t0>20000){clearInterval(i);if(r)try{f()}catch(e){console.warn('demo',e)}}},250)},
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined'){pAnim.head=face;if(typeof chase!=='undefined'){chase.walkBehind=face+Math.PI;chase.off=0;az=chase.walkBehind}}},
@@ -459,6 +459,7 @@ const DEMO={
   toast('DEMO: walk out to sea: you wade until it is about 1.2 m deep, then swim. Watch the waves on the sand.',5)},()=>LIFEG.built&&LIFEG.list.length)},
  lifeg(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*7+c.ux*6,c.z+c.fz*7+c.uz*6,Math.atan2(-c.ux,-c.uz));
   toast('DEMO: Lifeguard Station '+c.n+'. Walk along the beach: there are 10 of them.',5)},()=>LIFEG.built&&LIFEG.list.length)},
+ shoplabels(){this._wait(()=>{const w=PLAYA.w||{x:-760,z:930,nx:1,nz:0};TOD.go(1,true);this._put(w.x+w.nx*12,w.z+w.nz*12,0);toast('DEMO: shops along White Beach are named on the minimap',6)},()=>typeof SHOPLAB!=='undefined')},
  playa(){this._wait(()=>{const w=PLAYA.w;TOD.go(1,true);if(CRIME.cash<450)addCash(450-CRIME.cash);this._put(w.x+w.nx*9,w.z+w.nz*9,Math.atan2(-w.nx,-w.nz));toast('DEMO: Playa and Club Tropicana. Walk to the sofas and tap EAT',6)},()=>typeof PLAYA!=='undefined'&&PLAYA.w)},
  speedboat(){this._wait(()=>{const o=PARAWS.list.find(q=>q.sp);TOD.go(1,true);if(CRIME.cash<8000)addCash(8000-CRIME.cash);this._put(o.x-o.nx*4,o.z-o.nz*4,Math.atan2(o.nx,o.nz));toast('DEMO: a speedboat. Swim up and tap RENT (₱8,000)',6)},()=>typeof PARAWS!=='undefined'&&PARAWS.list.some(q=>q.sp))},
  diveboat(){this._wait(()=>{const o=PARAWS.list.find(q=>q.dv);TOD.go(1,true);if(CRIME.cash<5000)addCash(5000-CRIME.cash);this._put(o.x-o.nx*6,o.z-o.nz*6,Math.atan2(o.nx,o.nz));toast('DEMO: a dive boat. Wade out and tap RENT (₱5,000)',6)},()=>typeof PARAWS!=='undefined'&&PARAWS.list.some(q=>q.dv))},
@@ -2678,7 +2679,7 @@ function drawMap(dt){wpStep(dt);try{NEAR.step(dt)}catch(e){}try{NPPL.step(dt)}ca
    X.save();X.translate(bx,by);X.rotate(Math.atan2(v,u));X.fillStyle=pol?SIREN():'#fffaf0';X.strokeStyle='#1b1622';X.lineWidth=1.2;
    X.beginPath();X.moveTo(5,0);X.lineTo(-4,-4.5);X.lineTo(-4,4.5);X.closePath();X.fill();X.stroke();X.restore();continue}
   mapIcon(X,b.kind,bx,by,pol?8:7,b.col)}
- wpMini(X,toS,Rr);try{NEAR.mini(X,toS,Rr)}catch(e){}
+ wpMini(X,toS,Rr);try{SHOPLAB.mini(X,toS,Rr,sp)}catch(e){}try{NEAR.mini(X,toS,Rr)}catch(e){}
  // you: an arrow pointing the way you face (and a ghost of it while you drag yourself somewhere)
  const ax=hx*cs-hz*sn,ay=hx*sn+hz*cs,an=Math.atan2(ay,ax);
  if(MAP.drag&&MAP.drag.which==='mini'&&MAP.drag.moved){const [gx,gy]=MAP.drag.q;X.save();X.globalAlpha=.75;X.setLineDash([3,3]);X.strokeStyle='#fffaf0';X.lineWidth=1.5;X.beginPath();X.moveTo(56,56);X.lineTo(gx,gy);X.stroke();X.setLineDash([]);
@@ -2966,7 +2967,7 @@ function wpPaintStatic(W,H){
  }
  if(WP.view.z<1.05){X.strokeStyle='#fffaf0';X.lineWidth=2*dpr;X.strokeRect(ox,oy,I.width*k,I.height*k)}
  const fs=13*dpr;X.font=`800 ${fs}px system-ui`;X.textAlign='center';X.textBaseline='middle';X.lineJoin='round';const placed=[];
- for(const L of MAP.labels){const x=ox+(L.x-MAP.x0)/S*k,y=oy+(L.z-MAP.z0)/S*k;if(x<-80*dpr||x>W+80*dpr||y<-20*dpr||y>H+20*dpr)continue;const w=X.measureText(L.n).width+6*dpr,h=fs+3*dpr;let at=null;
+ for(const L of MAP.labels){if(L.shop&&WP.view.z<2.5)continue;const x=ox+(L.x-MAP.x0)/S*k,y=oy+(L.z-MAP.z0)/S*k;if(x<-80*dpr||x>W+80*dpr||y<-20*dpr||y>H+20*dpr)continue;const w=X.measureText(L.n).width+6*dpr,h=fs+3*dpr;let at=null;
   for(const [ddx,ddy] of [[0,0],[0,-h],[0,h],[w*.55,0],[-w*.55,0]]){const r=[x+ddx-w/2,y+ddy-h/2,w,h];if(!placed.some(q=>r[0]<q[0]+q[2]&&r[0]+r[2]>q[0]&&r[1]<q[1]+q[3]&&r[1]+r[3]>q[1])){at=r;break}}
   if(!at)continue;placed.push(at);const tx=at[0]+w/2,ty=at[1]+h/2;
   X.lineWidth=3*dpr;X.strokeStyle='rgba(27,22,34,.85)';X.strokeText(L.n,tx,ty);X.fillStyle=L.beach?'#ffe9a8':'#fffaf0';X.fillText(L.n,tx,ty)}
@@ -4078,12 +4079,14 @@ function KITE_on(dirty){const Q=KITE;if(!Q.ready)return false;const near=Math.ab
 // one rider on its lane: reaching across the wind with the kite on the side he is heading for; at each end he carves
 // round through downwind while the kite goes over the top; now and then mid-run the kite is sent up and he jumps
 function KITE_ai(k){if(k.tx===undefined)return;
+ if(k.downT>t){const Q=KITE;_o.position.set(k.dx,-.12,k.dz);_o.rotation.set(Math.PI/2,0,k.dr);_o.scale.setScalar(1);_o.updateMatrix();Q.rm[k.rl].setMatrixAt(k.rj,_o.matrix);_o.position.set(k.dx+1,0,k.dz+.5);_o.rotation.set(0,k.dr,0);_o.updateMatrix();Q.bm.setMatrixAt(k.bj,_o.matrix);return}
  const Q=KITE,w=Q.w,V=KITE_V,a=t*k.om+k.ph,sa=Math.sin(a),sd=Math.max(-1,Math.min(1,Math.cos(a)*3)),turn=1-Math.abs(sd);
  let jf=0,spin=0;
  if(k.j0<0&&t>k.jn){const h=Math.abs(Math.sin(k.ph*91.7+t*.37)),jd=1.6+h*1.2;
   if(turn<.01&&Math.cos(a)*Math.cos(a+k.om*jd)>.12){k.j0=t;k.jd=jd;k.jh=2+h*4;k.spin=h*7%1<.35?(sd>0?6.283:-6.283):0;k.jn=t+jd+8+Math.abs(Math.sin(t*1.3+k.ph*7))*22}else k.jn=t+.5}   // only if it lands before the turn
  if(k.j0>=0){const f=(t-k.j0)/k.jd;if(f>=1||f<0)k.j0=-1;else{jf=Math.sin(Math.PI*f);spin=k.spin*f}}
  const x=k.x0+k.tx*k.A*sa+k.wx*6*turn,z=k.z0+k.tz*k.A*sa+k.wz*6*turn,y=.03+Math.sin(t*2.7+k.ph)*.03+jf*k.jh;
+ {const D=typeof MODE!=='undefined'&&MODE&&MODE.name==='boat'&&MODE.B;if(D&&Math.abs(D.u||0)>2.5&&jf<.3&&Math.hypot(D.x-x,D.z-z)<2.8){k.downT=t+8;k.dx=x;k.dz=z;k.dr=Math.random()*6;try{seaSplash(x,z,8,1)}catch(e){}try{SFX.P.whistle(x,z)}catch(e){}toast(D.dg?'You plough the dinghy into a kitesurfer. He goes down in a heap of lines!':'You hit a kitesurfer! He goes down',2.4);D.u*=.6}}
  const c=sd*(k.c0+.12*Math.sin(t*1.7+k.ph2))*(1-.85*jf),p=(.2+.2*(.5+.5*Math.sin(t*1.25+k.ph2)))*Math.abs(sd)*(1-jf),L=KITE_dir(c,p,V[0]);
  // he faces downwind, turned a little toward the kite, feet along the board
  const fx=w.x+L.x*.5,fz=w.z+L.z*.5,ry=Math.atan2(fx,fz)+spin,cr=Math.cos(ry),sr=Math.sin(ry),b=Q.bar;
@@ -8419,7 +8422,7 @@ var STALL={list:[],tries:0,built:false,FR:[.2,.4,.6,.84],PRICE:100,
  hint(){const c=this.near();if(!c)return '';return (APP||usedTouch?'Tap the yellow button to ':'Press E to ')+'buy a Boracay T-shirt (₱'+this.PRICE+')'},
  act(){return this.near()?'BUY':''},
  use(){const c=this.near();if(!c)return false;if(CRIME.cash<this.PRICE){toast('Seller: "T-shirt ₱'+this.PRICE+' each, sir." You can\'t afford it.',2.4);return true}
-  addCash(-this.PRICE);const t=this.TEES[this.tee++%this.TEES.length],L=Object.assign({},PL3D.look||PL_LOOKS[0],{shirt:t.shirt,print:t.print,bare:0});if(typeof CLOTHES!=='undefined')CLOTHES.cur='tourist';
+  addCash(-this.PRICE);disguise();const t=this.TEES[this.tee++%this.TEES.length],L=Object.assign({},PL3D.look||PL_LOOKS[0],{shirt:t.shirt,print:t.print,bare:0});if(typeof CLOTHES!=='undefined')CLOTHES.cur='tourist';
   PL3D.look=L;for(const k in PL3D.v){const v=PL3D.v[k];player.remove(v.g);v.rig.mesh.geometry.dispose()}PL3D.v={};PL3D.cur=null;PL3D.ok=null;
   try{SFX.play&&SFX.play('cash')}catch(e){}toast('New souvenir T-shirt from Boracay: ₱'+this.PRICE+'. "Salamat, sir!"',2.8);return true},
  step(dt){const vis0=where==='island';if(!vis0){for(const c of this.list){c.g.visible=c.w.visible=false;for(const s of c.S)s.R.mesh.visible=false}return}
@@ -9255,7 +9258,7 @@ coin(n){const o=out(null,null,.8,1);const f=[1568,2093,2637];const k=n>300?3:n>8
   else{set(S.L.eng,0,.15);if(S.L.ev)set(S.L.ev,0,.15);set(S.L.skid,0,.05);S.prevSp=0;S.prevVa=null}
   // boats: motor, or wind for a sail
   const B=typeof MODE!=='undefined'&&MODE&&MODE.name==='boat'&&MODE.B;
-  if(B){const u=Math.abs(B.u||0);if(B.k){set(S.L.boat,0);set(S.L.wind,.05+Math.min(.15,u*.025))}else{const dw=B.dg?95+u*24+Math.abs(B.thr||0)*40:0;S.L.boat.a.o.frequency.setTargetAtTime(B.dg?dw:B.fast?44+u*8:34+u*6,now,.08);S.L.boat.lp.frequency.setTargetAtTime(B.dg?1200+u*260:B.fast?460+u*120:300+u*90,now,.1);/* dinghy2: a screaming two-stroke, revs climb with speed and throttle */if(S.L.boat.b){S.L.boat.b.o.frequency.setTargetAtTime(B.dg?dw*2.03:76,now,.08);S.L.boat.b.g.gain.setTargetAtTime(B.dg?.22+Math.min(.2,u*.012):0,now,.1)}set(S.L.boat,B.dg?.1+Math.min(.16,u*.012):.08+Math.min(.12,u*.02));set(S.L.wind,Math.min(.06,u*.008))}}
+  if(B){const u=Math.abs(B.u||0);if(B.k){set(S.L.boat,0);set(S.L.wind,.05+Math.min(.15,u*.025))}else{const dw=B.dg?52+u*4.5+Math.abs(B.thr||0)*10:0;S.L.boat.a.o.frequency.setTargetAtTime(B.dg?dw:B.fast?44+u*8:34+u*6,now,.08);S.L.boat.lp.frequency.setTargetAtTime(B.dg?380+u*45:B.fast?460+u*120:300+u*90,now,.1);/* dinghy2: a screaming two-stroke, revs climb with speed and throttle */if(S.L.boat.b){S.L.boat.b.o.frequency.setTargetAtTime(B.dg?dw*1.5:76,now,.08);S.L.boat.b.g.gain.setTargetAtTime(B.dg?.05+Math.min(.05,u*.003):0,now,.1)}set(S.L.boat,B.dg?.09+Math.min(.1,u*.008):.08+Math.min(.12,u*.02));set(S.L.wind,Math.min(.06,u*.008))}}
   else{set(S.L.boat,0,.2);if(!(typeof KITE!=='undefined'&&MODE&&MODE.name==='kite'))set(S.L.wind,0,.3);else set(S.L.wind,.12)}
   // footsteps
   const p=player.position,foot=!drv&&!(typeof MODE!=='undefined'&&MODE)&&pAnim.pose!=='swim';
@@ -11605,7 +11608,7 @@ var TATTOO={built:false,err:0,PRICE:1000,
   try{this.shopsBuild()}catch(e){console.warn('tattoo shops',e)}
   HINTS.unshift(()=>{const q=this.shopNear();if(!q)return '';const d=this.D[this.pick%this.D.length];return q.n+': '+(APP||usedTouch?'Tap':'Press E')+' to get '+d.n+' (₱'+this.SHOP_PRICE.toLocaleString()+'). Tap again within 3 s for the next design'});
   USES.unshift(()=>{const q=this.shopNear();if(!q)return false;const now=performance.now();if(now-this.pickT<3000){this.pick++;this.pickT=now;toast('Next design: '+this.D[this.pick%this.D.length].n+'. Wait 3 s and tap to get it',2.6);return true}this.pickT=now;
-   const d=this.D[this.pick%this.D.length];if(CRIME.cash<this.SHOP_PRICE){toast(d.n+': ₱'+this.SHOP_PRICE.toLocaleString()+'. You can\'t afford it',2);return true}addCash(-this.SHOP_PRICE);PL3D.tat=d;try{CLOTHES.rebuild()}catch(e){}toast('You go inside '+q.n+'. An hour of buzzing later: '+d.n+' on your forearm',4);return true});
+   const d=this.D[this.pick%this.D.length];if(CRIME.cash<this.SHOP_PRICE){toast(d.n+': ₱'+this.SHOP_PRICE.toLocaleString()+'. You can\'t afford it',2);return true}addCash(-this.SHOP_PRICE);PL3D.tat=d;disguise();try{CLOTHES.rebuild()}catch(e){}toast('You go inside '+q.n+'. An hour of buzzing later: '+d.n+' on your forearm',4);return true});
   if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.shopNear()?'TATTOO':'');
   HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.near()?'TATTOO':'');return this.built=true},
  /* the tattoo shops of the map: stand at the door to pick a design (tap again for the next one), then hold on it to have it done */
@@ -11618,7 +11621,7 @@ var TATTOO={built:false,err:0,PRICE:1000,
  near(){if(!this.machine||car.driving||MODE||CRIME.state||where!=='island')return false;const p=player.position;return Math.hypot(p.x-this.machine.x,p.z-this.machine.z)<2.6},
  hint(){return this.near()?'Tattoo stall: '+(APP||usedTouch?'Tap':'Press E:')+' MYSTERY TATTOO (₱'+this.PRICE.toLocaleString()+'). You get whatever comes out of the machine':''},
  use(){if(!this.near())return false;if(CRIME.cash<this.PRICE){toast('Mystery tattoo: ₱'+this.PRICE.toLocaleString()+'. You can\'t afford it',2);return true}
-  addCash(-this.PRICE);let i;do{i=Math.floor(Math.random()*this.D.length)}while(this.D.length>1&&PL3D.tat&&PL3D.tat.n===this.D[i].n);const d=this.D[i];PL3D.tat=d;
+  addCash(-this.PRICE);let i;do{i=Math.floor(Math.random()*this.D.length)}while(this.D.length>1&&PL3D.tat&&PL3D.tat.n===this.D[i].n);const d=this.D[i];PL3D.tat=d;disguise();
   try{CLOTHES.rebuild()}catch(e){}toast('*clunk* The capsule says: '+d.n+'. Twenty minutes and a lot of buzzing later, it\'s on your forearm for good',4.5);return true},
  step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('tattoo',e);if(++this.err>5)this.built=true}}}};
 /* SOUVENIR: a souvenir arcade on the beach path near the d*mall sign, after a photo: a rusty corrugated roof, walls of hanging
@@ -11658,7 +11661,7 @@ var SOUVENIR={built:false,err:0,PRICE:125,n:0,
    if(it.k==='bag'){this.bag=true;toast('Dry bag, ₱350. Now your wallet comes swimming with you: nobody can lift it off the sand',4);return true}
    toast({towel:'A beach towel. Very soft, very orange',hat:'A straw hat. Very Boracay',sarong:'A sarong. "Many ways to wear, sir!"',shades:'Sunglasses. Instantly cooler',neck:'A shell necklace. It already smells of the sea',toy:'A bucket and spade. For building sand castles, obviously'}[it.k]+' (₱'+it.p+')',3);return true}
   const price=this.PRICE;if(CRIME.cash<price){toast('T-shirt: ₱'+price+'. You can\'t afford it',2);return true}addCash(-price);this.n++;
-  const cols=['#f6f6f4','#f6f6f4','#f2e8c8','#cfe6f4'];CLOTHES.wear('tourist',{shirt:cols[this.n%cols.length],pants:'#2a4a8a',hat:'#e3c27a',band:'#2a6ab0',brim:'#d8b56a',print:'#2a6ab0',nohat:1});
+  disguise();const cols=['#f6f6f4','#f6f6f4','#f2e8c8','#cfe6f4'];CLOTHES.wear('tourist',{shirt:cols[this.n%cols.length],pants:'#2a4a8a',hat:'#e3c27a',band:'#2a6ab0',brim:'#d8b56a',print:'#2a6ab0',nohat:1});
   toast(this.n%2?'A white BORACAY tee, ₱125. "Two for 250, sir! Get one more"':'Second tee: that\'s two for ₱250. You look like every other tourist on the beach',3.5);return true},
  step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('souv',e);if(++this.err>5)this.built=true}}}};
 /* SBUX: the beachfront Starbucks at Station 1 (map POI), after a photo: a dark-wood fascia with white letters, grey-and-white
@@ -11725,7 +11728,7 @@ var SERINA={built:false,err:0,ii:0,iT:0,IT:[{n:'"BORACAY · One Love, One Boraca
  cur(){return this.IT[this.ii%this.IT.length]},
  near(){if(!this.p||car.driving||MODE||CRIME.state||where!=='island')return false;const p=player.position;return Math.hypot(p.x-this.p.x,p.z-this.p.z)<2.6},
  use(){if(!this.near())return false;const now=performance.now();if(now-this.iT<3000){this.ii++;this.iT=now;const c=this.cur();toast('Next: '+c.n+' ₱'+c.p+'. Wait 3 s and tap to buy',2.4);return true}this.iT=now;const c=this.cur();
-  if(CRIME.cash<c.p){toast(c.n+': ₱'+c.p+'. You can\'t afford it',2);return true}addCash(-c.p);CLOTHES.wear('tourist',Object.assign({pants:'#b8935a',hat:'#e3c27a',band:'#1f4a3a',brim:'#d8b56a',nohat:1},c.look));toast("Serina's: "+c.n+', ₱'+c.p+'. "Bagay sa \'yo!"',3);return true},
+  if(CRIME.cash<c.p){toast(c.n+': ₱'+c.p+'. You can\'t afford it',2);return true}addCash(-c.p);disguise();CLOTHES.wear('tourist',Object.assign({pants:'#b8935a',hat:'#e3c27a',band:'#1f4a3a',brim:'#d8b56a',nohat:1},c.look));toast("Serina's: "+c.n+', ₱'+c.p+'. "Bagay sa \'yo!"',3);return true},
  step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('serina',e);if(++this.err>5)this.built=true}}}};
 /* PARAWS: sailing paraws pulled up in the shallows along White Beach, after photos: white plywood hulls (one with a blue
    stern), a tall mast with rigging, the long double boom with the blue sail furled on it, bamboo outriggers on curved arms
@@ -11830,6 +11833,24 @@ var PLAYA={built:false,err:0,PRICE:450,
  use(){if(!this.near()||(typeof NIGHT!=='undefined'&&NIGHT.on))return false;if(CRIME.cash<this.PRICE){toast('Playa: ₱'+this.PRICE+'. You can\'t afford it',2);return true}addCash(-this.PRICE);FIGHT.hp=Math.min(100,FIGHT.hp+35);
   toast('Playa: grilled fish, garlic rice and a mango shake on the white sofas. ₱'+this.PRICE+', +35 health',3.2);return true},
  step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('playa',e);if(++this.err>5)this.built=true}}}};
+/* SHOPLAB: every shop along White Beach named on the minimap (and on the island map when zoomed in), with a small icon by
+   kind: clothes, jewellery, souvenirs and gifts, hat stalls, tattoo, convenience store, massage and the rest. */
+var SHOPLAB={list:null,
+ icon(q){const t=(q.t||'')+' '+q.n;if(/hat/i.test(q.n))return ['🧢','#f2c230'];if(/jewel|accessor|pearl|silver|gold/i.test(t))return ['💍','#c8a0ff'];if(/cloth|fashion|apparel|boutique|tailor|second_hand|wear|shirt/i.test(t))return ['👕','#e0489a'];
+  if(/gift|souvenir|pasalubong/i.test(t))return ['🎁','#ff8a3a'];if(/tattoo|ink/i.test(t))return ['✒','#9aa0a8'];if(/convenience|mart|supermarket|grocer|7-eleven|variety/i.test(t))return ['🛒','#3ab0e0'];if(/massage|spa/i.test(t))return ['💆','#40c0a0'];if(/dive|scuba|sport|surf/i.test(t))return ['🤿','#2f6fe0'];return ['🛍','#e8e0c8']},
+ build(){if(this.list||typeof NPPL==='undefined'||!NPPL.plen||!ISL.D)return;const L=[],pts=[];for(let s=0;s<NPPL.plen;s+=15)pts.push(NPPL.at(s));
+  const nearB=(x,z)=>pts.some(a=>Math.hypot(a[0]-x,a[1]-z)<90);
+  for(const q of ISL.D.pois){if(q.k!=='shop'&&!/tattoo|souvenir|boutique/i.test(q.n))continue;const x=q.x,z=-q.y;if(!nearB(x,z))continue;const [ic,col]=this.icon(q);L.push({x,z,n:q.n.replace(/ Boracay| Store| Shop$/g,'').slice(0,18),ic,col})}
+  const add=(o,n,ic,col)=>{if(o&&o.x!=null)L.push({x:o.x,z:o.z,n,ic,col})};
+  try{add(SOUVENIR.p,'Beach shop','🧢','#f2c230');add(SERINA.p,"Serina's",'👕','#e0489a');add(TATTOO.machine,'Tattoo stall','✒','#9aa0a8');if(STALL.list)for(const o of STALL.list)add(o,'Tee & hat stall','🧢','#f2c230')}catch(e){}
+  this.list=L;try{for(const o of L)MAP.labels.push({n:o.ic+' '+o.n,x:o.x,z:o.z,shop:1})}catch(e){}},
+ mini(X,toS,Rr,sp){if(!this.list){this.build();if(!this.list)return}if(sp>7)return;X.save();X.font='700 7px system-ui';X.textAlign='left';X.textBaseline='middle';X.lineJoin='round';const placed=[];
+  for(const o of this.list){const [x,y]=toS(o.x,o.z);if(Math.hypot(x-56,y-56)>Rr-6)continue;X.font='8px system-ui';X.fillText(o.ic,x-4,y);X.font='700 7px system-ui';const w=X.measureText(o.n).width+3,r=[x+5,y-4,w,8];
+   if(placed.some(q=>r[0]<q[0]+q[2]&&r[0]+r[2]>q[0]&&r[1]<q[1]+q[3]&&r[1]+r[3]>q[1]))continue;placed.push(r);X.lineWidth=2;X.strokeStyle='rgba(27,22,34,.85)';X.strokeText(o.n,x+5,y);X.fillStyle=o.col;X.fillText(o.n,x+5,y)}X.restore()}};
+/* disguise: a new T-shirt or a fresh tattoo and the police no longer recognise you */
+function disguise(){if(CRIME.heat>0&&!CRIME.state){const was=CRIME.heat;CRIME.heat=0;CRIME.pts=0;CRIME.last=null;CRIME.calls.length=0;CRIME.solo=0;CRIME.emit('heat',0,was);setTimeout(()=>toast('New look: the police don\'t recognise you. Heat lost',2.6),1800)}}
+/* SEAHIDE: paddle a kayak or a paddleboard well out to sea and the police lose interest */
+var SEAHIDE={t:0,step(dt){if(!(CRIME.heat>0)||CRIME.state||!MODE||!/kayak|sup/.test(MODE.name)||!MODE.focus){this.t=0;return}const f=MODE.focus;if(seaDepth(f.x,f.z)>3&&!(CRIME.copSees&&CRIME.copSees(f.x,f.z))){this.t+=dt;if(this.t>6){this.t=0;const was=CRIME.heat;CRIME.heat=0;CRIME.pts=0;CRIME.last=null;CRIME.calls.length=0;CRIME.solo=0;CRIME.emit('heat',0,was);toast('Far out at sea in your kayak: the police give up. Heat lost',2.6)}}else this.t=0}};
 /* ---------- TOD: the holiday's day, in four parts: morning, daytime, sunset and night ----------
    Morning is the beach as it was built (castle builders, sellers, joggers). Daytime: a higher, whiter sun. Sunset: the sky
    bands, sun, haze and shade go gold and pink. Night hands over to NIGHT (lights, parties). A hotel check-in that changes
@@ -11926,7 +11947,7 @@ function loop(){
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
- if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
+ if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
