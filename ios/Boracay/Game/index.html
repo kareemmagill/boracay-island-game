@@ -25,6 +25,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-acti
 #loadPoster{position:absolute;left:50%;top:3%;height:72%;transform:translateX(-50%);max-width:92%;object-fit:contain;border:3px solid #1b1028;box-shadow:0 6px 24px rgba(0,0,0,.6)}
 #loadUI{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:min(84%,460px);text-align:center;color:#fffaf0;font:800 14px system-ui;text-shadow:2px 2px 0 #1b1622}
 #loadBar{height:10px;border:2px solid #fffaf0;background:#1b1622;margin:6px 0;box-shadow:2px 2px 0 #1b1622}#loadBar s{display:block;height:100%;width:3%;background:#ffd34d;transition:width .2s}
+#news,#loadTip,body:has(#load) #toast,body:has(#load) #hint,body:has(#attract) #toast,body:has(#attract) #hint{display:none!important}
 #loadTip{font:700 13px system-ui;opacity:.95;min-height:1.3em}
 #news{position:absolute;left:10px;top:56px;z-index:3;width:min(46%,330px);max-height:58%;overflow:auto;background:rgba(20,14,34,.88);border:3px solid #ffd34d;border-radius:8px;padding:8px 10px;color:#fffaf0;font:600 12.5px/1.35 system-ui;text-align:left;box-shadow:3px 3px 0 #1b1622}
 #news h3{margin:0 0 2px;font:900 16px system-ui;color:#ffd34d;letter-spacing:.5px}#news .d{font:700 11px system-ui;opacity:.75;margin-bottom:6px}
@@ -387,7 +388,7 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.08',d:'14 Dec 2026',notes:[['Dragon boat paddlers now sit down on the floor of the boat instead of hovering above it','dragon'],
+var BUILD={v:'Beta 1.09',d:'14 Dec 2026',notes:[['Tyre tracks in the sand from cars, bikes and bicycles, skid marks on the road round fast corners, hoof prints and skateboard lines; they fade after a minute',''],['Beach walkers hop aside when you walk into them, even from behind, and you step round people lying on the sand',''],['A man in a tall striped hat stands on White Beach, Station 1: a main character for later',''],['Deals sometimes say "meet me at the gorilla": the buyer waits by the Ambassador gorilla',''],['The Ambassador courtyard is clear of stray blocks; no more sunbathers on the tennis court or at Discovery; the loading screen shows only the title and the view',''],['Dragon boat paddlers now sit down on the floor of the boat instead of hovering above it','dragon'],
  ['Discovery Boracay at Station 1, from your photos: beach bar, round glass tables, colourful mats with wedge cushions, a giant four-in-a-row game, a hoop and a badminton net. Tap BAR for drinks, a mat for the day or a Terra Wellness massage. Next door, where Fridays was, a bamboo fence: "We will be back soon!" And a lifeguard station with the yellow BORACAY LIFEGUARD board','discov'],
  ['Dragon boats off White Beach, from your photos at Kasbar: long white boats with orange scales, a dragon head and tail, and a crew of paddlers in orange. They paddle up and down near the shore by day. Swim up and JUMP IN for free to take the empty seat, then call FORWARD, BACK PADDLE or HOLD, and GET OUT to jump off. And Kasbar, the Moroccan shisha bar: white sofas, shisha, tagines, and full of diners at night','dragon'],
  ['The talisay trees at Station 1 just before Willy\'s Rock, from your photo: a wall of big sea-almond trees with wide tiered canopies and leaning trunks right on the sand, pale green leaves reaching out over the sand, people on mats in the deep shade, coral rocks and green algae toward the water. And, as on the real island, people sitting on mats under the big shade trees everywhere, most of all near the beach. At Station 1, tall coconut palms hang far out over the sand, and Jony\'s Beach Resort serves its famous fruit shakes behind a bamboo fence under a big tree hung with rattan lanterns. Along the same stretch: the beach hair braiders in front of a roofless ruin, 37 Degrees Coffee, V Boutique Hotel, Blake\'s Wings & Steaks, True Home, the Sunny Side Cafe, Paraw Beach Club with its cushions on the sand, Cafe Got Soul, Smooth, the Diamond Water Edge block with Jonah\'s shakes and New Wave Divers, the Mai Tai bar, and derelict ruins (and, all along the Station 1 sand, the big solid lumps left by fallen palms: root balls packed with coral rock) where you can HIDE to shed Heat','talisay'],
@@ -800,6 +801,8 @@ function buildMapDress(D){
  return{spots,trees,shrubs:N.sh,pots:N.pot,bunting:N.bun,frangipani:N.plu,meshes:ims.length,tris:Math.round(tris),ms:Math.round(performance.now()-T0)};
 }
 function buildIsland(D){
+ /* Ambassador in Paradise courtyard, Station 1: the map's generic blocks are cleared so the round towers and pool stand alone (Kareem) */
+ D.buildings.forEach(b=>{const p=b.p,n=p.length/2;if(n<3)return;let x=0,z=0;for(let k=0;k<n;k++){x+=p[2*k]/n;z-=p[2*k+1]/n}if(Math.hypot(x+1411,z-128)<20)b.p=[]});
  ISL.alleys=openAlleys(D);
  const G=D.grid,GW=G.w,GH=G.h,SX=G.sx,SY=G.sy;
  const bin=atob(G.z),zz=new Int16Array(bin.length/2);
@@ -2028,7 +2031,7 @@ function buildStreetscape(D){
 // 3D figure rendered once into pixel sprites with a dark outline: walkers from 64 directions in a 6-frame walk,
 // swimmers in a 4-frame crawl, sunbathers from straight above so they lie flat on the sand. The walkers and
 // swimmers move on the graphics card: each goes back and forth along its own short stretch of beach.
-const PEOPLE_T={value:0},PEOPLE_DIRS=64,PEOPLE_NEAR={value:new THREE.Vector4(0,0,0,5)};   // PEOPLE_NEAR: focus x,z, 3D radius, fade band (see initPeople3D)   // viewing angles baked per people sprite (the rows of each sheet)
+const PEOPLE_DODGE={value:new THREE.Vector4(0,0,0,0)},PEOPLE_T={value:0},PEOPLE_DIRS=64,PEOPLE_NEAR={value:new THREE.Vector4(0,0,0,5)};   // PEOPLE_NEAR: focus x,z, 3D radius, fade band (see initPeople3D)   // viewing angles baked per people sprite (the rows of each sheet)
 const LOOKS=[
  {skin:'#c98b5e',top:'#d23b32',topKind:'shirt',bottom:'#2f5fa8',bottomKind:'shorts',hair:'#2a1e18',hat:'cap',hatC:'#f4efe4'},
  {skin:'#e0a77c',top:'#f6d34a',topKind:'dress',bottom:'#f6d34a',bottomKind:'none',hair:'#4a2e1c',long:true,hat:'sunhat',shades:true},
@@ -2201,7 +2204,7 @@ function bakePaged(n,per,rows,CWp,CHp,setup){
 }
 function lightScene(){const sc=new THREE.Scene();sc.add(new THREE.AmbientLight('#8a7fc8',.7));const k=new THREE.DirectionalLight('#fff1dc',.85);k.position.set(-2,4,4);sc.add(k);return sc}
 // the billboard shader shared by walkers and swimmers
-const PEOPLE_VS=`uniform float uTime,uCols,uRows,uFrames,uStride,uFps,uW,uH;uniform vec4 uNear;attribute vec3 iA;attribute vec3 iB;attribute vec4 iP;varying vec2 vUv;varying float vFade;varying float vPg;
+const PEOPLE_VS=`uniform vec4 uDodge;uniform float uTime,uCols,uRows,uFrames,uStride,uFps,uW,uH;uniform vec4 uNear;attribute vec3 iA;attribute vec3 iB;attribute vec4 iP;varying vec2 vUv;varying float vFade;varying float vPg;
  #include <fog_pars_vertex>
  void main(){vPg=0.;
   #ifdef ACTOR
@@ -2209,6 +2212,7 @@ const PEOPLE_VS=`uniform float uTime,uCols,uRows,uFrames,uStride,uFps,uW,uH;unif
   #else
   vec3 d=iB-iA;float L=max(length(d.xz),.001);float k=fract(uTime*iP.y/(2.*L)+iP.x)*2.;float f=k<1.?k:2.-k;
   vec3 pos=iA+d*f;vec2 dir=(k<1.?1.:-1.)*d.xz;
+  vec2 dd_=pos.xz-uDodge.xy;float dl_=length(dd_);if(dl_<uDodge.z){vec2 nd_=length(dir)>1e-5?normalize(dir):vec2(0.,1.),pp_=vec2(nd_.y,-nd_.x);float sd_=dot(dd_,pp_)<0.?-1.:1.,s_=1.-dl_/uDodge.z;pos.xz+=pp_*sd_*(uDodge.z-dl_)*1.15;pos.y+=s_*s_*.3;}
   #endif
   #ifdef SWIM
   pos.y+=sin(uTime*2.+iP.x*30.)*.05;vFade=0.;
@@ -2242,7 +2246,7 @@ function peopleMesh(tex,list,u,defines,shadow){
  const A=new Float32Array(list.length*3),Bb=new Float32Array(list.length*3),P=new Float32Array(list.length*4);
  list.forEach((q,i)=>{A.set(q[0],i*3);Bb.set(q[1],i*3);P.set(q[2],i*4)});
  g.setAttribute('iA',new THREE.InstancedBufferAttribute(A,3));g.setAttribute('iB',new THREE.InstancedBufferAttribute(Bb,3));g.setAttribute('iP',new THREE.InstancedBufferAttribute(P,4));g.instanceCount=list.length;
- const tx=[].concat(tex),uni={uTime:PEOPLE_T,uNear:PEOPLE_NEAR,map:{value:tx[0]},map1:{value:tx[1]||tx[0]}};for(const k in u)uni[k]={value:u[k]};
+ const tx=[].concat(tex),uni={uDodge:PEOPLE_DODGE,uTime:PEOPLE_T,uNear:PEOPLE_NEAR,map:{value:tx[0]},map1:{value:tx[1]||tx[0]}};for(const k in u)uni[k]={value:u[k]};
  const mat=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),uni),defines,fog:true,side:THREE.DoubleSide,vertexShader:PEOPLE_VS,
   fragmentShader:`uniform sampler2D map,map1;varying vec2 vUv;varying float vFade;varying float vPg;float p3Ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
   #include <fog_pars_fragment>
@@ -2324,7 +2328,7 @@ function buildPeople(D){
  const walkers=[],swimmers=[],liers=TOW.slice(0,4).map(()=>[]),sitters=[],H=(x,z)=>Math.max(islandH(x,z),.2);
  const PS=[];for(const r of D.roads){const hw=({footway:.9,path:.8,steps:.9,pedestrian:2,service:1.75,track:1.5,residential:2.5,unclassified:2.5,living_street:2,tertiary:3.25,secondary:3.75,primary:4}[r.c]||1.5)+.9;for(let i=0;i<r.p.length/2-1;i++){const ax=r.p[2*i],bx=r.p[2*i+2];if(ax>-300&&bx>-300)continue;PS.push([ax,-r.p[2*i+1],bx,-r.p[2*i+3],hw])}}
  const onPath=(x,z)=>PS.some(([ax,az,bx,bz,h])=>{const ex=bx-ax,ez=bz-az,l2=ex*ex+ez*ez||1;let t=((x-ax)*ex+(z-az)*ez)/l2;t=t<0?0:t>1?1:t;return Math.hypot(ax+ex*t-x,az+ez*t-z)<h});
- const sandOK=(x,z)=>{const e=islandElev(x,z);return e>.3&&ISL.elev0(x,z)<4&&!pushOutB(x,z,.8)&&!inDeck(x,z,.5)&&!(ISL.start&&Math.hypot(x-ISL.start.x,z-ISL.start.z)<6)&&!onPath(x,z)};
+ const sandOK=(x,z)=>{const e=islandElev(x,z);return e>.3&&ISL.elev0(x,z)<4&&!pushOutB(x,z,.8)&&!inDeck(x,z,.5)&&!(ISL.start&&Math.hypot(x-ISL.start.x,z-ISL.start.z)<6)&&!onPath(x,z)&&Math.hypot(x+1377,z-234)>13};/* the beach tennis court near White House stays clear */
  for(let i=0;i<shore.length;i++){const [x,z,gx,gz]=shore[i],tx=-gz,tz=gx,dn=dens(-z),sea=Math.atan2(-gx,-gz);
   // a few sunbathers between the water and the path
   if(Rn()<.4*dn){const o=7+Rn()*16,px=x+gx*o+tx*(Rn()-.5)*4,pz=z+gz*o+tz*(Rn()-.5)*4;if(sandOK(px,pz))liers[Math.floor(Rn()*4)].push([px,H(px,pz)+.04,pz,Math.atan2(gx,gz)+(Rn()-.5)*.6+(Rn()<.5?Math.PI:0),(Rn(),LF(.65))])}
@@ -2466,7 +2470,9 @@ function stepBlood(dt){
 }
 // where a crowd walker is right now: the same sums the billboard shader does
 function crowdWalker(i){const C=ISL.crowd,q=C.walkers[i],a=q[0],b=q[1],dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.max(Math.hypot(dx,dz),.001),x=PEOPLE_T.value*q[2][1]/(2*L)+q[2][0],k=(x-Math.floor(x))*2,f=k<1?k:2-k,s=k<1?1:-1;
- return {x:a[0]+dx*f,y:a[1]+dy*f,z:a[2]+dz*f,dx:dx*s,dz:dz*s}}
+ let X=a[0]+dx*f,Y=a[1]+dy*f,Z=a[2]+dz*f;const U=PEOPLE_DODGE.value,ex=X-U.x,ez=Z-U.y,dl=Math.hypot(ex,ez);
+ if(dl<U.z){const nl=Math.hypot(dx,dz)||1,px=dz*s/nl,pz=-dx*s/nl,sd=ex*px+ez*pz<0?-1:1;X+=px*sd*(U.z-dl)*1.15;Z+=pz*sd*(U.z-dl)*1.15}
+ return {x:X,y:Y,z:Z,dx:dx*s,dz:dz*s}}
 // crowdNear runs every frame in places (driving, robbing, sounds): the walkers and the people on the sand go in a 32 m grid once,
 // so a lookup only looks at the few cells it overlaps instead of every person on the island
 function crowdGrid(){const C=ISL.crowd;if(C.grid&&C.gridN===C.walkers.length)return C.grid;const W=new Map(),L=new Map(),S=32,k=(i,j)=>i*100000+j;
@@ -6878,13 +6884,13 @@ const P3D={R:50,band:5,margin:.6,budget:LOWQ?140:200,tris:50000,outline:1,on:tru
 const P3D_RES={value:new THREE.Vector3(640,360,1)};
 const P3D_TOW=[['#e8372c','#f4efe4'],['#2f7fd1','#f6d34a'],['#3aa655','#f4efe4'],['#e0489a','#f6d34a'],['#f2832c','#2b2b33'],['#7fc8b8','#f4efe4'],['#6a2ca0','#f2c230'],['#f6d34a','#1f8fa8']];
 const P3D_GLSL=`attribute vec3 iA;attribute vec3 iB;attribute vec4 iP;attribute vec4 iM;attribute float aPart;attribute float aHull;
-uniform float uTime;uniform vec4 uNear;uniform vec3 uRes;varying float vFade;varying float vHull;float p3Kill;
+uniform vec4 uDodge;uniform float uTime;uniform vec4 uNear;uniform vec3 uRes;varying float vFade;varying float vHull;float p3Kill;
 mat3 p3X(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
 mat3 p3Y(float a){float c=cos(a),s=sin(a);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);}
 mat3 p3Z(float a){float c=cos(a),s=sin(a);return mat3(c,s,0.,-s,c,0.,0.,0.,1.);}
 void p3Xf(out mat3 M,out vec3 T,float cut){
  vec3 pos;float fy=0.,sp=iP.y;vec2 dir;
- if(iM.x<.5){vec3 d=iB-iA;float L=max(length(d.xz),.001);float k=fract(uTime*sp/(2.*L)+iP.x)*2.;float f=k<1.?k:2.-k;pos=iA+d*f;dir=(k<1.?1.:-1.)*d.xz;}
+ if(iM.x<.5){vec3 d=iB-iA;float L=max(length(d.xz),.001);float k=fract(uTime*sp/(2.*L)+iP.x)*2.;float f=k<1.?k:2.-k;pos=iA+d*f;dir=(k<1.?1.:-1.)*d.xz;vec2 dd_=pos.xz-uDodge.xy;float dl_=length(dd_);if(dl_<uDodge.z){vec2 nd_=length(dir)>1e-5?normalize(dir):vec2(0.,1.),pp_=vec2(nd_.y,-nd_.x);float sd_=dot(dd_,pp_)<0.?-1.:1.,s_=1.-dl_/uDodge.z;pos.xz+=pp_*sd_*(uDodge.z-dl_)*1.15;pos.y+=s_*s_*.3;}}
  else{pos=iA;dir=iB.xz;}
  if(iM.y>3.5)fy=iM.z;else if(dot(dir,dir)>1e-8)fy=atan(dir.x,dir.y);
  float nd=length(pos.xz-uNear.xy);vFade=clamp((uNear.z-nd)/uNear.w,0.,1.);
@@ -6960,7 +6966,7 @@ function initPeople3D(){try{p3dInit()}catch(e){console.warn('people3d',e);P3D.me
 function p3dInit(){
  const C=ISL.crowd;if(!C)return;const S=P3D,V=LOOKS.length,CAP=256;
  const mat=toon({vertexColors:true});
- mat.onBeforeCompile=s=>{Object.assign(s.uniforms,{uTime:PEOPLE_T,uNear:PEOPLE_NEAR,uRes:P3D_RES});
+ mat.onBeforeCompile=s=>{Object.assign(s.uniforms,{uDodge:PEOPLE_DODGE,uTime:PEOPLE_T,uNear:PEOPLE_NEAR,uRes:P3D_RES});
   s.vertexShader=P3D_GLSL+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nmat3 pM;vec3 pT;p3Xf(pM,pT,uNear.z);objectNormal=normalize(pM*objectNormal);vHull=aHull;')
    .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=pM*transformed+pT;')
    .replace('#include <project_vertex>','#include <project_vertex>\nif(p3Kill>.5||(aHull>.5&&uRes.z<=0.))'+P3D_KILL+'else if(aHull>.5){vec2 cn=(projectionMatrix*vec4(transformedNormal,0.)).xy*uRes.xy;float l=length(cn);if(l>1e-6)gl_Position.xy+=cn/l*2.*uRes.z/uRes.xy*gl_Position.w;}');
@@ -6968,7 +6974,7 @@ function p3dInit(){
    .replace('#include <lights_fragment_begin>',P3D_LIGHT).replace('#include <lights_fragment_maps>','').replace('#include <lights_fragment_end>','')
    .replace('#include <tonemapping_fragment>','if(vHull>.5)gl_FragColor.rgb=vec3(.106,.086,.133);\n#include <tonemapping_fragment>')};
  const dmat=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});
- dmat.onBeforeCompile=s=>{Object.assign(s.uniforms,{uTime:PEOPLE_T,uNear:PEOPLE_NEAR,uRes:P3D_RES});
+ dmat.onBeforeCompile=s=>{Object.assign(s.uniforms,{uDodge:PEOPLE_DODGE,uTime:PEOPLE_T,uNear:PEOPLE_NEAR,uRes:P3D_RES});
   s.vertexShader=P3D_GLSL+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nmat3 pM;vec3 pT;p3Xf(pM,pT,uNear.z-uNear.w*.5);transformed=pM*transformed+pT;')
    .replace('#include <project_vertex>','#include <project_vertex>\nif(p3Kill>.5||aHull>.5)'+P3D_KILL)};
  S.looks=LOOKS.map(L=>{const {geo,tri}=p3dLookGeo(L),at=p3dInst(geo,CAP,[['iA',3],['iB',3],['iP',4],['iM',4]]),m=new THREE.Mesh(geo,mat);
@@ -12557,7 +12563,7 @@ var ROW={built:false,err:0,P:[],
    const MC=[['#f08a3a','#3a3a5a'],['#7a6ad0','#5a4aa8'],['#3a8a5a','#6a6a7a'],['#d89aa0','#6a6a7a']],CU=['#5a8ad8','#f0b040','#3aa8b8','#e88a3a'];
    for(let i=0;i<8;i++){const x=-h+3+(i%4)*7.5,z=12+(i>>2)*5;const m=MC[i%4];b(3,.02,2.4,m[0],x,.02,z);b(.7,.025,2.4,m[1],x-1.15,.025,z);
     const w=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.9,3),toon({color:CU[i%4]}));w.rotation.z=Math.PI/2;w.position.set(x-.4,.38,z-.4);g.add(w);b(.9,.18,.9,CU[(i+1)%4],x+.3,.1,z-.4);b(1.3,.05,.85,'#1a5ab0',x,.5,z-.4);
-    if(i===2||i===5){const P=personModel({skin:'#f0c8a0',top:'#e8508a',topKind:'tee',bottom:'#e8508a',bottomKind:'shorts',hair:'#5a3a1a',bare:true});P.g.rotation.x=-1.2;P.g.position.set(x+.6,.35,z-.4);P.g.rotation.y=-Math.PI/2;g.add(P.g)}}
+}
    /* giant four-in-a-row and a hoop */
    {const fx=6,fz=10;for(const s of [-1,1]){b(.14,1.6,.14,'#2a4ad0',fx+s*.95,.8,fz);b(.14,.1,.7,'#2a4ad0',fx+s*.95,.05,fz)}
     const cf=F.tex(140,120,(c,Wd,Hd)=>{c.fillStyle='#d8262c';c.fillRect(0,0,Wd,Hd);for(let r=0;r<6;r++)for(let k=0;k<7;k++){c.fillStyle=(r*7+k)%3?((r+k)%2?'#2a4ab0':'#2a8a5a'):'#ffffff';c.beginPath();c.arc(12+k*19,12+r*19,7,0,7);c.fill()}});
@@ -12652,7 +12658,7 @@ var ROW={built:false,err:0,P:[],
     b(.06,1.4,.06,'#6a4a30',h-4+.9,.9,9.9);const st=F.tex(160,72,(c,Wd,Hd)=>{c.fillStyle='#f0e8de';c.fillRect(0,0,Wd,Hd);c.strokeStyle='#e0806a';c.lineWidth=6;c.strokeRect(3,3,Wd-6,Hd-6);c.fillStyle='#d8604a';c.font='bold 20px system-ui';c.textAlign='center';c.fillText('AMBASSADOR',Wd/2,32);c.fillText('IN PARADISE',Wd/2,56)});F.plane(1.6,.72,st,h-3.1,1.4,9.95,g);
     {const v=new THREE.Vector3(h-4,0,9);g.localToWorld(v);if(typeof addCirc==='function')addCirc(v.x,v.z,1.4);
      /* a landmark: the gorilla gets its own map marker, and a line when you walk up to it */
-     MAP.blips.push({x:v.x,z:v.z,kind:'mark_🦍',col:'#16161a'});window.GORILLA={x:v.x,z:v.z};
+     MAP.blips.push({x:v.x,z:v.z,kind:'mark_🦍',col:'#16161a',_g:(window.GORILLA={x:v.x,z:v.z})});window.GORILLA={x:v.x,z:v.z};
      HINTS.push(()=>!car.driving&&Math.hypot(player.position.x-v.x,player.position.z-v.z)<5?'Landmark: the Ambassador gorilla, Station 1. "Meet me at the gorilla."':'')}}
    const af=F.tex(200,140,(c,Wd,Hd)=>{c.fillStyle='#ece6d0';c.fillRect(0,0,Wd,Hd);c.strokeStyle='#6aa85a';c.lineWidth=5;c.strokeRect(6,6,Wd-12,Hd-12);c.textAlign='center';c.fillStyle='#e8923a';c.font='italic bold 22px Georgia,serif';c.fillText('Al Fresco Restaurant',Wd/2,40);c.fillStyle='#2a7ad8';c.font='italic 17px Georgia,serif';c.fillText('Awarded no.1 restaurant',Wd/2,78);c.fillText('in the island of Boracay',Wd/2,104)});
    b(2,1.4,.06,'#ece6d0',h-1.2,.9,11.5);F.plane(2,1.4,af,h-1.2,.9,11.54,g);
@@ -12696,7 +12702,7 @@ var ROW={built:false,err:0,P:[],
 var DEAL={built:false,err:0,job:null,cd:0,
  build(){if(this.built)return true;if(typeof ROW==='undefined'||!ROW.built||typeof NPPL==='undefined'||!NPPL.plen)return false;
   const h=ROW.P.filter(p=>p.hide).sort((a,b)=>Math.hypot(a.x+1243,a.z-483)-Math.hypot(b.x+1243,b.z-483))[0];if(!h)return this.built=true;
-  this.x=h.x;this.z=h.z;const M=personModel({skin:'#9a6440',top:'#6a6c70',topKind:'tee',trim:'#f4f4f4',bottom:'#141416',bottomKind:'shorts',hair:'#111',hat:'cap',hatC:'#e04a5a',shades:true,bare:true});this.who=M.g;M.g.position.set(h.x,Math.max(0,heightAt(h.x,h.z)),h.z);scene.add(M.g);
+  this.x=h.x;this.z=h.z;const M=personModel({skin:'#9a6440',top:'#2e5a3e',topKind:'tee',trim:'#f4f4f4',bottom:'#3a3a40',bottomKind:'shorts',hair:'#111',hat:'cap',hatC:'#1a1a1a',shades:true,bare:true});this.who=M.g;M.g.position.set(h.x,Math.max(0,heightAt(h.x,h.z)),h.z);scene.add(M.g);
   this.buyer=personModel({skin:'#b07a52',top:'#e8e4da',topKind:'tee',bottom:'#4a5a6a',bottomKind:'shorts',hair:'#222',hat:null}).g;this.buyer.visible=false;scene.add(this.buyer);
   this.blip={kind:'deal',col:'#b04ae0',x:0,z:0};
   HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());return this.built=true},
@@ -12712,10 +12718,11 @@ var DEAL={built:false,err:0,job:null,cd:0,
    const j=this.job;this.end();if(j.plant){setHeat(Math.max(CRIME.heat,2));CRIME.last={x:player.position.x,z:player.position.z};toast('It\'s a setup! The "buyer" was a plant. Heat 2: get out of here',4);return true}
    addCash(j.pay);this.n=(this.n||0)+1;toast('Deal done. ₱'+j.pay.toLocaleString()+' in your pocket',3.2);return true}
   if(!this.near()||!this.who.visible||this.cd>0)return false;
-  let best=null;for(let k=0;k<40&&!best;k++){const q=Math.random()*NPPL.plen,a=NPPL.at(q);if(Math.hypot(a[0]-this.x,a[1]-this.z)>260)best=a}if(!best)return false;
+  let best=null;const G=window.GORILLA;this.gor=false;if(G&&Math.random()<.45&&Math.hypot(G.x-this.x,G.z-this.z)>150){best=[G.x+2.2,G.z+1.8];this.gor=true}
+  for(let k=0;k<40&&!best;k++){const q=Math.random()*NPPL.plen,a=NPPL.at(q);if(Math.hypot(a[0]-this.x,a[1]-this.z)>260)best=a}if(!best)return false;
   this.job={x:best[0],z:best[1],t:150,pay:this.pay(),plant:Math.random()<.3};this.blip.x=best[0];this.blip.z=best[1];MAP.blips.push(this.blip);
   this.buyer.position.set(best[0],Math.max(0,heightAt(best[0],best[1])),best[1]);this.buyer.visible=true;
-  toast('Package in your bag. Get it to the buyer (purple on the radar) in 2:30. Keep your Heat down.',4.5);return true},
+  toast(this.gor?'Package in your bag. "Meet me at the gorilla." The buyer waits by the Ambassador gorilla, Station 1 (purple on the radar). 2:30. Keep your Heat down.':'Package in your bag. Get it to the buyer (purple on the radar) in 2:30. Keep your Heat down.',4.5);return true},
  end(){this.job=null;this.cd=60;this.buyer.visible=false;const i=MAP.blips.indexOf(this.blip);if(i>=0)MAP.blips.splice(i,1)},
  step(dt){if(!this.built){if((this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('deal',e);if(++this.err>5)this.built=true}}return}
   this.who.visible=true;   /* the photos show him by the fence in broad daylight too: he is there all day */if(this.cd>0)this.cd-=dt;
@@ -12802,6 +12809,56 @@ function dragonStep(dt){const b=this.B;if(!b){MODE=null;return}const I=driveInpu
 function dragonExit(force){const b=this.B;MODE=null;pAnim.pose=undefined;if(!b)return;b.cmd=1;b.dir=b.face;
  const sx=Math.sin(b.yaw),sz=Math.cos(b.yaw);player.position.set(b.x+sz*2.2,.05,b.z-sx*2.2);player.visible=true;if(!force){try{seaLand()}catch(e){}toast('You jump off into the sea. The crew wave and paddle on',2.5)}}
 
+/* MAINP: a "main player", from Kareem's beach photo: a local character who will get a role later. For now he only stands out:
+   a tall red-and-yellow striped hat with a pom-pom, a grey T-shirt, black shorts, barefoot. Outfit only, not the real man's face. */
+var MAINP={built:false,tries:0,
+ build(){if(this.built||this.tries>6)return;if((this.w=(this.w||0)+1)%60)return;this.tries++;let s=null;
+  for(let r=0;r<40&&!s;r+=2)for(let a=0;a<6.28&&!s;a+=.4){const x=-1492+Math.cos(a)*r,z=96+Math.sin(a)*r,e=islandElev(x,z);if(e>.35&&e<1.6&&!pushOutB(x,z,.8))s=[x,z]}
+  if(!s)return;this.built=true;this.x=s[0];this.z=s[1];
+  const P=personModel({skin:'#9a6440',top:'#7a7c80',topKind:'tee',trim:'#e0e0e0',bottom:'#141416',bottomKind:'shorts',hair:'#111',hat:null,bare:true});
+  const hg=new THREE.Group();for(let i=0;i<5;i++){const c=new THREE.Mesh(CY(.17-i*.012,.17-i*.01,.14,12),toon({color:i%2?'#f4d040':'#d8282a'}));c.position.y=i*.14;hg.add(c)}
+  const br=new THREE.Mesh(CY(.3,.3,.03,16),toon({color:'#d8282a'}));br.position.y=-.06;hg.add(br);
+  const pp=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),toon({color:'#f4f4f4'}));pp.position.y=.72;hg.add(pp);
+  P.g.updateMatrixWorld(true);let top=0;P.g.traverse(o=>{if(o.isMesh){const bb=new THREE.Box3().setFromObject(o);top=Math.max(top,bb.max.y)}});hg.position.y=top-.02;hg.rotation.z=.12;P.g.add(hg);
+  P.g.position.set(s[0],Math.max(0,heightAt(s[0],s[1])),s[1]);scene.add(P.g);this.P=P;
+  HINTS.unshift(()=>this.hint())},
+ hint(){if(!this.built||car.driving)return '';return Math.hypot(player.position.x-this.x,player.position.z-this.z)<4?'The man in the striped hat looks you over. "Not yet, friend. I\'ll find you when I need you."':''},
+ step(dt){if(!this.built){this.build();return}const d=Math.hypot(player.position.x-this.x,player.position.z-this.z);
+  if(d<12){const want=Math.atan2(player.position.x-this.x,player.position.z-this.z);let df=want-this.P.g.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));this.P.g.rotation.y+=df*Math.min(1,dt*3)}}};
+/* lieAvoid: on foot you walk round people lying or sitting on the sand instead of through them (Kareem) */
+function lieAvoid(){const C=ISL.crowd;if(!C||!C.lie||MODE||(typeof car!=='undefined'&&car.driving))return;const G=crowdGrid(),A=C.lie.C.array,p=player.position,i=Math.floor(p.x/G.S),j=Math.floor(p.z/G.S);
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=G.L.get(G.k(i+a,j+b));if(L)for(const n of L){const dx=p.x-A[n*3],dz=p.z-A[n*3+2],d=Math.hypot(dx,dz),r=1.05;if(d<r&&Math.abs(p.y-A[n*3+1])<1.5){const u=d>.01?1/d:0;p.x=A[n*3]+(d>.01?dx*u:1)*r;p.z=A[n*3+2]+(d>.01?dz*u:0)*r}}}}
+/* TRACKS: marks left behind for a minute, then fading (Kareem): tyre tracks in the sand from cars, bikes and bicycles,
+   black skid marks on the road when you slide round a corner, hoof prints from horses and a thin line from a skateboard on sand.
+   One instanced mesh, a ring of N small quads; each remembers when it was laid and fades out over its last 15 s. */
+var TRACKS={N:5000,i:0,t:0,LIFE:60,m:null,last:{},
+ init(){const T=THREE,N=this.N,c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),gr=x.createRadialGradient(16,16,4,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,32,32);
+  const g=new T.InstancedBufferGeometry();const b=new T.PlaneGeometry(1,1);b.rotateX(-Math.PI/2);g.index=b.index;g.attributes.position=b.attributes.position;g.attributes.uv=b.attributes.uv;
+  this.P=new Float32Array(N*4);this.S=new Float32Array(N*4);this.C=new Float32Array(N*3);for(let k=0;k<N;k++)this.S[k*4+3]=-999;
+  g.setAttribute('iP',this.aP=new T.InstancedBufferAttribute(this.P,4));g.setAttribute('iS',this.aS=new T.InstancedBufferAttribute(this.S,4));g.setAttribute('iC',this.aC=new T.InstancedBufferAttribute(this.C,3));
+  for(const a of [this.aP,this.aS,this.aC])a.setUsage(T.DynamicDrawUsage);g.instanceCount=N;
+  const m=new T.ShaderMaterial({uniforms:{uNow:{value:0},uLife:{value:this.LIFE},map:{value:new T.CanvasTexture(c)}},transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,
+   vertexShader:`attribute vec4 iP;attribute vec4 iS;attribute vec3 iC;uniform float uNow,uLife;varying vec2 vUv;varying float vA;varying vec3 vC;
+    void main(){float age=uNow-iS.w;vA=iS.z*clamp((uLife-age)/15.,0.,1.)*step(0.,age);vUv=uv;vC=iC;float c=cos(iP.w),s=sin(iP.w);vec2 q=position.xz*iS.xy;
+     vec3 w=vec3(iP.x+q.x*c+q.y*s,iP.y,iP.z-q.x*s+q.y*c);gl_Position=vA<.002?vec4(0.,0.,2.,1.):projectionMatrix*viewMatrix*vec4(w,1.);}`,
+   fragmentShader:`uniform sampler2D map;varying vec2 vUv;varying float vA;varying vec3 vC;void main(){float a=texture2D(map,vUv).a;a=max(a,smoothstep(.5,.3,abs(vUv.x-.5))*.8);gl_FragColor=vec4(vC,a*vA);}`});
+  this.mat=m;this.m=new T.Mesh(g,m);this.m.frustumCulled=false;this.m.renderOrder=2;scene.add(this.m)},
+ put(x,z,yaw,w,l,col,a){const k=this.i;this.i=(this.i+1)%this.N;const y=Math.max(heightAt(x,z),0)+.03;
+  this.P.set([x,y,z,yaw],k*4);this.S.set([w,l,a,this.t],k*4);this.C.set(col,k*3);this.dirty=true},
+ sand(x,z){return ISL.onSand?ISL.onSand(x,z):islandElev(x,z)<1.2},
+ trail(key,x,z,gap,fn){const L=this.last[key];if(!L||Math.hypot(x-L[0],z-L[1])>6){this.last[key]=[x,z,0];return}const d=Math.hypot(x-L[0],z-L[1]);if(d<gap)return;
+  const yaw=Math.atan2(x-L[0],z-L[1]);fn((x+L[0])/2,(z+L[1])/2,yaw,d,L[2]);this.last[key]=[x,z,L[2]+1]},
+ step(dt){if(!this.m){if(typeof ISL==='undefined'||!ISL.ready)return;this.init()}this.t+=dt;this.mat.uniforms.uNow.value=this.t;
+  const SAND=[.42,.33,.22],RUB=[.06,.06,.07],live={};
+  if(car.driving&&car.P){const fx=Math.cos(car.yaw),fz=-Math.sin(car.yaw),rx=-fz,rz=fx,sp=Math.hypot(car.vx||0,car.vz||0),slip=Math.abs((car.vx||0)*rx+(car.vz||0)*rz),bk=-(car.len||car.P.len||4)*.32;
+   const wh=car.P.bike?[[0,'b']]:[[(car.P.wid||1.8)*.42,'l'],[-(car.P.wid||1.8)*.42,'r']];
+   for(const [o,n] of wh){const x=car.x+fx*bk+rx*o,z=car.z+fz*bk+rz*o,key='car'+n;live[key]=1;if(sp<.6){delete this.last[key];continue}
+    const onS=this.sand(x,z),skid=!onS&&slip>2.4;if(!onS&&!skid){delete this.last[key];continue}
+    this.trail(key,x,z,.45,(mx,mz,yaw,d)=>this.put(mx,mz,yaw,car.P.bike?.12:.26,d+.08,onS?SAND:RUB,onS?.75:Math.min(.85,.3+slip*.08)))}}
+  if(MODE&&MODE.name==='horse'&&MODE.H){const h=MODE.H;live.horse=1;if(this.sand(h.x,h.z))this.trail('horse',h.x,h.z,.55,(mx,mz,yaw,d,n)=>{const s=n%2?1:-1,ox=Math.cos(yaw)*.18*s,oz=-Math.sin(yaw)*.18*s;this.put(mx+ox,mz+oz,yaw,.16,.2,SAND,.85)});else delete this.last.horse}
+  if(MODE&&MODE.name==='skate'&&MODE.S){const S=MODE.S;live.skate=1;if(this.sand(S.x,S.z))this.trail('skate',S.x,S.z,.4,(mx,mz,yaw,d)=>{const ox=Math.cos(yaw)*.09,oz=-Math.sin(yaw)*.09;this.put(mx+ox,mz+oz,yaw,.05,d+.05,SAND,.7);this.put(mx-ox,mz-oz,yaw,.05,d+.05,SAND,.7)});else delete this.last.skate}
+  for(const k in this.last)if(!live[k])delete this.last[k];
+  if(this.dirty){this.dirty=false;this.aP.needsUpdate=this.aS.needsUpdate=this.aC.needsUpdate=true}}};
 var VOLLEY={built:false,tries:0,P:[-1323,184],t:0,
  build(){if(this.built||this.tries>8)return;if((this.wait=(this.wait||0)+1)%90)return;this.tries++;const T=THREE,E=islandElev;
   let best=null,bd=1e9;for(let gx=-150;gx<=150;gx+=4)for(let gz=-150;gz<=150;gz+=4){const cx=this.P[0]+gx,cz=this.P[1]+gz,d=Math.hypot(gx,gz);if(d>=bd)continue;
@@ -12986,7 +13043,7 @@ function loop(){
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
- if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{ROW.step(dt)}catch(e){}try{ROOTS.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{DEAL.step(dt)}catch(e){}try{VOLLEY.step(dt)}catch(e){}try{DRAGON.step(dt)}catch(e){}try{HAWK.step(dt)}catch(e){if(!HAWK.err){HAWK.err=1;console.warn('hawk',e)}}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
+ if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{ROW.step(dt)}catch(e){}try{ROOTS.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{DEAL.step(dt)}catch(e){}try{VOLLEY.step(dt)}catch(e){}try{DRAGON.step(dt)}catch(e){}try{MAINP.step(dt)}catch(e){}try{lieAvoid()}catch(e){}try{TRACKS.step(dt)}catch(e){}try{HAWK.step(dt)}catch(e){if(!HAWK.err){HAWK.err=1;console.warn('hawk',e)}}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
@@ -13018,7 +13075,7 @@ function loop(){
  btnPress=Math.max(0,btnPress-dt*2.5);btnCap.position.y=0.65-Math.min(btnPress,0.5)*0.5;
 
  let vF=0;if(car.spawned)vF=stepCar(dt);
- stepProps(dt);stepLife(dt);stepVehicles(dt);PEOPLE_T.value=t;stepFight(dt);stepCrime(dt);if(MODE&&MODE.step)MODE.step(dt);if(typeof ridesStep==='function')ridesStep(dt);stepHeli(dt);stepDogs(dt);seaStep(dt);treesStep(dt);stepPeople3D(dt);MOB.step(dt);dmgStep(dt);if(typeof polesStep==='function')polesStep(dt);RAG.step(dt);policeStep(dt);if(typeof SHOPS!=='undefined')SHOPS.step(dt);if(typeof SVC!=='undefined')SVC.step(dt);
+ stepProps(dt);stepLife(dt);stepVehicles(dt);PEOPLE_T.value=t;PEOPLE_DODGE.value.set(player.position.x,player.position.z,(typeof car!=='undefined'&&car.driving)||MODE?0:1.7,0);stepFight(dt);stepCrime(dt);if(MODE&&MODE.step)MODE.step(dt);if(typeof ridesStep==='function')ridesStep(dt);stepHeli(dt);stepDogs(dt);seaStep(dt);treesStep(dt);stepPeople3D(dt);MOB.step(dt);dmgStep(dt);if(typeof polesStep==='function')polesStep(dt);RAG.step(dt);policeStep(dt);if(typeof SHOPS!=='undefined')SHOPS.step(dt);if(typeof SVC!=='undefined')SVC.step(dt);
 
  // hints
  let h='';
