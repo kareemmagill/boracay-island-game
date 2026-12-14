@@ -8097,7 +8097,21 @@ var SANDC={list:[],tries:0,built:false,FR:[.3,.5,.71],
    const x=x0-nx*1,z=z0-nz*1,y=Math.max(heightAt(x,z),.05),yaw=Math.atan2(-nx,-nz),mk=(geo,mat)=>{const o=new THREE.Mesh(geo,mat||kitMat);o.position.set(x,y,z);o.rotation.y=yaw;o.castShadow=true;o.receiveShadow=true;scene.add(o);return o};
    const c={x,z,y,yaw,ux:Math.cos(yaw),uz:-Math.sin(yaw),fx:Math.sin(yaw),fz:Math.cos(yaw),top:mk(G.top),plinth:mk(G.plinth),kit:mk(G.kit),flat:mk(G.flat,this.flatMat||(this.flatMat=toon({color:'#d3bc8c'}))),st:'ok',t:0,k:1,W:this.LOOK.map(L=>this.worker(L)),T:Math.random()*9};
    c.flat.visible=false;c.flat.position.y=y+.12;this.list.push(c)}
+  /* a picture next to the castle costs ₱20, as on the real beach: the yellow button / E pays, the crew snap it */
+  try{HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.act())}catch(e){}
   return this.built=true},
+ PRICE:20,
+ near(){if(car.driving||(typeof MODE!=='undefined'&&MODE)||CRIME.state||where!=='island'||(typeof NIGHT!=='undefined'&&NIGHT.on))return null;const p=player.position;
+  for(const c of this.list)if(c.st==='ok'&&Math.hypot(p.x-c.x,p.z-c.z)<4.6)return c;return null},
+ hint(){const c=this.near();if(!c)return '';if(c.snap>0)return 'Nice picture!';
+  return (APP||usedTouch?'Tap the yellow button to ':'Press E to ')+'pay ₱'+this.PRICE+' for a picture with the sand castle'},
+ act(){const c=this.near();return c&&!(c.snap>0)?'PHOTO':''},
+ use(){const c=this.near();if(!c)return false;if(c.snap>0)return true;
+  if(CRIME.cash<this.PRICE){toast('Sand castle builder: "Picture is ₱'+this.PRICE+' po." You don\'t have it.',2.4);return true}
+  addCash(-this.PRICE);c.snap=6;try{SFX.play&&SFX.play('cash')}catch(e){}
+  /* camera flash */let fl=document.getElementById('scFlash');if(!fl){fl=document.createElement('div');fl.id='scFlash';fl.style.cssText='position:fixed;inset:0;background:#fff;pointer-events:none;z-index:50;opacity:0;transition:opacity .5s'; document.body.appendChild(fl)}
+  fl.style.transition='none';fl.style.opacity='.85';requestAnimationFrame(()=>{fl.style.transition='opacity .6s';fl.style.opacity='0'});
+  toast('Click! A picture with the sand castle: ₱'+this.PRICE+'. "Salamat po!"',2.8);return true},
  /* where each builder stands, in the castle's own frame: [along, out (+ = the sea-facing wall's side), facing] */
  SPOT:[[-.5,2.4,0],[.9,2.3,0],[3.3,1.7,Math.PI*.25]],   /* the plinth's foot reaches 2.05 m out */
  crumble(c){if(c.st!=='ok'&&c.st!=='build')return;c.st='flat';c.t=20;c.k=0;try{SFX.P.thud&&SFX.P.thud(c.x,c.z,1.2)}catch(e){}toast('You flattened a sand castle. The builders are not happy.',3)},
@@ -8113,6 +8127,8 @@ var SANDC={list:[],tries:0,built:false,FR:[.3,.5,.71],
    const lx=(px-c.x)*c.ux+(pz-c.z)*c.uz,lz=(px-c.x)*c.fx+(pz-c.z)*c.fz,half=1.4+.65*(k>.3?1:0);
    if(c.st==='ok'||k>.3){if(Math.abs(lx)<half&&Math.abs(lz)<half){if(drv){if(Math.hypot(car.vx,car.vz)>2.5)this.crumble(c)}
      else if(!(typeof MODE!=='undefined'&&MODE&&MODE.name)){const ox=Math.abs(lx)>Math.abs(lz)?Math.sign(lx)*(half-Math.abs(lx)):0,oz=ox?0:Math.sign(lz||1)*(half-Math.abs(lz));p.x+=ox*c.ux+oz*c.fx;p.z+=ox*c.uz+oz*c.fz}}}
+   if(c.snap>0)c.snap-=dt;if(c.offer>0)c.offer-=dt;
+   if(!drv&&day&&c.st==='ok'&&d<7&&!(c.offer>0)&&!CRIME.state){c.offer=60;toast('Sand castle builder: "Picture with the castle? ₱'+this.PRICE+' only!"',2.6)}
    c.T+=dt;const work=day&&c.st!=='flat',T=c.T;
    c.W.forEach((w,i)=>{const M=w.M,show=vis&&day;w.R.mesh.visible=show;if(!show)return;const [a,o,f]=this.SPOT[i];
     const wx=c.x+c.ux*a+c.fx*o,wz=c.z+c.uz*a+c.fz*o;M.g.position.set(wx,Math.max(heightAt(wx,wz),.05),wz);M.g.rotation.y=c.yaw+Math.PI+f;   /* 0 = facing the castle */
