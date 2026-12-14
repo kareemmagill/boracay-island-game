@@ -2490,7 +2490,7 @@ function mapIcon(X,kind,x,y,s,col){   // a blip in screen space, s = size in pix
  else if(kind&&kind.startsWith('shop_')){X.fillStyle=col||'#ffd34d';X.lineWidth=Math.max(1,s*.18);X.beginPath();X.arc(x,y,s*.82,0,7);X.fill();X.stroke();X.fillStyle=kind==='shop_garage'?'#1b1622':'#fffaf0';X.font='900 '+Math.round(s*1.15)+'px system-ui';X.textAlign='center';X.textBaseline='middle';X.fillText(kind==='shop_bank'?'B':kind==='shop_clothes'?'C':kind==='shop_garage'?'G':((typeof SHOPS!=='undefined'&&SHOPS.KIND[kind.slice(5)])||{lt:'?'}).lt,x,y+.5)}
  else{X.fillStyle=col||'#ffd34d';X.beginPath();X.arc(x,y,s*.45,0,7);X.fill();X.stroke()}
 }
-function drawMap(dt){wpStep(dt);try{NEAR.step(dt)}catch(e){}try{NPPL.step(dt)}catch(e){if(!NPPL.err){NPPL.err=1;console.warn('nightpeople',e)}}try{TAHO.step(dt)}catch(e){if(!TAHO.err){TAHO.err=1;console.warn('taho',e)}}try{TOUT.step(dt)}catch(e){if(!TOUT.err){TOUT.err=1;console.warn('tout',e)}}try{SANDC.step(dt)}catch(e){if(!SANDC.err){SANDC.err=1;console.warn('sandc',e)}}
+function drawMap(dt){wpStep(dt);try{NEAR.step(dt)}catch(e){}try{NPPL.step(dt)}catch(e){if(!NPPL.err){NPPL.err=1;console.warn('nightpeople',e)}}try{TAHO.step(dt)}catch(e){if(!TAHO.err){TAHO.err=1;console.warn('taho',e)}}try{TOUT.step(dt)}catch(e){if(!TOUT.err){TOUT.err=1;console.warn('tout',e)}}try{SANDC.step(dt)}catch(e){if(!SANDC.err){SANDC.err=1;console.warn('sandc',e)}}try{STALL.step(dt)}catch(e){if(!STALL.err){STALL.err=1;console.warn('stall',e)}}
  const show=!!MAP.img&&where==='island';mmEl.hidden=!show;if(!show){if(MAP.open)toggleBigMap(false);return}
  const [px,pz,hx,hz]=mapSelf(),sp=car.driving?Math.hypot(car.vx,car.vz):MODE&&MODE.speed?Math.abs(MODE.speed):0;
  MAP.range+=(Math.min(520,170+Math.max(0,sp-4)*12)-MAP.range)*Math.min(1,dt*1.2);   // see further at speed
@@ -8140,6 +8140,75 @@ var SANDC={list:[],tries:0,built:false,FR:[.3,.5,.71],
     else{/* leaning in over the plinth, patting a tower with both hands */b.rotation.x=.55;M.legs[0].rotation.x=-.25;M.legs[1].rotation.x=.15;
      const pat=Math.abs(Math.sin(T*4.2))*.25;M.arms[0].rotation.x=M.arms[1].rotation.x=-1.6+pat;M.arms[0].rotation.z=-.25;M.arms[1].rotation.z=.25}
     w.R.pose()})}}};
+
+/* souvenir stalls on the White Beach path: a bamboo frame hung top to bottom with "Boracay" tote bags, dry bags, hats, flip-flops,
+   bracelets and T-shirts ("T-SHIRT 100 EACH"), two sellers sat in front on stools, one on his phone. ₱100 buys a Boracay T-shirt. */
+var STALL={list:[],tries:0,built:false,FR:[.2,.4,.6,.84],PRICE:100,
+ TEES:[{shirt:'#8fd07a',print:'#2f6b2a'},{shirt:'#f4f1ea',print:'#2a6fc0'},{shirt:'#ff9f7a',print:'#7a2f1a'},{shirt:'#4fb3d9',print:'#ffffff'}],tee:0,
+ wallTex(){if(this.tex)return this.tex;const pal=['#c9a77a','#8a8f96','#6fa9a0','#b23a3a','#1c2430','#e9e2d0','#d6c08f','#2f6fc0','#7bd94a','#e0b0c0','#5a4a3a','#f2f2ee'];
+  this.tex=texCanvas(768,300,(x,W,H)=>{x.fillStyle='#3b2d22';x.fillRect(0,0,W,H);let r=7;const R=()=>{r=(r*16807)%2147483647;return r/2147483647};
+   /* two rows of totes, many printed "Boracay" */for(let row=0;row<2;row++)for(let i=0;i<15;i++){const bx=i*51+(row?24:2)+R()*6,by=4+row*58,bw=44,bh=52,c=pal[Math.floor(R()*pal.length)];
+    x.strokeStyle='#ddd';x.lineWidth=2;x.beginPath();x.arc(bx+bw/2,by+8,9,Math.PI,0);x.stroke();x.fillStyle=c;x.fillRect(bx,by+8,bw,bh-8);
+    if(R()<.35){x.fillStyle='rgba(255,255,255,.55)';x.fillRect(bx,by+30,bw,7);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(bx,by+40,bw,6)}
+    if(R()<.6){x.fillStyle=(c==='#1c2430'||c==='#b23a3a'||c==='#2f6fc0'||c==='#5a4a3a')?'#f5f0e6':'#20181a';x.font='italic 11px Georgia,serif';x.textAlign='center';x.fillText('Boracay',bx+bw/2,by+30)}}
+   /* left: stacked cream totes "BORACAY" */for(let i=0;i<3;i++){x.fillStyle='#eae3cf';x.fillRect(6+i*62,124,56,74);x.fillStyle='#1a1a1a';x.font='bold 12px Arial';x.textAlign='center';x.fillText('BORACAY',34+i*62,166)}
+   x.fillStyle='#f2efe6';x.fillRect(6,206,120,80);x.fillStyle='#1a1a1a';x.font='bold 11px Arial';x.fillText('BORACAY',66,250);
+   /* keyrings and magnets */for(let i=0;i<40;i++){x.fillStyle=pal[Math.floor(R()*pal.length)];x.fillRect(196+(i%5)*14,128+Math.floor(i/5)*18,10,12)}
+   /* flip-flops */for(let i=0;i<24;i++){const fx=272+(i%4)*24,fy=126+Math.floor(i/4)*27;x.fillStyle=['#e8e8e8','#f0a0b8','#3a3a40','#2f8f6f','#c84a4a'][Math.floor(R()*5)];
+    x.beginPath();x.ellipse(fx+5,fy+11,4,10,0,0,7);x.ellipse(fx+14,fy+11,4,10,0,0,7);x.fill()}
+   /* bracelets and shell necklaces */for(let i=0;i<70;i++){x.strokeStyle=pal[Math.floor(R()*pal.length)];x.lineWidth=2;x.beginPath();x.arc(380+(i%7)*13,132+Math.floor(i/7)*15,5,0,7);x.stroke()}
+   /* T-shirts, and the signs */const tee=(tx,ty,c,pc)=>{x.fillStyle=c;x.fillRect(tx+8,ty,34,46);x.fillRect(tx,ty,50,14);x.fillStyle=pc;x.font='italic 9px Georgia,serif';x.textAlign='center';x.fillText('Boracay',tx+25,ty+24)};
+   const T=[['#8fd07a','#2f6b2a'],['#ff9f7a','#7a2f1a'],['#f4f1ea','#2a6fc0'],['#f4f1ea','#d0602a'],['#4fb3d9','#fff'],['#f4f1ea','#1a1a1a'],['#e8d8f0','#6a3a8a'],['#f4f1ea','#2a6fc0']];
+   T.forEach((t,i)=>tee(478+(i%4)*72,128+Math.floor(i/4)*80,t[0],t[1]));
+   const sign=(sx,sy,a,b)=>{x.fillStyle='#fff';x.fillRect(sx,sy,82,34);x.fillStyle='#111';x.font='bold 12px Arial';x.textAlign='center';x.fillText(a,sx+41,sy+15);x.fillText(b,sx+41,sy+29)};
+   sign(500,170,'T-SHIRT','100 EACH');sign(660,96,'SALE SANDO','2 FOR 180')});
+  return this.tex},
+ stallGeo(){const T=THREE,G=new T.Group(),m=(geo,c,x,y,z,rz)=>{const o=new T.Mesh(geo,new T.MeshBasicMaterial({color:c}));o.position.set(x,y,z);if(rz)o.rotation.z=rz;G.add(o);return o};
+  /* bamboo frame */for(const px of [-3,-1,1,3])m(CY(.05,.06,2.9,6),'#a88a55',px,1.45,.55);m(B(6.3,.08,.08),'#a88a55',0,2.75,.55);m(B(6.2,2.6,.15),'#3b2d22',0,1.4,-.1);
+  /* a front row of hanging bags for depth (the wall picture shows the rest) */const pal=['#c9a77a','#8a8f96','#6fa9a0','#b23a3a','#1c2430','#e9e2d0','#2f6fc0','#7bd94a','#e0b0c0'];
+  for(let i=0;i<13;i++){const bx=-2.9+i*.48;m(B(.36,.38,.1),pal[(i*5)%pal.length],bx,2.38,.5);m(B(.02,.2,.02),'#ddd',bx,2.65,.5)}
+  /* caps on a hanger at the right end */for(let i=0;i<5;i++)m(CY(.1,.11,.08,8),['#d83030','#e8f040','#d83030','#e85050','#202020'][i],2.2+i*.17,2.5,.52);
+  /* stack of straw hats, left front */for(let i=0;i<9;i++){m(CY(.32,.34,.03,10),i%3?'#d9c49a':'#6a6560',-2.55,.3+i*.06,.95);m(CY(.15,.17,.05,10),'#cdb586',-2.55,.33+i*.06,.95)}
+  m(B(.5,.3,.5),'#e8e8e8',-2.55,.15,.95);
+  /* beach toys: buckets and spades */for(let i=0;i<6;i++)m(CY(.1,.08,.14,8),['#ff70c0','#40c0e0','#f0d040','#ff8a40','#60d060','#b070ff'][i],.6+i*.2,.07,.85+((i%2)*.15));
+  /* stools for the sellers */m(B(.32,.35,.32),'#e6e6e6',-.1,.175,1.25);m(B(.32,.35,.32),'#4a8ac0',-2.6,.175,1.6);
+  /* shirts hung out front on the right */for(let i=0;i<4;i++)m(B(.42,.55,.04),['#8fd07a','#f4f1ea','#ff9f7a','#f4f1ea'][i],1.35+i*.48,1.15,.42);
+  return mergeGroup(G)},
+ seller(L){const M=personModel({skin:'#9a6a48',top:L.top,topKind:L.kind||'tee',bottom:L.bottom,bottomKind:L.bk||'pants',hair:'#15110f',hat:L.hat||null,hatC:L.hatC});
+  const R=rigModel(M.g);R.mesh.castShadow=true;scene.add(R.mesh);return {M,R}},
+ build(){if(this.built)return true;if(++this.tries>30||typeof NPPL==='undefined'||!NPPL.path)return false;const geo=this.stallGeo(),wm=toon({map:this.wallTex()});
+  for(const fr of this.FR){const [x0,z0,tx,tz]=NPPL.at(NPPL.plen*fr),l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x0+nx*6,z0+nz*6)<islandElev(x0-nx*6,z0-nz*6)){nx=-nx;nz=-nz}
+   /* back from the walkers' line, on open sand clear of buildings */let off=0;for(let o=12;o<=34;o+=2){const qx=x0+nx*o,qz=z0+nz*o;let ok=!blocked(qx,qz);
+    for(const a of [-3.3,0,3.3])for(const b of [-1,1.8]){const px=qx+(tz/l)*a+nx*b*-1,pz=qz-(tx/l)*a+nz*b*-1;if(blocked(px,pz)||pushOutB(px,pz,.6))ok=false}if(ok){off=o;break}}
+   if(!off)continue;const x=x0+nx*off,z=z0+nz*off,y=Math.max(heightAt(x,z),.05),yaw=Math.atan2(-nx,-nz);
+   const g=new THREE.Mesh(geo,kitMat);g.position.set(x,y,z);g.rotation.y=yaw;g.castShadow=g.receiveShadow=true;scene.add(g);
+   const w=new THREE.Mesh(new THREE.PlaneGeometry(6.2,2.42),wm);w.position.set(x+Math.sin(yaw)*-.02,y+1.42,z+Math.cos(yaw)*-.02);w.rotation.y=yaw;scene.add(w);
+   const c={x,z,y,yaw,ux:Math.cos(yaw),uz:-Math.sin(yaw),fx:Math.sin(yaw),fz:Math.cos(yaw),g,w,T:Math.random()*9,offer:0,
+    S:[this.seller({top:'#e9d8c4',bottom:'#1e1e24',kind:'tee'}),this.seller({top:'#2a3340',bottom:'#5a5f6a',kind:'jersey'})]};this.list.push(c)}
+  try{HINTS.unshift(()=>this.hint());USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.act())}catch(e){}
+  return this.built=true},
+ near(){if(car.driving||(typeof MODE!=='undefined'&&MODE)||CRIME.state||where!=='island')return null;const p=player.position;
+  for(const c of this.list){const lx=(p.x-c.x)*c.ux+(p.z-c.z)*c.uz,lz=(p.x-c.x)*c.fx+(p.z-c.z)*c.fz;if(Math.abs(lx)<3.6&&lz>-.5&&lz<4)return c}return null},
+ hint(){const c=this.near();if(!c)return '';return (APP||usedTouch?'Tap the yellow button to ':'Press E to ')+'buy a Boracay T-shirt (₱'+this.PRICE+')'},
+ act(){return this.near()?'BUY':''},
+ use(){const c=this.near();if(!c)return false;if(CRIME.cash<this.PRICE){toast('Seller: "T-shirt ₱'+this.PRICE+' each, sir." You can\'t afford it.',2.4);return true}
+  addCash(-this.PRICE);const t=this.TEES[this.tee++%this.TEES.length],L=Object.assign({},PL3D.look||PL_LOOKS[0],{shirt:t.shirt,print:t.print});
+  PL3D.look=L;for(const k in PL3D.v){const v=PL3D.v[k];player.remove(v.g);v.rig.mesh.geometry.dispose()}PL3D.v={};PL3D.cur=null;PL3D.ok=null;
+  try{SFX.play&&SFX.play('cash')}catch(e){}toast('New souvenir T-shirt from Boracay: ₱'+this.PRICE+'. "Salamat, sir!"',2.8);return true},
+ step(dt){const vis0=where==='island';if(!vis0){for(const c of this.list){c.g.visible=c.w.visible=false;for(const s of c.S)s.R.mesh.visible=false}return}
+  if(!this.built&&!this.build())return;const p=player.position,drv=car.driving;
+  for(const c of this.list){const d=Math.hypot((drv?car.x:p.x)-c.x,(drv?car.z:p.z)-c.z),vis=d<260;c.g.visible=c.w.visible=vis;
+   /* solid: walkers stop at the counter line */const lx=(p.x-c.x)*c.ux+(p.z-c.z)*c.uz,lz=(p.x-c.x)*c.fx+(p.z-c.z)*c.fz;
+   if(!drv&&Math.abs(lx)<3.15&&lz<.75&&lz>-.4){const o=.75-lz;p.x+=c.fx*o;p.z+=c.fz*o}
+   if(c.offer>0)c.offer-=dt;if(!drv&&d<8&&!(c.offer>0)&&!CRIME.state){c.offer=60;toast('Seller: "Sir, T-shirt ₱'+this.PRICE+' each! Bags, hats, look lang!"',2.6)}
+   c.T+=dt;const T=c.T;
+   c.S.forEach((s,i)=>{const M=s.M;s.R.mesh.visible=vis&&d<140;if(!s.R.mesh.visible)return;const [a,o]=i?[-2.6,1.6]:[-.1,1.25];
+    const wx=c.x+c.ux*a+c.fx*o,wz=c.z+c.uz*a+c.fz*o;M.g.position.set(wx,Math.max(heightAt(wx,wz),.05),wz);M.g.rotation.y=c.yaw+(i?.5:0);
+    const b=M.body;b.rotation.set(0,0,0);for(const L of M.legs)L.rotation.set(0,0,0);for(const A of M.arms)A.rotation.set(0,0,0);
+    /* sat on the stool */b.position.y=-.5;M.legs[0].rotation.x=M.legs[1].rotation.x=-1.45;
+    if(i===0){/* head down over his phone */b.rotation.x=.3;M.arms[0].rotation.x=M.arms[1].rotation.x=-1.05;M.arms[0].rotation.z=-.3;M.arms[1].rotation.z=.3;M.arms[1].rotation.x+=Math.sin(T*2.3)*.06}
+    else{/* watching the beach, elbow on knee */b.rotation.x=.15;M.arms[0].rotation.x=-.7;M.arms[1].rotation.x=-.4+Math.sin(T*.6)*.1}
+    s.R.pose()})}}};
 
 var CRUISELIGHTS={grp:null,lit:null,glow:null,on:false,tw:0,
  build(){const T=THREE,G=new T.Group();
