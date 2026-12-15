@@ -417,7 +417,7 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.22',d:'15 Dec 2026',notes:[['Paraws and boats at Stations 1-3 no longer sit inside the floating piers: they are pulled up on the shore beside them','paraws'],['Bigger buttons and joystick on iPad. Heat 1 is easier to shake off: stay out of sight for 8 seconds instead of 15',''],['CHANGE VIEWS moved to the top left so it no longer covers GET IN on the right',''],['CHANGE VIEWS now works in a gunfight too: one press leaves the gunfight view, and it stays off until the heat dies down','gunfight'],['Buttons are back on the right: SHOOT, PICKPOCKET, GUN, SPRINT and the action button, and the joystick now stays put in its corner','gunfight'],['Coloured rings on the ground match the buttons: green round what you can get in, buy or join, yellow round who you can rob, red round who you will shoot. Far-away rings are drawn bigger',''],['Right-hand buttons show the two most useful moves for the moment (big one first), plus the gun. Police only count as a target once they are after you',''],['Simpler phone controls: one big button that changes with what is near you (get in, buy, rob, shoot, frisbee), with a coloured ring on the ground round what it will act on. Tap anywhere on the right to press it; the small button above is the gun',''],['Tap what you see: icons hover over people and things nearby. Green to buy, use or get in, yellow to pinch, red to shoot. Tap the icon and it happens',''],['Beach frisbee: pairs throw a disc at the water\'s edge along White Beach. Walk up and press FRISBEE to join, CATCH it as it comes in, then face your partner and THROW',''],['Phone controls: left thumb is the stick (push it all the way to sprint); on the right up to three buttons, green for the main move, yellow for the other, red for the rough one; two fingers pinch to zoom and twist to turn the camera',''],['Point and shoot: tap or click anywhere and the shot goes exactly there, or at the person you pointed at','gunfight'],['Tyre tracks in the sand from cars, bikes and bicycles, skid marks on the road round fast corners, hoof prints and skateboard lines; they fade after a minute',''],['Beach walkers hop aside when you walk into them, even from behind, and you step round people lying on the sand',''],['A man in a tall striped hat stands on White Beach, Station 1: a main character for later',''],['Deals sometimes say "meet me at the gorilla": the buyer waits by the Ambassador gorilla',''],['The Ambassador courtyard is clear of stray blocks; no more sunbathers on the tennis court or at Discovery; the loading screen shows only the title and the view',''],['Dragon boat paddlers now sit down on the floor of the boat instead of hovering above it','dragon'],
+var BUILD={v:'Beta 1.23',d:'15 Dec 2026',notes:[['No more handbrake button: every vehicle just uses the stick to go, brake and reverse',''],['Easier to lose the Heat: running out of sight now really counts down (it did not before), and the police helicopter loses you beyond 100 m or under roofs',''],['On foot the big button is PICKPOCKET until you have Heat, then it turns into SHOOT. The gun goes away by itself once the Heat is gone','gunfight'],['Getting into the orange pickup no longer turns it into a red car: every vehicle keeps its own colour when you drive it. Buildings between the camera and you now fade away over a much wider area',''],['Paraws and boats at Stations 1-3 no longer sit inside the floating piers: they are pulled up on the shore beside them','paraws'],['Bigger buttons and joystick on iPad. Heat 1 is easier to shake off: stay out of sight for 8 seconds instead of 15',''],['CHANGE VIEWS moved to the top left so it no longer covers GET IN on the right',''],['CHANGE VIEWS now works in a gunfight too: one press leaves the gunfight view, and it stays off until the heat dies down','gunfight'],['Buttons are back on the right: SHOOT, PICKPOCKET, GUN, SPRINT and the action button, and the joystick now stays put in its corner','gunfight'],['Coloured rings on the ground match the buttons: green round what you can get in, buy or join, yellow round who you can rob, red round who you will shoot. Far-away rings are drawn bigger',''],['Right-hand buttons show the two most useful moves for the moment (big one first), plus the gun. Police only count as a target once they are after you',''],['Simpler phone controls: one big button that changes with what is near you (get in, buy, rob, shoot, frisbee), with a coloured ring on the ground round what it will act on. Tap anywhere on the right to press it; the small button above is the gun',''],['Tap what you see: icons hover over people and things nearby. Green to buy, use or get in, yellow to pinch, red to shoot. Tap the icon and it happens',''],['Beach frisbee: pairs throw a disc at the water\'s edge along White Beach. Walk up and press FRISBEE to join, CATCH it as it comes in, then face your partner and THROW',''],['Phone controls: left thumb is the stick (push it all the way to sprint); on the right up to three buttons, green for the main move, yellow for the other, red for the rough one; two fingers pinch to zoom and twist to turn the camera',''],['Point and shoot: tap or click anywhere and the shot goes exactly there, or at the person you pointed at','gunfight'],['Tyre tracks in the sand from cars, bikes and bicycles, skid marks on the road round fast corners, hoof prints and skateboard lines; they fade after a minute',''],['Beach walkers hop aside when you walk into them, even from behind, and you step round people lying on the sand',''],['A man in a tall striped hat stands on White Beach, Station 1: a main character for later',''],['Deals sometimes say "meet me at the gorilla": the buyer waits by the Ambassador gorilla',''],['The Ambassador courtyard is clear of stray blocks; no more sunbathers on the tennis court or at Discovery; the loading screen shows only the title and the view',''],['Dragon boat paddlers now sit down on the floor of the boat instead of hovering above it','dragon'],
  ['Discovery Boracay at Station 1, from your photos: beach bar, round glass tables, colourful mats with wedge cushions, a giant four-in-a-row game, a hoop and a badminton net. Tap BAR for drinks, a mat for the day or a Terra Wellness massage. Next door, where Fridays was, a bamboo fence: "We will be back soon!" And a lifeguard station with the yellow BORACAY LIFEGUARD board','discov'],
  ['Dragon boats off White Beach, from your photos at Kasbar: long white boats with orange scales, a dragon head and tail, and a crew of paddlers in orange. They paddle up and down near the shore by day. Swim up and JUMP IN for free to take the empty seat, then call FORWARD, BACK PADDLE or HOLD, and GET OUT to jump off. And Kasbar, the Moroccan shisha bar: white sofas, shisha, tagines, and full of diners at night','dragon'],
  ['The talisay trees at Station 1 just before Willy\'s Rock, from your photo: a wall of big sea-almond trees with wide tiered canopies and leaning trunks right on the sand, pale green leaves reaching out over the sand, people on mats in the deep shade, coral rocks and green algae toward the water. And, as on the real island, people sitting on mats under the big shade trees everywhere, most of all near the beach. At Station 1, tall coconut palms hang far out over the sand, and Jony\'s Beach Resort serves its famous fruit shakes behind a bamboo fence under a big tree hung with rattan lanterns. Along the same stretch: the beach hair braiders in front of a roofless ruin, 37 Degrees Coffee, V Boutique Hotel, Blake\'s Wings & Steaks, True Home, the Sunny Side Cafe, Paraw Beach Club with its cushions on the sand, Cafe Got Soul, Smooth, the Diamond Water Edge block with Jonah\'s shakes and New Wave Divers, the Mai Tai bar, and derelict ruins (and, all along the Station 1 sand, the big solid lumps left by fallen palms: root balls packed with coral rock) where you can HIDE to shed Heat','talisay'],
@@ -3311,9 +3311,9 @@ function stepCrime(dt){
   const [px,pz]=selfXZ(),seen=!!(CRIME.copSees&&CRIME.copSees(px,pz));CRIME.seen=seen;
   if(seen){CRIME.seenT=0;CRIME.hideT=0;CRIME.last={x:px,z:pz}}
   else if(CRIME.heat>0){let w=0;for(let k=0;k<8;k++){const a=k*.785;for(const r of [3,6,10])if(blocked(px+Math.cos(a)*r,pz+Math.sin(a)*r)){w++;break}}   /* walls in 4+ of 8 directions = tucked between buildings */
-   if(w>=4){CRIME.hideT=(CRIME.hideT||0)+dt;if(CRIME.hideT>=10){CRIME.hideT=0;CRIME.seenT=0;setHeat(CRIME.heat-1);if(typeof HELI!=='undefined'&&HELI.mode==='police')HELI.mode='polLeave';toast(CRIME.heat?(typeof HELI!=='undefined'&&HELI.mode==='polLeave'?'The helicopter lost you · Heat down':'Hidden between the buildings · Heat down'):'Hidden between the buildings · Heat lost',2.2)}}else CRIME.hideT=0}
-  else{const L=CRIME.last,onB=typeof s3OnBoat==='function'&&!!s3OnBoat(),swim=!car.driving&&(SEA.sw||pAnim.pose==='swim'||onB)&&!(typeof HELI!=='undefined'&&HELI.mode==='police');if(swim&&!CRIME.swimTold){CRIME.swimTold=1;toast(onB?'Out on the water: the police lose track of you, Heat cools off fast':'Lying low in the water: Heat cools off fast',2.4)}CRIME.seenT+=dt*(L&&Math.hypot(px-L.x,pz-L.z)>searchR()?1.7:1)*(swim?3:1)*(typeof CLOTHES!=='undefined'?CLOTHES.coolK:1);
-   if(CRIME.seenT>HEAT_ESCAPE[CRIME.heat]){const was=CRIME.heat;CRIME.heat=0;CRIME.pts=0;CRIME.last=null;CRIME.emit('heat',0,was);CRIME.swimTold=0;toast('Heat lost',2.2)}}}
+   if(w>=4){CRIME.hideT=(CRIME.hideT||0)+dt;if(CRIME.hideT>=10){CRIME.hideT=0;CRIME.seenT=0;setHeat(CRIME.heat-1);if(typeof HELI!=='undefined'&&HELI.mode==='police')HELI.mode='polLeave';toast(CRIME.heat?(typeof HELI!=='undefined'&&HELI.mode==='polLeave'?'The helicopter lost you · Heat down':'Hidden between the buildings · Heat down'):'Hidden between the buildings · Heat lost',2.2)}}else CRIME.hideT=0;
+  if(CRIME.heat>0){const L=CRIME.last,onB=typeof s3OnBoat==='function'&&!!s3OnBoat(),swim=!car.driving&&(SEA.sw||pAnim.pose==='swim'||onB)&&!(typeof HELI!=='undefined'&&HELI.mode==='police');if(swim&&!CRIME.swimTold){CRIME.swimTold=1;toast(onB?'Out on the water: the police lose track of you, Heat cools off fast':'Lying low in the water: Heat cools off fast',2.4)}CRIME.seenT+=dt*(L&&Math.hypot(px-L.x,pz-L.z)>searchR()?1.7:1)*(swim?3:1)*(typeof CLOTHES!=='undefined'?CLOTHES.coolK:1);
+   if(CRIME.seenT>HEAT_ESCAPE[CRIME.heat]){const was=CRIME.heat;CRIME.heat=0;CRIME.pts=0;CRIME.last=null;CRIME.emit('heat',0,was);CRIME.swimTold=0;toast('Heat lost',2.2)}}}}
 }
 // cash counter, Heat sirens and the floating +₱ numbers; called every frame before the render
 // ---------- a game is 3 lives: Heat resets every life, the bank carries over, and at the end
@@ -6456,7 +6456,7 @@ function policeStep(dt){
  if((S.manT-=dt)<=0){S.manT=1;polManage(px,pz,heat)}
  {const near=S.cops.filter(c=>c.hp>0&&c.st!=='down'&&Math.hypot(c.x-px,c.z-pz)<9).sort((a,b)=>(a.ring||0)-(b.ring||0));if(near.length>1){const a0=Math.atan2(near[0].z-pz,near[0].x-px);near.forEach((c,i)=>{const w=a0+i*6.283/near.length;c.ring=(c.ring==null?w:c.ring+wrapA(w-c.ring)*Math.min(1,dt*2))})}}
  const R=stepCops(dt,px,pz,heat),cs=stepPolCars(dt,px,pz,heat);
- S.seenC=R.seen||cs||HELI.mode==='police'&&Math.hypot(HELI.x-px,HELI.z-pz)<170&&heliClear(px,pz);
+ S.seenC=R.seen||cs||HELI.mode==='police'&&Math.hypot(HELI.x-px,HELI.z-pz)<100&&heliClear(px,pz);
  // cuffs: an officer holding on to you on foot (sprinting breaks free); at the door of a car that has stopped
  const need=heat>=3?3:2;S.grabN=R.grab;if(S.shoutT>0)S.shoutT-=dt;
  if(S.tackleT>0){S.tackleT-=dt;FIGHT.downT=Math.max(FIGHT.downT,.3);if(S.tackleT<=0&&!CRIME.state){if(S.cops.some(c=>c.hp>0&&c.st!=='down'&&Math.hypot(c.x-px,c.z-pz)<3)){S.busts++;bust()}else{S.arrestT=0;FIGHT.downT=0}}}
@@ -7220,7 +7220,7 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
  cutUpdate(dt,tx,ty,tz){
   const S=CAMX,c=S.cut;pcam.updateMatrixWorld();pcam.matrixWorldInverse.copy(pcam.matrixWorld).invert();c.W.value.copy(pcam.matrixWorld);
   const v=S._v||(S._v=new THREE.Vector3());v.set(tx,ty-.5,tz).applyMatrix4(pcam.matrixWorldInverse);const depth=-v.z;
-  v.set(tx,ty-.5,tz).project(pcam);const W=R.domElement.width,H=R.domElement.height,rW=car.driving?4.5:3.2;
+  v.set(tx,ty-.5,tz).project(pcam);const W=R.domElement.width,H=R.domElement.height,rW=car.driving?9:7;
   const rp=rW*H/(2*Math.tan(pcam.fov*Math.PI/360)*Math.max(1,depth));
   const flyIn=typeof INTRO!=='undefined'&&INTRO.t>=0&&INTRO.t<INTRO.dur;if(flyIn)S.cutAmt=0;
   S.cutAmt+=((camMode==='chase'&&!flyIn?1:0)-S.cutAmt)*Math.min(1,dt*4);
@@ -7243,7 +7243,7 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
    s.fragmentShader='uniform vec4 uCutP;uniform vec2 uCutY;varying float vCutD;varying float vCutY;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',
     'if(uCutP.w>.01&&vCutD<uCutY.x+.5){vec2 cd=(gl_FragCoord.xy-uCutP.xy)/uCutP.z;cd.y*=.8;float cq=length(cd);'+
     'float hole=(1.-smoothstep(.55,1.15,cq))*smoothstep(-.5,1.2,uCutY.x-vCutD)*smoothstep(-.2,.5,vCutY-uCutY.y);float nr=1.-smoothstep(1.,4.,vCutD);'+
-    'float ca=mix(1.,1.-max(hole*.9,nr*.85),uCutP.w);vec2 bq=floor(gl_FragCoord.xy);vec2 b1=floor(bq*.5);float bay=fract(b1.x*.5+b1.y*b1.y*.75)*.25+fract(bq.x*.5+bq.y*bq.y*.75);'+
+    'float ca=mix(1.,1.-max(hole*.96,nr*.85),uCutP.w);vec2 bq=floor(gl_FragCoord.xy);vec2 b1=floor(bq*.5);float bay=fract(b1.x*.5+b1.y*b1.y*.75)*.25+fract(bq.x*.5+bq.y*bq.y*.75);'+
     'if(bay+.0625>ca+.0001)discard;}\n#include <clipping_planes_fragment>')};
   m.customProgramCacheKey=()=>'cut|'+pk()+'|'+ps;m.needsUpdate=true}
 };
@@ -10349,9 +10349,9 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  const ATK=['ROB','PUNCH','STAB','SHOOT'];
  const icon=(t,l)=>`<i>${t}</i><span>${l}</span>`;
  const LAYS={
-  foot:a=>[['tHit','s1',icon(WICON[3],'SHOOT'),'r'],['tRob','s2',icon('🤏','PICK-<br>POCKET'),'y'+(MOB.robNear?'':' dim')],a&&['tGet','s3',icon('✋',a),'g'],['tRun','s4',icon('»','SPRINT'),''],['tArm','s5',icon(FIGHT.w?'✋':WICON[3],FIGHT.w?'PUT AWAY':'GUN'),FIGHT.w?'':'r']],
+  foot:a=>[CRIME.heat>0?['tHit','s1',icon(WICON[3],'SHOOT'),'r']:['tRob','s1',icon('🤏','PICK-<br>POCKET'),'y'+(MOB.robNear?'':' dim')],a&&['tGet','s3',icon('✋',a),'g'],['tRun','s4',icon('»','SPRINT'),'']],   /* no heat: pickpocket; heat: shoot. The gun goes away by itself when the heat is gone */
   swim:a=>[['tRun','s1',icon('»','SWIM FAST'),''],a&&['tGet','s2',icon('✋',a),'y']],
-  drive:a=>[['tGet','s3',a?icon('🔧',a):icon('⇱','EXIT'),'y'],['tHand','s4',icon('⟲','HAND BRAKE'),'']],   /* the left stick drives: up = gas, down = brake/reverse */
+  drive:a=>[['tGet','s3',a?icon('🔧',a):icon('⇱','EXIT'),'y']],   /* no handbrake. The left stick drives: up = gas, down = brake/reverse */
   boat:()=>[['tGet','s3',icon('⇱','GET OUT'),'y']],
   sail:()=>[['tGet','s3',icon('⇱','GET OUT'),'y']],
   kite:()=>[['tHand','s1',icon('⤒','JUMP'),'g'],['tGet','s3',icon('⇱','LET GO'),'y']],
@@ -10372,7 +10372,7 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  MOB.ui=(nv,nvAI,hh)=>{const c=ctxNow();let a='';if(c==='drive'&&typeof SHOPS!=='undefined')a=SHOPS.driveAct();
   if(c==='foot'||c==='swim'){for(const f of MOB.acts){a=f()||'';if(a)break}if(!a&&hh)a=lab(hh)||'ACTION';if(!a&&nv)a=nvAI?'CARJACK':'GET IN'}
   if(c==='foot'){const pp=player.position;MOB.robNear=!!(POLICE.sun||crowdNear(pp.x,pp.z,2.2).length);if(FIGHT.w===0&&/ROB|PICK|POCKET|STEAL|PINCH|SUNBATH/.test(a))a=''}
-  const key=c+'|'+a+'|'+(c==='foot'?FIGHT.w+'|'+MOB.robNear:c==='horse'?FIGHT.w:c==='plane'?(S3.pl&&(S3.pl.water||S3.pl.gnd)?'w':'a'):c==='heli'?(heliAlt()>=HELI_BAIL?'a':'g'):c==='chute'?CH.open:'');if(key===MOB.lay)return;MOB.lay=key;
+  const key=c+'|'+a+'|'+(c==='foot'?FIGHT.w+'|'+MOB.robNear+'|'+(CRIME.heat>0):c==='horse'?FIGHT.w:c==='plane'?(S3.pl&&(S3.pl.water||S3.pl.gnd)?'w':'a'):c==='heli'?(heliAlt()>=HELI_BAIL?'a':'g'):c==='chute'?CH.open:'');if(key===MOB.lay)return;MOB.lay=key;
   if(c!==MOB.ctx){for(const id in HOLD)up(B[id],1);up(B.tHit);if(c!=='foot'&&c!=='swim'&&c!=='kiteland'&&c!=='horse'&&MOB.sprint){MOB.sprint=false;K.shift=false}MOB.ctx=c}
   for(const id in B)if(id!=='tCam')B[id].className='';
   for(const L of LAYS[c](a)){if(!L)continue;const b=B[L[0]];b.className=L[1]+(L[3]?' '+L[3]:'')+(HOLD[L[0]]&&K[HOLD[L[0]]]?' on':'');/* heli2: a held button stays held when the layout changes */if(b.dataset.h!==L[2]){b.innerHTML=L[2];b.dataset.h=L[2]}}
@@ -10381,7 +10381,7 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  const FIX=[[/^Tap GET IN to (\w)/,(m,x)=>x.toUpperCase()],[/^Tap HIT to attack/,FIGHT.w===0?'Pick up a weapon (hold the action button) to fight':'Tap the red button to attack'],[/\bPad: /,'Stick: '],[/BRAKE cuts it/,'CUT stops it'],
   [/BRAKE to jump/,'JUMP to jump'],[/with the pad/,'with the stick'],[/Push up on the pad/,'Push the stick up']];
  MOB.fix=h=>{if(typeof TAP1!=='undefined'&&TAP1.on())return h.replace(/\b[Tt]ap (the )?(red button|[A-Z][A-Z ]*[A-Z])\b/g,'tap the right side').replace(/\b(Pad|pad)\b/g,'stick');for(const [r,s] of FIX)if(r.test(h))h=h.replace(r,s);return h};
- MOB.step=dt=>{if(!APP)return;try{TAP1.step(dt)}catch(e){}
+ MOB.step=dt=>{if(!APP)return;if(CRIME.heat<=0&&FIGHT.w===3&&MOB.ctx==='foot'&&!MOB.atk){if((MOB.hT=(MOB.hT||0)+dt)>2){MOB.hT=0;equip(0)}}else MOB.hT=0;try{TAP1.step(dt)}catch(e){}
   if(MOB.sprint&&!K.shift){MOB.sprint=false;B.tRun.classList.remove('on')}   // released by blur
   if(MOB.atk)attack();   // held: swings or shoots again as soon as the weapon is ready
   // the chase camera swings back behind a car or boat once nobody is dragging it
@@ -10434,7 +10434,7 @@ function blocked(x,z){
 
 // ---------- car physics ----------
 function driveInput(){
- const I={acc:(K.w||K.arrowup)?1:0,brk:(K.s||K.arrowdown)?1:0,steer:((K.d||K.arrowright)?1:0)-((K.a||K.arrowleft)?1:0),hand:!!K[' ']};
+ const I={acc:(K.w||K.arrowup)?1:0,brk:(K.s||K.arrowdown)?1:0,steer:((K.d||K.arrowright)?1:0)-((K.a||K.arrowleft)?1:0),hand:false};   /* no handbrake on any vehicle */
  if(touch&&!APP){if(touch.y<-0.3)I.acc=Math.min(1,-touch.y);if(touch.y>0.3)I.brk=Math.min(1,touch.y);I.steer=Math.max(-1,Math.min(1,touch.x))}
  if(pad.x||pad.y){if(pad.y<-0.25)I.acc=Math.min(1,-pad.y*1.3);if(pad.y>0.25)I.brk=Math.min(1,pad.y*1.3);I.steer=Math.abs(pad.x)>0.15?Math.max(-1,Math.min(1,pad.x*1.25)):0}
  return I;
@@ -10653,7 +10653,6 @@ function carGeo(ti,ci){const T=VT[ti],k=ti+'|'+(ci%T.cols.length);let G=_cgeo.ge
 function setCarType(ti,ci){const T=VT[ti];car.type=ti;car.ci=ci;car.P=T.P;
  // models come ready-built from carGeo (one per type and colour, kept), so swapping cars builds nothing and frees nothing
  for(const w of car.wheels)car.root.remove(w);car.wheels=[];while(car.body.children.length)car.body.remove(car.body.children[0]);
- if(ti===0&&ci===0){for(const k of ORIG_CAR.kids)car.body.add(k);for(const w of ORIG_CAR.wheels){car.root.add(w);car.wheels.push(w)}car.driver=ORIG_CAR.kids[ORIG_CAR.kids.length-1];return}
  const G=carGeo(ti,ci);
  const m=new THREE.Mesh(G.body,kitMat);m.castShadow=true;m.add(new THREE.LineSegments(G.bodyE,lineMat));car.body.add(m);
  const d=new THREE.Mesh(G.drv,kitMat);d.castShadow=true;car.body.add(d);car.driver=d;
@@ -11861,7 +11860,7 @@ var TAP1={lt:0,opts:[],sig:'',g2:null,ptr:new Map(),pinch:false,
   if(CRIME.state||MAP.open)return o;
   if(car.driving){const sp=Math.hypot(car.vx,car.vz),a=typeof SHOPS!=='undefined'&&SHOPS.driveAct();
    if(sp<3.5)add('g','⇱',a||'GET OUT',()=>useKey());else if(a)add('g','🔧',a,()=>useKey());
-   add('y','⟲','HAND BRAKE',null,' ');if(sp>=3.5)add('r','⇱','JUMP OUT',()=>exitCar());return o}
+   if(sp>=3.5)add('r','⇱','JUMP OUT',()=>exitCar());return o}
   if(MODE){const n=MODE.name;
    if(n==='horse'){add('g','»',MOB.sprint?'TROT':'GALLOP',()=>{MOB.sprint=!MOB.sprint;K.shift=MOB.sprint});add('y','⇱','GET OFF',()=>useKey());
     add('r',WICON[3],FIGHT.w?'SHOOT':'DRAW GUN',()=>{if(FIGHT.w)this.fire();else armToggle()});return o}
