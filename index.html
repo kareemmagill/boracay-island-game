@@ -431,7 +431,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.37',d:'16 Dec 2026',notes:[
+var BUILD={v:'Beta 1.38',d:'16 Dec 2026',notes:[
+  ['Life bars: gang members and your dog now have health. A bar shows over their head once they are hurt. Whoever they fight hits back; badly hurt members limp and fall behind; they heal slowly after a fight and fast on a sunbed. If one dies their gun and armour go with them, and they stop counting toward the next rank. Your dog now joins any fight you start: it goes for whoever you hit, bites, and can be killed.',''],
   ['Your gang only fights people you have hit first. The LOW camera is now the default. It trails a little behind you and swings right round when you turn back, so it always ends up behind you. Gang ranks: workers (₱1,000), then lifeguards (₱2,000), then security guards (₱3,000), then police (₱5,000). To bribe a rank you need 5 of the rank below in your gang right now; up to 5 of each. Security guards at D\'Mall can now be bribed, the police only when you have no Heat. The BRIBE button shows the price, and top ranks walk nearest you.',''],
   ['A bribed worker now puts their goods down, ties on the gang bandana, then falls in and walks with you. Gang members only walk when they are really moving, and they step round sunbeds instead of through them. When you sunbathe, your gang does too: each grabs a free sunbed near you, and anyone without one stands and waits. Your gang lasts one day: every day starts with no gang. Your gang now follows in a line a little behind you (rows of five) with room between each of them, and they no longer fade out when the camera looks through them. Tourists no longer wear red caps (they are blue now), so only your gang wears red on the head. Gang ranks: bribe workers and taho vendors first. With 5 workers, lifeguards will join (stand by a lifeguard tower and tap BRIBE). With 5 lifeguards, police officers will join, bringing their gun. Your gang can now grow to 16. The HIGH camera view is gone: CHANGE VIEWS now steps through Auto, Low and Close. The gang bandana now sits above the eyes, slopes down to a knot at the back, and moves with your head.',''],
   ['You start the holiday with ₱2,000.',''],
@@ -2752,12 +2753,39 @@ function armToggle(){equip(FIGHT.w===3?0:3);toast(FIGHT.w?'Armed':'Unarmed',.9)}
 var PET={near(){if(car.driving||MODE||CRIME.state||where!=='island'||typeof DOG==='undefined'||!DOG.list)return null;const p=player.position;let b=null,bd=2.8;
   for(const d of DOG.list){if(!d.on||d.dead||d.pet)continue;const dd=Math.hypot(d.x-p.x,d.z-p.z);if(dd<bd){bd=dd;b=d}}return b},
  has(){return typeof DOG!=='undefined'&&DOG.list&&DOG.list.some(d=>d.pet&&!d.dead)},
+ /* your dog joins any fight you start: it goes for whoever you have hit, bites, and can be hurt and killed */
+ step(dt){if(typeof DOG==='undefined'||!DOG.list)return;const d=DOG.list.find(o=>o.pet&&!o.dead);if(!d){if(this.bs)this.bs.visible=false;return}
+  if(d.php==null)d.php=d.php0=60;const p=player.position,foot=!car.driving&&!MODE&&where==='island';
+  let a=null;if(foot){let bd=26;for(const e of FIGHT.actors){if(e.st==='down'||e.dead||e.provT==null||t-e.provT>30)continue;if(Math.hypot(e.x-p.x,e.z-p.z)>28)continue;const q=Math.hypot(e.x-d.x,e.z-d.z);if(q<bd){bd=q;a=e}}}
+  d.atk=a;
+  if(a){const q=Math.hypot(a.x-d.x,a.z-d.z),ux=(a.x-d.x)/(q||1),uz=(a.z-d.z)/(q||1);d.bcd=(d.bcd||0)-dt;
+   if(q<1.5&&d.bcd<=0){d.bcd=.8;GANG._hit=1;try{hitActor(a,{k:'fist',n:'Bite',dmg:11,range:1.5,cone:1,cd:.8},ux,uz)}finally{GANG._hit=0}}
+   const rr=a.gun?14:1.8;if(q<rr){d.rcd=(d.rcd==null?1:d.rcd)-dt;if(d.rcd<=0){d.rcd=1.2+Math.random();if(Math.random()<.55)this.hurt(d,a.gun?14:8,-ux,-uz)}}}
+  else if(d.hitT==null||t-d.hitT>8)d.php=Math.min(d.php0,d.php+dt*1.5);
+  if(d.dead||!d.pet)return;if(!this.bs){this.bs=GANG.mkBar();this.bs.scale.set(.6,.1,1);scene.add(this.bs)}
+  this.bs.position.set(d.x,Math.max(0,heightAt(d.x,d.z))+1.15,d.z);GANG.drawBar(this.bs,d.php/d.php0);if(!foot)this.bs.visible=false},
+ hurt(d,dmg,ux,uz){d.php-=dmg;d.hitT=t;try{spray(d.x,Math.max(0,heightAt(d.x,d.z))+.5,d.z,ux,uz,5,.8)}catch(e){}
+  if(d.php<=0){d.pet=false;d.atk=null;try{dmgDogDown(d,ux,uz)}catch(e){d.dead=1}if(this.bs)this.bs.visible=false;toast('Your dog has been killed',2.6)}},
  use(){const d=this.near();if(!d)return false;for(const o of DOG.list)if(o.pet){o.pet=false;o.st='roam';dogRoam(o)}
   d.pet=true;d.st='follow';d.t=1e9;d.idle=0;d.fs=d.fs||1;try{dogWoof(d)}catch(e){}toast('The dog wags its tail and falls in beside you. It will follow you everywhere',2.6);return true}};
-var GANG={list:[],props:[],COST:1000,MAX:25,PER:5,
+var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:5,
  /* the ladder: 5 of a rank in your gang right now and the next rank will take your money (soldiers come later, at full Heat) */
  RANKS:[['worker','worker','workers',1000],['guard','lifeguard','lifeguards',2000],['sec','security guard','security guards',3000],['cop','police officer','police officers',5000],['army','soldier','soldiers',8000]],
  rank(k){return this.RANKS.findIndex(r=>r[0]===k)},
+ /* life bars: a small bar over the head, shown once someone is hurt */
+ mkBar(){const c=document.createElement('canvas');c.width=64;c.height=10;const tx=new THREE.CanvasTexture(c);tx.minFilter=THREE.LinearFilter;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true}));s.scale.set(.8,.125,1);s.renderOrder=999;s.userData.c=c;s.userData.f=-1;return s},
+ drawBar(s,f){f=Math.max(0,Math.min(1,f));s.visible=f<.995;if(Math.abs(f-s.userData.f)<.004)return;s.userData.f=f;const c=s.userData.c,x=c.getContext('2d');
+  x.clearRect(0,0,64,10);x.fillStyle='rgba(10,10,14,.8)';x.fillRect(0,0,64,10);x.fillStyle=f>.5?'#4cd05a':f>.25?'#f2c230':'#e8402e';x.fillRect(2,2,Math.round(60*f),6);s.material.map.needsUpdate=true},
+ bar(m){if(!m.bs){m.bs=this.mkBar();m.bs.position.set(0,2.25,0);m.g.add(m.bs)}this.drawBar(m.bs,m.hp/m.hp0)},
+ /* hit back by whoever they are fighting: a vest takes 40% off */
+ hurt(m,dmg,ux,uz){if(m.hp<=0)return;m.hp-=dmg*(m.vest?.6:1);m.hitT=t;try{spray(m.x,heightAt(m.x,m.z)+1.2,m.z,ux||0,uz||0,5,.9)}catch(e){}},
+ /* down for good: their gun and armour go with them, and they no longer count toward the next rank */
+ die(m){const i=this.list.indexOf(m);if(i>=0)this.list.splice(i,1);if(m.kit){m.g.remove(m.kit);m.kit=null}m.gun=null;m.vest=false;if(m.bs)m.bs.visible=false;
+  m.dieT=0;this.dying.push(m);const r=this.RANKS[Math.max(0,this.rank(m.kind))];toast('Your '+r[1]+' is down · '+this.list.length+' left in your gang',2.6)},
+ dyingStep(dt){for(let i=this.dying.length-1;i>=0;i--){const m=this.dying[i],P=m.P;m.dieT+=dt;const k=Math.min(1,m.dieT*2.2);
+   P.body.rotation.set(-k*Math.PI/2,0,0);P.body.position.set(0,.16*k,0);for(const l of [...P.legs,...P.arms])l.rotation.set(0,0,0);
+   m.g.visible=!car.driving&&where==='island';if(m.dieT>9){scene.remove(m.g);this.dying.splice(i,1)}}},
  /* a security guard within reach: one of the pairs posted at D'Mall, or a patrolling guard */
  sec(){if(car.driving||MODE||CRIME.state)return null;const p=player.position;let b=null,bd=2.8;
   if(typeof GUARDS!=='undefined')for(const G of GUARDS.list){if(G.gone||G.st!=='post'||!G.P.g.visible)continue;const d=Math.hypot(G.x-p.x,G.z-p.z);if(d<bd){bd=d;b={G}}}
@@ -2808,7 +2836,7 @@ var GANG={list:[],props:[],COST:1000,MAX:25,PER:5,
  add(x,z,look,kind,join){const P=personModel(Object.assign({},look||this.LOOKS[(this.list.length+Math.floor(Math.random()*5))%this.LOOKS.length],{hat:null}));   /* hat off: only the gang bandana shows */const g=new THREE.Group();g.add(P.g);g.position.set(x,heightAt(x,z),z);scene.add(g);
   const band=ARMS.band();band.visible=!join;P.body.add(band);if(kind==='sec')this.secVest(P);   /* own materials, never see-through: the camera's tree cut must not fade your gang */
   g.traverse(o=>{if(!o.isMesh)return;o.userData.noCut=1;o.material=[].concat(o.material).map(q=>{const c=q.clone();c.userData={noCut:1};return c});if(o.material.length===1)o.material=o.material[0]});
-  const m={band,join:join?2:0,kind:kind||'worker',g,P,x,z,yaw:0,ph:Math.random()*6,gun:null,vest:false,cd:0,tgt:null,think:0,slot:this.list.length,kit:null};this.list.push(m);this.kit(m);   /* top ranks walk nearest you */
+  const m={band,join:join?2:0,kind:kind||'worker',g,P,x,z,yaw:0,ph:Math.random()*6,gun:null,vest:false,cd:0,tgt:null,think:0,slot:this.list.length,kit:null};this.list.push(m);m.hp=m.hp0=this.HP[Math.max(0,this.rank(m.kind))];this.kit(m);   /* top ranks walk nearest you */
   this.list.sort((a,b)=>this.rank(b.kind)-this.rank(a.kind));return m},
  /* you lie down: each member takes the nearest free sunbed (within 30 m); anyone without one stands and waits */
  beds(){this.sunOn=true;const L=LOUNGE,me=L.lie,p=player.position,c=[];for(const r of L.list||[])r.xs.forEach((x,i)=>{if(x==null||me&&me.r===r&&me.i===i)return;const bx=r.x+r.ux*x,bz=r.z+r.uz*x,d=Math.hypot(bx-p.x,bz-p.z);if(d<30)c.push({r,x,bx,bz,d})});
@@ -2833,7 +2861,7 @@ var GANG={list:[],props:[],COST:1000,MAX:25,PER:5,
   if(m.lying){P.body.rotation.set(-Math.PI/2,0,0);P.body.position.set(0,.5,0);for(const l of P.legs)l.rotation.set(0,0,0);P.arms[0].rotation.set(0,0,.15);P.arms[1].rotation.set(0,0,-.15)}
   else if(!b){m.yaw=Math.atan2(p.x-m.x,p.z-m.z);for(const l of [...P.legs,...P.arms])l.rotation.x=0}
   m.g.position.set(m.x,heightAt(m.x,m.z),m.z);m.g.rotation.y=m.yaw},
- clear(){this.sunOn=false;try{for(const v of TAHO.list)v.gone=false;for(const c of LIFEG.list)for(const q of c.P)q.gone=false;for(const G of GUARDS.list)G.gone=false}catch(e){}for(const m of this.list)scene.remove(m.g);this.list.length=0;for(const q of this.props)scene.remove(q.g);this.props.length=0},
+ clear(){this.sunOn=false;for(const m of this.dying)scene.remove(m.g);this.dying.length=0;try{for(const v of TAHO.list)v.gone=false;for(const c of LIFEG.list)for(const q of c.P)q.gone=false;for(const G of GUARDS.list)G.gone=false}catch(e){}for(const m of this.list)scene.remove(m.g);this.list.length=0;for(const q of this.props)scene.remove(q.g);this.props.length=0},
  kit(m){if(m.kit)m.g.remove(m.kit);const k=new THREE.Group();
   if(m.vest){const v=ARMS.model('vest');v.scale.setScalar(.72);v.position.set(0,1.0,0);k.add(v)}
   if(m.gun){const w=ARMS.model(m.gun);w.scale.setScalar(m.gun==='flame'?.6:.8);w.rotation.y=-Math.PI/2;w.position.set(.22,1.12,.42);k.add(w)}
@@ -2846,9 +2874,13 @@ var GANG={list:[],props:[],COST:1000,MAX:25,PER:5,
    if(this.list.some(o=>o!==m&&o.tgt===d))continue;const dd=Math.hypot(d.x-m.x,d.z-m.z);if(dd<bd){bd=dd;best=d}}return best},
  step(dt){if(!this._reg){this._reg=1;try{USES.unshift(()=>PET.use());MOB.acts.unshift(()=>PET.near()?'BEFRIEND':'');HINTS.unshift(()=>PET.near()?((APP||usedTouch)?'Tap':'Press E to')+' BEFRIEND this dog: free, and it follows you everywhere':'')}catch(e){console.warn('pet',e)}}
   for(let i=this.props.length-1;i>=0;i--){const q=this.props[i];if((q.life-=dt)<=0){scene.remove(q.g);this.props.splice(i,1)}}
+  try{PET.step(dt)}catch(e){if(!PET.err){PET.err=1;console.warn('pet',e)}}
+  for(const m of this.list.filter(m=>m.hp<=0))this.die(m);this.dyingStep(dt);
   if(!this.list.length)return;const p=player.position,away=car.driving||!!MODE||where!=='island';
   const sun=typeof LOUNGE!=='undefined'&&!!LOUNGE.lie;if(sun&&!this.sunOn)this.beds();if(!sun&&this.sunOn){this.sunOn=false;for(const m of this.list){m.bed=null;if(m.lying){m.lying=false;m.P.body.rotation.set(0,0,0);m.P.body.position.set(0,0,0)}}}
   for(const m of this.list){
+   /* healing: slowly once out of the fight for 8 s, quickly lying on a sunbed */
+   if(m.hitT==null||t-m.hitT>8)m.hp=Math.min(m.hp0,m.hp+dt*(this.sunOn&&m.lying?6:1.2));this.bar(m);
    if(away){m.g.visible=false;m.hid=true;continue}
    if(this.sunOn&&!m.hid){m.g.visible=true;this.sunStep(m,dt,p);continue}
    if(m.hid||Math.hypot(m.x-p.x,m.z-p.z)>60){const a=(pAnim.head||0)+Math.PI+(m.slot-1.5)*.5;m.x=p.x+Math.sin(a)*2.5;m.z=p.z+Math.cos(a)*2.5;m.hid=false}
@@ -2860,6 +2892,7 @@ var GANG={list:[],props:[],COST:1000,MAX:25,PER:5,
    if(T&&T.g&&ARMS.drops.includes(T)){tx=T.x;tz=T.z;stop=.6;run=true;
     if(Math.hypot(T.x-m.x,T.z-m.z)<1.2){scene.remove(T.g);ARMS.drops.splice(ARMS.drops.indexOf(T),1);if(ARMS.G[T.k]){m.gun=T.k;toast('Your gang picks up the '+ARMS.G[T.k].n.toLowerCase(),1.8)}else{m.vest=true;toast('Your gang puts on the vest',1.8)}this.kit(m);m.tgt=null}}
    else if(T&&T.st&&T.st!=='down'&&!T.dead){const d=Math.hypot(T.x-m.x,T.z-m.z),rng=m.gun?(m.gun==='flame'?6:16):1.3;tx=T.x;tz=T.z;stop=rng*.85;run=true;
+    /* and they hit back: fists up close, a gun from range */{const rr=T.gun?14:1.8;if(d<=rr){m.rcd=(m.rcd==null?1:m.rcd)-dt;if(m.rcd<=0){m.rcd=1.1+Math.random()*.8;if(Math.random()<.65)this.hurt(m,T.gun?16:9,(m.x-T.x)/(d||1),(m.z-T.z)/(d||1))}}}
     if(d<=rng&&m.cd<=0){const fx=(T.x-m.x)/(d||1),fz=(T.z-m.z)/(d||1);m.yaw=Math.atan2(fx,fz);
      if(m.gun){m.cd=m.gun==='uzi'?.35:m.gun==='shotgun'?1.1:.8;this._hit=1;try{hitActor(T,{k:'gun',n:'Gun',dmg:m.gun==='shotgun'?60:m.gun==='gl'?80:32,range:rng,cone:.3,cd:m.cd},fx,fz)}finally{this._hit=0}
       try{const a=FIGHT.tracer.geometry.attributes.position;a.setXYZ(0,m.x+fx*.5,heightAt(m.x,m.z)+1.3,m.z+fz*.5);a.setXYZ(1,T.x,gy(T.x,T.z)+1.2,T.z);a.needsUpdate=true;FIGHT.tracer.visible=true;FIGHT.tracerT=.06}catch(e){}}
@@ -2867,7 +2900,7 @@ var GANG={list:[],props:[],COST:1000,MAX:25,PER:5,
    else{m.tgt=null;/* in line behind you: rows of five, a pace apart, the first row 2.4 m back */const i=this.list.indexOf(m),row=Math.floor(i/5),inRow=Math.min(5,this.list.length-row*5),col=i%5-(inRow-1)/2,h=pAnim.head||0,fx=Math.sin(h),fz=Math.cos(h),bk=2.4+row*1.3;
     tx=p.x-fx*bk+fz*col*1.05;tz=p.z-fz*bk-fx*col*1.05;stop=.15;run=Math.hypot(tx-m.x,tz-m.z)>5;if(!pAnim.walk&&Math.hypot(tx-m.x,tz-m.z)<.5)m.yaw=h}
    const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);let mv=false;
-   if(d>stop){const sp=Math.min(d-stop,(run?7.5:4.6)*dt),nx=m.x+dx/d*sp,nz=m.z+dz/d*sp;
+   if(d>stop){const sp=Math.min(d-stop,(run?7.5:4.6)*dt*(m.hp<m.hp0*.4?.55:1)),   /* badly hurt: limping, they fall behind */nx=m.x+dx/d*sp,nz=m.z+dz/d*sp;
     if(typeof blocked!=='function'||!blocked(nx,nz)){m.x=nx;m.z=nz}else{m.x+=dz/d*sp;m.z-=dx/d*sp}m.yaw=Math.atan2(dx,dz);mv=true}
    /* personal space: a metre from every other gang member, and from you */
    for(const o of this.list){if(o===m||o.hid)continue;const ex=m.x-o.x,ez=m.z-o.z,e=Math.hypot(ex,ez);if(e<1&&e>1e-4){const k=(1-e)*.5;m.x+=ex/e*k;m.z+=ez/e*k;o.x-=ex/e*k;o.z-=ez/e*k}else if(e<=1e-4){m.x+=.5}}
@@ -2878,6 +2911,7 @@ var GANG={list:[],props:[],COST:1000,MAX:25,PER:5,
    m.spd=(m.spd||0)+((Math.hypot(m.x-ox0,m.z-oz0)/Math.max(dt,1e-3))-(m.spd||0))*Math.min(1,dt*8);mv=m.spd>.6;run=run&&m.spd>4;
    if(mv){m.ph+=dt*(run?14:9);const s=Math.sin(m.ph);P.legs[0].rotation.x=s*.6;P.legs[1].rotation.x=-s*.6;P.arms[0].rotation.x=-s*.5;P.arms[1].rotation.x=s*.5}
    else{P.legs[0].rotation.x=P.legs[1].rotation.x=0;P.arms[0].rotation.x=P.arms[1].rotation.x=0}
+   P.body.rotation.z=mv&&m.hp<m.hp0*.4?Math.sin(m.ph)*.14:0;
    if(m.gun&&T&&T.st){P.arms[0].rotation.x=-1.5}
    if(m.punch>0){m.punch-=dt;P.arms[0].rotation.x=-1.6*Math.sin(Math.min(1,1-m.punch/.3)*Math.PI)-.2}}}};
 GANG._act=()=>GANG.canBribe()?'':'';
@@ -4171,6 +4205,7 @@ function dogThink(d,dt,onFoot,pvx,pvz,pvs){   // the state machine: sets the hea
    break}
   case 'follow':{const fx=Math.sin(pAnim.head),fz=Math.cos(pAnim.head),sx=p.x-fx*1.7+fz*d.fs*.9,sz=p.z-fz*1.7-fx*d.fs*.9,dx=sx-d.x,dz=sz-d.z,dd=Math.hypot(dx,dz),pd=Math.hypot(p.x-d.x,p.z-d.z);
    T.wa=.75;T.wf=14;T.tp=.1;T.hy=0;T.hp=-.15;
+   if(d.pet&&d.atk&&onFoot){const a=d.atk,ax=a.x-d.x,az2=a.z-d.z,ad=Math.hypot(ax,az2);dh=Math.atan2(ax,az2);ds=ad>1.1?Math.min(9.6,ad*2.5):0;T.jaw=ad<1.7?.6:.25;T.hp=-.35;T.tp=.5;T.wa=.6;T.wf=16;T.hy=0;break}
    if(d.pet){if(!onFoot){dh=Math.atan2(p.x-d.x,p.z-d.z);T.sit=1;break}}
    else if(!onFoot||pd>32||d.t<=0){d.cdF=25+dogR()*25;dogRoam(d);break}
    if(pAnim.walk||dd>1.3){dh=Math.atan2(dx,dz);ds=Math.min(9.6,dd<.7?0:Math.max(1.1,dd*2.2));d.idle=0}
