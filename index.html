@@ -431,7 +431,9 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.40',d:'16 Dec 2026',notes:[
+var BUILD={v:'Beta 1.41',d:'16 Dec 2026',notes:[
+  ['Vehicles: your gang no longer vanishes when you get in. The top ranks ride with you, as many as there are seats (1 on the back of a scooter or motorbike, 3 on a tricycle, more in cars and jeepneys), and the rest run after you and catch up when you stop. Bicycles have no room. Fire: gang members can catch fire from flamethrowers (yours too), grenade blasts and burning vehicles; they run about burning until it goes out or they reach the water. A new day: your gang goes home, but your dog stays with you if it survived. The sniper rifle is now an ordinary gun you can see in your hands, and the PRONE button is gone for now.',''],
+  ['Swimming with a gang: only your lifeguards swim out after you (they swim the crawl). Everyone else waits on the beach, wandering about where they stopped, and falls back in behind you when you walk up to them again.',''],
   ['Your gang walks behind you in loose rows, up to five abreast, top ranks in the front row. Nobody holds a drill position: each has their own spot that wanders every few seconds, and when you stop they mill about and look around.',''],
   ['Your gang now moves like a flock: the shape turns smoothly with you, keeps pace when you walk and sprints to catch up, and each member steers round walls, water, trees and sunbeds instead of walking into them. Pickpocketing: if someone catches you, they either start a fight or run off to get the police, and the call comes in a few seconds later.',''],
   ['Life bars: gang members and your dog now have health. A bar shows over their head once they are hurt. Whoever they fight hits back; badly hurt members limp and fall behind; they heal slowly after a fight and fast on a sunbed. If one dies their gun and armour go with them, and they stop counting toward the next rank. Your dog now joins any fight you start: it goes for whoever you hit, bites, and can be killed.',''],
@@ -2783,7 +2785,7 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
  /* hit back by whoever they are fighting: a vest takes 40% off */
  hurt(m,dmg,ux,uz){if(m.hp<=0)return;m.hp-=dmg*(m.vest?.6:1);m.hitT=t;try{spray(m.x,heightAt(m.x,m.z)+1.2,m.z,ux||0,uz||0,5,.9)}catch(e){}},
  /* down for good: their gun and armour go with them, and they no longer count toward the next rank */
- die(m){const i=this.list.indexOf(m);if(i>=0)this.list.splice(i,1);if(m.kit){m.g.remove(m.kit);m.kit=null}m.gun=null;m.vest=false;if(m.bs)m.bs.visible=false;
+ die(m){if(m.seat){m.seat.g.parent&&m.seat.g.parent.remove(m.seat.g);m.seat=null;m.x=car.x+1.5;m.z=car.z}m.burn=0;const i=this.list.indexOf(m);if(i>=0)this.list.splice(i,1);if(m.kit){m.g.remove(m.kit);m.kit=null}m.gun=null;m.vest=false;if(m.bs)m.bs.visible=false;
   m.dieT=0;this.dying.push(m);const r=this.RANKS[Math.max(0,this.rank(m.kind))];toast('Your '+r[1]+' is down · '+this.list.length+' left in your gang',2.6)},
  dyingStep(dt){for(let i=this.dying.length-1;i>=0;i--){const m=this.dying[i],P=m.P;m.dieT+=dt;const k=Math.min(1,m.dieT*2.2);
    P.body.rotation.set(-k*Math.PI/2,0,0);P.body.position.set(0,.16*k,0);for(const l of [...P.legs,...P.arms])l.rotation.set(0,0,0);
@@ -2835,10 +2837,10 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
  goods(x,z){const g=new THREE.Group(),y=heightAt(x,z),B=(w,h,d,c,px,py,pz,ry)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(px,py,pz);m.rotation.y=ry||0;g.add(m)};
   B(.6,.35,.45,'#a0784a',0,.18,0,.3);B(.5,.25,.5,'#d8b060',.6,.13,.3,-.5);for(let i=0;i<5;i++)B(.18,.12,.14,['#e84a4a','#f2d040','#3aa0d8','#ffffff','#6ac46a'][i],-.5+Math.random(),.06,-.5+Math.random()*.9,Math.random()*3);
   g.position.set(x,y,z);scene.add(g);this.props.push({g,life:120});if(this.props.length>8){scene.remove(this.props[0].g);this.props.shift()}},
- add(x,z,look,kind,join){const P=personModel(Object.assign({},look||this.LOOKS[(this.list.length+Math.floor(Math.random()*5))%this.LOOKS.length],{hat:null}));   /* hat off: only the gang bandana shows */const g=new THREE.Group();g.add(P.g);g.position.set(x,heightAt(x,z),z);scene.add(g);
+ add(x,z,look,kind,join){const lk=Object.assign({},look||this.LOOKS[(this.list.length+Math.floor(Math.random()*5))%this.LOOKS.length],{hat:null}),P=personModel(lk);   /* hat off: only the gang bandana shows */const g=new THREE.Group();g.add(P.g);g.position.set(x,heightAt(x,z),z);scene.add(g);
   const band=ARMS.band();band.visible=!join;P.body.add(band);if(kind==='sec')this.secVest(P);   /* own materials, never see-through: the camera's tree cut must not fade your gang */
   g.traverse(o=>{if(!o.isMesh)return;o.userData.noCut=1;o.material=[].concat(o.material).map(q=>{const c=q.clone();c.userData={noCut:1};return c});if(o.material.length===1)o.material=o.material[0]});
-  const m={band,join:join?2:0,kind:kind||'worker',g,P,x,z,yaw:0,ph:Math.random()*6,gun:null,vest:false,cd:0,tgt:null,think:0,slot:this.list.length,kit:null};this.list.push(m);m.hp=m.hp0=this.HP[Math.max(0,this.rank(m.kind))];this.kit(m);   /* top ranks walk nearest you */
+  const m={look:lk,band,join:join?2:0,kind:kind||'worker',g,P,x,z,yaw:0,ph:Math.random()*6,gun:null,vest:false,cd:0,tgt:null,think:0,slot:this.list.length,kit:null};this.list.push(m);m.hp=m.hp0=this.HP[Math.max(0,this.rank(m.kind))];this.kit(m);   /* top ranks walk nearest you */
   this.list.sort((a,b)=>this.rank(b.kind)-this.rank(a.kind));return m},
  /* you lie down: each member takes the nearest free sunbed (within 30 m); anyone without one stands and waits */
  beds(){this.sunOn=true;const L=LOUNGE,me=L.lie,p=player.position,c=[];for(const r of L.list||[])r.xs.forEach((x,i)=>{if(x==null||me&&me.r===r&&me.i===i)return;const bx=r.x+r.ux*x,bz=r.z+r.uz*x,d=Math.hypot(bx-p.x,bz-p.z);if(d<30)c.push({r,x,bx,bz,d})});
@@ -2864,6 +2866,35 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
    if(typeof blocked==='function'&&(blocked(nx,nz)||blocked(ax,az)))return null;if(this.tree(nx,nz,.3)||this.tree(ax,az,.45))return null;return[nx,nz,vx,vz]};
   const sd=m.side||1;for(const a of [0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1]){const r=ok(a*sd);if(r){if(a)m.side=a*sd>0?1:-1;else if(Math.random()<.01)m.side=Math.random()<.5?1:-1;return r}}
   /* boxed in: just slide, so nobody freezes */const nx=m.x+ux*sp,nz=m.z+uz*sp;return typeof blocked==='function'&&blocked(nx,nz)?null:[nx,nz,ux,uz]},
+ /* vehicles: who can ride with you. Seats in the vehicle's own frame (x forward, z to the side), next to the driver's seat; 4th value 1 = astride */
+ seats(T){const [x,y,z]=T.seat,n=T.n,P=(a,b,c,r)=>[a,b,c,r?1:0];
+  if(/bicycle|mountain bike/.test(n))return[];
+  if(/scooter|motorbike|ATV/.test(n))return[P(x-.45,y+.04,z,1)];
+  if(n==='tricycle')return[P(x+.25,y-.17,-z+.05),P(x-.35,y-.17,-z+.05),P(x-.45,y+.04,z,1)];
+  if(n==='pedicab')return[P(x+.3,y-.15,-z),P(x-.3,y-.15,-z)];
+  if(n==='e-trike')return[P(x-.85,y-.1,-.35),P(x-.85,y-.1,.35),P(x-1.45,y-.1,0)];
+  if(n==='box truck')return[P(x,y,-z),P(x,y,0)];
+  const rows=n==='jeepney'||n==='shuttle'?5:n==='van'||n==='multicab'?2:1,out=[P(x,y,-z)];
+  for(let r=0;r<rows;r++){const bx=x-1-r*.9;out.push(P(bx,y,z),P(bx,y,-z));if(rows===1)out.push(P(bx,y,0))}return out},
+ /* getting in: the top ranks take the free seats (bandanas on), everyone else runs after you; getting out: they climb off beside the vehicle */
+ rideSync(drive){const key=drive?car.type:null;if(this.rideKey===key)return;
+  for(const m of this.list)if(m.seat){if(m.seat.g.parent)m.seat.g.parent.remove(m.seat.g);m.seat=null;const a=Math.random()*6.283;m.x=car.x+Math.cos(a)*2;m.z=car.z+Math.sin(a)*2;m.g.visible=true;m.hid=false}
+  this.rideKey=key;if(!drive)return;const T=VT[car.type],seats=this.seats(T);let k=0,left=0;
+  for(const m of this.list){if(m.wait||m.join>0||m.hp<=0||m.burn>0)continue;if(k>=seats.length){left++;continue}const q=seats[k++];
+   const S=seatedGroup(m.look||this.LOOKS[0],[q[0],q[1]-(T.rideH||0),q[2]],q[3]);S.M.body.add(ARMS.band());if(m.kind==='sec')this.secVest(S.M);
+   S.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noCut=1}});car.body.add(S.g);m.seat=S;m.g.visible=false}
+  if(k)toast((k===1?'One of your gang hops on with you':k+' of your gang pile in with you')+(left?'. The rest run after you':''),2.4);else if(left)toast('No room for your gang: they run after you',2)},
+ /* fire: a gang member caught by flames or a blast burns for a few seconds, running about, unless they reach the water */
+ ignite(m,s){if(m.hp<=0)return;if(!(m.burn>0)&&m.seat==null)toast('One of your gang is on fire!',1.6);m.burn=Math.max(m.burn||0,s||5)},
+ burnStep(m,dt){if(!(m.burn>0)){if((m.bck=(m.bck||0)-dt)<=0){m.bck=.5;if(!m.seat&&this.nearFire(m.x,m.z))this.ignite(m,5)}return}
+  m.burn-=dt;m.hp-=9*dt;m.hitT=t;if((m.bfx=(m.bfx||0)-dt)<=0){m.bfx=.06;try{const y=m.seat?car.y+.6:heightAt(m.x,m.z);dmgFire(m.x+(Math.random()-.5)*.4,y+.3+Math.random()*1.4,m.z+(Math.random()-.5)*.4,1.1)}catch(e){}}
+  if(!m.seat&&typeof seaDepth==='function'&&seaDepth(m.x,m.z)>.3){m.burn=0;toast('In the water: the flames are out',1.4)}},
+ nearFire(x,z){if(car.spawned&&car.burnT!=null&&Math.hypot(car.x-x,car.z-z)<2.6)return true;
+  if(typeof VEH!=='undefined')for(const v of VEH)if(v.burnT!=null&&Math.abs(v.x-x)<3&&Math.abs(v.z-z)<3)return true;return false},
+ blast(x,z){for(const m of this.list){if(m.seat)continue;const d=Math.hypot(m.x-x,m.z-z);if(d<5){this.hurt(m,(5-d)*16,(m.x-x)/(d||1),(m.z-z)/(d||1));if(d<4)this.ignite(m,4)}}},
+ cone(px,pz,hx,hz,r){for(const m of this.list){if(m.seat)continue;const dx=m.x-px,dz=m.z-pz,d=Math.hypot(dx,dz);if(d>r||d<.2)continue;if((dx*hx+dz*hz)/d<.8)continue;this.ignite(m,5)}},
+ /* a lifeguard in the water: straight for the spot, only buildings and boats' piers in the way */
+ swimMove(m,ux,uz,sp){const nx=m.x+ux*sp,nz=m.z+uz*sp;if(typeof pushOutB==='function'&&pushOutB(nx,nz,.4))return this.steer(m,ux,uz,sp);return[nx,nz,ux,uz]},
  /* sunbeds are solid: step round them, not through */
  bedPush(m){if(typeof LOUNGE==='undefined'||!LOUNGE.list)return;for(const r of LOUNGE.list){if(Math.abs(r.x-m.x)>40||Math.abs(r.z-m.z)>40)continue;
    const dx=m.x-r.x,dz=m.z-r.z,u=dx*r.ux+dz*r.uz,f=dx*r.fx+dz*r.fz;if(f<-1.35||f>1.3)continue;
@@ -2875,7 +2906,7 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
   if(m.lying){P.body.rotation.set(-Math.PI/2,0,0);P.body.position.set(0,.5,0);for(const l of P.legs)l.rotation.set(0,0,0);P.arms[0].rotation.set(0,0,.15);P.arms[1].rotation.set(0,0,-.15)}
   else if(!b){m.yaw=Math.atan2(p.x-m.x,p.z-m.z);for(const l of [...P.legs,...P.arms])l.rotation.x=0}
   m.g.position.set(m.x,heightAt(m.x,m.z),m.z);m.g.rotation.y=m.yaw},
- clear(){this.sunOn=false;for(const m of this.dying)scene.remove(m.g);this.dying.length=0;try{for(const v of TAHO.list)v.gone=false;for(const c of LIFEG.list)for(const q of c.P)q.gone=false;for(const G of GUARDS.list)G.gone=false}catch(e){}for(const m of this.list)scene.remove(m.g);this.list.length=0;for(const q of this.props)scene.remove(q.g);this.props.length=0},
+ clear(){this.sunOn=false;for(const m of this.list)if(m.seat&&m.seat.g.parent)m.seat.g.parent.remove(m.seat.g);this.rideKey=null;for(const m of this.dying)scene.remove(m.g);this.dying.length=0;try{for(const v of TAHO.list)v.gone=false;for(const c of LIFEG.list)for(const q of c.P)q.gone=false;for(const G of GUARDS.list)G.gone=false}catch(e){}for(const m of this.list)scene.remove(m.g);this.list.length=0;for(const q of this.props)scene.remove(q.g);this.props.length=0},
  kit(m){if(m.kit)m.g.remove(m.kit);const k=new THREE.Group();
   if(m.vest){const v=ARMS.model('vest');v.scale.setScalar(.72);v.position.set(0,1.0,0);k.add(v)}
   if(m.gun){const w=ARMS.model(m.gun);w.scale.setScalar(m.gun==='flame'?.6:.8);w.rotation.y=-Math.PI/2;w.position.set(.22,1.12,.42);k.add(w)}
@@ -2890,30 +2921,46 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
   for(let i=this.props.length-1;i>=0;i--){const q=this.props[i];if((q.life-=dt)<=0){scene.remove(q.g);this.props.splice(i,1)}}
   try{PET.step(dt)}catch(e){if(!PET.err){PET.err=1;console.warn('pet',e)}}
   for(const m of this.list.filter(m=>m.hp<=0))this.die(m);this.dyingStep(dt);
-  if(!this.list.length)return;const p=player.position,away=car.driving||!!MODE||where!=='island';
+  if(!this.list.length){this.rideKey=null;return}const drive=car.driving&&where==='island',p=drive?{x:car.x,y:0,z:car.z}:player.position,away=!!MODE||where!=='island';
+  this.rideSync(drive);
   const sun=typeof LOUNGE!=='undefined'&&!!LOUNGE.lie;if(sun&&!this.sunOn)this.beds();if(!sun&&this.sunOn){this.sunOn=false;for(const m of this.list){m.bed=null;if(m.lying){m.lying=false;m.P.body.rotation.set(0,0,0);m.P.body.position.set(0,0,0)}}}
+  /* you swim: only your lifeguards swim after you; the rest hang about on the beach where they were, and fall back in when you come close again */
+  const swimP=!!(typeof SEA!=='undefined'&&SEA.sw)&&!away;
+  if(swimP&&!this.swOn){this.swOn=true;let n=0;for(const m of this.list)if(m.kind!=='guard'&&!m.wait&&!m.hid&&m.join<=0){m.wait={x:m.x,z:m.z,t:0};n++}
+   if(n)toast(this.n('guard')?'Only your lifeguards swim after you. The rest of the gang waits on the beach':'Your gang waits on the beach till you come back',2.6)}
+  if(!swimP)this.swOn=false;
+  const fl=this.list.filter(o=>!o.wait&&!o.seat);
   /* the flock turns smoothly with you, not snapping round each time you change direction */
-  {const hh=pAnim.head||0;if(this.fh==null)this.fh=hh;if(pAnim.walk)this.fh+=wrapA(hh-this.fh)*Math.min(1,dt*2.4)}
+  {const hh=drive?Math.atan2(Math.cos(car.yaw),-Math.sin(car.yaw)):pAnim.head||0,mov=drive?Math.hypot(car.vx,car.vz)>1:pAnim.walk;if(this.fh==null)this.fh=hh;if(mov)this.fh+=wrapA(hh-this.fh)*Math.min(1,dt*2.4)}
+  const back0=drive?VT[car.type].len/2+1.2:0;
   for(const m of this.list){
    /* healing: slowly once out of the fight for 8 s, quickly lying on a sunbed */
    if(m.hitT==null||t-m.hitT>8)m.hp=Math.min(m.hp0,m.hp+dt*(this.sunOn&&m.lying?6:1.2));this.bar(m);
+   this.burnStep(m,dt);
+   if(m.seat){m.x=car.x;m.z=car.z;continue}   /* riding with you */
    if(away){m.g.visible=false;m.hid=true;continue}
    if(this.sunOn&&!m.hid){m.g.visible=true;this.sunStep(m,dt,p);continue}
-   if(m.hid||Math.hypot(m.x-p.x,m.z-p.z)>60){const a=(pAnim.head||0)+Math.PI+(m.slot-1.5)*.5;m.x=p.x+Math.sin(a)*2.5;m.z=p.z+Math.cos(a)*2.5;m.hid=false}
+   if(m.wait&&!swimP&&!away&&Math.hypot(m.x-p.x,m.z-p.z)<9)m.wait=null;
+   /* left far behind (or back from a boat or a horse): they turn up behind you, out of the way; while you drive, still running after you */
+   if(m.hid||!m.wait&&Math.hypot(m.x-p.x,m.z-p.z)>(drive?130:60)){m.wait=null;const a=this.fh+Math.PI+(Math.random()-.5)*.6,r=drive?35:2.5+back0;m.x=p.x+Math.sin(a)*r;m.z=p.z+Math.cos(a)*r;m.hid=false}
    m.g.visible=true;m.cd-=dt;
    if(m.join>0){this.joinStep(m,dt,p);continue}
    const ox0=m.x,oz0=m.z;
-   if((m.think-=dt)<=0){m.think=.4;const e=this.enemy(m);if(e)m.tgt=e;else{const l=this.loot(m);m.tgt=l||null}}
+   if(!m.wait&&(m.think-=dt)<=0){m.think=.4;const e=this.enemy(m);if(e)m.tgt=e;else{const l=this.loot(m);m.tgt=l||null}}
    let tx,tz,stop,run=false,fol=false;const T=m.tgt;
-   if(T&&T.g&&ARMS.drops.includes(T)){tx=T.x;tz=T.z;stop=.6;run=true;
+   if(m.burn>0){/* on fire: running about wildly */m.pa=(m.pa==null?Math.random()*6:m.pa)+(Math.random()-.5)*dt*8;tx=m.x+Math.sin(m.pa)*4;tz=m.z+Math.cos(m.pa)*4;stop=0;run=true;m.tgt=null}
+   else if(m.wait){/* waiting on the beach: wander a few metres round where they stopped */const W=m.wait;m.tgt=null;W.t-=dt;
+    if(W.t<=0||W.tx==null){W.t=3+Math.random()*6;const a=Math.random()*6.283,r=Math.random()*5;W.tx=W.x+Math.cos(a)*r;W.tz=W.z+Math.sin(a)*r;if(typeof blocked==='function'&&blocked(W.tx,W.tz)){W.tx=W.x;W.tz=W.z}}
+    tx=W.tx;tz=W.tz;stop=.4}
+   else if(T&&T.g&&ARMS.drops.includes(T)){tx=T.x;tz=T.z;stop=.6;run=true;
     if(Math.hypot(T.x-m.x,T.z-m.z)<1.2){scene.remove(T.g);ARMS.drops.splice(ARMS.drops.indexOf(T),1);if(ARMS.G[T.k]){m.gun=T.k;toast('Your gang picks up the '+ARMS.G[T.k].n.toLowerCase(),1.8)}else{m.vest=true;toast('Your gang puts on the vest',1.8)}this.kit(m);m.tgt=null}}
    else if(T&&T.st&&T.st!=='down'&&!T.dead){const d=Math.hypot(T.x-m.x,T.z-m.z),rng=m.gun?(m.gun==='flame'?6:16):1.3;tx=T.x;tz=T.z;stop=rng*.85;run=true;
-    /* and they hit back: fists up close, a gun from range */{const rr=T.gun?14:1.8;if(d<=rr){m.rcd=(m.rcd==null?1:m.rcd)-dt;if(m.rcd<=0){m.rcd=1.1+Math.random()*.8;if(Math.random()<.65)this.hurt(m,T.gun?16:9,(m.x-T.x)/(d||1),(m.z-T.z)/(d||1))}}}
+    /* and they hit back: fists up close, a gun from range, a flamethrower sets them alight */{if(T.wp==='flame'&&d<7&&Math.random()<dt*.6)this.ignite(m,5);const rr=T.gun?14:1.8;if(d<=rr){m.rcd=(m.rcd==null?1:m.rcd)-dt;if(m.rcd<=0){m.rcd=1.1+Math.random()*.8;if(Math.random()<.65)this.hurt(m,T.gun?16:9,(m.x-T.x)/(d||1),(m.z-T.z)/(d||1))}}}
     if(d<=rng&&m.cd<=0){const fx=(T.x-m.x)/(d||1),fz=(T.z-m.z)/(d||1);m.yaw=Math.atan2(fx,fz);
      if(m.gun){m.cd=m.gun==='uzi'?.35:m.gun==='shotgun'?1.1:.8;this._hit=1;try{hitActor(T,{k:'gun',n:'Gun',dmg:m.gun==='shotgun'?60:m.gun==='gl'?80:32,range:rng,cone:.3,cd:m.cd},fx,fz)}finally{this._hit=0}
       try{const a=FIGHT.tracer.geometry.attributes.position;a.setXYZ(0,m.x+fx*.5,heightAt(m.x,m.z)+1.3,m.z+fz*.5);a.setXYZ(1,T.x,gy(T.x,T.z)+1.2,T.z);a.needsUpdate=true;FIGHT.tracer.visible=true;FIGHT.tracerT=.06}catch(e){}}
      else{m.cd=.9;m.punch=.3;this._hit=1;try{hitActor(T,{k:'fist',n:'Fist',dmg:16,range:1.3,cone:1,cd:.9},fx,fz)}finally{this._hit=0}}}}
-   else{m.tgt=null;fol=true;const [bk,sd]=this.slot(this.list.indexOf(m),this.list.length),h=this.fh,fx=Math.sin(h),fz=Math.cos(h);
+   else{m.tgt=null;fol=true;const [bk0,sd]=this.slot(fl.indexOf(m),fl.length),bk=bk0+back0,h=this.fh,fx=Math.sin(h),fz=Math.cos(h);
     /* real people, not a drill: each has their own loose spot round the arrowhead that wanders every few seconds, the back rows fan out wider,
        and standing about they only drift near it and look around */
     if(m.jT==null){m.jT=0;m.jx=m.jz=0;m.ja=Math.random()*6;m.lz=.35+Math.random()*.6}
@@ -2924,8 +2971,8 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
     if(!pAnim.walk&&Math.hypot(tx-m.x,tz-m.z)<m.lz+.3){m.ly=(m.ly==null?0:m.ly);if(Math.random()<dt*.25)m.ly=(Math.random()-.5)*1.6;m.yaw+=wrapA(h+m.ly-m.yaw)*Math.min(1,dt*2.5)}}
    const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);let mv=false;
    if(d>stop){/* in formation: as fast as it takes to hold the slot (they keep pace with you, and sprint to catch up); otherwise walk or run */
-    const lim=m.hp<m.hp0*.4?.55:1,v=fol?Math.min(pAnim.walk&&K.shift?15:12,Math.max(1.2,(d-stop)*3.2)):(run?7.5:4.6);if(fol)run=v>6.5;
-    const sp=Math.min(d-stop,v*lim*dt),r=this.steer(m,dx/d,dz/d,sp);if(r){m.x=r[0];m.z=r[1];m.yaw+=wrapA(Math.atan2(r[2],r[3])-m.yaw)*Math.min(1,dt*12)}mv=!!r}
+    const wet=m.kind==='guard'&&(swimP||seaDepth(m.x,m.z)>.5),lim=m.hp<m.hp0*.4?.55:1;let v=fol?Math.min(drive?9.5:pAnim.walk&&K.shift?15:12,Math.max(1.2,(d-stop)*3.2)):(run?7.5:4.6);if(wet&&seaDepth(m.x,m.z)>1)v=Math.min(v,3.6);if(fol)run=v>6.5;
+    const sp=Math.min(d-stop,v*lim*dt),r=wet?this.swimMove(m,dx/d,dz/d,sp):this.steer(m,dx/d,dz/d,sp);if(r){m.x=r[0];m.z=r[1];m.yaw+=wrapA(Math.atan2(r[2],r[3])-m.yaw)*Math.min(1,dt*12)}mv=!!r}
    /* personal space: a metre from every other gang member, and from you */
    for(const o of this.list){if(o===m||o.hid)continue;const ex=m.x-o.x,ez=m.z-o.z,e=Math.hypot(ex,ez);if(e<1&&e>1e-4){const k=(1-e)*.5;m.x+=ex/e*k;m.z+=ez/e*k;o.x-=ex/e*k;o.z-=ez/e*k}else if(e<=1e-4){m.x+=.5}}
    {const ex=m.x-p.x,ez=m.z-p.z,e=Math.hypot(ex,ez);if(e<.9&&e>1e-4){m.x=p.x+ex/e*.9;m.z=p.z+ez/e*.9}}
@@ -2937,6 +2984,11 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
    else{P.legs[0].rotation.x=P.legs[1].rotation.x=0;P.arms[0].rotation.x=P.arms[1].rotation.x=0}
    P.body.rotation.z=mv&&m.hp<m.hp0*.4?Math.sin(m.ph)*.14:0;
    if(m.gun&&T&&T.st){P.arms[0].rotation.x=-1.5}
+   if(m.burn>0){P.arms[0].rotation.set(-2.6+Math.sin(t*14)*.4,0,.3);P.arms[1].rotation.set(-2.6-Math.sin(t*14)*.4,0,-.3)}
+   /* swimming: face down, crawl stroke, kicking; back on their feet in the shallows */
+   {const dep=seaDepth(m.x,m.z);if(dep>1){m.swim=true;m.ph+=dt*(mv?5:2);P.body.rotation.set(1.42,0,0);P.body.position.set(0,.05,0);m.g.position.y=-.12;
+     P.arms[0].rotation.set(-m.ph,0,.2);P.arms[1].rotation.set(-m.ph-Math.PI,0,-.2);P.legs[0].rotation.x=Math.sin(m.ph*2.4)*.35;P.legs[1].rotation.x=-Math.sin(m.ph*2.4)*.35}
+    else if(m.swim){m.swim=false;P.body.rotation.set(0,0,0);P.body.position.set(0,0,0);for(const l of [...P.arms,...P.legs])l.rotation.set(0,0,0)}}
    if(m.punch>0){m.punch-=dt;P.arms[0].rotation.x=-1.6*Math.sin(Math.min(1,1-m.punch/.3)*Math.PI)-.2}}}};
 GANG._act=()=>GANG.canBribe()?'':'';
 addEventListener('keydown',e=>{if((e.key==='b'||e.key==='B')&&!e.repeat&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){try{GANG.bribe()}catch(_){}}});
@@ -2966,7 +3018,7 @@ var SNIPE={on:false,yaw:0,pitch:0,el:null,
   AIMAT={x:best?best.x:p.x+hx*95,z:best?best.z:p.z+hz*95,c:best?(best.a?{x:best.x,z:best.z,a:best.a}:best):null};
   try{attack()}finally{Object.assign(W,keep);ARMS.cur=cur;FIGHT.w=w;FIGHT.cd=G.cd;AIMAT=null}
   pAnim.head=this.yaw;if(!(ARMS.ammo.sniper>0)){ARMS.has.sniper=false;toast('Sniper rifle empty',1.6);this.stop()}}};
-addEventListener('keydown',e=>{if((e.key==='x'||e.key==='X')&&!e.repeat&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){try{SNIPE.toggle()}catch(_){}}});
+/* prone aiming is off for now (Kareem): the sniper rifle is an ordinary gun */
 var ROCKW={X:-1243,Z:483,A:.4,on:false,y:0,y0:null,
  loc(x,z){const c=Math.cos(this.A),s=Math.sin(this.A),dx=x-this.X,dz=z-this.Z;return [dx*c-dz*s,dx*s+dz*c]},
  h(x,z){if(Math.abs(x-this.X)>20||Math.abs(z-this.Z)>20)return null;if(this.y0==null)this.y0=Math.max(islandH(this.X,this.Z),-.6);
@@ -2990,10 +3042,10 @@ var ARMS={kits:new Map(),dmgK:0,
   uzi:{n:'Uzi',dmg:30,cd:.1,range:32,cone:.35,add:45,col:'#7dd3ff'},
   gl:{n:'Grenade launcher',dmg:0,cd:1.2,range:40,cone:.5,add:4,col:'#9dff6a'},
   flame:{n:'Flamethrower',dmg:22,cd:.12,range:9,cone:.6,add:80,col:'#ff5a2a'},
-  sniper:{n:'Sniper rifle',dmg:260,cd:1.1,range:95,cone:.05,add:10,col:'#e8e8ff'}},
+  sniper:{n:'Sniper rifle',dmg:260,cd:1.1,range:95,cone:.22,add:10,col:'#e8e8ff'}},
  ARM:{vest:{n:'Vest',v:50,col:'#4aa8ff'},heavy:{n:'Army vest',v:100,col:'#8fae4a'},helmet:{n:'Helmet',col:'#ffd84a'},knees:{n:'Knee pads',col:'#ff9ad0'}},
  wear:{},gearG:null,gearKey:'',
- ORDER:['pistol','shotgun','uzi','gl','flame'],
+ ORDER:['pistol','shotgun','uzi','gl','flame','sniper'],
  has:{},ammo:{},cur:null,armour:0,drops:[],nades:[],burst:0,inBurst:false,tags:new Map(),told:false,
  /* the gang bandana, in the body's own frame (head 1.52-1.80 m, eyes at 1.69): a red cloth over the crown, its front edge
     above the brows and sloping down to the knot at the back, two tails hanging. Fixed to the body, so it moves with the head */
@@ -3003,7 +3055,8 @@ var ARMS={kits:new Map(),dmgK:0,
   g.traverse(o=>{o.userData.noCut=1;o.castShadow=true});return g},
  /* the player's: the rig has no head bone to hang it on, so copy the body's matrix each frame (like the handcuffs) */
  bandStep(){if(typeof PL3D==='undefined'||!PL3D.ok||!PL3D.cur)return;let B=this.bandG;if(!B){B=this.bandG=this.band();B.matrixAutoUpdate=false;player.add(B)}
-  const M=PL3D.cur;B.visible=!this.wear.helmet&&player.visible;if(!B.visible)return;M.man.updateMatrixWorld(true);B.matrix.copy(M.body.matrixWorld)},
+  const M=PL3D.cur;M.man.updateMatrixWorld(true);
+  B.visible=!this.wear.helmet&&player.visible;if(!B.visible)return;B.matrix.copy(M.body.matrixWorld)},
  spdK(){const w=this.wear||{};return (w.vest==='heavy'?.88:1)*(w.knees?1.15:1)},
  /* the gear you have on, on your own body */
  gear(){const w=this.wear;this.bandStep();const key=(w.vest||'')+'|'+(w.helmet?1:0)+'|'+(w.knees?1:0);
@@ -3021,7 +3074,7 @@ var ARMS={kits:new Map(),dmgK:0,
  pick(){const k=this.best();this.cur=k;if(!k){if(FIGHT.w===3)equip(0);this.hud();return}const G=this.G[k],W=WEAPONS[3];W.n=G.n;W.dmg=G.dmg;W.cd=G.cd;W.range=G.range;W.cone=G.cone;this.hud()},
  hud(){const e=document.getElementById('wName');if(!e)return;const k=this.cur;
   if(FIGHT.w===3&&k)e.textContent=this.G[k].n+(k==='pistol'?'':' · '+this.ammo[k]);else e.textContent=WEAPONS[FIGHT.w].n},
- give(k,n){if(k==='sniper'){this.has.sniper=true;this.ammo.sniper=(this.ammo.sniper||0)+n;toast('+ SNIPER RIFLE · '+this.ammo.sniper+' rounds. Tap PRONE (or X) to lie down and aim',3.2);if(typeof MOB!=='undefined')MOB.lay='';return}const had=this.has[k];this.has[k]=true;if(k!=='pistol')this.ammo[k]=(this.ammo[k]||0)+n;const was=this.cur;this.pick();
+ give(k,n){const had=this.has[k];this.has[k]=true;if(k!=='pistol')this.ammo[k]=(this.ammo[k]||0)+n;const was=this.cur;this.pick();
   if(this.cur===k&&FIGHT.w!==3&&CRIME.heat>0)equip(3);this.hud();
   toast((had?'+ ':'')+this.G[k].n.toUpperCase()+(k==='pistol'?'':' · '+n+(k==='flame'?' fuel':k==='shotgun'?' shells':k==='gl'?' grenades':' rounds'))+(was!==k&&this.cur===k&&was?' · now your best gun':''),2.2)},
  /* one shot spent: ammo down, and a gun that runs dry is dropped for the next best */
@@ -3035,6 +3088,7 @@ var ARMS={kits:new Map(),dmgK:0,
    this.lob(p.x+hx*.6,p.y+1.4,p.z+hz*.6,p.x+hx*d,p.z+hz*d,true);this.spent();this.noise(p);return true}
   if(k==='flame'){let n=0;const L=[];for(const a of FIGHT.actors)if(a.st!=='down')L.push(a);for(const c of crowdNear(p.x,p.z,9))L.push(c);
    for(const o of L){if(n>=4)break;const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz);if(d>9||d<.2)continue;if((dx*hx+dz*hz)/d<.8)continue;const a=o.st?o:promote(o);if(!a)continue;hitActor(a,WEAPONS[3],dx/d,dz/d);n++}
+   try{GANG.cone(p.x,p.z,hx,hz,9)}catch(e){}
    for(let s=2;s<=8;s+=2)try{RUBBLE.burn(p.x+hx*s,p.z+hz*s)}catch(e){}
    this.flameFx(p.x+hx*.6,p.y+1.3,p.z+hz*.6,hx,hz,9);this.spent();this.noise(p);return true}
   return false},
@@ -3043,7 +3097,7 @@ var ARMS={kits:new Map(),dmgK:0,
  lob(x,y,z,tx,tz,byP){const d=Math.hypot(tx-x,tz-z),T=.55+d/40,g=gy(tx,tz);
   const m=this._nm||(this._nm=new THREE.MeshLambertMaterial({color:'#2f3a26'})),mesh=new THREE.Mesh(this._ng||(this._ng=new THREE.SphereGeometry(.14,8,6)),m);mesh.position.set(x,y,z);scene.add(mesh);
   this.nades.push({x,y,z,vx:(tx-x)/T,vz:(tz-z)/T,vy:(g-y)/T+4.9*T,t:0,T,byP,mesh})},
- boom(x,z,byP){const y=gy(x,z);
+ boom(x,z,byP){const y=gy(x,z);try{GANG.blast(x,z)}catch(e){}
   for(let i=0;i<14;i++){const a=Math.random()*6.28,s=1+Math.random()*4;dmgFx(x,y+.8,z,Math.cos(a)*s,1.5+Math.random()*3,Math.sin(a)*s,.5+Math.random()*.4,.7,2.4,1,.95,.6,.55,.12,.05,-1.5)}
   for(let i=0;i<12;i++){const a=Math.random()*6.28,s=2+Math.random()*2;dmgFx(x,y+1,z,Math.cos(a)*s,2+Math.random()*2,Math.sin(a)*s,1.8,.8,2.2,.08,.07,.07,.3,.28,.27,-1)}
   dmgSpark(x,y+1,z,12);const fd=Math.hypot(focus.x-x,focus.z-z);DMG.flash=Math.max(DMG.flash,.6*Math.max(0,1-fd/80));DMG.shake=Math.max(DMG.shake,.9*Math.max(0,1-fd/60));
@@ -3099,7 +3153,7 @@ var ARMS={kits:new Map(),dmgK:0,
  reset(){CRIME.copK=0;this.has={};this.ammo={};this.armour=0;this.wear={};this.knife=false;this.burst=0;this.clearDrops();try{SNIPE.place()}catch(e){}try{GANG.clear()}catch(e){}this.pick();if(FIGHT.w===3)equip(0);
  },
  /* a new life: keep the pistol, lose the rest and the armour */
- newLife(){CRIME.copK=0;const p=!!this.has.pistol;this.has={pistol:p};this.ammo={};this.armour=0;this.wear={};try{if(GANG.list.length)toast('A new day: your gang has gone home',2.4);GANG.clear()}catch(e){}this.burst=0;this.pick()},
+ newLife(){CRIME.copK=0;const p=!!this.has.pistol;this.has={pistol:p};this.ammo={};this.armour=0;this.wear={};try{if(GANG.list.length)toast('A new day: your gang has gone home'+(PET.has()?'. Only your dog is still with you':''),2.6);GANG.clear()}catch(e){}this.burst=0;this.pick()},
  step(dt){
   if(this.burst>0&&FIGHT.cd<=0&&FIGHT.w===3&&this.cur==='uzi'&&!car.driving){this.burst--;this.inBurst=true;FIGHT.cd=0;attack();this.inBurst=false;FIGHT.cd=.08}
   for(let i=this.nades.length-1;i>=0;i--){const n=this.nades[i];n.t+=dt;n.vy-=9.8*dt;n.x+=n.vx*dt;n.y+=n.vy*dt;n.z+=n.vz*dt;n.mesh.position.set(n.x,n.y,n.z);
@@ -7745,6 +7799,7 @@ const PL3D={ok:null,v:{},cur:null,
    const hand=arms[0];
    if(wk==='knife'){box(.05,.1,.05,'#3b2a20',0,-.66,0,hand);box(.03,.28,.08,'#dfe4ea',0,-.85,0,hand)}
    if(wk==='kite')box(.62,.045,.045,'#2a2830',.27,-.6,0,hand);
+   if(wk==='rifle'){box(.1,.5,.13,'#8a5a32',0,-.3,-.02,hand);box(.07,.9,.08,'#1c1e23',0,-1.0,.01,hand);box(.05,.32,.05,'#111216',0,-1.6,.01,hand);box(.09,.36,.1,'#0c0d10',0,-.82,.12,hand);box(.11,.05,.12,'#0c0d10',0,-.66,.12,hand);box(.11,.05,.12,'#0c0d10',0,-.98,.12,hand);box(.06,.14,.12,'#1c1e23',0,-.72,-.11,hand)}
    if(wk==='gun'||wk==='fire'){box(.075,.3,.09,'#2a2830',0,-.72,0,hand);box(.06,.08,.15,'#3a3640',0,-.6,-.09,hand);if(wk==='fire'){box(.18,.18,.18,'#ffd24a',0,-.98,0,hand);box(.09,.09,.09,'#fff6c8',0,-.98,0,hand)}}
    const rig=rigModel(man);rig.mesh.material.userData.noCut=1;rig.mesh.userData.noCut=1;rig.mesh.castShadow=true;
    // the rig's matrix uniform, borrowed from its own onBeforeCompile, drives the outline shell and the shadow pass too
@@ -7757,14 +7812,14 @@ const PL3D={ok:null,v:{},cur:null,
    const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});dm.onBeforeCompile=s=>{s.uniforms.uPart=U;s.vertexShader=pre+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=(rigM()*vec4(transformed,1.)).xyz;')};
    dm.customProgramCacheKey=()=>'pl3dDepth';rig.mesh.customDepthMaterial=dm;
    const g=new THREE.Group();g.add(rig.mesh,ol);g.visible=false;player.add(g);return {man,body,legs,arms,rig,g}};
-  for(const k of ['none','knife','gun','fire','kite'])PL3D.v[k]=make(k);
+  for(const k of ['none','knife','gun','fire','kite','rifle'])PL3D.v[k]=make(k);
  },
  update(){
   if(PL3D.ok===null){try{PL3D.build();PL3D.ok=true}catch(e){console.warn('player3d',e);PL3D.ok=false}}
   if(!PL3D.ok)return false;pSprite.visible=false;if(PRAG.on&&PRAG.pose())return true;
   const cuf=CRIME.state==='arrested'&&pAnim.pose!=='zap';
   const sw=pAnim.pose==='swim',kt=pAnim.pose==='kite',bt=pAnim.pose==='boat',ko=FIGHT.downT>0&&pAnim.pose!=='zap'&&!cuf,w=FIGHT.w,atk=pAnim.atk>0?1-pAnim.atk/.3:-1;
-  const key=kt?'kite':ko?'none':w===2?'knife':w===3?(FIGHT.flash>0||pAnim.pose==='horse'&&pAnim.atk>.21?'fire':'gun'):'none',M=PL3D.v[key];
+  const key=kt?'kite':ko?'none':w===2?'knife':w===3?(typeof ARMS!=='undefined'&&ARMS.cur==='sniper'&&PL3D.v.rifle?'rifle':FIGHT.flash>0||pAnim.pose==='horse'&&pAnim.atk>.21?'fire':'gun'):'none',M=PL3D.v[key];
   if(PL3D.cur!==M){if(PL3D.cur)PL3D.cur.g.visible=false;M.g.visible=true;PL3D.cur=M}
   const {man,body,legs,arms}=M,run=!!K.shift,ph=bob,s=Math.sin(ph);
   for(const l of [...legs,...arms])l.rotation.set(0,0,0);body.rotation.set(0,0,0);body.position.set(0,0,0);man.rotation.set(0,pAnim.head||0,0);man.position.set(0,0,0);
@@ -7793,7 +7848,9 @@ const PL3D={ok:null,v:{},cur:null,
    if(w===1){arms[0].rotation.x=arms[1].rotation.x=-1.15;arms[0].rotation.z=.3;arms[1].rotation.z=-.3;if(pAnim.walk){arms[0].rotation.x+=s*.12;arms[1].rotation.x-=s*.12}
     if(atk>=0){arms[0].rotation.x=-1.15-.5*pk;arms[0].rotation.z=.3-.25*pk;body.rotation.y=.35-.77*Math.min(1,atk*1.5);body.position.z=.08*pk}}
    if(w===2){arms[0].rotation.x=pAnim.walk?-.45+s*.15:-.45;if(atk>=0){arms[0].rotation.x=atk<.4?-.45-2.3*atk/.4:-2.75+2.05*(atk-.4)/.6;body.rotation.x=.18*pk;body.rotation.y=.25-.47*atk}}
-   if(w===3){if(pAnim.walk&&atk<0)arms[0].rotation.x=-.3+s*.1;else{arms[0].rotation.x=FIGHT.flash>0?-1.7:-1.5;arms[1].rotation.x=-1.25;arms[1].rotation.z=-.45;body.rotation.y=.12}}
+   if(w===3&&key==='rifle'){/* the rifle in both hands: carried across the chest walking, up at the shoulder standing or firing */
+    if(pAnim.walk&&atk<0){arms[0].rotation.set(-.95+s*.06,0,.25);arms[1].rotation.set(-1.05,0,-.55)}else{arms[0].rotation.set(FIGHT.flash>0?-1.62:-1.5,0,.05);arms[1].rotation.set(-1.3,0,-.5);body.rotation.y=.1}}
+   else if(w===3){if(pAnim.walk&&atk<0)arms[0].rotation.x=-.3+s*.1;else{arms[0].rotation.x=FIGHT.flash>0?-1.7:-1.5;arms[1].rotation.x=-1.25;arms[1].rotation.z=-.45;body.rotation.y=.12}}
    PL3D.robPose(body,legs,arms);
   }
   M.rig.pose();PL3D.cuffShow(M,cuf);return true},
@@ -10854,7 +10911,7 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  const ATK=['ROB','PUNCH','STAB','SHOOT'];
  const icon=(t,l)=>`<i>${t}</i><span>${l}</span>`;
  const LAYS={
-  foot:a=>[ARMS.any()?['tHit','s1',icon(WICON[3],'SHOOT'),'r']:ARMS.knife?['tHit','s1',icon(WICON[2],'STAB'),'r']:['tHit','s1',icon(WICON[1],'PUNCH'),'r'],a?['tGet','s2',icon('✋',a),'g']:['tRob','s2',icon('🤏','PICK-<br>POCKET'),'y'+(MOB.robNear?'':' dim')],CRIME.heat>0&&['tRun','s3',icon('»','SPRINT'),'w'],ARMS.has.sniper&&['tSnp','s4',icon('⌖','PRONE'),'w'],GANG.canBribe()&&['tBrb','s5',icon('₱','BRIBE<br>₱'+GANG.price().toLocaleString()),'g']],
+  foot:a=>[ARMS.any()?['tHit','s1',icon(WICON[3],'SHOOT'),'r']:ARMS.knife?['tHit','s1',icon(WICON[2],'STAB'),'r']:['tHit','s1',icon(WICON[1],'PUNCH'),'r'],a?['tGet','s2',icon('✋',a),'g']:['tRob','s2',icon('🤏','PICK-<br>POCKET'),'y'+(MOB.robNear?'':' dim')],CRIME.heat>0&&['tRun','s3',icon('»','SPRINT'),'w'],GANG.canBribe()&&['tBrb','s5',icon('₱','BRIBE<br>₱'+GANG.price().toLocaleString()),'g']],
   prone:()=>[['tHit','s1',icon('⌖','FIRE'),'r'],['tSnp','s2',icon('⤒','GET UP'),'y']],   /* red ATTACK, ACTION to its left, white SPRINT above it: an L under the right thumb */
   swim:a=>[['tRun','s1',icon('»','SWIM FAST'),''],a&&['tGet','s2',icon('✋',a),'y']],
   drive:a=>[['tGet','s3',a?icon('🔧',a):icon('⇱','EXIT'),'y']],   /* no handbrake. The left stick drives: up = gas, down = brake/reverse */
