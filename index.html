@@ -432,6 +432,9 @@ if(APP)document.documentElement.classList.add('app');else document.documentEleme
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
 var BUILD={v:'Beta 1.24',d:'16 Dec 2026',notes:[
+  ['Armed police keep a safe distance and never shoot point blank: about 9-15 m with a pistol or Uzi, 6-10 m with a shotgun, 13-22 m with a grenade launcher, 4-7 m with a flamethrower. Get too close and they back off. Only officers with batons come right up to you.',''],
+  ['Every new day starts with zero Heat. The floating weapon names over officers are gone, now that you can see their gear.',''],
+  ['Police now visibly wear their vest or heavy armour and carry their gun in their hands. Shotguns and Uzis hit much harder unless you wear a vest; grenade launchers and flamethrowers unless you wear heavy armour.',''],
   ['SUNBATHE now shows whenever you stand next to a sunbed, from any side.',''],
   ['Heat now matches your weapon: at most 1 with fists or a knife, 2 once you carry a gun. Every police officer you kill lets it climb one level higher.',''],
   ['Sunbathing clears your Heat at once. Police never carry a bigger gun than your best one, and their own grenades no longer hurt other officers.',''],
@@ -2596,7 +2599,7 @@ function hitActor(a,W,fx,fz){
  a.stun=W.k==='fist'?.16:.35;a.barT=6;if(a.st==='fight')a.cool=Math.min(a.cool||0,.22+Math.random()*.2);
 }
 function hurtPlayer(d,fx,fz,cause){
- if(FIGHT.downT>0)return;if(typeof ARMS!=='undefined'&&ARMS.armour>0){const a=Math.min(ARMS.armour,d*.75);ARMS.armour-=a;d-=a}FIGHT.hp-=d;FIGHT.hurtT=5;FIGHT.flash=.35;
+ if(FIGHT.downT>0)return;if(typeof ARMS!=='undefined'&&ARMS.dmgK){d*=ARMS.dmgK}if(typeof ARMS!=='undefined'&&ARMS.armour>0){const a=Math.min(ARMS.armour,d*.75);ARMS.armour-=a;d-=a}FIGHT.hp-=d;FIGHT.hurtT=5;FIGHT.flash=.35;
  spray(player.position.x,player.position.y+1.3,player.position.z,fx,fz,6,1.1);
  if(FIGHT.hp<=0){FIGHT.hp=0;for(const a of FIGHT.actors)if(a.st==='fight'){a.st='calm';a.t=8}if(!die(cause||'beaten'))FIGHT.downT=3.2}
 }
@@ -2718,7 +2721,7 @@ function armToggle(){equip(FIGHT.w===3?0:3);toast(FIGHT.w?'Armed':'Unarmed',.9)}
 /* ARMS: your guns and armour. You start with nothing: the first pocket you pick has a knife in it, and police pistols come off the first officer you take down.
    Police carry better guns (and vests) as Heat rises; whatever an officer had drops where he falls, with a coloured
    light beam and a name over it. You always hold the best gun you have; when its ammo runs out you drop back a step. */
-var ARMS={
+var ARMS={kits:new Map(),dmgK:0,
  G:{pistol:{n:'Pistol',dmg:70,cd:.32,range:45,cone:.28,col:'#ffd34d'},
   shotgun:{n:'Shotgun',dmg:120,cd:.85,range:24,cone:.45,add:8,col:'#ff9a3c'},
   uzi:{n:'Uzi',dmg:30,cd:.1,range:32,cone:.35,add:45,col:'#7dd3ff'},
@@ -2773,6 +2776,8 @@ var ARMS={
   c.wp=w;c.armK=a?(a===2?'heavy':'vest'):null;c.arm=a===2?.6:a===1?.4:0},
  /* an armed officer's shot at you, by what he carries; true = he fired */
  copFire(c,d,heat){const w=c.wp||'pistol',inCar=car.driving;
+  /* the armour you need against it: a vest for a shotgun or Uzi, heavy armour for a grenade launcher or flamethrower */
+  {const need={shotgun:50,uzi:50,gl:100,flame:100}[w]||0;this.dmgK=need?(this.armour>=need?.7:1.7):0;clearTimeout(this.dkT);this.dkT=setTimeout(()=>{this.dmgK=0},50)}
   if(w==='flame'){if(d>8)return false;c.cool=.25;const px=player.position.x,pz=player.position.z,dx=px-c.x,dz=pz-c.z,l=Math.hypot(dx,dz)||1;this.flameFx(c.x+dx/l*.6,c.y+1.3,c.z+dz/l*.6,dx/l,dz/l,8);
    if(inCar)try{dmgHit(car,6,1)}catch(_){}else hurtPlayer(8,dx/l,dz/l,'burnt');return true}
   if(w==='gl'){if(d>22||d<5)return false;c.cool=3+Math.random()*1.5;const p=car.driving?car:player.position,a=Math.random()*6.28,s=1+Math.random()*3;this.lob(c.x,c.y+1.5,c.z,p.x+Math.cos(a)*s,p.z+Math.sin(a)*s,false);return true}
@@ -2815,9 +2820,17 @@ var ARMS={
    if(foot&&Math.hypot(p.x-d.x,p.z-d.z)<1.8){scene.remove(d.g);this.drops.splice(i,1);
     if(this.ARM[d.k]){const A=this.ARM[d.k];this.armour=Math.max(this.armour,A.v);toast('+ '+A.n.toUpperCase()+': soaks up hits',2.2)}
     else this.give(d.k,d.k==='pistol'?0:this.G[d.k].add);if(typeof SFX!=='undefined'&&SFX.play)try{SFX.play('coin')}catch(_){}}}
+  /* what each officer wears and carries, on his body: the vest on his chest, the gun in his hands */
+  for(const [c,g] of this.kits)if(!POLICE.cops.includes(c)||c.st==='down'||c.dead){scene.remove(g);this.kits.delete(c)}
+  for(const c of POLICE.cops){if(c.st==='down'||c.dead)continue;const key=(c.wp||'pistol')+'|'+(c.armK||'');let g=this.kits.get(c);
+   if(!g||g.userData.key!==key){if(g)scene.remove(g);g=new THREE.Group();g.userData.key=key;
+    if(c.armK){const v=this.model(c.armK);v.scale.setScalar(.78);v.position.set(0,1.02,.02);g.add(v)}
+    const w=this.model(c.wp||'pistol');w.scale.setScalar(c.wp==='flame'?.7:.85);w.rotation.y=-Math.PI/2;w.position.set(.22,1.12,.42);g.add(w);
+    g.traverse(o=>{o.userData.noCut=1});scene.add(g);this.kits.set(c,g)}
+   const yaw=c.dx!=null&&(c.dx||c.dz)?Math.atan2(c.dx,c.dz):(c.yaw||0);g.position.set(c.x,(c.y!=null?c.y:gy(c.x,c.z)),c.z);g.rotation.y=yaw;g.visible=!c.car}
   /* a name tag over officers carrying something better than a pistol, or a vest */
   for(const [c,s] of this.tags)if(!POLICE.cops.includes(c)||c.st==='down'){scene.remove(s);this.tags.delete(c)}
-  for(const c of POLICE.cops){if(c.st==='down')continue;const txt=(c.wp&&c.wp!=='pistol'?this.G[c.wp].n.toUpperCase():'')+(c.armK?(c.wp&&c.wp!=='pistol'?' + ':'')+(c.armK==='heavy'?'HEAVY ARMOUR':'VEST'):'');if(!txt)continue;
+  for(const c of POLICE.cops){if(c.st==='down'||true)continue;const txt=(c.wp&&c.wp!=='pistol'?this.G[c.wp].n.toUpperCase():'')+(c.armK?(c.wp&&c.wp!=='pistol'?' + ':'')+(c.armK==='heavy'?'HEAVY ARMOUR':'VEST'):'');if(!txt)continue;
    let s=this.tags.get(c);if(!s){s=this.label(txt,c.wp&&c.wp!=='pistol'?this.G[c.wp].col:this.ARM[c.armK].col);s.scale.multiplyScalar(1.1);scene.add(s);this.tags.set(c,s)}s.position.set(c.x,(c.y||gy(c.x,c.z))+2.5,c.z)}
   const ab=document.getElementById('arBar');if(ab){ab.parentNode.style.display=this.armour>0?'':'none';ab.style.width=Math.round(this.armour)+'%'}}};
 function openWheel(mode){if(car.driving&&mode!=='tap'){}WHEEL.open=true;WHEEL.mode=mode;WHEEL.sel=FIGHT.w;const el=document.getElementById('wheel'),r=document.getElementById('frame').getBoundingClientRect();WHEEL.cx=r.left+r.width/2;WHEEL.cy=r.top+r.height/2;el.hidden=false;markWheel()}
@@ -3431,6 +3444,7 @@ function die(cause){
  fate('dead','HOLIDAY OVER',deathLine(cause));
  CRIME.emit('died',cause);return true}
 function respawn(){
+ setTimeout(()=>{const was=CRIME.heat;CRIME.heat=0;CRIME.pts=0;CRIME.last=null;CRIME.calls.length=0;CRIME.copK=0;CRIME.seenT=0;if(was)CRIME.emit('heat',0,was)},0);   /* a new day always starts with no Heat */
  const s=CRIME.dest,arrested=CRIME.state==='arrested';let at=findClear(s[0],s[1],400)||(ISL.start?[ISL.start.x,ISL.start.z]:[0,0]);
  const bs=beachSpot(CRIME.last?[CRIME.last.x,CRIME.last.z]:null);   /* every new life starts on a beach with people about */
  // out on the street in front of the hospital / station, where there are people about, not in a back yard
@@ -6214,10 +6228,12 @@ let grab=0,pull=false,seen=false;
     c.gun=!c.sec&&S.violent&&(c.gun&&(shoot||heat>=3)||shoot&&!surrender);if(surrender&&heat<=3&&S.hostileT<=0)c.gun=false;
     if(c.gun&&c.sees&&!surrender){
      // armed response: close to 8-16 m, hold, fire
-     if(d>(c.wp==='flame'?6:12))copGo(c,tx,tz,7.6,dt),sp=c.spd;else if(d<5)copMove(c,-dx,-dz,2.6,dt),sp=c.spd;else{c.dx=dx/d;c.dz=dz/d}
+     /* each gun has a safe distance: they never fire point blank, and back off if you get too close (only batons come right up to you) */
+     const SR={pistol:[9,15],shotgun:[6,10],uzi:[9,15],gl:[13,22],flame:[4,7]}[c.wp||'pistol']||[9,15];
+     if(d>SR[1])copGo(c,tx,tz,7.6,dt),sp=c.spd;else if(d<SR[0])copMove(c,-dx,-dz,4.6,dt),sp=c.spd;else{c.dx=dx/d;c.dz=dz/d}
      if(d<=14){fr=6;c.dx=dx/d;c.dz=dz/d}
      if(!S.warnAt&&c.sees&&d<18){S.warnAt=t;toast('POLICE! STOP OR WE SHOOT!',2);if(typeof SFX!=='undefined'&&SFX.play)try{SFX.play('heat')}catch(_){}}
-     c.cool-=dt;if(c.cool<=0&&d<(c.wp==='gl'?22:14)&&FIGHT.downT<=0&&S.warnAt&&t-S.warnAt>2.4)ARMS.copFire(c,d,heat)
+     c.cool-=dt;if(c.cool<=0&&d<=SR[1]+1&&d>=SR[0]-1.5&&FIGHT.downT<=0&&S.warnAt&&t-S.warnAt>2.4)ARMS.copFire(c,d,heat)
     }else if(onFoot||car.driving){
      // close in and cuff (or open the door)
      if(c.ring==null)c.ring=Math.random()*6.283;let gx=tx,gz=tz;if(!car.driving&&d<7){gx=px+Math.cos(c.ring)*1.05;gz=pz+Math.sin(c.ring)*1.05}
@@ -13408,7 +13424,7 @@ var TOD={ph:0,t:0,N:['Morning','Daytime','Sunset','Night'],IC:['🌅','☀️','
   this.base={band:d.material.uniforms.uC.value.map(c=>c.clone()),sun:sun.color.clone(),si:sun.intensity,amb:a.color.clone(),ai:a.intensity,fog:scene.fog.color.clone(),a};return true},
  target(){const B=this.base;if(this.ph===2){const P=this.PAL.sunset;return{band:P.band.map(c=>new THREE.Color(c)),sun:new THREE.Color(P.sun),si:P.si,amb:new THREE.Color(P.amb),ai:P.ai,fog:new THREE.Color(P.fog)}}
   return{band:B.band,sun:B.sun,si:this.ph===1?B.si*1.15:B.si,amb:B.amb,ai:this.ph===1?B.ai*1.05:B.ai,fog:B.fog}},
- go(ph,quiet){this.ph=ph;this.t=0;const n=this.N[ph];
+ go(ph,quiet){this.ph=ph;this.t=0;const n=this.N[ph];if(ph===0&&CRIME.heat>0&&!CRIME.state){const was=CRIME.heat;CRIME.heat=0;CRIME.pts=0;CRIME.last=null;CRIME.calls.length=0;CRIME.emit('heat',0,was)}
   if(ph===3){if(!NIGHT.on)NIGHT.set(true)}else if(NIGHT.on)NIGHT.set(false);this.wasNight=NIGHT.on;
   if(!quiet&&ph!==3&&ph!==0)toast(this.IC[ph]+' '+n+(ph===2?': the sky turns gold over White Beach':': the sun is high'),2.6);this.hud()},
  clock(){const [a,b]=this.H[this.ph],h=a+(b-a)*Math.min(1,this.t/this.LEN[this.ph]),hh=Math.floor(h)%24,mm=Math.floor((h%1)*60/10)*10;return (hh%12||12)+':'+(mm<10?'0':'')+mm+(hh<12?' am':' pm')},
