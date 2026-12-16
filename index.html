@@ -269,7 +269,7 @@ html.tap1 #tCam{display:none!important}
 html[data-ctx=heli] #mbt .s4{width:66px;height:66px;font-size:12px}html[data-ctx=heli] #mbt .s2{width:70px;height:70px;bottom:2px;font-size:12px}
 #mbt #tCam{display:flex;right:152px;bottom:92px;width:76px;height:76px;font-size:10px;opacity:.92;gap:0} #mbt #tCam i{font-size:15px;line-height:16px;height:16px} #mbt #tCam b{display:block;font:900 11px/1.05 system-ui;letter-spacing:.3px} #mbt #tCam span{display:block;font:800 8px/1.2 system-ui;opacity:.7;margin-top:1px}
 #mbt #tCam.on{opacity:1}
-html.app[data-ctx=none] #mbt #tCam{display:none}
+html.app[data-ctx=none] #mbt #tCam{display:none} #tCam{display:none!important}
 /* camUnderMap: the round CHANGE VIEWS button sits just below the mini map */
 html.app #mbt #tCam{position:fixed;top:calc(104px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));right:auto;bottom:auto;width:72px;height:72px}
 @media (min-width:700px) and (min-height:700px){html.app #mbt button,html.app #stk{zoom:1.35}}   /* iPad: bigger buttons and stick */
@@ -433,7 +433,10 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.47',d:'16 Dec 2026',notes:[
+var BUILD={v:'Beta 1.48',d:'16 Dec 2026',notes:[
+  ['The low camera is always the view now, and the CHANGE VIEWS button is gone. Tap the mini map for the big map.',''],
+  ['Pickpocketing: you get down on one knee, as if tying a shoelace, rest a hand on your knee and slowly slip the other into their pocket or bag, then stand up. The player now has knees. Try it from in front and they see you: they run off for the police or come at you.',''],
+  ['More two-wheelers on the small roads: about twice the traffic there, four in five of them scooters, motorbikes, e-bikes and bicycles. New e-bike: step-through frame, battery, front basket and rack. It hums like the e-trike, keeps to the side of the road, and a gang member can ride on the back.',''],
   ['D\'Mall: the jeans shop at the start of the title shot is now ISLA DENIM, a made-up name, so no real brand sign shows in the title shot.',''],
   ['Title screen: the street shots no longer clip through stalls and buildings. D\'Mall now glides down the middle of the lane, 3 m up under the awnings, looking down the street, and the main road shots run down the centre of the road.',''],
   ['When you are arrested, the officers nearby close in and stand in a ring round you.',''],
@@ -2912,7 +2915,7 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
  /* vehicles: who can ride with you. Seats in the vehicle's own frame (x forward, z to the side), next to the driver's seat; 4th value 1 = astride */
  seats(T){const [x,y,z]=T.seat,n=T.n,P=(a,b,c,r)=>[a,b,c,r?1:0];
   if(/bicycle|mountain bike/.test(n))return[];
-  if(/scooter|motorbike|ATV/.test(n))return[P(x-.45,y+.04,z,1)];
+  if(/scooter|motorbike|e-bike|ATV/.test(n))return[P(x-.45,y+.04,z,1)];
   if(n==='tricycle')return[P(x+.25,y-.17,-z+.05),P(x-.35,y-.17,-z+.05),P(x-.45,y+.04,z,1)];
   if(n==='pedicab')return[P(x+.3,y-.15,-z),P(x-.3,y-.15,-z)];
   if(n==='e-trike')return[P(x-.85,y-.1,-.35),P(x-.85,y-.1,.35),P(x-1.45,y-.1,0)];
@@ -4434,7 +4437,7 @@ function stepDogs(dt){
 }
 // ---------- road traffic: AI vehicles kept in a ring round the player ----------
 // Routes are the drivable ways, joined where they share a node. The manager keeps about the right number of vehicles within
-// 330 m of the player for the roads there (per 100 m, both ways: main road 3.5, tertiary 2, residential 1, service lanes 0.3),
+// 330 m of the player for the roads there (per 100 m, both ways: main road 3.5, tertiary 2, residential 1.8, service lanes 0.8: the small roads are busy with motorbikes and e-bikes),
 // spawning them out of view 150-330 m away and recycling them (meshes are pooled per model) once they are far off.
 // Each one keeps right, follows the vehicle ahead with a speed-based gap (IDM), slows for bends and turns, pulls out round
 // parked or slow vehicles when the way is clear (motorbikes squeeze past and weave), gives way before joining a bigger road
@@ -4442,10 +4445,11 @@ function stepDogs(dt){
 // turns round at dead ends.
 const TRAF=(()=>{
  // per class of road: half width, vehicles per 100 m (both ways), speed limit m/s, surface lift, rank
- const CL={primary:[4,7.5,10.5,.17,3],secondary:[3.75,7,10.5,.16,3],tertiary:[3.25,2,9,.15,2],unclassified:[2.5,1,8,.13,1],residential:[2.5,1,6.5,.13,1],living_street:[2,.6,4.5,.13,1],service:[1.75,.3,4.5,.125,0]};for(const k in CL)CL[k][1]*=1.7;
+ const CL={primary:[4,7.5,10.5,.17,3],secondary:[3.75,7,10.5,.16,3],tertiary:[3.25,2,9,.15,2],unclassified:[2.5,1.6,8,.13,1],residential:[2.5,1.8,6.5,.13,1],living_street:[2,1.2,4.5,.13,1],service:[1.75,.8,4.5,.125,0]};for(const k in CL)CL[k][1]*=1.7;
  // the island's mix (VT order: pickup e-trike tricycle multicab van scooter motorbike bicycle pedicab hatchback SUV shuttle
- // golf-cart box-truck ATV jeepney) on the main roads and on the lanes, and each kind's cruising speed (m/s)
- const MAIN=[8,30,7,13,10,14,16,1,0,9,9,4,.5,1.5,.5,1.5,5,4],LANE=[.3,8,6,2,.5,24,22,10,6,.5,.6,0,2,0,1,0,.6,.4],VCAP=[11,7.5,7,9,10,9.5,11,4.5,3,11,11,9.5,5,8.5,8,8.5,11,11];
+ // golf-cart box-truck ATV jeepney 4x4 trail-pickup mountain-bike e-bike) on the main roads and on the lanes (four in five on the lanes
+ // are two-wheelers: scooters, motorbikes, e-bikes and bicycles), and each kind's cruising speed (m/s)
+ const MAIN=[8,30,7,13,10,14,16,1,0,9,9,4,.5,1.5,.5,1.5,5,4,0,5],LANE=[.3,6,5,2,.5,30,28,10,4,.5,.6,0,2,0,1,0,.6,.4,0,22],VCAP=[11,7.5,7,9,10,9.5,11,4.5,3,11,11,9.5,5,8.5,8,8.5,11,11,5,7.5];
  const S={list:[],pool:new Map(),routes:[],cells:new Map(),R0:150,R1:330,ROUT:400,RFAR:520,CAP:150,tgt:0,tk:0,cx:null,cz:null,on:true};
  const cand=[],OB=new Float32Array(48*6),OR=[],SDO=[1],SDP=[-1,1],SDL=[-1],EXW=[0,.3,.6],fr=new THREE.Frustum(),pm=new THREE.Matrix4(),sp=new THREE.Sphere();
  let X=0,Z=0,TX=1,TZ=0,CX=0,CZ=0,nOB=0;
@@ -4457,7 +4461,7 @@ const TRAF=(()=>{
  const pick=w=>{let s=0;for(const x of w)s+=x;let r=Math.random()*s;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i}return 1};
  // where across the road a vehicle likes to be (+ = right of the centre line): the right lane, motorbikes a little right of
  // its middle and weaving, bicycles and pedicabs at the kerb
- function pref(ti,r,kq,ph){const T=VT[ti],L=Math.min(r.hw*.5,1.8),M=r.hw-T.wid/2-.15;return ti===7||ti===8?Math.max(L,M-.15):T.bike?Math.min(M,L+kq+.22*Math.sin(t*.45+ph)):Math.min(L,M)}
+ function pref(ti,r,kq,ph){const T=VT[ti],L=Math.min(r.hw*.5,1.8),M=r.hw-T.wid/2-.15;return ti===7||ti===8||T.kerb?Math.max(L,M-.15):T.bike?Math.min(M,L+kq+.22*Math.sin(t*.45+ph)):Math.min(L,M)}
  S.build=D=>{
   const rts=S.routes,J=new Map(),key=(x,z)=>Math.round(x*2)*1e5+Math.round(z*2);rts.length=0;S.cells.clear();
   for(const w of D.roads){const k=CL[w.c];if(!k||w.p[1]<-3600)continue;const pts=[],cum=[0];
@@ -6797,13 +6801,13 @@ function polHint(){const S=POLICE,A=S.act;
 function polUse(){const S=POLICE,C=S.cand;if(!C||S.act)return false;
  if(C.k==='tillno'||C.k==='sun')return false;
  if(C.k==='till'){S.act={k:'till',i:C.i,q:C.q,t:0,dur:3,x:C.q.x,z:C.q.z};scare(C.q.x,C.q.z,12,8,8);if(CRIME.heat>=2){polReport('till',C.q.x,C.q.z,null);S.act.told=1}toast('Hands up! Staff empty the till',1.6);return true}
- if(C.k==='pick'){S.act={k:'pick',c:C.c,t:0,dur:1.5,x:C.c.x,z:C.c.z,risk:C.c.kind==='w'?.24:0};return true}
+ if(C.k==='pick'){S.act={k:'pick',c:C.c,t:0,dur:1.5,x:C.c.x,z:C.c.z,risk:C.c.kind==='w'?.24:0};pAnim.pick={t0:t,dur:1.5,low:C.c.kind==='w'?0:1};return true}
  if(C.k==='hold'){const a=C.c.a||promote(C.c);if(!a)return false;a.heldUp=true;a.st='calm';a.t=30;a.stun=.3;S.act={k:'hold',a,t:0,dur:1.4,x:a.x,z:a.z};crime('robbery',a.x,a.z);return true}
  return false}
 // rob the sunbather nearest (within 2.5 m) instead of punching: returns true if it did
 function polSunRob(){const S=POLICE;if(FIGHT.w>1||car.driving||MODE||FIGHT.downT>0||CRIME.state||where!=='island')return false;
  const [px,pz]=selfXZ();S.cand=polCand(px,pz);const c=S.sun;if(!c||S.sunRobbed.has(c.i)||Math.hypot(c.x-px,c.z-pz)>2.6)return false;
- S.sunRobbed.add(c.i);S.sun=null;pAnim.pick={t0:t,dur:1,low:1};FIGHT.cd=.45;pAnim.head=Math.atan2(c.x-px,c.z-pz);
+ S.sunRobbed.add(c.i);S.sun=null;pAnim.pick={t0:t,dur:1.35,low:1};FIGHT.cd=.45;pAnim.head=Math.atan2(c.x-px,c.z-pz);
  const n=80+Math.round(Math.random()*52)*10;addCash(n,c.x,c.z);S.sunRobs++;
  // asleep, or robbed from behind: they never notice, and only someone within 3 m facing you can report it
  const fx=c.dx!=null?c.dx:c.yaw!=null?Math.sin(c.yaw):null,fz=c.dz!=null?c.dz:c.yaw!=null?Math.cos(c.yaw):null,
@@ -6821,8 +6825,8 @@ function polFightBack(a){if(Math.random()<.3){a.st='fight';a.t=16;a.cool=.4+Math
 function polPinch(){const S=POLICE;if(polSunRob())return true;if(car.driving||MODE||FIGHT.downT>0||CRIME.state||S.act||where!=='island')return false;
  const [px,pz]=selfXZ();let best=null,bd=2.6;let front=0;for(const c of crowdNear(px,pz,2.6)){if(S.robbed.get(c.kind+c.i)>t)continue;if(c.kind==='w'&&c.d>1.9)continue;if(!polBehind(c,px,pz))front++;if(c.d<bd){bd=c.d;best=c}}
  if(!best){toast('No one close enough to rob',1.2);return false}
- const behind=best.kind!=='w'||(px-best.x)*best.dx+(pz-best.z)*best.dz<=-.05;pAnim.head=Math.atan2(best.x-px,best.z-pz);pAnim.pick={t0:t,dur:.6,low:best.kind==='w'?0:1};
- S.act={k:'pick',pinch:1,c:best,t:0,dur:.6,x:best.x,z:best.z,risk:best.kind==='l'?0:behind?(best.kind==='w'?.24:.1):.5};return true}
+ const behind=best.kind!=='w'||(px-best.x)*best.dx+(pz-best.z)*best.dz<=-.05;pAnim.head=Math.atan2(best.x-px,best.z-pz);const pd=best.kind==='w'?1.15:1.4;pAnim.pick={t0:t,dur:pd,low:best.kind==='w'?0:1};
+ S.act={k:'pick',pinch:1,c:best,t:0,dur:pd,x:best.x,z:best.z,risk:best.kind==='l'?0:behind?(best.kind==='w'?.24:.1):.5};return true}
 function polKey(c){return c.kind+c.i}
 /* pickpocketing works only from behind: a walker or someone sitting up on the sand; anyone lying asleep, from any side */
 function polBehind(c,px,pz){if(c.kind==='w')return c.dx==null||(px-c.x)*c.dx+(pz-c.z)*c.dz<=-.05;
@@ -6845,8 +6849,8 @@ function stepRob(dt,px,pz){
   if(A.t>=A.dur){S.act=null;S.robbed.set('t'+A.i,t+300);const n=1500+Math.round(Math.random()*35)*100;addCash(n,A.x,A.z);toast((A.q.kind==='bar'?'Bar':A.q.kind==='shop'?'Shop':'Restaurant')+' till emptied',2);
    if(!A.told&&!crime('till',A.x,A.z))CRIME.calls.push({kind:'till',x:A.x,z:A.z,t:t+4+Math.random()*4});scare(A.x,A.z,14,8,8)}return}
  if(A.k==='pick'){const c=A.c;if(c.kind==='w'){const P=ISL.crowd.wAttr.array;if(P[c.i*4+3]===0){S.act=null;return}const w=crowdWalker(c.i);c.x=w.x;c.z=w.z;c.dx=w.dx;c.dz=w.dz}
-  const d=Math.hypot(c.x-px,c.z-pz);if(!held||d>(A.pinch?3.4:2.1)){S.act=null;pAnim.pick=null;toast('Too slow',1.2);return}pAnim.head=Math.atan2(c.x-px,c.z-pz);A.t+=dt;
-  const behind=polBehind(c,px,pz);if(!behind&&A.t>.3){S.act=null;S.robbed.set(polKey(c),t+120);const a=promote(c);if(a){a.reported=1;polFightBack(a)}pAnim.pick=null;pAnim.guard=0;crime('pickpocket',c.x,c.z);try{SFX.P.whistle(c.x,c.z)}catch(e){}toast('They felt it!',1.8);return}
+  const d=Math.hypot(c.x-px,c.z-pz);if(!held||d>(A.pinch?3.8:2.4)){S.act=null;pAnim.pick=null;toast('Too slow',1.2);return}pAnim.head=Math.atan2(c.x-px,c.z-pz);A.t+=dt;
+  const behind=polBehind(c,px,pz);if(!behind&&A.t>.3){S.act=null;S.robbed.set(polKey(c),t+120);const a=promote(c);if(a){a.reported=1;polFightBack(a)}pAnim.pick=null;pAnim.guard=0;crime('pickpocket',c.x,c.z);try{SFX.P.whistle(c.x,c.z)}catch(e){}toast('They saw you! Rob from behind',1.8);return}
   if(A.t>=A.dur){S.act=null;S.robbed.set(polKey(c),t+180);addCash(20+Math.round(Math.random()*(c.kind==='l'?230:160)),c.x,c.z);crime('pickpocket',c.x,c.z,{victim:{src:c},stealth:true});S.disc.push({c,t:t+3+Math.random()*3});}return}
  if(A.k==='hold'){const a=A.a;if(a.st==='down'||!FIGHT.actors.includes(a)){S.act=null;return}a.stun=Math.max(a.stun||0,.2);a.st='calm';a.t=30;
   if(Math.hypot(a.x-px,a.z-pz)>(FIGHT.w===3?9:4)||!polArmed()){a.heldUp=false;a.st='flee';a.t=10;S.act=null;return}A.t+=dt;
@@ -7699,7 +7703,7 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
   {n:'Side view',pitch:12,d:20,yaw:'side',zk:1/22,fk:.8,lk:.5},
   {n:'Drone orbit',pitch:38,d:24,yaw:'orbit',zk:1/20}],
  cut:{P:{value:new THREE.Vector4(0,0,1,0)},Y:{value:new THREE.Vector2(0,1e9)},W:{value:new THREE.Matrix4()}},cutAmt:0,cutN:0,cutScanT:0,
- init(){CAMX.i=6;try{const r=localStorage.getItem(CAMX.key);if(r!=null&&r!==''){const v=+r;if(v>=0&&v<CAMX.P.length)CAMX.i=v|0}}catch(_){}chase.top=false},
+ init(){CAMX.i=6;chase.top=false},   /* always the low view: no camera choice any more (a saved one from an older version is ignored) */
  set(i,quiet){const n=CAMX.P.length;CAMX.i=((i%n)+n)%n;chase.top=false;chase.off=0;try{localStorage.setItem(CAMX.key,CAMX.i)}catch(_){}
   if(camMode!=='chase')setCamMode('chase');pcam.up.set(0,1,0);if(!quiet)toast('Camera '+(CAMX.i+1)+'/'+n+' · '+CAMX.P[CAMX.i].n,1.6)},
  next(s){if(camMode!=='chase'){setCamMode('chase');CAMX.set(CAMX.i)}else CAMX.set(CAMX.i+(s||1))},
@@ -7867,7 +7871,8 @@ const PL3D={ok:null,v:{},cur:null,
    box(.25,.06,.03,'#15131a',0,1.69,.135,body);box(.27,.13,.05,'#3b2a20',0,1.71,-.12,body);
    if(!LK.nohat)for(const [a,b,h,c,y,s] of [[.15,.17,.15,LK.hat,1.88,10],[.172,.172,.045,LK.band,1.83,10],[.32,.32,.03,LK.brim,1.81,14]]){const m=new THREE.Mesh(CY(a,b,h,s),mat(c));m.position.y=y;body.add(m)}
    const limb=(x,y)=>{const g=new THREE.Group();g.position.set(x,y,0);body.add(g);return g};
-   const legs=[-.1,.1].map(x=>{const g=limb(x,.92);if(LK.bare){box(.18,.07,.2,KHAKI,0,-.02,0,g);box(.15,.3,.17,SKIN,0,-.2,0,g)}else box(.17,.36,.19,KHAKI,0,-.17,0,g);box(.12,.42,.12,SKIN,0,-.55,0,g);box(.13,.05,.27,'#5a3a24',0,-.78,.04,g);return g});
+   const legs=[-.1,.1].map(x=>{const g=limb(x,.92);if(LK.bare){box(.18,.07,.2,KHAKI,0,-.02,0,g);box(.15,.3,.17,SKIN,0,-.2,0,g)}else box(.17,.36,.19,KHAKI,0,-.17,0,g);
+    /* the knee: shin and shoe on their own joint, so the figure can kneel (straight unless a pose bends it) */const kn=new THREE.Group();kn.position.set(0,-.36,0);g.add(kn);g.knee=kn;box(.12,.42,.12,SKIN,0,-.19,0,kn);box(.13,.05,.27,'#5a3a24',0,-.42,.04,kn);return g});
    const arms=[-.27,.27].map(x=>{const g=limb(x,1.42);box(.14,.2,.16,SHIRT,0,-.08,0,g);box(.1,.38,.11,SKIN,0,-.36,0,g);box(.1,.1,.11,SKIN,0,-.58,0,g);return g});
    if(PL3D.tat)for(const [y,h,w,c] of PL3D.tat.p){const H=Math.min(h*1.5,.3),W=Math.min(w*1.4,.115);box(.014,H,W,c,.056,y,0,arms[1]);box(.014,H,W,c,-.056,y,0,arms[0]);box(W*.9,H,.014,c,0,y,.058,arms[1])}
    const hand=arms[0];
@@ -7896,7 +7901,7 @@ const PL3D={ok:null,v:{},cur:null,
   const key=kt?'kite':ko?'none':w===2?'knife':w===3?(typeof ARMS!=='undefined'&&ARMS.cur==='sniper'&&PL3D.v.rifle?'rifle':FIGHT.flash>0||pAnim.pose==='horse'&&pAnim.atk>.21?'fire':'gun'):'none',M=PL3D.v[key];
   if(PL3D.cur!==M){if(PL3D.cur)PL3D.cur.g.visible=false;M.g.visible=true;PL3D.cur=M}
   const {man,body,legs,arms}=M,run=!!K.shift,ph=bob,s=Math.sin(ph);
-  for(const l of [...legs,...arms])l.rotation.set(0,0,0);body.rotation.set(0,0,0);body.position.set(0,0,0);man.rotation.set(0,pAnim.head||0,0);man.position.set(0,0,0);
+  for(const l of [...legs,...arms])l.rotation.set(0,0,0);for(const l of legs)if(l.knee)l.knee.rotation.set(0,0,0);body.rotation.set(0,0,0);body.position.set(0,0,0);man.rotation.set(0,pAnim.head||0,0);man.position.set(0,0,0);
   SPR.blob.visible=!sw&&!ko&&!bt&&pAnim.pose!=='horse'&&pAnim.pose!=='wbike';
   if(pAnim.pose==='zap'&&typeof zapPose==='function')zapPose(body,legs,arms,man);else if(cuf)PL3D.cuffPose(body,legs,arms);else if(ko){body.rotation.x=-Math.PI/2;body.position.set(0,.13,.95);arms[0].rotation.z=-1.25;arms[1].rotation.z=1.1;legs[0].rotation.z=-.18;legs[1].rotation.z=.12}
   else if(sw){if(pAnim.walk){body.rotation.x=Math.PI/2;body.position.set(0,0,-.95);const a=-Math.PI+(t*3%4)*Math.PI/2*1;arms[0].rotation.x=a;arms[1].rotation.x=a+Math.PI;legs[0].rotation.x=Math.sin(t*9)*.25;legs[1].rotation.x=-legs[0].rotation.x}
@@ -7934,11 +7939,18 @@ const PL3D={ok:null,v:{},cur:null,
    body.rotation.x=.5*k;body.position.y=-.24*k;body.position.z=-.05*k;legs[0].rotation.x=.75*k-.5*k;legs[1].rotation.x=.45*k-.5*k;
    arms[0].rotation.set((-.55+.2*tap)*k,0,.08*k);arms[1].rotation.set(-.25*k,0,-.15*k);return}}
   const P=pAnim.pick;
-  if(P&&t<P.t0+P.dur){/* down on one knee: left foot planted, right knee on the sand, a hand slipping into the bag or pocket */
-   const u=(t-P.t0)/P.dur,k=Math.min(1,u*7,(1-u)*7),b=.28*k,wg=Math.sin(t*22)*.1*k;
-   body.rotation.x=b;body.position.y=-.34*k;body.position.z=-.06*k;
-   legs[0].rotation.x=.85*k-b;legs[1].rotation.x=.6*k-b;
-   arms[0].rotation.set(-(P.low?1.05:.7)*k+wg,0,.15*k);arms[1].rotation.set(-.35*k,0,-.2*k);return}
+  if(P&&t<P.t0+P.dur){
+   /* down on one knee, as if to tie a shoelace: front foot planted, back knee on the ground, back nearly straight. One hand rests
+      on the front knee; the other slips slowly into the pocket (or the bag on the sand) with a small careful wiggle, comes out,
+      and only then does he get up. Walking off cuts it short: he rises at once */
+   const e=t-P.t0;if(pAnim.walk&&e>.2&&!P.cut){P.cut=1;P.dur=Math.min(P.dur,e+.22)}
+   const D=P.dur,dn=Math.min(.34,D*.3),up=Math.min(.3,D*.25),k0=Math.max(0,Math.min(1,e/dn,(D-e)/up)),k=k0*k0*(3-2*k0),
+    r0=Math.max(0,Math.min(1,(e-dn*.85)/.3,(D-up-e)/.22)),rc=r0*r0*(3-2*r0),wg=Math.sin(t*14)*.05*rc,lean=(P.low?.24:.1)*k;
+   body.rotation.x=lean;body.rotation.y=-.28*k;body.position.y=(.535-.92*Math.cos(lean))*k;body.position.z=.03*k;   /* hips down to kneeling height */
+   legs[0].rotation.x=-1.5*k-lean;if(legs[0].knee)legs[0].knee.rotation.x=1.05*k;   /* front leg: thigh level, shin down to the planted foot */
+   legs[1].rotation.x=.05*k-lean;if(legs[1].knee)legs[1].knee.rotation.x=1.7*k;     /* back leg: knee on the ground, shin back, toes tucked */
+   arms[0].rotation.set(-.42*k-lean,0,.12*k);                                       /* hand on the front knee */
+   const rest=-.35,reach=P.low?-.78:-1.5;arms[1].rotation.set((rest+(reach-rest)*rc)*k-lean+wg,0,(-.12-.1*rc)*k);return}
   if(pAnim.guard>t){const r=pAnim.guard-t,e=Math.min(1,(1.1-Math.min(1.1,r))*7,r*5),sh=Math.sin(t*31)*.05*e;
    arms[0].rotation.set(-2.3*e+sh,0,.42*e);arms[1].rotation.set(-2.25*e-sh,0,-.42*e);body.rotation.x=-.12*e;body.position.z=-.04*e;
    legs[0].rotation.x=-.18*e;legs[1].rotation.x=.22*e}},
@@ -9979,7 +9991,7 @@ coin(n){const o=out(null,null,.8,1);const f=[1568,2093,2637];const k=n>300?3:n>8
  function step(dt){if(!S.ready||!dt)return;const c=S.ctx,now=c.currentTime;S.t+=dt;const e=ear(),ex=e[0],ez=e[1];
   // car engine, skids, crashes
   const drv=typeof car!=='undefined'&&car.driving;let sp=0;
-  const vn=drv&&typeof VT!=='undefined'&&VT[car.type]?VT[car.type].n:'',elec=vn==='e-trike'||vn==='golf cart',pedal=vn==='bicycle'||vn==='pedicab'||vn==='mountain bike';
+  const vn=drv&&typeof VT!=='undefined'&&VT[car.type]?VT[car.type].n:'',elec=vn==='e-trike'||vn==='golf cart'||vn==='e-bike',pedal=vn==='bicycle'||vn==='pedicab'||vn==='mountain bike';
   if(drv&&(elec||pedal)){sp=Math.hypot(car.vx,car.vz);set(S.L.eng,0,.15);const E=S.L.ev;
    if(E){const w=elec?Math.min(1,sp/3):0;E.a.g.gain.setTargetAtTime(.35*w,now,.1);E.b.g.gain.setTargetAtTime(.08*w,now,.1);
     E.a.o.frequency.setTargetAtTime(170+sp*48,now,.08);E.b.o.frequency.setTargetAtTime(2*(170+sp*48)+7,now,.08);E.t.f.frequency.setTargetAtTime(180+sp*25,now,.1);
@@ -10872,7 +10884,7 @@ addEventListener('keydown',e=>{
  if(typeof SVC!=='undefined'&&SVC.hold){if(SVC.card&&!e.repeat)SVC.key(k);e.preventDefault();return}
  if(MAP.open){if(k==='m'||k==='escape')toggleBigMap(false);else if(k==='='||k==='+')wpZoomBtn(1.8);else if(k==='-'||k==='_')wpZoomBtn(1/1.8);return}if(k==='tab')e.preventDefault();if(e.repeat&&K[k])return;K[k]=true;
  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&document.activeElement.tagName!=='BUTTON')e.preventDefault();
- if(k==='c')camCycle();if(k==='v')CAMX.next(e.shiftKey?-1:1); if(k==='p')togglePix(); if(k==='q'){tAz=snapAz(tAz-Math.PI/2);chase.off=snapOff(chase.off-Math.PI/2)} if(k==='z'){tAz=snapAz(tAz+Math.PI/2);chase.off=snapOff(chase.off+Math.PI/2)}
+ if(k==='c')camCycle(); if(k==='p')togglePix(); if(k==='q'){tAz=snapAz(tAz-Math.PI/2);chase.off=snapOff(chase.off-Math.PI/2)} if(k==='z'){tAz=snapAz(tAz+Math.PI/2);chase.off=snapOff(chase.off+Math.PI/2)}
  if(k==='e'||k==='enter'&&document.activeElement.tagName!=='BUTTON')useKey();
  if(k==='f')attack(); if(k==='m')toggleBigMap(); if(k==='escape'&&MAP.open)toggleBigMap(false); if(k==='1')equip(0);if(k==='2')equip(3); if(k==='tab'){e.preventDefault();if(!e.repeat)armToggle()}
  if(k==='t')travel(); if(k==='-'||k==='_')zoomBy(1.25); if(k==='='||k==='+')zoomBy(1/1.25);
@@ -11303,6 +11315,12 @@ const VT=(()=>{const GL='#2b3a55',GLS='#9fd3e8',DK='#2a2830',CH='#d9d6de',LMP='#
   parts:[[B(.62,.06,.06),'$',[.02,.86,0],[0,0,-.12]],[B(.8,.07,.07),'$',[.12,.6,0],[0,0,.62]],[B(.06,.5,.06),'#f2f2ee',[-.24,.66,0],[0,0,.12]],[B(.5,.05,.05),'#f2f2ee',[-.32,.38,0]],
    [B(.05,.48,.05),'#f2f2ee',[-.38,.62,0],[0,0,-.75]],[B(.05,.52,.05),'#ff9a2e',[.5,.62,.05],[0,0,.3]],[B(.05,.52,.05),'#ff9a2e',[.5,.62,-.05],[0,0,.3]],[B(.06,.2,.06),DK,[.44,.98,0],[0,0,.25]],
    [B(.06,.06,.7),DK,[.42,1.08,0]],[B(.26,.05,.13),DK,[-.3,1.0,0]],[CY(.12,.12,.03,10),'#d9d6de',[.56,.37,.07],[PI2,0,0]],[CY(.1,.1,.03,10),'#3a3a40',[-.06,.32,.05],[PI2,0,0]],[B(.08,.2,.08),'#1d2a3a',[.08,.7,.05],[0,0,.62]]]},
+ /* an e-bike, the island's commonest rental: step-through frame, battery on the down tube, hub motor, basket and rack */
+ {n:'e-bike',wr:.3,ww:.09,len:1.75,wid:.65,bike:1,kerb:1,cols:['#f4f1ea','#6fc2b8','#18181c','#e0489a'],wh:[[.55,0],[-.55,0]],seat:[-.27,.97,0],ride:1,P:{acc:5.5,top:12,brk:10,steer:.78,wb:1.1,grip:19},
+  parts:[[B(.66,.13,.11),DK,[.1,.52,0],[0,0,.5]],[B(.5,.06,.06),'$',[.02,.72,0],[0,0,.25]],[B(.06,.52,.06),'$',[-.25,.62,0],[0,0,.12]],[B(.5,.05,.05),'$',[-.3,.32,0]],
+   [B(.05,.5,.05),'$',[-.42,.52,0],[0,0,-.6]],[B(.05,.56,.05),CH,[.5,.6,0],[0,0,.25]],[B(.06,.2,.06),DK,[.45,.94,0],[0,0,.25]],[B(.06,.06,.6),DK,[.42,1.04,0]],
+   [B(.28,.07,.15),DK,[-.28,.94,0]],[B(.4,.04,.22),DK,[-.52,.72,0]],[B(.28,.22,.32),'#3a3a40',[.62,.96,0]],[B(.06,.08,.12),LMP,[.6,.8,0]],[B(.04,.06,.12),TL,[-.73,.72,0]],
+   [CY(.1,.1,.1,8),DK,[-.55,.3,0],[PI2,0,0]],[B(.42,.03,.05),'$',[.55,.62,.06],[0,0,.25]]]},
  ]})();
 VT.forEach(T=>{T.ride=T.ride||0;T.P.wr=T.wr;T.P.len=T.len;T.P.wid=T.wid;T.P.bike=!!T.bike;T.rideH=T.wr+.288});
 // a person sitting (or astride) in a seat, merged into one vertex-coloured geometry
@@ -11475,7 +11493,7 @@ function camPhone(){if(COMBAT.on){COMBAT.skip=true;COMBAT.on=false;COMBAT.aim=nu
  else{const k=CAM_PH.findIndex(q=>q[0]===CAMX.i),n=CAM_PH[(k+1)%CAM_PH.length];CAMX.set(n[0],true);toast('Camera · '+CAMX.P[n[0]].n.replace(/:.*/,''),1.3)}
  camLabel()}
 setInterval(()=>{try{camLabel()}catch(_){}},400);
-function camCycle(){if(camMode!=='chase'){setCamMode('chase');CAMX.set(6,true);toast('Low camera',1.2)}else if(CAMX.inVeh()){if(CAMX.i!==0)CAMX.set(0,true);CAMX.toggleDrive()}else if(CAMX.i!==0){CAMX.set(0,true);toast('Auto camera',1.2)}else{setCamMode('map');toast('Map',1)}}   // C: in a vehicle follow <-> top-down; on foot Auto <-> map; V cycles every preset
+function camCycle(){if(camMode!=='chase'){setCamMode('chase');CAMX.set(6,true);toast('Low camera',1.2)}else if(CAMX.inVeh()){if(CAMX.i!==0)CAMX.set(0,true);CAMX.toggleDrive()}else if(CAMX.i!==6){CAMX.set(6,true);toast('Low camera',1.2)}else{setCamMode('map');toast('Map',1)}}   // C: in a vehicle follow <-> top-down; on foot Auto <-> map; V cycles every preset
 scene.fog=new THREE.Fog(scene.background.getHex(),260,720);
 const curCam=()=>camMode==='chase'?pcam:cam;
 function setCamMode(m){if(m==='map'&&camMode!=='map')tAz=az+wrapA(tAz-az);camMode=m;scene.fog.near=m==='chase'?260:1e5;scene.fog.far=m==='chase'?720:2e5;setView(VIEW);const b=document.getElementById('tCam');if(b)b.classList.toggle('on',m==='map')}
