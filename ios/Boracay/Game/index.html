@@ -431,7 +431,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.28',d:'16 Dec 2026',notes:[
+var BUILD={v:'Beta 1.29',d:'16 Dec 2026',notes:[
+  ['Sunbed backrests fixed: the back, its striped cushion and the towel now sit together at the head of the bed.',''],
   ['Every sunbed now costs ₱150 to lie on. Walk up to any one and tap SUNBATHE ₱150.',''],
   ['Bribe the vendors and workers to join your gang: stand at any stall, shop or seller and tap BRIBE (₱1,000, or B on a keyboard). They drop their goods and follow you, up to four. They join any fight you are in, go for the police once you have Heat, and pick up spare guns and vests lying around.',''],
   ['Sniper rifle: one waits on top of Willy\'s Rock, and police at Heat 3 or more can drop one. Tap PRONE (X on a keyboard) to lie down: the view zooms into a scope with a crosshair, steer with the stick, FIRE to shoot up to 95 m. The punch is now a proper boxer\'s punch, alternating jab and cross.',''],
@@ -8980,10 +8981,10 @@ var LOUNGE={list:[],tries:0,built:false,FR:[.08,.1,.13,.15,.18,.21,.25,.28,.31,.
   for(let i=0;i<n;i++){const x=x0+i*sp+(R()-.5)*.15,kind=R();if(this._blk&&this._blk(x)){this._xs.push(null);continue}this._xs.push(x);
    /* wicker frame: the flat bed, sea end at +z; four legs; the backrest raised at the inland end */
    m(B(.7,.08,1.4),W,x,.32,.25);for(const [lx,lz] of [[-.3,-.6],[.3,-.6],[-.3,.9],[.3,.9]])m(B(.06,.3,.06),W,x+lx,.15,lz);
-   const back=m(B(.7,.07,.78),W,x,.62,-.72,-.85);
+   const back=m(B(.7,.07,.78),W,x,.62,-.72,.85);
    if(kind<.78){/* striped cushion across the bed and up the back */for(let k=0;k<8;k++)m(B(.66,.06,.17),k%2?OFF:NAVY,x,.39,-.4+k*.175);
-    for(let k=0;k<4;k++){const t=-.72+(-.3+k*.2)*Math.cos(.85),o=m(B(.66,.06,.2),k%2?OFF:NAVY,x,.66+(.3-k*.2)*Math.sin(.85)*.95,t,-.85)}
-    if(kind<.32)/* a yellow-striped towel thrown over the back */for(let k=0;k<5;k++)m(B(.5,.03,.16),k%2?OFF:YEL,x+.03,.73+(.32-k*.16)*Math.sin(.85),-.75+(-.32+k*.16)*Math.cos(.85),-.85)}
+    for(let k=0;k<4;k++){const t=-.72+(-.3+k*.2)*Math.cos(.85),o=m(B(.66,.06,.2),k%2?OFF:NAVY,x,.66+(.3-k*.2)*Math.sin(.85),t,.85)}
+    if(kind<.32)/* a yellow-striped towel thrown over the back */for(let k=0;k<5;k++)m(B(.5,.03,.16),k%2?OFF:YEL,x+.03,.73+(.32-k*.16)*Math.sin(.85),-.75+(-.32+k*.16)*Math.cos(.85),.85)}
    if(i%2===0&&i<n-1)m(B(.48,.34,.48),W,x+sp/2,.17,.1)}
   /* sand heaped round the palm trunks in the row */for(const [px,pz] of palms){m(CY(.3,1.15,.6,9),'#eadfc8',px,.26,pz)}
   /* a bucket and spade or two */if(R()<.7){const bx=x0+R()*(n-1)*sp;m(CY(.1,.08,.14,8),'#ff4a7a',bx,.07,1.35);m(B(.08,.03,.25),'#40c0e0',bx+.2,.02,1.3)}
