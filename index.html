@@ -431,7 +431,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.25',d:'16 Dec 2026',notes:[
+var BUILD={v:'Beta 1.26',d:'16 Dec 2026',notes:[
+  ['You can now climb Willy\'s Rock: walk up the curving stone steps from the sand to the shrine platform on top.','willy'],
   ['Armour you pick up is now worn on your body, and there are four pieces. Vest: soaks up hits. Army vest: soaks up big hits, even grenades and flames, but you move a bit slower. Helmet: every hit hurts a quarter less. Knee pads: you run faster. Downed officers can drop helmets and knee pads.',''],
   ['Your grenade launcher brings buildings down: a grenade on a building drops it into a heap of rubble in a cloud of dust. Your flamethrower sets buildings on fire until they burn out, charred.',''],
   ['Armed police keep a safe distance and never shoot point blank: about 9-15 m with a pistol or Uzi, 6-10 m with a shotgun, 13-22 m with a grenade launcher, 4-7 m with a flamethrower. Get too close and they back off. Only officers with batons come right up to you.',''],
@@ -2724,6 +2725,26 @@ function armToggle(){equip(FIGHT.w===3?0:3);toast(FIGHT.w?'Armed':'Unarmed',.9)}
 /* ARMS: your guns and armour. You start with nothing: the first pocket you pick has a knife in it, and police pistols come off the first officer you take down.
    Police carry better guns (and vests) as Heat rises; whatever an officer had drops where he falls, with a coloured
    light beam and a name over it. You always hold the best gun you have; when its ammo runs out you drop back a step. */
+/* ROCKW: Willy's Rock can be climbed: walk up the curving stone stair from the sand to the railed shrine platform on top.
+   The steps and the platform are walkable surfaces in the rock's own frame (origin -1243,483, turned .4); while you are on
+   them the rock's collision rings are ignored, and the railings and the platform edge hold you in. */
+var ROCKW={X:-1243,Z:483,A:.4,on:false,y:0,y0:null,
+ loc(x,z){const c=Math.cos(this.A),s=Math.sin(this.A),dx=x-this.X,dz=z-this.Z;return [dx*c-dz*s,dx*s+dz*c]},
+ h(x,z){if(Math.abs(x-this.X)>20||Math.abs(z-this.Z)>20)return null;if(this.y0==null)this.y0=Math.max(islandH(this.X,this.Z),-.6);
+  const [lx,lz]=this.loc(x,z);let b=null;
+  if(lx>.55&&lx<6.6&&lz>-2.25&&lz<2.25)b=6.23;
+  if(lx>4.5&&lx<6.9&&lz>=2.25&&lz<2.6)b=6.23;
+  for(let i=0;i<9;i++){const a=i/8*1.4,sx=6.9+Math.sin(a)*1.6,sz=1.2+i*.55;if(Math.hypot(lx-sx,lz-sz)<.95){const t=6.06-i*.66;if(b==null||t>b)b=t}}
+  return b==null?null:this.y0+b},
+ /* true when the rock handled this step (moved you or held you) */
+ move(p,dx,dz){const nx=p.x+dx,nz=p.z+dz;if(Math.abs(nx-this.X)>20||Math.abs(nz-this.Z)>20){this.on=false;return false}
+  const cur=this.on?this.y:heightAt(p.x,p.z),hn=this.h(nx,nz);
+  if(hn!=null&&hn-cur<(this.on?.8:1.75)&&(this.on||hn-cur>-.8)){p.x=nx;p.z=nz;if(!this.on){toast("Climbing Willy's Rock",1.6);this.cy=null}this.on=true;this.y=hn;return true}
+  if(!this.on)return false;
+  if(hn==null&&this.y-this.y0<1.6){this.on=false;return false}
+  for(const [ax,az] of [[dx,0],[0,dz]]){const h2=this.h(p.x+ax,p.z+az);if(h2!=null&&Math.abs(h2-this.y)<.8){p.x+=ax;p.z+=az;this.y=h2;break}}
+  return true},
+ py(p,dt,g){if(!this.on)return g;if(Math.abs(p.x-this.X)>20||Math.abs(p.z-this.Z)>20){this.on=false;return g}if(this.cy==null||Math.abs(this.cy-this.y)>3)this.cy=g;this.cy+=(this.y-this.cy)*Math.min(1,dt*14);return this.cy}};
 var ARMS={kits:new Map(),dmgK:0,
  G:{pistol:{n:'Pistol',dmg:70,cd:.32,range:45,cone:.28,col:'#ffd34d'},
   shotgun:{n:'Shotgun',dmg:120,cd:.85,range:24,cone:.45,add:8,col:'#ff9a3c'},
@@ -13562,13 +13583,14 @@ function loop(){
   const m=Math.min(1,Math.hypot(mx,my)),p=player.position;
   // the sea: wade slower as it deepens, swim past about 1.1 m (turning smoothly, gliding on). For the player only,
   // deep water no longer blocks (seaPB: buildings, vehicles and the map edge still do)
-  const wd=(typeof PONT!=='undefined'&&PONT.on(p.x,p.z))?0:seaDepth(p.x,p.z),sw=wd>(SEA.sw?1.0:1.2);if(!SEA.sw)SEA.sh=pAnim.head;SEA.sw=sw;
+  const wd=((typeof PONT!=='undefined'&&PONT.on(p.x,p.z))||(typeof ROCKW!=='undefined'&&ROCKW.on))?0:seaDepth(p.x,p.z),sw=wd>(SEA.sw?1.0:1.2);if(!SEA.sw)SEA.sh=pAnim.head;SEA.sw=sw;
   let dx=0,dz=0,mv=m>0.1;
   if(mv){const ang=Math.atan2(my,mx);dx=Math.cos(ang)*rx+Math.sin(ang)*fwx;dz=Math.cos(ang)*rz+Math.sin(ang)*fwz}
   if(sw){if(mv){const da=wrapA(Math.atan2(dx,dz)-SEA.sh);SEA.sh=wrapA(SEA.sh+Math.max(-3.2*dt,Math.min(3.2*dt,da)));SEA.sv+=((K.shift?3.2:2.2)*m*(.35+.65*Math.max(0,Math.cos(da)))-SEA.sv)*Math.min(1,dt*2.2)}else SEA.sv*=1-Math.min(1,dt*1.1);
    dx=Math.sin(SEA.sh)*SEA.sv*dt;dz=Math.cos(SEA.sh)*SEA.sv*dt;mv=SEA.sv>.03}
   else if(mv){const sp=(K.shift?14:8)*m*dt*(typeof ARMS!=='undefined'&&ARMS.spdK?ARMS.spdK():1)*(wd>.15?1-.62*Math.min(1,(wd-.15)/1.05):1);dx*=sp;dz*=sp;SEA.sv=Math.min(2.2,sp/dt)}else SEA.sv=0;
-  if(mv){
+  if(mv&&!sw&&typeof ROCKW!=='undefined'&&ROCKW.move(p,dx,dz)){bob+=dt*11;pAnim.head=Math.atan2(dx,dz)}
+  else if(mv){
    if(seaPB(p.x,p.z)){const o=pushOut(p.x,p.z,0.5);if(o&&!seaPB(p.x+o[0],p.z+o[1])){p.x+=o[0];p.z+=o[1]}else if(o||islandElev(p.x+dx,p.z+dz)>=islandElev(p.x,p.z)-.05){p.x+=dx;p.z+=dz}}else{if(!seaPB(p.x+dx,p.z))p.x+=dx;if(!seaPB(p.x,p.z+dz))p.z+=dz}
    if(my<.2)chase.walkBehind+=wrapA(Math.atan2(-dx,-dz)-chase.walkBehind)*Math.min(1,dt*1.6*m);
    if(car.spawned){const o=capsulePush(p.x,p.z,.45,car.x,car.z,car.yaw,car.P.len,car.P.wid);if(o){p.x+=o[0];p.z+=o[1]}}
@@ -13576,7 +13598,7 @@ function loop(){
   }
   pAnim.walk=sw?SEA.sv>.35:m>0.1;
   seaFoot(dt,wd,sw,mv);   // boat hulls push him aside, ripples and foam, the swim pose
-  p.y=sw?p.y+(.05-p.y)*Math.min(1,dt*5):wd>.05?p.y+(heightAt(p.x,p.z)-p.y)*Math.min(1,dt*10):heightAt(p.x,p.z);
+  p.y=sw?p.y+(.05-p.y)*Math.min(1,dt*5):wd>.05?p.y+(heightAt(p.x,p.z)-p.y)*Math.min(1,dt*10):heightAt(p.x,p.z);if(typeof ROCKW!=='undefined'&&ROCKW.on&&!sw)p.y=ROCKW.py(p,dt,p.y);
  }
  // button
  const bd=Math.hypot(player.position.x-btn.position.x,player.position.z-btn.position.z);
