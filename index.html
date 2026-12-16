@@ -432,6 +432,7 @@ if(APP)document.documentElement.classList.add('app');else document.documentEleme
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
 var BUILD={v:'Beta 1.24',d:'16 Dec 2026',notes:[
+  ['Your grenade launcher brings buildings down: a grenade on a building drops it into a heap of rubble in a cloud of dust. Your flamethrower sets buildings on fire until they burn out, charred.',''],
   ['Armed police keep a safe distance and never shoot point blank: about 9-15 m with a pistol or Uzi, 6-10 m with a shotgun, 13-22 m with a grenade launcher, 4-7 m with a flamethrower. Get too close and they back off. Only officers with batons come right up to you.',''],
   ['Every new day starts with zero Heat. The floating weapon names over officers are gone, now that you can see their gear.',''],
   ['Police now visibly wear their vest or heavy armour and carry their gun in their hands. Shotguns and Uzis hit much harder unless you wear a vest; grenade launchers and flamethrowers unless you wear heavy armour.',''],
@@ -1193,9 +1194,10 @@ function buildIsland(D){
   /* fire on the facades: per burning building its box (A), height range + char + glow (B), and the spread front (C):
      ignition point, radius reached, height reached. Window openings (dark texels) inside the front glow orange. */
   {const V4=()=>new THREE.Vector4(-1e9,-1e9,-1e9,-1e9),L6=()=>[V4(),V4(),V4(),V4(),V4(),V4()];
-   ISL.ch={u:{uChA:{value:L6()},uChB:{value:L6()},uChC:{value:L6()},uChN:{value:0},uChT:{value:0}},
-    U:'uniform vec4 uChA[6];uniform vec4 uChB[6];uniform vec4 uChC[6];uniform float uChN;uniform float uChT;varying vec3 vChW;',
+   ISL.ch={u:{uChA:{value:L6()},uChB:{value:L6()},uChC:{value:L6()},uChN:{value:0},uChT:{value:0},uCrA:{value:[V4(),V4(),V4(),V4(),V4(),V4(),V4(),V4()]},uCrB:{value:[V4(),V4(),V4(),V4(),V4(),V4(),V4(),V4()]}},
+    U:'uniform vec4 uChA[6];uniform vec4 uChB[6];uniform vec4 uChC[6];uniform float uChN;uniform float uChT;varying vec3 vChW;uniform vec4 uCrA[8];uniform vec4 uCrB[8];',
     F:`
+for(int i=0;i<8;i++){vec4 Q=uCrA[i];if(vChW.x>Q.x&&vChW.x<Q.z&&vChW.z>Q.y&&vChW.z<Q.w&&vChW.y>uCrB[i].x)discard;}
 for(int i=0;i<6;i++){if(float(i)>=uChN)break;vec4 A=uChA[i],B=uChB[i],C=uChC[i];
  if(vChW.x>A.x&&vChW.x<A.z&&vChW.z>A.y&&vChW.z<A.w&&vChW.y>B.x&&vChW.y<B.y){
   float sk=1.-abs(fract(vUv.x)-.5)*2.;float k=B.z*(.74+.26*sk*fract(max(vUv.y,0.)));
@@ -2750,6 +2752,7 @@ var ARMS={kits:new Map(),dmgK:0,
    this.lob(p.x+hx*.6,p.y+1.4,p.z+hz*.6,p.x+hx*d,p.z+hz*d,true);this.spent();this.noise(p);return true}
   if(k==='flame'){let n=0;const L=[];for(const a of FIGHT.actors)if(a.st!=='down')L.push(a);for(const c of crowdNear(p.x,p.z,9))L.push(c);
    for(const o of L){if(n>=4)break;const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz);if(d>9||d<.2)continue;if((dx*hx+dz*hz)/d<.8)continue;const a=o.st?o:promote(o);if(!a)continue;hitActor(a,WEAPONS[3],dx/d,dz/d);n++}
+   for(let s=2;s<=8;s+=2)try{RUBBLE.burn(p.x+hx*s,p.z+hz*s)}catch(e){}
    this.flameFx(p.x+hx*.6,p.y+1.3,p.z+hz*.6,hx,hz,9);this.spent();this.noise(p);return true}
   return false},
  noise(p){FIGHT.noise={x:p.x,z:p.z,r:45,t};if(t-CRIME.gunT>4){CRIME.gunT=t;crime('gunfire',p.x,p.z)}scare(p.x,p.z,30,26,10)},
@@ -2767,6 +2770,7 @@ var ARMS={kits:new Map(),dmgK:0,
   if(player.visible&&!car.driving&&!(MODE&&MODE.name!=='horse'&&MODE.name!=='skate')){const p=MODE&&MODE.focus?MODE.focus:player.position,d=Math.hypot(p.x-x,p.z-z);
    if(d<R)hurtPlayer((1-d/R)*(byP?55:40),(p.x-x)/(d||1),(p.z-z)/(d||1),'blast')}
   for(let i=VEH.length-1;i>=0;i--){const v=VEH[i];if(v.wk)continue;const d=Math.hypot(v.x-x,v.z-z);if(d<R)try{dmgHit(v,(byP?200:90)*(1-d/R),1)}catch(_){}}
+  if(byP){try{RUBBLE.hit(x,z)}catch(e){}}
   if(byP&&t-CRIME.gunT>2){CRIME.gunT=t;crime('gunfire',x,z)}},
  /* ---- police loadouts: better guns and vests the higher the Heat ---- */
  copKit(c){const h=CRIME.heat||0,r=Math.random(),q=Math.random();let w='pistol',a=0;
@@ -12452,6 +12456,29 @@ var BEACHT={t:0,init:false,mine:null,SW:[2,3,11,13,19,22,24,25,26,27,28,29,30,31
    if(!want&&!this.mine[i]&&P[i*3+1]>-500){P[i*3+1]=-1000;this.mine[i]=1;ch=true}
    else if(want&&this.mine[i]){P[i*3+1]=C.lieY[i];this.mine[i]=0;ch=true}}
   if(ch)C.lie.C.needsUpdate=true}};
+
+/* RUBBLE: a grenade from your launcher that lands on or beside a building brings it down: the walls drop away from the top
+   in a second (the building shader cuts everything above the falling line inside its box), dust bursts out and a heap of
+   broken blocks is left. Up to 8 at once; the oldest comes back first when more fall. Your flamethrower sets them alight. */
+var RUBBLE={n:0,list:[],
+ hit(x,z){if(!ISL.ch||typeof bfireNear!=='function')return;bfireNear(x,z,3.5,(i,B)=>{if(this.list.some(o=>o.i===i))return;this.down(i,B)})},
+ down(i,B){const u=ISL.ch.u,k=this.n++%8,old=this.list.find(o=>o.k===k);if(old){scene.remove(old.g);this.list.splice(this.list.indexOf(old),1)}
+  const cx=(B.x0+B.x1)/2,cz=(B.z0+B.z1)/2,y=heightAt(cx,cz),top=B.top!=null?B.top:y+6;
+  u.uCrA.value[k].set(B.x0-.4,B.z0-.4,B.x1+.4,B.z1+.4);u.uCrB.value[k].set(top+1,0,0,0);
+  const g=new THREE.Group(),W=B.x1-B.x0,D=B.z1-B.z0,n=Math.min(60,10+Math.round(W*D/4)),C=['#9a948a','#b8b0a2','#7a746b','#c9a27a','#6b5a4a'];
+  for(let j=0;j<n;j++){const s=.4+Math.random()*1.1,m=new THREE.Mesh(new THREE.BoxGeometry(s,s*.6,s*(.6+Math.random())),new THREE.MeshLambertMaterial({color:C[j%5]}));
+   const px=B.x0+Math.random()*W,pz=B.z0+Math.random()*D,hx=1-Math.abs(px-cx)/(W/2+.01),hz=1-Math.abs(pz-cz)/(D/2+.01);
+   m.position.set(px,y+Math.random()*1.4*Math.max(.2,Math.min(hx,hz))+.1,pz);m.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);g.add(m)}
+  g.position.y=-2.2;scene.add(g);this.list.push({i,B,k,g,y,top,t:0});
+  for(let j=0;j<24;j++)try{bfxPuff(B.x0+Math.random()*W,y+1+Math.random()*(top-y),B.z0+Math.random()*D,1+Math.random()*2,2,6,3+Math.random()*2,.45)}catch(e){}
+  try{DMG.shake=Math.max(DMG.shake,1)}catch(e){}scare(cx,cz,50,30,12);try{crime('vandal',cx,cz)}catch(e){}toast('The building comes down!',2)},
+ step(dt){if(!ISL.ch)return;const u=ISL.ch.u;for(const o of this.list){if(o.t>=1.3)continue;o.t=Math.min(1.3,o.t+dt);const f=Math.min(1,o.t/1.1);
+   u.uCrB.value[o.k].x=o.top+1-(o.top+1-(o.y+.4))*f*f;o.g.position.y=-2.2+2.2*Math.min(1,o.t/1.3)}},
+ burn(x,z){if(typeof BFIRE==='undefined'||typeof bfireNear!=='function')return;const F=BFIRE;
+  bfireNear(x,z,2.5,(i,B)=>{if(F.on.some(o=>o.i===i)||this.list.some(o=>o.i===i)||F.on.length>=F.max)return;const h=(F.heat.get(i)||0)+1.2;
+   if(h<6){F.heat.set(i,h);return}F.heat.delete(i);const cx=(B.x0+B.x1)/2,cz=(B.z0+B.z1)/2;
+   F.on.push({i,B,x:cx,z:cz,y:heightAt(cx,cz),top:Math.min(14,B.top||Math.max(4,Math.min(B.x1-B.x0,B.z1-B.z0)*.6)),t:0,dur:35+Math.random()*15,sp:2});
+   try{bfxSetup(F.on[F.on.length-1],[[x,z]])}catch(e){}toast('The building is on fire!',1.8);crime('vandal',cx,cz);scare(cx,cz,40,12,10)})}};
 var TAN={lvl:0,step10:0,PALE:[0xf3,0xd3,0xbd],DEEP:[0x8d,0x58,0x38],
  col(){const a=this.step10/10,c=this.PALE.map((p,i)=>Math.round(p+(this.DEEP[i]-p)*a));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')},
  reset(){this.lvl=0;this.step10=0},
@@ -13509,7 +13536,7 @@ function loop(){
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
- if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{BEACHT.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{ROW.step(dt)}catch(e){}try{ROOTS.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{DEAL.step(dt)}catch(e){}try{VOLLEY.step(dt)}catch(e){}try{DRAGON.step(dt)}catch(e){}try{MAINP.step(dt)}catch(e){}try{FRIS.step(dt)}catch(e){if(!FRIS.err){FRIS.err=1;console.warn('fris',e)}}try{lieAvoid()}catch(e){}try{TRACKS.step(dt)}catch(e){}try{HAWK.step(dt)}catch(e){if(!HAWK.err){HAWK.err=1;console.warn('hawk',e)}}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
+ if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{RUBBLE.step(dt)}catch(e){}try{BEACHT.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{ROW.step(dt)}catch(e){}try{ROOTS.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{DEAL.step(dt)}catch(e){}try{VOLLEY.step(dt)}catch(e){}try{DRAGON.step(dt)}catch(e){}try{MAINP.step(dt)}catch(e){}try{FRIS.step(dt)}catch(e){if(!FRIS.err){FRIS.err=1;console.warn('fris',e)}}try{lieAvoid()}catch(e){}try{TRACKS.step(dt)}catch(e){}try{HAWK.step(dt)}catch(e){if(!HAWK.err){HAWK.err=1;console.warn('hawk',e)}}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
