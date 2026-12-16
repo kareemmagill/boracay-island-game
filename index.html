@@ -431,7 +431,10 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.30',d:'16 Dec 2026',notes:[
+var BUILD={v:'Beta 1.32',d:'16 Dec 2026',notes:[
+  ['You start the holiday with ₱2,000.',''],
+  ['You now wear a bright red bandana, and everyone who joins your gang puts on the same one. The taho vendors can be bribed too: they drop their two pots and pole on the sand and follow you.',''],
+  ['Befriend a dog for free: walk up to any stray and tap BEFRIEND. It follows you everywhere, waits while you drive and catches up after, and gunshots no longer scare it off.',''],
   ['Sunbathers are easy marks: anyone lying on the sand or a sunbed can be pickpocketed from any side and a little further away, and they never notice or fight back.',''],
   ['Sunbed backrests fixed: the back, its striped cushion and the towel now sit together at the head of the bed.',''],
   ['Every sunbed now costs ₱150 to lie on. Walk up to any one and tap SUNBATHE ₱150.',''],
@@ -2741,6 +2744,13 @@ function armToggle(){equip(FIGHT.w===3?0:3);toast(FIGHT.w?'Armed':'Unarmed',.9)}
    the sand and fall in behind you, up to four. They follow you on foot, pile in when you fight (going for whoever is fighting you,
    and for the police once you have Heat), and they go for spare guns and vests lying on the ground: a gun they shoot with, a vest
    they wear. They wait out of sight while you drive or ride, and catch up when you are back on foot. */
+/* PET: any stray dog can be befriended for free: walk up and tap BEFRIEND (E). From then on it follows you everywhere, sits and
+   waits while you drive or ride, and runs to catch up when you are back on foot. Gunshots no longer scare it off. */
+var PET={near(){if(car.driving||MODE||CRIME.state||where!=='island'||typeof DOG==='undefined'||!DOG.list)return null;const p=player.position;let b=null,bd=2.8;
+  for(const d of DOG.list){if(!d.on||d.dead||d.pet)continue;const dd=Math.hypot(d.x-p.x,d.z-p.z);if(dd<bd){bd=dd;b=d}}return b},
+ has(){return typeof DOG!=='undefined'&&DOG.list&&DOG.list.some(d=>d.pet&&!d.dead)},
+ use(){const d=this.near();if(!d)return false;for(const o of DOG.list)if(o.pet){o.pet=false;o.st='roam';dogRoam(o)}
+  d.pet=true;d.st='follow';d.t=1e9;d.idle=0;d.fs=d.fs||1;try{dogWoof(d)}catch(e){}toast('The dog wags its tail and falls in beside you. It will follow you everywhere',2.6);return true}};
 var GANG={list:[],props:[],COST:1000,MAX:4,
  LOOKS:[{skin:'#8e5a38',top:'#ff7a1a',topKind:'tee',bottom:'#15151a',bottomKind:'shorts',hair:'#15110f',hat:'cap',hatC:'#2a2a30'},
   {skin:'#b07a52',top:'#2f8f5a',topKind:'tee',bottom:'#2b2f3a',bottomKind:'shorts',hair:'#1a1410'},
@@ -2749,22 +2759,29 @@ var GANG={list:[],props:[],COST:1000,MAX:4,
   {skin:'#9a6440',top:'#e8c84a',topKind:'tee',bottom:'#5a4630',bottomKind:'shorts',hair:'#15110f',hat:'cap',hatC:'#1d2a44'}],
  /* a vendor or worker within reach: whatever the ACTION button would offer at a stall, shop or desk */
  vendorNear(){if(car.driving||MODE||CRIME.state||FIGHT.downT>0||(typeof SNIPE!=='undefined'&&SNIPE.on)||(SEA&&SEA.sw))return '';
-  if(typeof MOB==='undefined'||!MOB.acts)return '';for(const f of MOB.acts){if(f===this._act)continue;let a='';try{a=f()||''}catch(e){}if(a&&!/GET IN|CARJACK|SUNBATHE|HIDE|CLAIM|ASK|PICK|ROB|POCKET/.test(a))return a}return ''},
- canBribe(){return this.list.length<this.MAX&&!!this.vendorNear()},
- bribe(){if(!this.vendorNear()){toast('Stand at a stall, shop or seller to bribe a worker',1.8);return}
+  if(typeof MOB==='undefined'||!MOB.acts)return '';for(const f of MOB.acts){if(f===this._act)continue;let a='';try{a=f()||''}catch(e){}if(a&&!/GET IN|CARJACK|SUNBATHE|HIDE|CLAIM|ASK|PICK|ROB|POCKET|BEFRIEND|GET UP/.test(a))return a}return ''},
+ taho(){if(typeof TAHO==='undefined'||!TAHO.list||car.driving||MODE||CRIME.state)return null;const p=player.position;let b=null,bd=2.8;for(const v of TAHO.list){if(v.gone||!v.R||!v.R.mesh.visible)continue;const d=Math.hypot(v.x-p.x,v.z-p.z);if(d<bd){bd=d;b=v}}return b},
+ canBribe(){return this.list.length<this.MAX&&!!(this.taho()||this.vendorNear())},
+ bribe(){const tv=this.taho();if(!tv&&!this.vendorNear()){toast('Stand at a stall, shop or seller to bribe a worker',1.8);return}
   if(this.list.length>=this.MAX){toast('Your gang is full ('+this.MAX+')',1.6);return}
   if(CRIME.cash<this.COST){toast('You need ₱1,000 to bribe a worker',1.8);return}
-  addCash(-this.COST);const p=player.position,a=(pAnim.head||0)+Math.PI*(.5+Math.random()),x=p.x+Math.sin(a)*1.6,z=p.z+Math.cos(a)*1.6;
-  this.goods(x,z);this.add(x,z);toast('₱1,000: the worker drops their goods and joins your gang ('+this.list.length+'/'+this.MAX+')',2.8);
+  addCash(-this.COST);const p=player.position,a=(pAnim.head||0)+Math.PI*(.5+Math.random()),x=tv?tv.x:p.x+Math.sin(a)*1.6,z=tv?tv.z:p.z+Math.cos(a)*1.6;
+  if(tv){tv.gone=true;tv.R.mesh.visible=false;this.buckets(x,z);this.add(x,z,TAHO.look)}else{this.goods(x,z);this.add(x,z)}toast('₱1,000: the worker drops their goods and joins your gang ('+this.list.length+'/'+this.MAX+')',2.8);
   if(typeof MOB!=='undefined')MOB.lay=''},
  /* what they were selling, dropped on the sand: a crate, a basket and a few loose things */
+ /* a taho vendor's two aluminium pots and the bamboo pole, dropped on the sand */
+ buckets(x,z){const g=new THREE.Group(),y=heightAt(x,z),M=c=>new THREE.MeshLambertMaterial({color:c});
+  for(const [ox,r,h] of [[-.5,.22,.42],[.55,.28,.32]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.92,h,12),M('#c9ced6'));c.position.set(ox,h/2,0);g.add(c);const l=new THREE.Mesh(new THREE.CylinderGeometry(r*1.03,r*1.03,.03,12),M('#aeb4bc'));l.position.set(ox,h+.015,0);g.add(l)}
+  const pole=new THREE.Mesh(new THREE.BoxGeometry(1.7,.05,.05),M('#c8a85a'));pole.position.set(0,.03,.35);pole.rotation.y=.2;g.add(pole);
+  g.position.set(x,y,z);g.rotation.y=Math.random()*6;scene.add(g);this.props.push({g,life:120})},
  goods(x,z){const g=new THREE.Group(),y=heightAt(x,z),B=(w,h,d,c,px,py,pz,ry)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(px,py,pz);m.rotation.y=ry||0;g.add(m)};
   B(.6,.35,.45,'#a0784a',0,.18,0,.3);B(.5,.25,.5,'#d8b060',.6,.13,.3,-.5);for(let i=0;i<5;i++)B(.18,.12,.14,['#e84a4a','#f2d040','#3aa0d8','#ffffff','#6ac46a'][i],-.5+Math.random(),.06,-.5+Math.random()*.9,Math.random()*3);
   g.position.set(x,y,z);scene.add(g);this.props.push({g,life:120});if(this.props.length>8){scene.remove(this.props[0].g);this.props.shift()}},
- add(x,z){const P=personModel(this.LOOKS[(this.list.length+Math.floor(Math.random()*5))%this.LOOKS.length]);const g=new THREE.Group();g.add(P.g);g.position.set(x,heightAt(x,z),z);scene.add(g);
-  this.list.push({g,P,x,z,yaw:0,ph:Math.random()*6,gun:null,vest:false,cd:0,tgt:null,think:0,slot:this.list.length,kit:null})},
- clear(){for(const m of this.list)scene.remove(m.g);this.list.length=0;for(const q of this.props)scene.remove(q.g);this.props.length=0},
+ add(x,z,look){const P=personModel(look||this.LOOKS[(this.list.length+Math.floor(Math.random()*5))%this.LOOKS.length]);const g=new THREE.Group();g.add(P.g);g.position.set(x,heightAt(x,z),z);scene.add(g);
+  const m={g,P,x,z,yaw:0,ph:Math.random()*6,gun:null,vest:false,cd:0,tgt:null,think:0,slot:this.list.length,kit:null};this.list.push(m);this.kit(m)},
+ clear(){try{for(const v of TAHO.list)v.gone=false}catch(e){}for(const m of this.list)scene.remove(m.g);this.list.length=0;for(const q of this.props)scene.remove(q.g);this.props.length=0},
  kit(m){if(m.kit)m.g.remove(m.kit);const k=new THREE.Group();
+  {const b=ARMS.model('bandana');b.scale.setScalar(.66);b.position.set(0,1.66,0);k.add(b)}
   if(m.vest){const v=ARMS.model('vest');v.scale.setScalar(.72);v.position.set(0,1.0,0);k.add(v)}
   if(m.gun){const w=ARMS.model(m.gun);w.scale.setScalar(m.gun==='flame'?.6:.8);w.rotation.y=-Math.PI/2;w.position.set(.22,1.12,.42);k.add(w)}
   m.g.add(k);m.kit=k},
@@ -2774,7 +2791,8 @@ var GANG={list:[],props:[],COST:1000,MAX:4,
   return best},
  loot(m){let best=null,bd=25;for(const d of ARMS.drops){const gun=!!ARMS.G[d.k]&&d.k!=='sniper',vest=d.k==='vest'||d.k==='heavy';if(!(gun&&!m.gun||vest&&!m.vest))continue;
    if(this.list.some(o=>o!==m&&o.tgt===d))continue;const dd=Math.hypot(d.x-m.x,d.z-m.z);if(dd<bd){bd=dd;best=d}}return best},
- step(dt){for(let i=this.props.length-1;i>=0;i--){const q=this.props[i];if((q.life-=dt)<=0){scene.remove(q.g);this.props.splice(i,1)}}
+ step(dt){if(!this._reg){this._reg=1;try{USES.unshift(()=>PET.use());MOB.acts.unshift(()=>PET.near()?'BEFRIEND':'');HINTS.unshift(()=>PET.near()?((APP||usedTouch)?'Tap':'Press E to')+' BEFRIEND this dog: free, and it follows you everywhere':'')}catch(e){console.warn('pet',e)}}
+  for(let i=this.props.length-1;i>=0;i--){const q=this.props[i];if((q.life-=dt)<=0){scene.remove(q.g);this.props.splice(i,1)}}
   if(!this.list.length)return;const p=player.position,away=car.driving||!!MODE||where!=='island';
   for(const m of this.list){
    if(away){m.g.visible=false;m.hid=true;continue}
@@ -2857,10 +2875,11 @@ var ARMS={kits:new Map(),dmgK:0,
  has:{},ammo:{},cur:null,armour:0,drops:[],nades:[],burst:0,inBurst:false,tags:new Map(),told:false,
  spdK(){const w=this.wear||{};return (w.vest==='heavy'?.88:1)*(w.knees?1.15:1)},
  /* the gear you have on, on your own body */
- gear(){const w=this.wear,key=(w.vest||'')+'|'+(w.helmet?1:0)+'|'+(w.knees?1:0);
+ gear(){const w=this.wear,key='B|'+(w.vest||'')+'|'+(w.helmet?1:0)+'|'+(w.knees?1:0);
   if(!this.gearG){this.gearG=new THREE.Group();player.add(this.gearG)}const G=this.gearG;
   if(key!==this.gearKey){this.gearKey=key;while(G.children.length)G.remove(G.children[0]);
    if(w.vest){const v=this.model(w.vest);v.scale.setScalar(.72);v.position.set(0,1.0,.0);G.add(v)}
+   if(!w.helmet){const b=this.model('bandana');b.scale.setScalar(.66);b.position.set(0,1.66,0);G.add(b)}
    if(w.helmet){const h=this.model('helmet');h.scale.setScalar(.8);h.position.set(0,1.78,0);G.add(h)}
    if(w.knees){const k=this.model('knees');k.scale.setScalar(.75);k.position.set(0,.5,.08);G.add(k)}
    G.traverse(o=>{o.userData.noCut=1})}
@@ -2934,6 +2953,7 @@ var ARMS={kits:new Map(),dmgK:0,
   else if(k==='gl'){B(.9,.26,.26,'#3f5a2e',.1,0,0);B(.3,.3,.3,'#2f3a26',-.2,0,0);B(.12,.3,.1,'#222',-.2,-.26,0)}
   else if(k==='flame'){B(.34,.7,.34,'#b03020',-.3,.15,0);B(.34,.7,.34,'#b03020',-.3,.15,.38);B(.9,.1,.1,'#555',.3,-.05,.18)}
   else if(k==='sniper'){B(1.7,.1,.1,'#26282c',.25,0,0);B(.55,.16,.13,'#5a4630',-.6,-.03,0);B(.5,.12,.12,'#111',.15,.13,0);B(.06,.3,.04,'#26282c',.55,-.18,.08);B(.06,.3,.04,'#26282c',.55,-.18,-.08)}
+  else if(k==='bandana'){B(.5,.11,.5,'#e3122b',0,0,0);B(.16,.14,.1,'#e3122b',0,-.02,-.3);B(.08,.28,.05,'#c20e24',-.05,-.2,-.33);B(.08,.24,.05,'#c20e24',.06,-.18,-.33);B(.52,.03,.52,'#ffffff',0,.035,0)}
   else if(k==='helmet'){B(.42,.2,.46,'#4d5a2c',0,0,0);B(.34,.08,.38,'#4d5a2c',0,.13,0);B(.46,.04,.5,'#3c4622',0,-.1,0)}
   else if(k==='knees'){B(.22,.24,.12,'#24262b',-.14,0,0);B(.22,.24,.12,'#24262b',.14,0,0)}
   else{const c=k==='heavy'?'#3f5a1e':'#2a5c9a';B(.7,.8,.3,c,0,.1,0);B(.18,.3,.32,c,-.26,.6,0);B(.18,.3,.32,c,.26,.6,0);if(k==='heavy'){B(.22,.2,.08,'#3f4a2a',-.18,0,.18);B(.22,.2,.08,'#3f4a2a',.18,0,.18);B(.6,.1,.32,'#3f4a2a',0,-.32,0)}}
@@ -3507,8 +3527,8 @@ for(const el of [mmEl,bmEl])el.addEventListener('contextmenu',e=>e.preventDefaul
 // The rest of the game talks to this through crime(kind,x,z,{victim}) to report something, addCash(n,x,z), bust(), die(cause),
 // and CRIME.on(event,fn) for 'crime' (every report, seen or not), 'heat' (level, was), 'busted', 'died', 'respawn' and 'hit' (actor, weapon).
 // The police set CRIME.copNear(x,z,r) (an officer can see that spot) and CRIME.copSees(x,z) (one can see you now): Heat only holds while they do.
-const CRIME={cash:100,heat:0,pts:0,seenT:0,seen:false,last:null,state:null,stT:0,dest:null,bus:{},calls:[],copSees:null,copNear:null,
- shown:100,pops:[],gunT:-9,toastT:0,pipT:0,
+const CRIME={cash:2000,heat:0,pts:0,seenT:0,seen:false,last:null,state:null,stT:0,dest:null,bus:{},calls:[],copSees:null,copNear:null,
+ shown:2000,pops:[],gunT:-9,toastT:0,pipT:0,
  on(n,f){(this.bus[n]||(this.bus[n]=[])).push(f)},
  emit(n,...a){for(const f of this.bus[n]||[])try{f(...a)}catch(e){console.error(e)}}};
 const HEAT_PTS=[0,1,3,6,10,15],HEAT_ESCAPE=[0,8,22,32,45,60];
@@ -3696,7 +3716,7 @@ const GAME={lives:3,max:3,score:0,lifeAt:0,lifeT:0,tab:'all',
  toggle(){if(this.done)return;if(this.open)this.close();else{this.me=-1;this.show(false)}},
  again(){this.lives=this.max;this.score=0;this.lifeS=[];this.lifeAt=0;this.lifeT=performance.now();this.fin=0;this.done=false;this.saved=false;this.me=-1;this.told=true;this.net=null;this.t0=performance.now();NET.play();
   if(typeof SHOPS!=='undefined'){SHOPS.bank=0;SHOPS.save()}const g=document.getElementById('gover');if(g){g.hidden=true;g.innerHTML=''}this.open=false;
-  CRIME.cash=0;if(CRIME.state)respawn();CRIME.cash=100;CRIME.shown=100;try{CLOTHES.reset()}catch(e){}if(typeof SCORE!=='undefined')SCORE.reset();ARMS.reset();this.hud();setTimeout(()=>toast('New 3-day holiday · bank your cash to multiply your score!',4.5),4800)}};
+  CRIME.cash=0;if(CRIME.state)respawn();CRIME.cash=2000;CRIME.shown=2000;try{CLOTHES.reset()}catch(e){}if(typeof SCORE!=='undefined')SCORE.reset();ARMS.reset();this.hud();setTimeout(()=>toast('New 3-day holiday · bank your cash to multiply your score!',4.5),4800)}};
 CRIME.on('busted',()=>{GAME.lifeEnd();GAME.lose()});CRIME.on('died',()=>{GAME.lifeEnd();GAME.lose()});
 CRIME.on('respawn',()=>{ARMS.newLife();if(GAME.done)return;const n=GAME.max-GAME.lives+1;if(n>1)setTimeout(()=>{if(!CRIME.state&&!GAME.done)toast('Day '+n+' of '+GAME.max+' · Heat cleared',3)},4700)});
 addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if((e.key||'').toLowerCase()==='l')GAME.toggle()});
@@ -4049,7 +4069,7 @@ function initDogs(D){
  DOG.fx=focus.x;DOG.fz=focus.z;DOG.ready=true;
 }
 function dogThink(d,dt,onFoot,pvx,pvz,pvs){   // the state machine: sets the heading and speed it wants (d.dh, d.ds) and its pose targets (d.T)
- const T=d.T,p=player.position;let dh=d.h,ds=0;
+ const T=d.T,p=player.position;let dh=d.h,ds=0;if(d.pet&&!d.dead&&d.st!=='follow'&&d.st!=='dodge'){d.st='follow';d.t=1e9;d.idle=0}
  T.sit=T.lie=T.side=T.bow=T.sc=T.jaw=T.hr=T.bp=T.tp=0;T.hp=.05;T.wa=.22;T.wf=6;
  d.lt-=dt;if(d.lt<=0){d.lt=1+dogR()*2.5;d.ly=(dogR()-.5)*1.6}T.hy=d.ly;   // looks around now and then
  // cars first: get out of the way of anything coming at it
@@ -4079,7 +4099,8 @@ function dogThink(d,dt,onFoot,pvx,pvz,pvs){   // the state machine: sets the hea
    break}
   case 'follow':{const fx=Math.sin(pAnim.head),fz=Math.cos(pAnim.head),sx=p.x-fx*1.7+fz*d.fs*.9,sz=p.z-fz*1.7-fx*d.fs*.9,dx=sx-d.x,dz=sz-d.z,dd=Math.hypot(dx,dz),pd=Math.hypot(p.x-d.x,p.z-d.z);
    T.wa=.75;T.wf=14;T.tp=.1;T.hy=0;T.hp=-.15;
-   if(!onFoot||pd>32||d.t<=0){d.cdF=25+dogR()*25;dogRoam(d);break}
+   if(d.pet){if(!onFoot){dh=Math.atan2(p.x-d.x,p.z-d.z);T.sit=1;break}}
+   else if(!onFoot||pd>32||d.t<=0){d.cdF=25+dogR()*25;dogRoam(d);break}
    if(pAnim.walk||dd>1.3){dh=Math.atan2(dx,dz);ds=Math.min(9.6,dd<.7?0:Math.max(1.1,dd*2.2));d.idle=0}
    else{d.idle+=dt;dh=Math.atan2(p.x-d.x,p.z-d.z);if(d.idle>.8){T.sit=1;T.hp=-.35;T.tp=-.3}}
    break}
@@ -4147,13 +4168,15 @@ function stepDogs(dt){
  let pvx=0,pvz=0,pvs=0;if(car.driving){pvx=car.x;pvz=car.z;pvs=Math.hypot(car.vx,car.vz)}else if(MODE&&MODE.focus&&MODE.speed){pvx=MODE.focus.x;pvz=MODE.focus.z;pvs=Math.abs(MODE.speed)}
  // a new attack: a gunshot sends every dog in earshot running far, a punch or a stab makes the ones nearby back off
  const N=FIGHT.noise;if(N&&N.t!==DOG.noiseT){DOG.noiseT=N.t;const gun=N.r>=30;
-  for(const d of DOG.list){if(!d.on||d.dead||Math.hypot(d.x-N.x,d.z-N.z)>(gun?N.r*1.6:N.r*1.25))continue;
+  for(const d of DOG.list){if(!d.on||d.dead||d.pet||Math.hypot(d.x-N.x,d.z-N.z)>(gun?N.r*1.6:N.r*1.25))continue;
    Object.assign(d,{st:'flee',thx:N.x,thz:N.z,t:gun?4+dogR()*3:1+dogR(),fs:gun?7.2+dogR()*1.3:4.2,fo:(dogR()-.5)*.8,melee:!gun,buddy:null,cdF:30})}}
  DOG.chk-=dt;const chk=DOG.chk<=0;if(chk)DOG.chk=.5;let nsp=0;   // at most four moves a check, so a long jump does not cost one big frame
  const p=player.position,onFoot=player.visible&&!car.driving&&!MODE&&FIGHT.downT<=0;
  DOG.nF=0;for(const d of DOG.list)if(d.on&&d.st==='follow')DOG.nF++;
  for(const d of DOG.list){
   if(!d.on){if(chk&&nsp++<4&&!dogSpawn(d,focus.x,focus.z,45,125,true)&&!dogSpawn(d,focus.x,focus.z,30,240,true))dogHide(d);continue}
+  if(d.pet&&!d.dead){if(onFoot&&Math.hypot(d.x-p.x,d.z-p.z)>30){const a=(pAnim.head||0)+Math.PI;d.x=p.x+Math.sin(a)*2;d.z=p.z+Math.cos(a)*2;d.y=heightAt(d.x,d.z);d.stuck=0}
+   d.far=false;d.farT=0;d.t-=dt;d.cdF-=dt;d.cdB-=dt;dogThink(d,dt,onFoot,pvx,pvz,pvs);dogMove(d,dt);continue}
   const fd=Math.hypot(d.x-focus.x,d.z-focus.z);
   d.farT=fd>130?(d.farT||0)+dt:0;
   if(chk&&nsp<4&&(fd>250||d.farT>8||d.stuck>6&&!dogSeen(d.x,d.z))){nsp++;if(!dogSpawn(d,focus.x,focus.z,45,125,true)&&!dogSpawn(d,focus.x,focus.z,30,240,true))dogHide(d);continue}
@@ -8647,7 +8670,7 @@ var TAHO={list:[],tries:0,built:false,N:3,
   if(where==='island')this.stStep(dt,px,pz);else if(this.st)this.st.R.mesh.visible=false;
   const day=where==='island'&&!(typeof NIGHT!=='undefined'&&NIGHT.on);if(!day){for(const v of this.list)v.R.mesh.visible=false;return}
   if(!this.built&&!this.build())return;
-  for(const v of this.list){
+  for(const v of this.list){if(v.gone){v.R.mesh.visible=false;continue}
    if(v.stop>0)v.stop-=dt;else{v.s+=v.dir*v.sp*dt;if(v.s<2||v.s>NPPL.plen-2){v.dir=-v.dir;v.s=Math.max(2,Math.min(NPPL.plen-2,v.s))}v.ph+=dt*v.sp*5.2}
    const [x,z,tx,tz]=NPPL.at(v.s),l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x+nx*6,z+nz*6)<islandElev(x-nx*6,z-nz*6)){nx=-nx;nz=-nz}
    let ox=x+nx*v.off,oz=z+nz*v.off;if(pushOutB(ox,oz,.4)){ox=x;oz=z}v.x+=(ox-v.x)*Math.min(1,dt*3)||0;v.z+=(oz-v.z)*Math.min(1,dt*3)||0;if(!v.x){v.x=ox;v.z=oz}
