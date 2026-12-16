@@ -431,7 +431,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.24',d:'16 Dec 2026',notes:[
+var BUILD={v:'Beta 1.25',d:'16 Dec 2026',notes:[
+  ['Armour you pick up is now worn on your body, and there are four pieces. Vest: soaks up hits. Army vest: soaks up big hits, even grenades and flames, but you move a bit slower. Helmet: every hit hurts a quarter less. Knee pads: you run faster. Downed officers can drop helmets and knee pads.',''],
   ['Your grenade launcher brings buildings down: a grenade on a building drops it into a heap of rubble in a cloud of dust. Your flamethrower sets buildings on fire until they burn out, charred.',''],
   ['Armed police keep a safe distance and never shoot point blank: about 9-15 m with a pistol or Uzi, 6-10 m with a shotgun, 13-22 m with a grenade launcher, 4-7 m with a flamethrower. Get too close and they back off. Only officers with batons come right up to you.',''],
   ['Every new day starts with zero Heat. The floating weapon names over officers are gone, now that you can see their gear.',''],
@@ -2601,7 +2602,7 @@ function hitActor(a,W,fx,fz){
  a.stun=W.k==='fist'?.16:.35;a.barT=6;if(a.st==='fight')a.cool=Math.min(a.cool||0,.22+Math.random()*.2);
 }
 function hurtPlayer(d,fx,fz,cause){
- if(FIGHT.downT>0)return;if(typeof ARMS!=='undefined'&&ARMS.dmgK){d*=ARMS.dmgK}if(typeof ARMS!=='undefined'&&ARMS.armour>0){const a=Math.min(ARMS.armour,d*.75);ARMS.armour-=a;d-=a}FIGHT.hp-=d;FIGHT.hurtT=5;FIGHT.flash=.35;
+ if(FIGHT.downT>0)return;if(typeof ARMS!=='undefined'&&ARMS.dmgK){d*=ARMS.dmgK}if(typeof ARMS!=='undefined'&&ARMS.wear&&ARMS.wear.helmet)d*=.75;if(typeof ARMS!=='undefined'&&ARMS.armour>0){const a=Math.min(ARMS.armour,d*.75);ARMS.armour-=a;d-=a;if(ARMS.armour<=.5){ARMS.armour=0;if(ARMS.wear.vest){toast('Your '+ARMS.ARM[ARMS.wear.vest].n.toLowerCase()+' is shot to pieces',2.2);ARMS.wear.vest=null}}}FIGHT.hp-=d;FIGHT.hurtT=5;FIGHT.flash=.35;
  spray(player.position.x,player.position.y+1.3,player.position.z,fx,fz,6,1.1);
  if(FIGHT.hp<=0){FIGHT.hp=0;for(const a of FIGHT.actors)if(a.st==='fight'){a.st='calm';a.t=8}if(!die(cause||'beaten'))FIGHT.downT=3.2}
 }
@@ -2729,9 +2730,21 @@ var ARMS={kits:new Map(),dmgK:0,
   uzi:{n:'Uzi',dmg:30,cd:.1,range:32,cone:.35,add:45,col:'#7dd3ff'},
   gl:{n:'Grenade launcher',dmg:0,cd:1.2,range:40,cone:.5,add:4,col:'#9dff6a'},
   flame:{n:'Flamethrower',dmg:22,cd:.12,range:9,cone:.6,add:80,col:'#ff5a2a'}},
- ARM:{vest:{n:'Vest',v:50,col:'#4aa8ff'},heavy:{n:'Heavy armour',v:100,col:'#b77dff'}},
+ ARM:{vest:{n:'Vest',v:50,col:'#4aa8ff'},heavy:{n:'Army vest',v:100,col:'#8fae4a'},helmet:{n:'Helmet',col:'#ffd84a'},knees:{n:'Knee pads',col:'#ff9ad0'}},
+ wear:{},gearG:null,gearKey:'',
  ORDER:['pistol','shotgun','uzi','gl','flame'],
  has:{},ammo:{},cur:null,armour:0,drops:[],nades:[],burst:0,inBurst:false,tags:new Map(),told:false,
+ spdK(){const w=this.wear||{};return (w.vest==='heavy'?.88:1)*(w.knees?1.15:1)},
+ /* the gear you have on, on your own body */
+ gear(){const w=this.wear,key=(w.vest||'')+'|'+(w.helmet?1:0)+'|'+(w.knees?1:0);
+  if(!this.gearG){this.gearG=new THREE.Group();player.add(this.gearG)}const G=this.gearG;
+  if(key!==this.gearKey){this.gearKey=key;while(G.children.length)G.remove(G.children[0]);
+   if(w.vest){const v=this.model(w.vest);v.scale.setScalar(.72);v.position.set(0,1.0,.0);G.add(v)}
+   if(w.helmet){const h=this.model('helmet');h.scale.setScalar(.8);h.position.set(0,1.78,0);G.add(h)}
+   if(w.knees){const k=this.model('knees');k.scale.setScalar(.75);k.position.set(0,.5,.08);G.add(k)}
+   G.traverse(o=>{o.userData.noCut=1})}
+  const ps=typeof pAnim!=='undefined'?pAnim.pose:'';G.rotation.y=typeof pAnim!=='undefined'?pAnim.head||0:0;
+  G.visible=!!key.replace(/[|0]/g,'')&&!car.driving&&!MODE&&FIGHT.downT<=0&&!['swim','kite','boat','horse','wbike','lie'].includes(ps)},
  any(){return this.ORDER.some(k=>this.has[k])},
  best(){for(let i=this.ORDER.length-1;i>=0;i--){const k=this.ORDER[i];if(this.has[k])return k}return null},
  /* hold the best gun: copy its numbers into the gun slot the rest of the game already uses */
@@ -2789,7 +2802,7 @@ var ARMS={kits:new Map(),dmgK:0,
   if(w==='uzi'){c.bn=(c.bn||0)+1;if(c.bn>=4){c.bn=0;c.cool=1.1+Math.random()*.5}else c.cool=.12;polFire(c.x,c.y+1.35,c.z,d*1.15,inCar,5);return true}
   c.cool=(heat>=4?.55:.85)+Math.random()*.7;polFire(c.x,c.y+1.35,c.z,d,inCar);return true},
  /* an officer down: his gun and vest on the ground (a pistol only if you have no gun yet) */
- copDrop(c){const w=c.wp||'pistol';if(w!=='pistol'||!this.has.pistol)this.drop(w,c.x-.5,c.z+.4);if(c.armK)this.drop(c.armK,c.x+.6,c.z-.3)},
+ copDrop(c){const w=c.wp||'pistol';if(w!=='pistol'||!this.has.pistol)this.drop(w,c.x-.5,c.z+.4);if(c.armK)this.drop(c.armK,c.x+.6,c.z-.3);if(!this.wear.helmet&&(c.armK==='heavy'||Math.random()<.35))this.drop('helmet',c.x-.4,c.z-.7);else if(!this.wear.knees&&Math.random()<.35)this.drop('knees',c.x+.3,c.z+.8)},
  label(txt,col,big){const cv=document.createElement('canvas'),W=256,H=64;cv.width=W;cv.height=H;const g=cv.getContext('2d');g.font='900 '+(big?34:30)+'px system-ui';g.textAlign='center';g.textBaseline='middle';
   g.lineWidth=8;g.strokeStyle='#1b1622';g.strokeText(txt,W/2,H/2);g.fillStyle=col;g.fillText(txt,W/2,H/2);const tx=new THREE.CanvasTexture(cv);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true}));s.scale.set(big?6:5,(big?6:5)/4,1);s.renderOrder=999;return s},
@@ -2799,7 +2812,9 @@ var ARMS={kits:new Map(),dmgK:0,
   else if(k==='uzi'){B(.6,.18,.14,'#2f3036',0,0,0);B(.12,.38,.1,'#1e1f24',.05,-.26,0);B(.2,.06,.06,'#1e1f24',.38,.04,0)}
   else if(k==='gl'){B(.9,.26,.26,'#3f5a2e',.1,0,0);B(.3,.3,.3,'#2f3a26',-.2,0,0);B(.12,.3,.1,'#222',-.2,-.26,0)}
   else if(k==='flame'){B(.34,.7,.34,'#b03020',-.3,.15,0);B(.34,.7,.34,'#b03020',-.3,.15,.38);B(.9,.1,.1,'#555',.3,-.05,.18)}
-  else{const c=k==='heavy'?'#4a3a6a':'#2a5c9a';B(.7,.8,.3,c,0,.1,0);B(.18,.3,.32,c,-.26,.6,0);B(.18,.3,.32,c,.26,.6,0);if(k==='heavy')B(.4,.35,.4,'#3a3050',0,1.05,0)}
+  else if(k==='helmet'){B(.42,.2,.46,'#4d5a2c',0,0,0);B(.34,.08,.38,'#4d5a2c',0,.13,0);B(.46,.04,.5,'#3c4622',0,-.1,0)}
+  else if(k==='knees'){B(.22,.24,.12,'#24262b',-.14,0,0);B(.22,.24,.12,'#24262b',.14,0,0)}
+  else{const c=k==='heavy'?'#3f5a1e':'#2a5c9a';B(.7,.8,.3,c,0,.1,0);B(.18,.3,.32,c,-.26,.6,0);B(.18,.3,.32,c,.26,.6,0);if(k==='heavy'){B(.22,.2,.08,'#3f4a2a',-.18,0,.18);B(.22,.2,.08,'#3f4a2a',.18,0,.18);B(.6,.1,.32,'#3f4a2a',0,-.32,0)}}
   g.scale.setScalar(1.5);return g},
  drop(k,x,z,txt,keep){const G=this.G[k]||this.ARM[k],col=G.col,g=new THREE.Group(),y=gy(x,z);
   const m=this.model(k);m.position.y=.7;g.add(m);
@@ -2809,10 +2824,10 @@ var ARMS={kits:new Map(),dmgK:0,
   g.position.set(x,y,z);scene.add(g);this.drops.push({k,x,z,g,m,life:keep?1e9:90})},
  clearDrops(){for(const d of this.drops)scene.remove(d.g);this.drops.length=0},
  /* start of a holiday: empty-handed, and a pistol on the sand a few steps ahead */
- reset(){CRIME.copK=0;this.has={};this.ammo={};this.armour=0;this.knife=false;this.burst=0;this.clearDrops();this.pick();if(FIGHT.w===3)equip(0);
+ reset(){CRIME.copK=0;this.has={};this.ammo={};this.armour=0;this.wear={};this.knife=false;this.burst=0;this.clearDrops();this.pick();if(FIGHT.w===3)equip(0);
  },
  /* a new life: keep the pistol, lose the rest and the armour */
- newLife(){CRIME.copK=0;const p=!!this.has.pistol;this.has={pistol:p};this.ammo={};this.armour=0;this.burst=0;this.pick()},
+ newLife(){CRIME.copK=0;const p=!!this.has.pistol;this.has={pistol:p};this.ammo={};this.armour=0;this.wear={};this.burst=0;this.pick()},
  step(dt){
   if(this.burst>0&&FIGHT.cd<=0&&FIGHT.w===3&&this.cur==='uzi'&&!car.driving){this.burst--;this.inBurst=true;FIGHT.cd=0;attack();this.inBurst=false;FIGHT.cd=.08}
   for(let i=this.nades.length-1;i>=0;i--){const n=this.nades[i];n.t+=dt;n.vy-=9.8*dt;n.x+=n.vx*dt;n.y+=n.vy*dt;n.z+=n.vz*dt;n.mesh.position.set(n.x,n.y,n.z);
@@ -2822,7 +2837,8 @@ var ARMS={kits:new Map(),dmgK:0,
   for(let i=this.drops.length-1;i>=0;i--){const d=this.drops[i];d.life-=dt;d.m.rotation.y+=dt*1.8;d.m.position.y=.7+Math.sin(t*3+i)*.15;
    if(d.life<=0){scene.remove(d.g);this.drops.splice(i,1);continue}
    if(foot&&Math.hypot(p.x-d.x,p.z-d.z)<1.8){scene.remove(d.g);this.drops.splice(i,1);
-    if(this.ARM[d.k]){const A=this.ARM[d.k];this.armour=Math.max(this.armour,A.v);toast('+ '+A.n.toUpperCase()+': soaks up hits',2.2)}
+    if(this.ARM[d.k]){const A=this.ARM[d.k],M={vest:'soaks up hits',heavy:'soaks up big hits, even grenades and flames, but you move a bit slower',helmet:'every hit hurts a quarter less',knees:'you run faster'};
+     if(A.v){this.armour=Math.max(this.armour,A.v);this.wear.vest=d.k}else this.wear[d.k]=1;toast('You put on the '+A.n.toLowerCase()+': '+M[d.k],2.8)}
     else this.give(d.k,d.k==='pistol'?0:this.G[d.k].add);if(typeof SFX!=='undefined'&&SFX.play)try{SFX.play('coin')}catch(_){}}}
   /* what each officer wears and carries, on his body: the vest on his chest, the gun in his hands */
   for(const [c,g] of this.kits)if(!POLICE.cops.includes(c)||c.st==='down'||c.dead){scene.remove(g);this.kits.delete(c)}
@@ -2834,9 +2850,9 @@ var ARMS={kits:new Map(),dmgK:0,
    const yaw=c.dx!=null&&(c.dx||c.dz)?Math.atan2(c.dx,c.dz):(c.yaw||0);g.position.set(c.x,(c.y!=null?c.y:gy(c.x,c.z)),c.z);g.rotation.y=yaw;g.visible=!c.car}
   /* a name tag over officers carrying something better than a pistol, or a vest */
   for(const [c,s] of this.tags)if(!POLICE.cops.includes(c)||c.st==='down'){scene.remove(s);this.tags.delete(c)}
-  for(const c of POLICE.cops){if(c.st==='down'||true)continue;const txt=(c.wp&&c.wp!=='pistol'?this.G[c.wp].n.toUpperCase():'')+(c.armK?(c.wp&&c.wp!=='pistol'?' + ':'')+(c.armK==='heavy'?'HEAVY ARMOUR':'VEST'):'');if(!txt)continue;
+  for(const c of POLICE.cops){if(c.st==='down'||true)continue;const txt=(c.wp&&c.wp!=='pistol'?this.G[c.wp].n.toUpperCase():'')+(c.armK?(c.wp&&c.wp!=='pistol'?' + ':'')+(c.armK==='heavy'?'ARMY VEST':'VEST'):'');if(!txt)continue;
    let s=this.tags.get(c);if(!s){s=this.label(txt,c.wp&&c.wp!=='pistol'?this.G[c.wp].col:this.ARM[c.armK].col);s.scale.multiplyScalar(1.1);scene.add(s);this.tags.set(c,s)}s.position.set(c.x,(c.y||gy(c.x,c.z))+2.5,c.z)}
-  const ab=document.getElementById('arBar');if(ab){ab.parentNode.style.display=this.armour>0?'':'none';ab.style.width=Math.round(this.armour)+'%'}}};
+  this.gear();const ab=document.getElementById('arBar');if(ab){ab.parentNode.style.display=this.armour>0?'':'none';ab.style.width=Math.round(this.armour)+'%'}}};
 function openWheel(mode){if(car.driving&&mode!=='tap'){}WHEEL.open=true;WHEEL.mode=mode;WHEEL.sel=FIGHT.w;const el=document.getElementById('wheel'),r=document.getElementById('frame').getBoundingClientRect();WHEEL.cx=r.left+r.width/2;WHEEL.cy=r.top+r.height/2;el.hidden=false;markWheel()}
 function closeWheel(pick){if(!WHEEL.open)return;WHEEL.open=false;document.getElementById('wheel').hidden=true;if(pick)equip(WHEEL.sel)}
 function markWheel(){for(const s of document.querySelectorAll('#wheel .seg'))s.classList.toggle('on',+s.dataset.i===WHEEL.sel)}
@@ -13551,7 +13567,7 @@ function loop(){
   if(mv){const ang=Math.atan2(my,mx);dx=Math.cos(ang)*rx+Math.sin(ang)*fwx;dz=Math.cos(ang)*rz+Math.sin(ang)*fwz}
   if(sw){if(mv){const da=wrapA(Math.atan2(dx,dz)-SEA.sh);SEA.sh=wrapA(SEA.sh+Math.max(-3.2*dt,Math.min(3.2*dt,da)));SEA.sv+=((K.shift?3.2:2.2)*m*(.35+.65*Math.max(0,Math.cos(da)))-SEA.sv)*Math.min(1,dt*2.2)}else SEA.sv*=1-Math.min(1,dt*1.1);
    dx=Math.sin(SEA.sh)*SEA.sv*dt;dz=Math.cos(SEA.sh)*SEA.sv*dt;mv=SEA.sv>.03}
-  else if(mv){const sp=(K.shift?14:8)*m*dt*(wd>.15?1-.62*Math.min(1,(wd-.15)/1.05):1);dx*=sp;dz*=sp;SEA.sv=Math.min(2.2,sp/dt)}else SEA.sv=0;
+  else if(mv){const sp=(K.shift?14:8)*m*dt*(typeof ARMS!=='undefined'&&ARMS.spdK?ARMS.spdK():1)*(wd>.15?1-.62*Math.min(1,(wd-.15)/1.05):1);dx*=sp;dz*=sp;SEA.sv=Math.min(2.2,sp/dt)}else SEA.sv=0;
   if(mv){
    if(seaPB(p.x,p.z)){const o=pushOut(p.x,p.z,0.5);if(o&&!seaPB(p.x+o[0],p.z+o[1])){p.x+=o[0];p.z+=o[1]}else if(o||islandElev(p.x+dx,p.z+dz)>=islandElev(p.x,p.z)-.05){p.x+=dx;p.z+=dz}}else{if(!seaPB(p.x+dx,p.z))p.x+=dx;if(!seaPB(p.x,p.z+dz))p.z+=dz}
    if(my<.2)chase.walkBehind+=wrapA(Math.atan2(-dx,-dz)-chase.walkBehind)*Math.min(1,dt*1.6*m);
