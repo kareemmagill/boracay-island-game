@@ -431,8 +431,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.34',d:'16 Dec 2026',notes:[
-  ['Your gang now follows in a line a little behind you (rows of five) with room between each of them, and they no longer fade out when the camera looks through them. Tourists no longer wear red caps (they are blue now), so only your gang wears red on the head. Gang ranks: bribe workers and taho vendors first. With 5 workers, lifeguards will join (stand by a lifeguard tower and tap BRIBE). With 5 lifeguards, police officers will join, bringing their gun. Your gang can now grow to 16. The HIGH camera view is gone: CHANGE VIEWS now steps through Auto, Low and Close. The gang bandana now sits above the eyes, slopes down to a knot at the back, and moves with your head.',''],
+var BUILD={v:'Beta 1.35',d:'16 Dec 2026',notes:[
+  ['When you sunbathe, your gang does too: each grabs a free sunbed near you, and anyone without one stands and waits. Your gang lasts one day: every day starts with no gang. Your gang now follows in a line a little behind you (rows of five) with room between each of them, and they no longer fade out when the camera looks through them. Tourists no longer wear red caps (they are blue now), so only your gang wears red on the head. Gang ranks: bribe workers and taho vendors first. With 5 workers, lifeguards will join (stand by a lifeguard tower and tap BRIBE). With 5 lifeguards, police officers will join, bringing their gun. Your gang can now grow to 16. The HIGH camera view is gone: CHANGE VIEWS now steps through Auto, Low and Close. The gang bandana now sits above the eyes, slopes down to a knot at the back, and moves with your head.',''],
   ['You start the holiday with ₱2,000.',''],
   ['You now wear a bright red bandana over your whole head, and everyone who joins your gang takes off their hat and puts on the same one. The taho vendors can be bribed too: they drop their two pots and pole on the sand and follow you.',''],
   ['Befriend a dog for free: walk up to any stray and tap BEFRIEND. It follows you everywhere, waits while you drive and catches up after, and gunshots no longer scare it off.',''],
@@ -2794,7 +2794,16 @@ var GANG={list:[],props:[],COST:1000,MAX:16,
   P.body.add(ARMS.band());   /* own materials, never see-through: the camera's tree cut must not fade your gang */
   g.traverse(o=>{if(!o.isMesh)return;o.userData.noCut=1;o.material=[].concat(o.material).map(q=>{const c=q.clone();c.userData={noCut:1};return c});if(o.material.length===1)o.material=o.material[0]});
   const m={kind:kind||'worker',g,P,x,z,yaw:0,ph:Math.random()*6,gun:null,vest:false,cd:0,tgt:null,think:0,slot:this.list.length,kit:null};this.list.push(m);this.kit(m);return m},
- clear(){try{for(const v of TAHO.list)v.gone=false;for(const c of LIFEG.list)for(const q of c.P)q.gone=false}catch(e){}for(const m of this.list)scene.remove(m.g);this.list.length=0;for(const q of this.props)scene.remove(q.g);this.props.length=0},
+ /* you lie down: each member takes the nearest free sunbed (within 30 m); anyone without one stands and waits */
+ beds(){this.sunOn=true;const L=LOUNGE,me=L.lie,p=player.position,c=[];for(const r of L.list||[])r.xs.forEach((x,i)=>{if(x==null||me&&me.r===r&&me.i===i)return;const bx=r.x+r.ux*x,bz=r.z+r.uz*x,d=Math.hypot(bx-p.x,bz-p.z);if(d<30)c.push({r,x,bx,bz,d})});
+  c.sort((a,b)=>a.d-b.d);this.list.forEach((m,k)=>{const b=c[k];m.bed=b?{x:b.bx+b.r.fx*.9,z:b.bz+b.r.fz*.9,yaw:Math.atan2(b.r.fx,b.r.fz)}:null;m.lying=false});
+  const n=Math.min(c.length,this.list.length);if(this.list.length)toast(n>=this.list.length?'Your gang grabs the sunbeds around you':'Your gang grabs '+n+' sunbed'+(n===1?'':'s')+'; the rest stand and wait',2.4)},
+ sunStep(m,dt,p){const P=m.P,b=m.bed;
+  if(b&&!m.lying){const dx=b.x-m.x,dz=b.z-m.z,d=Math.hypot(dx,dz);if(d>.25){const sp=Math.min(d,5*dt);m.x+=dx/d*sp;m.z+=dz/d*sp;m.yaw=Math.atan2(dx,dz);m.ph+=dt*11;const s=Math.sin(m.ph);P.legs[0].rotation.x=s*.6;P.legs[1].rotation.x=-s*.6;P.arms[0].rotation.x=-s*.5;P.arms[1].rotation.x=s*.5}else{m.lying=true;m.x=b.x;m.z=b.z;m.yaw=b.yaw}}
+  if(m.lying){P.body.rotation.set(-Math.PI/2,0,0);P.body.position.set(0,.5,0);for(const l of P.legs)l.rotation.set(0,0,0);P.arms[0].rotation.set(0,0,.15);P.arms[1].rotation.set(0,0,-.15)}
+  else if(!b){m.yaw=Math.atan2(p.x-m.x,p.z-m.z);for(const l of [...P.legs,...P.arms])l.rotation.x=0}
+  m.g.position.set(m.x,heightAt(m.x,m.z),m.z);m.g.rotation.y=m.yaw},
+ clear(){this.sunOn=false;try{for(const v of TAHO.list)v.gone=false;for(const c of LIFEG.list)for(const q of c.P)q.gone=false}catch(e){}for(const m of this.list)scene.remove(m.g);this.list.length=0;for(const q of this.props)scene.remove(q.g);this.props.length=0},
  kit(m){if(m.kit)m.g.remove(m.kit);const k=new THREE.Group();
   if(m.vest){const v=ARMS.model('vest');v.scale.setScalar(.72);v.position.set(0,1.0,0);k.add(v)}
   if(m.gun){const w=ARMS.model(m.gun);w.scale.setScalar(m.gun==='flame'?.6:.8);w.rotation.y=-Math.PI/2;w.position.set(.22,1.12,.42);k.add(w)}
@@ -2808,8 +2817,10 @@ var GANG={list:[],props:[],COST:1000,MAX:16,
  step(dt){if(!this._reg){this._reg=1;try{USES.unshift(()=>PET.use());MOB.acts.unshift(()=>PET.near()?'BEFRIEND':'');HINTS.unshift(()=>PET.near()?((APP||usedTouch)?'Tap':'Press E to')+' BEFRIEND this dog: free, and it follows you everywhere':'')}catch(e){console.warn('pet',e)}}
   for(let i=this.props.length-1;i>=0;i--){const q=this.props[i];if((q.life-=dt)<=0){scene.remove(q.g);this.props.splice(i,1)}}
   if(!this.list.length)return;const p=player.position,away=car.driving||!!MODE||where!=='island';
+  const sun=typeof LOUNGE!=='undefined'&&!!LOUNGE.lie;if(sun&&!this.sunOn)this.beds();if(!sun&&this.sunOn){this.sunOn=false;for(const m of this.list){m.bed=null;if(m.lying){m.lying=false;m.P.body.rotation.set(0,0,0);m.P.body.position.set(0,0,0)}}}
   for(const m of this.list){
    if(away){m.g.visible=false;m.hid=true;continue}
+   if(this.sunOn&&!m.hid){m.g.visible=true;this.sunStep(m,dt,p);continue}
    if(m.hid||Math.hypot(m.x-p.x,m.z-p.z)>60){const a=(pAnim.head||0)+Math.PI+(m.slot-1.5)*.5;m.x=p.x+Math.sin(a)*2.5;m.z=p.z+Math.cos(a)*2.5;m.hid=false}
    m.g.visible=true;m.cd-=dt;
    if((m.think-=dt)<=0){m.think=.4;const e=this.enemy(m);if(e)m.tgt=e;else{const l=this.loot(m);m.tgt=l||null}}
@@ -2995,7 +3006,7 @@ var ARMS={kits:new Map(),dmgK:0,
  reset(){CRIME.copK=0;this.has={};this.ammo={};this.armour=0;this.wear={};this.knife=false;this.burst=0;this.clearDrops();try{SNIPE.place()}catch(e){}try{GANG.clear()}catch(e){}this.pick();if(FIGHT.w===3)equip(0);
  },
  /* a new life: keep the pistol, lose the rest and the armour */
- newLife(){CRIME.copK=0;const p=!!this.has.pistol;this.has={pistol:p};this.ammo={};this.armour=0;this.wear={};this.burst=0;this.pick()},
+ newLife(){CRIME.copK=0;const p=!!this.has.pistol;this.has={pistol:p};this.ammo={};this.armour=0;this.wear={};try{if(GANG.list.length)toast('A new day: your gang has gone home',2.4);GANG.clear()}catch(e){}this.burst=0;this.pick()},
  step(dt){
   if(this.burst>0&&FIGHT.cd<=0&&FIGHT.w===3&&this.cur==='uzi'&&!car.driving){this.burst--;this.inBurst=true;FIGHT.cd=0;attack();this.inBurst=false;FIGHT.cd=.08}
   for(let i=this.nades.length-1;i>=0;i--){const n=this.nades[i];n.t+=dt;n.vy-=9.8*dt;n.x+=n.vx*dt;n.y+=n.vy*dt;n.z+=n.vz*dt;n.mesh.position.set(n.x,n.y,n.z);
