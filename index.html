@@ -431,9 +431,9 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.32',d:'16 Dec 2026',notes:[
+var BUILD={v:'Beta 1.33',d:'16 Dec 2026',notes:[
   ['You start the holiday with ₱2,000.',''],
-  ['You now wear a bright red bandana, and everyone who joins your gang puts on the same one. The taho vendors can be bribed too: they drop their two pots and pole on the sand and follow you.',''],
+  ['You now wear a bright red bandana over your whole head, and everyone who joins your gang takes off their hat and puts on the same one. The taho vendors can be bribed too: they drop their two pots and pole on the sand and follow you.',''],
   ['Befriend a dog for free: walk up to any stray and tap BEFRIEND. It follows you everywhere, waits while you drive and catches up after, and gunshots no longer scare it off.',''],
   ['Sunbathers are easy marks: anyone lying on the sand or a sunbed can be pickpocketed from any side and a little further away, and they never notice or fight back.',''],
   ['Sunbed backrests fixed: the back, its striped cushion and the towel now sit together at the head of the bed.',''],
@@ -2777,7 +2777,7 @@ var GANG={list:[],props:[],COST:1000,MAX:4,
  goods(x,z){const g=new THREE.Group(),y=heightAt(x,z),B=(w,h,d,c,px,py,pz,ry)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(px,py,pz);m.rotation.y=ry||0;g.add(m)};
   B(.6,.35,.45,'#a0784a',0,.18,0,.3);B(.5,.25,.5,'#d8b060',.6,.13,.3,-.5);for(let i=0;i<5;i++)B(.18,.12,.14,['#e84a4a','#f2d040','#3aa0d8','#ffffff','#6ac46a'][i],-.5+Math.random(),.06,-.5+Math.random()*.9,Math.random()*3);
   g.position.set(x,y,z);scene.add(g);this.props.push({g,life:120});if(this.props.length>8){scene.remove(this.props[0].g);this.props.shift()}},
- add(x,z,look){const P=personModel(look||this.LOOKS[(this.list.length+Math.floor(Math.random()*5))%this.LOOKS.length]);const g=new THREE.Group();g.add(P.g);g.position.set(x,heightAt(x,z),z);scene.add(g);
+ add(x,z,look){const P=personModel(Object.assign({},look||this.LOOKS[(this.list.length+Math.floor(Math.random()*5))%this.LOOKS.length],{hat:null}));   /* hat off: only the gang bandana shows */const g=new THREE.Group();g.add(P.g);g.position.set(x,heightAt(x,z),z);scene.add(g);
   const m={g,P,x,z,yaw:0,ph:Math.random()*6,gun:null,vest:false,cd:0,tgt:null,think:0,slot:this.list.length,kit:null};this.list.push(m);this.kit(m)},
  clear(){try{for(const v of TAHO.list)v.gone=false}catch(e){}for(const m of this.list)scene.remove(m.g);this.list.length=0;for(const q of this.props)scene.remove(q.g);this.props.length=0},
  kit(m){if(m.kit)m.g.remove(m.kit);const k=new THREE.Group();
@@ -2953,7 +2953,7 @@ var ARMS={kits:new Map(),dmgK:0,
   else if(k==='gl'){B(.9,.26,.26,'#3f5a2e',.1,0,0);B(.3,.3,.3,'#2f3a26',-.2,0,0);B(.12,.3,.1,'#222',-.2,-.26,0)}
   else if(k==='flame'){B(.34,.7,.34,'#b03020',-.3,.15,0);B(.34,.7,.34,'#b03020',-.3,.15,.38);B(.9,.1,.1,'#555',.3,-.05,.18)}
   else if(k==='sniper'){B(1.7,.1,.1,'#26282c',.25,0,0);B(.55,.16,.13,'#5a4630',-.6,-.03,0);B(.5,.12,.12,'#111',.15,.13,0);B(.06,.3,.04,'#26282c',.55,-.18,.08);B(.06,.3,.04,'#26282c',.55,-.18,-.08)}
-  else if(k==='bandana'){B(.5,.11,.5,'#e3122b',0,0,0);B(.16,.14,.1,'#e3122b',0,-.02,-.3);B(.08,.28,.05,'#c20e24',-.05,-.2,-.33);B(.08,.24,.05,'#c20e24',.06,-.18,-.33);B(.52,.03,.52,'#ffffff',0,.035,0)}
+  else if(k==='bandana'){B(.54,.3,.56,'#e3122b',0,.1,-.01);B(.5,.06,.5,'#e3122b',0,.27,-.01);B(.56,.04,.58,'#ffffff',0,-.04,-.01);B(.18,.15,.1,'#e3122b',0,-.02,-.32);B(.08,.3,.05,'#c20e24',-.05,-.2,-.35);B(.08,.26,.05,'#c20e24',.06,-.18,-.35)}
   else if(k==='helmet'){B(.42,.2,.46,'#4d5a2c',0,0,0);B(.34,.08,.38,'#4d5a2c',0,.13,0);B(.46,.04,.5,'#3c4622',0,-.1,0)}
   else if(k==='knees'){B(.22,.24,.12,'#24262b',-.14,0,0);B(.22,.24,.12,'#24262b',.14,0,0)}
   else{const c=k==='heavy'?'#3f5a1e':'#2a5c9a';B(.7,.8,.3,c,0,.1,0);B(.18,.3,.32,c,-.26,.6,0);B(.18,.3,.32,c,.26,.6,0);if(k==='heavy'){B(.22,.2,.08,'#3f4a2a',-.18,0,.18);B(.22,.2,.08,'#3f4a2a',.18,0,.18);B(.6,.1,.32,'#3f4a2a',0,-.32,0)}}
