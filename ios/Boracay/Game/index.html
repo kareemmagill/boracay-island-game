@@ -431,7 +431,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.29',d:'16 Dec 2026',notes:[
+var BUILD={v:'Beta 1.30',d:'16 Dec 2026',notes:[
+  ['Sunbathers are easy marks: anyone lying on the sand or a sunbed can be pickpocketed from any side and a little further away, and they never notice or fight back.',''],
   ['Sunbed backrests fixed: the back, its striped cushion and the towel now sit together at the head of the bed.',''],
   ['Every sunbed now costs ₱150 to lie on. Walk up to any one and tap SUNBATHE ₱150.',''],
   ['Bribe the vendors and workers to join your gang: stand at any stall, shop or seller and tap BRIBE (₱1,000, or B on a keyboard). They drop their goods and follow you, up to four. They join any fight you are in, go for the police once you have Heat, and pick up spare guns and vests lying around.',''],
@@ -6530,7 +6531,7 @@ function polHint(){const S=POLICE,A=S.act;
 function polUse(){const S=POLICE,C=S.cand;if(!C||S.act)return false;
  if(C.k==='tillno'||C.k==='sun')return false;
  if(C.k==='till'){S.act={k:'till',i:C.i,q:C.q,t:0,dur:3,x:C.q.x,z:C.q.z};scare(C.q.x,C.q.z,12,8,8);if(CRIME.heat>=2){polReport('till',C.q.x,C.q.z,null);S.act.told=1}toast('Hands up! Staff empty the till',1.6);return true}
- if(C.k==='pick'){S.act={k:'pick',c:C.c,t:0,dur:1.5,x:C.c.x,z:C.c.z,risk:C.c.kind==='w'?.24:.1};return true}
+ if(C.k==='pick'){S.act={k:'pick',c:C.c,t:0,dur:1.5,x:C.c.x,z:C.c.z,risk:C.c.kind==='w'?.24:0};return true}
  if(C.k==='hold'){const a=C.c.a||promote(C.c);if(!a)return false;a.heldUp=true;a.st='calm';a.t=30;a.stun=.3;S.act={k:'hold',a,t:0,dur:1.4,x:a.x,z:a.z};crime('robbery',a.x,a.z);return true}
  return false}
 // rob the sunbather nearest (within 2.5 m) instead of punching: returns true if it did
@@ -6550,14 +6551,15 @@ function polSunRob(){const S=POLICE;if(FIGHT.w>1||car.driving||MODE||FIGHT.downT
 function polFightBack(a){if(Math.random()<.6){a.st='fight';a.t=16;a.cool=.4+Math.random()*.4;a.stun=0;toast('They want their money back!',1.4);
   for(const b of FIGHT.actors)if(b!==a&&!b.cop&&b.st!=='down'&&b.st!=='fight'&&Math.hypot(b.x-a.x,b.z-a.z)<6&&Math.random()<.3){b.st='fight';b.t=12;b.cool=.8}}else{a.st='flee';a.t=10}}
 function polPinch(){const S=POLICE;if(polSunRob())return true;if(car.driving||MODE||FIGHT.downT>0||CRIME.state||S.act||where!=='island')return false;
- const [px,pz]=selfXZ();let best=null,bd=1.9;let front=0;for(const c of crowdNear(px,pz,1.9)){if(S.robbed.get(c.kind+c.i)>t)continue;if(!polBehind(c,px,pz))front++;if(c.d<bd){bd=c.d;best=c}}
+ const [px,pz]=selfXZ();let best=null,bd=2.6;let front=0;for(const c of crowdNear(px,pz,2.6)){if(S.robbed.get(c.kind+c.i)>t)continue;if(c.kind==='w'&&c.d>1.9)continue;if(!polBehind(c,px,pz))front++;if(c.d<bd){bd=c.d;best=c}}
  if(!best){toast('No one close enough to rob',1.2);return false}
  const behind=best.kind!=='w'||(px-best.x)*best.dx+(pz-best.z)*best.dz<=-.05;pAnim.head=Math.atan2(best.x-px,best.z-pz);pAnim.pick={t0:t,dur:.6,low:best.kind==='w'?0:1};
- S.act={k:'pick',pinch:1,c:best,t:0,dur:.6,x:best.x,z:best.z,risk:behind?(best.kind==='w'?.24:.1):.5};return true}
+ S.act={k:'pick',pinch:1,c:best,t:0,dur:.6,x:best.x,z:best.z,risk:best.kind==='l'?0:behind?(best.kind==='w'?.24:.1):.5};return true}
 function polKey(c){return c.kind+c.i}
 /* pickpocketing works only from behind: a walker or someone sitting up on the sand; anyone lying asleep, from any side */
 function polBehind(c,px,pz){if(c.kind==='w')return c.dx==null||(px-c.x)*c.dx+(pz-c.z)*c.dz<=-.05;
- const C=ISL.crowd;if(!C||c.kind!=='l')return true;const Y=C.lie.Y.array;if(Y[c.i*2+1]<C.V)return true;   /* lying down: asleep */
+ if(c.kind==='l')return true;   /* sunbathers never notice */
+ const C=ISL.crowd;if(!C)return true;const Y=C.lie.Y.array;if(Y[c.i*2+1]<C.V)return true;   /* lying down: asleep */
  const y=Y[c.i*2];return (px-c.x)*Math.sin(y)+(pz-c.z)*Math.cos(y)<=-.05}
 function stepRob(dt,px,pz){
  for(const q of POLICE.sunCalls.slice())if(t>=q.t){POLICE.sunCalls.splice(POLICE.sunCalls.indexOf(q),1);if(q.a.st!=='down'&&!CRIME.state)CRIME.calls.push({kind:'robbery',x:q.a.x,z:q.a.z,t:t+1})}
@@ -10719,7 +10721,7 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
   return typeof SNIPE!=='undefined'&&SNIPE.on?'prone':pAnim.pose==='swim'||SEA.sw?'swim':'foot'};
  MOB.ui=(nv,nvAI,hh)=>{const c=ctxNow();let a='';if(c==='drive'&&typeof SHOPS!=='undefined')a=SHOPS.driveAct();
   if(c==='foot'||c==='swim'){for(const f of MOB.acts){a=f()||'';if(a)break}if(!a&&hh)a=lab(hh)||'ACTION';if(!a&&nv)a=nvAI?'CARJACK':'GET IN'}
-  if(c==='foot'){const pp=player.position;MOB.robNear=!!(POLICE.sun||crowdNear(pp.x,pp.z,2.2).length);if(FIGHT.w===0&&/ROB|PICK|POCKET|STEAL|PINCH/.test(a)&&!/SUNBATH/.test(a))a=''}
+  if(c==='foot'){const pp=player.position;MOB.robNear=!!(POLICE.sun||crowdNear(pp.x,pp.z,2.6).some(c=>c.kind==='l'||c.d<2.2));if(FIGHT.w===0&&/ROB|PICK|POCKET|STEAL|PINCH/.test(a)&&!/SUNBATH/.test(a))a=''}
   const key=c+'|'+a+'|'+(c==='foot'?FIGHT.w+'|'+MOB.robNear+'|'+(ARMS.knife?1:0)+(ARMS.any()?2:0)+'|'+(CRIME.heat>0)+(ARMS.has.sniper?'s':'')+(GANG.canBribe()?'b':''):c==='horse'?FIGHT.w:c==='plane'?(S3.pl&&(S3.pl.water||S3.pl.gnd)?'w':'a'):c==='heli'?(heliAlt()>=HELI_BAIL?'a':'g'):c==='chute'?CH.open:'');if(key===MOB.lay)return;MOB.lay=key;
   if(c!==MOB.ctx){for(const id in HOLD)up(B[id],1);up(B.tHit);if(c!=='foot'&&c!=='swim'&&c!=='kiteland'&&c!=='horse'&&MOB.sprint){MOB.sprint=false;K.shift=false}MOB.ctx=c}
   for(const id in B)if(id!=='tCam')B[id].className='';
