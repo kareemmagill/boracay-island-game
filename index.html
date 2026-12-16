@@ -431,7 +431,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.41',d:'16 Dec 2026',notes:[
+var BUILD={v:'Beta 1.42',d:'16 Dec 2026',notes:[
+  ['Fire is deadly: a gang member who catches fire runs about wildly, zig-zagging, until the flames kill them, and the sea no longer saves them. Their body smoulders where they fall.',''],
   ['Vehicles: your gang no longer vanishes when you get in. The top ranks ride with you, as many as there are seats (1 on the back of a scooter or motorbike, 3 on a tricycle, more in cars and jeepneys), and the rest run after you and catch up when you stop. Bicycles have no room. Fire: gang members can catch fire from flamethrowers (yours too), grenade blasts and burning vehicles; they run about burning until it goes out or they reach the water. A new day: your gang goes home, but your dog stays with you if it survived. The sniper rifle is now an ordinary gun you can see in your hands, and the PRONE button is gone for now.',''],
   ['Swimming with a gang: only your lifeguards swim out after you (they swim the crawl). Everyone else waits on the beach, wandering about where they stopped, and falls back in behind you when you walk up to them again.',''],
   ['Your gang walks behind you in loose rows, up to five abreast, top ranks in the front row. Nobody holds a drill position: each has their own spot that wanders every few seconds, and when you stop they mill about and look around.',''],
@@ -2785,9 +2786,10 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
  /* hit back by whoever they are fighting: a vest takes 40% off */
  hurt(m,dmg,ux,uz){if(m.hp<=0)return;m.hp-=dmg*(m.vest?.6:1);m.hitT=t;try{spray(m.x,heightAt(m.x,m.z)+1.2,m.z,ux||0,uz||0,5,.9)}catch(e){}},
  /* down for good: their gun and armour go with them, and they no longer count toward the next rank */
- die(m){if(m.seat){m.seat.g.parent&&m.seat.g.parent.remove(m.seat.g);m.seat=null;m.x=car.x+1.5;m.z=car.z}m.burn=0;const i=this.list.indexOf(m);if(i>=0)this.list.splice(i,1);if(m.kit){m.g.remove(m.kit);m.kit=null}m.gun=null;m.vest=false;if(m.bs)m.bs.visible=false;
-  m.dieT=0;this.dying.push(m);const r=this.RANKS[Math.max(0,this.rank(m.kind))];toast('Your '+r[1]+' is down · '+this.list.length+' left in your gang',2.6)},
- dyingStep(dt){for(let i=this.dying.length-1;i>=0;i--){const m=this.dying[i],P=m.P;m.dieT+=dt;const k=Math.min(1,m.dieT*2.2);
+ die(m){if(m.seat){m.seat.g.parent&&m.seat.g.parent.remove(m.seat.g);m.seat=null;m.x=car.x+1.5;m.z=car.z}m.fireD=m.burn>0;m.burn=0;const i=this.list.indexOf(m);if(i>=0)this.list.splice(i,1);if(m.kit){m.g.remove(m.kit);m.kit=null}m.gun=null;m.vest=false;if(m.bs)m.bs.visible=false;
+  m.dieT=0;this.dying.push(m);const r=this.RANKS[Math.max(0,this.rank(m.kind))];toast('Your '+r[1]+(m.fireD?' burned to death':' is down')+' · '+this.list.length+' left in your gang',2.6)},
+ dyingStep(dt){for(let i=this.dying.length-1;i>=0;i--){const m=this.dying[i],P=m.P;m.dieT+=dt;
+   if(m.fireD&&m.dieT<4&&Math.random()<dt*(14-m.dieT*3))try{dmgFire(m.x+(Math.random()-.5)*.9,heightAt(m.x,m.z)+.25,m.z+(Math.random()-.5)*.9,1)}catch(e){}const k=Math.min(1,m.dieT*2.2);
    P.body.rotation.set(-k*Math.PI/2,0,0);P.body.position.set(0,.16*k,0);for(const l of [...P.legs,...P.arms])l.rotation.set(0,0,0);
    m.g.visible=!car.driving&&where==='island';if(m.dieT>9){scene.remove(m.g);this.dying.splice(i,1)}}},
  /* a security guard within reach: one of the pairs posted at D'Mall, or a patrolling guard */
@@ -2884,11 +2886,10 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
    const S=seatedGroup(m.look||this.LOOKS[0],[q[0],q[1]-(T.rideH||0),q[2]],q[3]);S.M.body.add(ARMS.band());if(m.kind==='sec')this.secVest(S.M);
    S.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noCut=1}});car.body.add(S.g);m.seat=S;m.g.visible=false}
   if(k)toast((k===1?'One of your gang hops on with you':k+' of your gang pile in with you')+(left?'. The rest run after you':''),2.4);else if(left)toast('No room for your gang: they run after you',2)},
- /* fire: a gang member caught by flames or a blast burns for a few seconds, running about, unless they reach the water */
+ /* fire: a gang member caught by flames or a blast burns until it kills them, running about wildly (Kareem: "they run crazy until they die") */
  ignite(m,s){if(m.hp<=0)return;if(!(m.burn>0)&&m.seat==null)toast('One of your gang is on fire!',1.6);m.burn=Math.max(m.burn||0,s||5)},
  burnStep(m,dt){if(!(m.burn>0)){if((m.bck=(m.bck||0)-dt)<=0){m.bck=.5;if(!m.seat&&this.nearFire(m.x,m.z))this.ignite(m,5)}return}
-  m.burn-=dt;m.hp-=9*dt;m.hitT=t;if((m.bfx=(m.bfx||0)-dt)<=0){m.bfx=.06;try{const y=m.seat?car.y+.6:heightAt(m.x,m.z);dmgFire(m.x+(Math.random()-.5)*.4,y+.3+Math.random()*1.4,m.z+(Math.random()-.5)*.4,1.1)}catch(e){}}
-  if(!m.seat&&typeof seaDepth==='function'&&seaDepth(m.x,m.z)>.3){m.burn=0;toast('In the water: the flames are out',1.4)}},
+  m.burn=Math.max(m.burn,1);m.hp-=12*dt;m.hitT=t;if((m.bfx=(m.bfx||0)-dt)<=0){m.bfx=.06;try{const y=m.seat?car.y+.6:heightAt(m.x,m.z);dmgFire(m.x+(Math.random()-.5)*.4,y+.3+Math.random()*1.4,m.z+(Math.random()-.5)*.4,1.1)}catch(e){}}},
  nearFire(x,z){if(car.spawned&&car.burnT!=null&&Math.hypot(car.x-x,car.z-z)<2.6)return true;
   if(typeof VEH!=='undefined')for(const v of VEH)if(v.burnT!=null&&Math.abs(v.x-x)<3&&Math.abs(v.z-z)<3)return true;return false},
  blast(x,z){for(const m of this.list){if(m.seat)continue;const d=Math.hypot(m.x-x,m.z-z);if(d<5){this.hurt(m,(5-d)*16,(m.x-x)/(d||1),(m.z-z)/(d||1));if(d<4)this.ignite(m,4)}}},
@@ -2948,7 +2949,8 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
    const ox0=m.x,oz0=m.z;
    if(!m.wait&&(m.think-=dt)<=0){m.think=.4;const e=this.enemy(m);if(e)m.tgt=e;else{const l=this.loot(m);m.tgt=l||null}}
    let tx,tz,stop,run=false,fol=false;const T=m.tgt;
-   if(m.burn>0){/* on fire: running about wildly */m.pa=(m.pa==null?Math.random()*6:m.pa)+(Math.random()-.5)*dt*8;tx=m.x+Math.sin(m.pa)*4;tz=m.z+Math.cos(m.pa)*4;stop=0;run=true;m.tgt=null}
+   if(m.burn>0){/* on fire: running about wildly, zig-zagging, until they drop */if(m.pa==null)m.pa=Math.random()*6.283;if((m.pt=(m.pt||0)-dt)<=0){m.pt=.2+Math.random()*.4;m.pa+=(Math.random()-.5)*2.8}
+    tx=m.x+Math.sin(m.pa)*4;tz=m.z+Math.cos(m.pa)*4;if(typeof blocked==='function'&&blocked(m.x+Math.sin(m.pa)*1.2,m.z+Math.cos(m.pa)*1.2)){m.pa+=Math.PI*(.6+Math.random()*.8);m.pt=.3}stop=0;run=true;m.tgt=null}
    else if(m.wait){/* waiting on the beach: wander a few metres round where they stopped */const W=m.wait;m.tgt=null;W.t-=dt;
     if(W.t<=0||W.tx==null){W.t=3+Math.random()*6;const a=Math.random()*6.283,r=Math.random()*5;W.tx=W.x+Math.cos(a)*r;W.tz=W.z+Math.sin(a)*r;if(typeof blocked==='function'&&blocked(W.tx,W.tz)){W.tx=W.x;W.tz=W.z}}
     tx=W.tx;tz=W.tz;stop=.4}
@@ -2971,7 +2973,7 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
     if(!pAnim.walk&&Math.hypot(tx-m.x,tz-m.z)<m.lz+.3){m.ly=(m.ly==null?0:m.ly);if(Math.random()<dt*.25)m.ly=(Math.random()-.5)*1.6;m.yaw+=wrapA(h+m.ly-m.yaw)*Math.min(1,dt*2.5)}}
    const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);let mv=false;
    if(d>stop){/* in formation: as fast as it takes to hold the slot (they keep pace with you, and sprint to catch up); otherwise walk or run */
-    const wet=m.kind==='guard'&&(swimP||seaDepth(m.x,m.z)>.5),lim=m.hp<m.hp0*.4?.55:1;let v=fol?Math.min(drive?9.5:pAnim.walk&&K.shift?15:12,Math.max(1.2,(d-stop)*3.2)):(run?7.5:4.6);if(wet&&seaDepth(m.x,m.z)>1)v=Math.min(v,3.6);if(fol)run=v>6.5;
+    const wet=m.kind==='guard'&&(swimP||seaDepth(m.x,m.z)>.5),lim=m.burn>0?1:m.hp<m.hp0*.4?.55:1;let v=m.burn>0?8.5:fol?Math.min(drive?9.5:pAnim.walk&&K.shift?15:12,Math.max(1.2,(d-stop)*3.2)):(run?7.5:4.6);if(wet&&seaDepth(m.x,m.z)>1)v=Math.min(v,3.6);if(fol)run=v>6.5;
     const sp=Math.min(d-stop,v*lim*dt),r=wet?this.swimMove(m,dx/d,dz/d,sp):this.steer(m,dx/d,dz/d,sp);if(r){m.x=r[0];m.z=r[1];m.yaw+=wrapA(Math.atan2(r[2],r[3])-m.yaw)*Math.min(1,dt*12)}mv=!!r}
    /* personal space: a metre from every other gang member, and from you */
    for(const o of this.list){if(o===m||o.hid)continue;const ex=m.x-o.x,ez=m.z-o.z,e=Math.hypot(ex,ez);if(e<1&&e>1e-4){const k=(1-e)*.5;m.x+=ex/e*k;m.z+=ez/e*k;o.x-=ex/e*k;o.z-=ez/e*k}else if(e<=1e-4){m.x+=.5}}
