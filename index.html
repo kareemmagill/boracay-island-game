@@ -389,7 +389,7 @@ html.desk #deskKeys{display:block;position:absolute;left:14px;top:50%;transform:
  <div id="hud"><span id="wIcon"></span><b id="wName">Unarmed</b><em class="heart">♥</em><i><s id="hpBar"></s></i><i class="ar" style="display:none"><s id="arBar"></s></i></div>
  <div id="hurt"></div><div id="pops"></div><div id="fate" hidden><b></b><div id="tally" hidden></div><small></small></div><div id="gover" hidden></div>
  <div id="mob"><div id="stz" aria-label="Move stick"></div><div id="tz" aria-label="Tap to act"><div id="tzr"></div><div id="tzb"></div></div><div id="wico"></div><div id="stk"><div id="knob"></div></div>
-  <div id="mbt"><button id="tHit" type="button"></button><button id="tRob" type="button"></button><button id="tSnp" type="button"></button><button id="tGet" type="button"></button><button id="tArm" type="button"></button><button id="tRun" type="button"></button><button id="tGas" type="button"></button><button id="tBrake" type="button"></button><button id="tHand" type="button"></button><button id="tUp" type="button"></button><button id="tDn" type="button"></button><button id="tCam" type="button"><i>◉</i><b>CHANGE<br>VIEWS</b><span>AUTO</span></button></div></div>
+  <div id="mbt"><button id="tHit" type="button"></button><button id="tRob" type="button"></button><button id="tSnp" type="button"></button><button id="tBrb" type="button"></button><button id="tGet" type="button"></button><button id="tArm" type="button"></button><button id="tRun" type="button"></button><button id="tGas" type="button"></button><button id="tBrake" type="button"></button><button id="tHand" type="button"></button><button id="tUp" type="button"></button><button id="tDn" type="button"></button><button id="tCam" type="button"><i>◉</i><b>CHANGE<br>VIEWS</b><span>AUTO</span></button></div></div>
  <div id="leftHud"><b id="cash">₱100</b><button id="lives" type="button" title="Days · tap or press L for high scores"></button></div>
  <div id="crimeHud"><span id="heat" title="Heat: how hard the police are looking for you"><em>HEAT</em><i></i><i></i><i></i><i></i><i></i></span></div>
  <div class="tag" id="toast" style="opacity:0"></div>
@@ -431,7 +431,9 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.27',d:'16 Dec 2026',notes:[
+var BUILD={v:'Beta 1.28',d:'16 Dec 2026',notes:[
+  ['Every sunbed now costs ₱150 to lie on. Walk up to any one and tap SUNBATHE ₱150.',''],
+  ['Bribe the vendors and workers to join your gang: stand at any stall, shop or seller and tap BRIBE (₱1,000, or B on a keyboard). They drop their goods and follow you, up to four. They join any fight you are in, go for the police once you have Heat, and pick up spare guns and vests lying around.',''],
   ['Sniper rifle: one waits on top of Willy\'s Rock, and police at Heat 3 or more can drop one. Tap PRONE (X on a keyboard) to lie down: the view zooms into a scope with a crosshair, steer with the stick, FIRE to shoot up to 95 m. The punch is now a proper boxer\'s punch, alternating jab and cross.',''],
   ['You can now climb Willy\'s Rock: walk up the curving stone steps from the sand to the shrine platform on top.','willy'],
   ['Armour you pick up is now worn on your body, and there are four pieces. Vest: soaks up hits. Army vest: soaks up big hits, even grenades and flames, but you move a bit slower. Helmet: every hit hurts a quarter less. Knee pads: you run faster. Downed officers can drop helmets and knee pads.',''],
@@ -2732,6 +2734,70 @@ function armToggle(){equip(FIGHT.w===3?0:3);toast(FIGHT.w?'Armed':'Unarmed',.9)}
 /* SNIPE: the sniper rifle. Tap PRONE (X on a keyboard) to lie flat on your stomach: the view drops into a zoomed scope with a
    crosshair, the stick (or WASD) swings the aim, and FIRE puts a heavy round into whoever sits under the crosshair, out to 95 m.
    GET UP (or X again) to stand. One rifle waits on the shrine platform on top of Willy's Rock; police at Heat 3+ sometimes drop one. */
+/* GANG: bribe the island's vendors and workers to join your gang (the G in the title). Stand at any stall, shop, desk or seller
+   (anywhere the ACTION button offers to buy, rent or book) and tap BRIBE (B on a keyboard): ₱1,000 and they drop their goods on
+   the sand and fall in behind you, up to four. They follow you on foot, pile in when you fight (going for whoever is fighting you,
+   and for the police once you have Heat), and they go for spare guns and vests lying on the ground: a gun they shoot with, a vest
+   they wear. They wait out of sight while you drive or ride, and catch up when you are back on foot. */
+var GANG={list:[],props:[],COST:1000,MAX:4,
+ LOOKS:[{skin:'#8e5a38',top:'#ff7a1a',topKind:'tee',bottom:'#15151a',bottomKind:'shorts',hair:'#15110f',hat:'cap',hatC:'#2a2a30'},
+  {skin:'#b07a52',top:'#2f8f5a',topKind:'tee',bottom:'#2b2f3a',bottomKind:'shorts',hair:'#1a1410'},
+  {skin:'#7a4a2c',top:'#f2f0ea',topKind:'tee',bottom:'#3a3d46',bottomKind:'shorts',hair:'#0f0c0a',hat:'cap',hatC:'#c8322b'},
+  {skin:'#c08a5e',top:'#3a6fd8',topKind:'tee',bottom:'#1e1f24',bottomKind:'shorts',hair:'#241a12'},
+  {skin:'#9a6440',top:'#e8c84a',topKind:'tee',bottom:'#5a4630',bottomKind:'shorts',hair:'#15110f',hat:'cap',hatC:'#1d2a44'}],
+ /* a vendor or worker within reach: whatever the ACTION button would offer at a stall, shop or desk */
+ vendorNear(){if(car.driving||MODE||CRIME.state||FIGHT.downT>0||(typeof SNIPE!=='undefined'&&SNIPE.on)||(SEA&&SEA.sw))return '';
+  if(typeof MOB==='undefined'||!MOB.acts)return '';for(const f of MOB.acts){if(f===this._act)continue;let a='';try{a=f()||''}catch(e){}if(a&&!/GET IN|CARJACK|SUNBATHE|HIDE|CLAIM|ASK|PICK|ROB|POCKET/.test(a))return a}return ''},
+ canBribe(){return this.list.length<this.MAX&&!!this.vendorNear()},
+ bribe(){if(!this.vendorNear()){toast('Stand at a stall, shop or seller to bribe a worker',1.8);return}
+  if(this.list.length>=this.MAX){toast('Your gang is full ('+this.MAX+')',1.6);return}
+  if(CRIME.cash<this.COST){toast('You need ₱1,000 to bribe a worker',1.8);return}
+  addCash(-this.COST);const p=player.position,a=(pAnim.head||0)+Math.PI*(.5+Math.random()),x=p.x+Math.sin(a)*1.6,z=p.z+Math.cos(a)*1.6;
+  this.goods(x,z);this.add(x,z);toast('₱1,000: the worker drops their goods and joins your gang ('+this.list.length+'/'+this.MAX+')',2.8);
+  if(typeof MOB!=='undefined')MOB.lay=''},
+ /* what they were selling, dropped on the sand: a crate, a basket and a few loose things */
+ goods(x,z){const g=new THREE.Group(),y=heightAt(x,z),B=(w,h,d,c,px,py,pz,ry)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(px,py,pz);m.rotation.y=ry||0;g.add(m)};
+  B(.6,.35,.45,'#a0784a',0,.18,0,.3);B(.5,.25,.5,'#d8b060',.6,.13,.3,-.5);for(let i=0;i<5;i++)B(.18,.12,.14,['#e84a4a','#f2d040','#3aa0d8','#ffffff','#6ac46a'][i],-.5+Math.random(),.06,-.5+Math.random()*.9,Math.random()*3);
+  g.position.set(x,y,z);scene.add(g);this.props.push({g,life:120});if(this.props.length>8){scene.remove(this.props[0].g);this.props.shift()}},
+ add(x,z){const P=personModel(this.LOOKS[(this.list.length+Math.floor(Math.random()*5))%this.LOOKS.length]);const g=new THREE.Group();g.add(P.g);g.position.set(x,heightAt(x,z),z);scene.add(g);
+  this.list.push({g,P,x,z,yaw:0,ph:Math.random()*6,gun:null,vest:false,cd:0,tgt:null,think:0,slot:this.list.length,kit:null})},
+ clear(){for(const m of this.list)scene.remove(m.g);this.list.length=0;for(const q of this.props)scene.remove(q.g);this.props.length=0},
+ kit(m){if(m.kit)m.g.remove(m.kit);const k=new THREE.Group();
+  if(m.vest){const v=ARMS.model('vest');v.scale.setScalar(.72);v.position.set(0,1.0,0);k.add(v)}
+  if(m.gun){const w=ARMS.model(m.gun);w.scale.setScalar(m.gun==='flame'?.6:.8);w.rotation.y=-Math.PI/2;w.position.set(.22,1.12,.42);k.add(w)}
+  m.g.add(k);m.kit=k},
+ enemy(m){const p=player.position;let best=null,bd=1e9;
+  for(const a of FIGHT.actors){if(a.st==='down'||a.dead)continue;const hostile=a.st==='fight'||(a.cop&&CRIME.heat>0);if(!hostile)continue;
+   if(Math.hypot(a.x-p.x,a.z-p.z)>28)continue;const d=Math.hypot(a.x-m.x,a.z-m.z);if(d<bd){bd=d;best=a}}
+  return best},
+ loot(m){let best=null,bd=25;for(const d of ARMS.drops){const gun=!!ARMS.G[d.k]&&d.k!=='sniper',vest=d.k==='vest'||d.k==='heavy';if(!(gun&&!m.gun||vest&&!m.vest))continue;
+   if(this.list.some(o=>o!==m&&o.tgt===d))continue;const dd=Math.hypot(d.x-m.x,d.z-m.z);if(dd<bd){bd=dd;best=d}}return best},
+ step(dt){for(let i=this.props.length-1;i>=0;i--){const q=this.props[i];if((q.life-=dt)<=0){scene.remove(q.g);this.props.splice(i,1)}}
+  if(!this.list.length)return;const p=player.position,away=car.driving||!!MODE||where!=='island';
+  for(const m of this.list){
+   if(away){m.g.visible=false;m.hid=true;continue}
+   if(m.hid||Math.hypot(m.x-p.x,m.z-p.z)>60){const a=(pAnim.head||0)+Math.PI+(m.slot-1.5)*.5;m.x=p.x+Math.sin(a)*2.5;m.z=p.z+Math.cos(a)*2.5;m.hid=false}
+   m.g.visible=true;m.cd-=dt;
+   if((m.think-=dt)<=0){m.think=.4;const e=this.enemy(m);if(e)m.tgt=e;else{const l=this.loot(m);m.tgt=l||null}}
+   let tx,tz,stop,run=false;const T=m.tgt;
+   if(T&&T.g&&ARMS.drops.includes(T)){tx=T.x;tz=T.z;stop=.6;run=true;
+    if(Math.hypot(T.x-m.x,T.z-m.z)<1.2){scene.remove(T.g);ARMS.drops.splice(ARMS.drops.indexOf(T),1);if(ARMS.G[T.k]){m.gun=T.k;toast('Your gang picks up the '+ARMS.G[T.k].n.toLowerCase(),1.8)}else{m.vest=true;toast('Your gang puts on the vest',1.8)}this.kit(m);m.tgt=null}}
+   else if(T&&T.st&&T.st!=='down'&&!T.dead){const d=Math.hypot(T.x-m.x,T.z-m.z),rng=m.gun?(m.gun==='flame'?6:16):1.3;tx=T.x;tz=T.z;stop=rng*.85;run=true;
+    if(d<=rng&&m.cd<=0){const fx=(T.x-m.x)/(d||1),fz=(T.z-m.z)/(d||1);m.yaw=Math.atan2(fx,fz);
+     if(m.gun){m.cd=m.gun==='uzi'?.35:m.gun==='shotgun'?1.1:.8;hitActor(T,{k:'gun',n:'Gun',dmg:m.gun==='shotgun'?60:m.gun==='gl'?80:32,range:rng,cone:.3,cd:m.cd},fx,fz);
+      try{const a=FIGHT.tracer.geometry.attributes.position;a.setXYZ(0,m.x+fx*.5,heightAt(m.x,m.z)+1.3,m.z+fz*.5);a.setXYZ(1,T.x,gy(T.x,T.z)+1.2,T.z);a.needsUpdate=true;FIGHT.tracer.visible=true;FIGHT.tracerT=.06}catch(e){}}
+     else{m.cd=.9;m.punch=.3;hitActor(T,{k:'fist',n:'Fist',dmg:16,range:1.3,cone:1,cd:.9},fx,fz)}}}
+   else{m.tgt=null;const a=(pAnim.head||0)+Math.PI+(m.slot-1.5)*.55;tx=p.x+Math.sin(a)*2.2;tz=p.z+Math.cos(a)*2.2;stop=.4;run=Math.hypot(tx-m.x,tz-m.z)>6}
+   const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);let mv=false;
+   if(d>stop){const sp=Math.min(d-stop,(run?7.5:4.6)*dt),nx=m.x+dx/d*sp,nz=m.z+dz/d*sp;
+    if(typeof blocked!=='function'||!blocked(nx,nz)){m.x=nx;m.z=nz}else{m.x+=dz/d*sp;m.z-=dx/d*sp}m.yaw=Math.atan2(dx,dz);mv=true}
+   const P=m.P;m.g.position.set(m.x,heightAt(m.x,m.z),m.z);m.g.rotation.y=m.yaw;
+   if(mv){m.ph+=dt*(run?14:9);const s=Math.sin(m.ph);P.legs[0].rotation.x=s*.6;P.legs[1].rotation.x=-s*.6;P.arms[0].rotation.x=-s*.5;P.arms[1].rotation.x=s*.5}
+   else{P.legs[0].rotation.x=P.legs[1].rotation.x=0;P.arms[0].rotation.x=P.arms[1].rotation.x=0}
+   if(m.gun&&T&&T.st){P.arms[0].rotation.x=-1.5}
+   if(m.punch>0){m.punch-=dt;P.arms[0].rotation.x=-1.6*Math.sin(Math.min(1,1-m.punch/.3)*Math.PI)-.2}}}};
+GANG._act=()=>GANG.canBribe()?'':'';
+addEventListener('keydown',e=>{if((e.key==='b'||e.key==='B')&&!e.repeat&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){try{GANG.bribe()}catch(_){}}});
 var SNIPE={on:false,yaw:0,pitch:0,el:null,
  place(){const R=ROCKW;if(R.y0==null)R.h(R.X,R.Z);const c=Math.cos(R.A),s=Math.sin(R.A),lx=2.2,lz=1.2,x=R.X+lx*c+lz*s,z=R.Z-lx*s+lz*c;
   ARMS.drop('sniper',x,z,'SNIPER RIFLE',true);const d=ARMS.drops[ARMS.drops.length-1];d.g.position.y=R.y0+6.23},
@@ -2878,7 +2944,7 @@ var ARMS={kits:new Map(),dmgK:0,
   g.position.set(x,y,z);scene.add(g);this.drops.push({k,x,z,g,m,life:keep?1e9:90})},
  clearDrops(){for(const d of this.drops)scene.remove(d.g);this.drops.length=0},
  /* start of a holiday: empty-handed, and a pistol on the sand a few steps ahead */
- reset(){CRIME.copK=0;this.has={};this.ammo={};this.armour=0;this.wear={};this.knife=false;this.burst=0;this.clearDrops();try{SNIPE.place()}catch(e){}this.pick();if(FIGHT.w===3)equip(0);
+ reset(){CRIME.copK=0;this.has={};this.ammo={};this.armour=0;this.wear={};this.knife=false;this.burst=0;this.clearDrops();try{SNIPE.place()}catch(e){}try{GANG.clear()}catch(e){}this.pick();if(FIGHT.w===3)equip(0);
  },
  /* a new life: keep the pistol, lose the rest and the armour */
  newLife(){CRIME.copK=0;const p=!!this.has.pistol;this.has={pistol:p};this.ammo={};this.armour=0;this.wear={};this.burst=0;this.pick()},
@@ -8946,18 +9012,18 @@ var LOUNGE={list:[],tries:0,built:false,FR:[.08,.1,.13,.15,.18,.21,.25,.28,.31,.
   this.hook();return this.built=true},
  /* ---- renting a sunbed: ₱150, lie down, rest (health back up), and lie low: officers further than 6 m don't see you,
     and every 8 s unseen on the sunbed cools Heat by one. Move to get up. */
- PRICE:0,lie:null,
+ PRICE:150,lie:null,
  slot(){if(car.driving||(typeof MODE!=='undefined'&&MODE)||CRIME.state||where!=='island'||FIGHT.downT>0)return null;const p=player.position;
   for(const r of this.list){if(Math.hypot(p.x-r.x,p.z-r.z)>r.hw+3)continue;const lx=(p.x-r.x)*r.ux+(p.z-r.z)*r.uz,lz=(p.x-r.x)*r.fx+(p.z-r.z)*r.fz;
    if(lz<-2.2||lz>3.2)continue;let bi=-1,bd=1.3;   /* anywhere round a bed: beside it, at either end */r.xs.forEach((x,i)=>{if(x==null)return;const d=Math.abs(lx-x);if(d<bd){bd=d;bi=i}});if(bi>=0)return {r,i:bi}}return null},
  hint(){if(this.lie){const h=Math.round(FIGHT.hp);return 'On your sunbed: resting'+(h<100?' (health '+h+')':'')+(CRIME.heat?(CRIME.seen?' · an officer can see you!':' · lying low, Heat cooling'):'')+' · move to get up'}
-  const s=this.slot();return s?(APP||usedTouch?'Tap the yellow button to ':'Press E to ')+'sunbathe on a free sunbed: tans you and cools your Heat':''},
- act(){return this.lie?'GET UP':this.slot()?'SUNBATHE':''},
+  const s=this.slot();return s?(APP||usedTouch?'Tap the yellow button to ':'Press E to ')+'sunbathe on a free sunbed (₱150): tans you and cools your Heat':''},
+ act(){return this.lie?'GET UP':this.slot()?'SUNBATHE ₱150':''},
  use(){if(this.lie){this.getUp();return true}const s=this.slot();if(!s)return false;
   if(this.PRICE&&CRIME.cash<this.PRICE){toast('Beach attendant: "Sunbed is ₱'+this.PRICE+', sir." You can\'t afford it.',2.4);return true}
   addCash(-this.PRICE);if(CRIME.heat>0){CRIME.seenT=0;setHeat(0)}const {r,i}=s,x=r.xs[i];this.lie={r,i,x:r.x+r.ux*x+r.fx*.75,z:r.z+r.uz*x+r.fz*.75,t:0,cool:0};
   player.position.x=this.lie.x;player.position.z=this.lie.z;try{SFX.play&&SFX.play('cash')}catch(e){}
-  toast('Sunbathing: you tan and rest. Heat gone',3);return true},
+  toast('₱150 to the attendant. Sunbathing: you tan and rest. Heat gone',3);return true},
  getUp(msg){if(!this.lie)return;const L=this.lie;this.lie=null;player.position.x=L.x+L.r.fx*.6;player.position.z=L.z+L.r.fz*.6;if(msg)toast(msg,2.2)},
  /* officers more than 6 m off can't see you on the sunbed */
  hidden(x,z){const L=this.lie;if(!L||Math.hypot(x-L.x,z-L.z)>.8)return false;
@@ -10613,6 +10679,7 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  const down=(b,e)=>{usedTouch=true;fs();try{b.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();e.stopPropagation();const id=b.id;
   if(HOLD[id]){K[HOLD[id]]=true;b.t0=performance.now();b.classList.add('on');return}
   if(id==='tSnp'){SNIPE.toggle();return}
+  if(id==='tBrb'){GANG.bribe();return}
   if(id==='tRob'){if(FIGHT.w)equip(0);if(typeof polPinch==='function'&&!polPinch())toast('Nobody close enough to pickpocket',1);return}
   if(id==='tHit'){if(!(typeof SNIPE!=='undefined'&&SNIPE.on))equip(3);MOB.atk=true;b.classList.add('on');attack();return}
   if(id==='tGet'){if(FIGHT.w)equip(0);useKey();return}
@@ -10628,7 +10695,7 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  const ATK=['ROB','PUNCH','STAB','SHOOT'];
  const icon=(t,l)=>`<i>${t}</i><span>${l}</span>`;
  const LAYS={
-  foot:a=>[ARMS.any()?['tHit','s1',icon(WICON[3],'SHOOT'),'r']:ARMS.knife?['tHit','s1',icon(WICON[2],'STAB'),'r']:['tHit','s1',icon(WICON[1],'PUNCH'),'r'],a?['tGet','s2',icon('✋',a),'g']:['tRob','s2',icon('🤏','PICK-<br>POCKET'),'y'+(MOB.robNear?'':' dim')],CRIME.heat>0&&['tRun','s3',icon('»','SPRINT'),'w'],ARMS.has.sniper&&['tSnp','s4',icon('⌖','PRONE'),'w']],
+  foot:a=>[ARMS.any()?['tHit','s1',icon(WICON[3],'SHOOT'),'r']:ARMS.knife?['tHit','s1',icon(WICON[2],'STAB'),'r']:['tHit','s1',icon(WICON[1],'PUNCH'),'r'],a?['tGet','s2',icon('✋',a),'g']:['tRob','s2',icon('🤏','PICK-<br>POCKET'),'y'+(MOB.robNear?'':' dim')],CRIME.heat>0&&['tRun','s3',icon('»','SPRINT'),'w'],ARMS.has.sniper&&['tSnp','s4',icon('⌖','PRONE'),'w'],GANG.canBribe()&&['tBrb','s5',icon('₱','BRIBE<br>₱1,000'),'g']],
   prone:()=>[['tHit','s1',icon('⌖','FIRE'),'r'],['tSnp','s2',icon('⤒','GET UP'),'y']],   /* red ATTACK, ACTION to its left, white SPRINT above it: an L under the right thumb */
   swim:a=>[['tRun','s1',icon('»','SWIM FAST'),''],a&&['tGet','s2',icon('✋',a),'y']],
   drive:a=>[['tGet','s3',a?icon('🔧',a):icon('⇱','EXIT'),'y']],   /* no handbrake. The left stick drives: up = gas, down = brake/reverse */
@@ -10651,8 +10718,8 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
   return typeof SNIPE!=='undefined'&&SNIPE.on?'prone':pAnim.pose==='swim'||SEA.sw?'swim':'foot'};
  MOB.ui=(nv,nvAI,hh)=>{const c=ctxNow();let a='';if(c==='drive'&&typeof SHOPS!=='undefined')a=SHOPS.driveAct();
   if(c==='foot'||c==='swim'){for(const f of MOB.acts){a=f()||'';if(a)break}if(!a&&hh)a=lab(hh)||'ACTION';if(!a&&nv)a=nvAI?'CARJACK':'GET IN'}
-  if(c==='foot'){const pp=player.position;MOB.robNear=!!(POLICE.sun||crowdNear(pp.x,pp.z,2.2).length);if(FIGHT.w===0&&/ROB|PICK|POCKET|STEAL|PINCH|SUNBATH/.test(a))a=''}
-  const key=c+'|'+a+'|'+(c==='foot'?FIGHT.w+'|'+MOB.robNear+'|'+(ARMS.knife?1:0)+(ARMS.any()?2:0)+'|'+(CRIME.heat>0)+(ARMS.has.sniper?'s':''):c==='horse'?FIGHT.w:c==='plane'?(S3.pl&&(S3.pl.water||S3.pl.gnd)?'w':'a'):c==='heli'?(heliAlt()>=HELI_BAIL?'a':'g'):c==='chute'?CH.open:'');if(key===MOB.lay)return;MOB.lay=key;
+  if(c==='foot'){const pp=player.position;MOB.robNear=!!(POLICE.sun||crowdNear(pp.x,pp.z,2.2).length);if(FIGHT.w===0&&/ROB|PICK|POCKET|STEAL|PINCH/.test(a)&&!/SUNBATH/.test(a))a=''}
+  const key=c+'|'+a+'|'+(c==='foot'?FIGHT.w+'|'+MOB.robNear+'|'+(ARMS.knife?1:0)+(ARMS.any()?2:0)+'|'+(CRIME.heat>0)+(ARMS.has.sniper?'s':'')+(GANG.canBribe()?'b':''):c==='horse'?FIGHT.w:c==='plane'?(S3.pl&&(S3.pl.water||S3.pl.gnd)?'w':'a'):c==='heli'?(heliAlt()>=HELI_BAIL?'a':'g'):c==='chute'?CH.open:'');if(key===MOB.lay)return;MOB.lay=key;
   if(c!==MOB.ctx){for(const id in HOLD)up(B[id],1);up(B.tHit);if(c!=='foot'&&c!=='swim'&&c!=='kiteland'&&c!=='horse'&&MOB.sprint){MOB.sprint=false;K.shift=false}MOB.ctx=c}
   for(const id in B)if(id!=='tCam')B[id].className='';
   for(const L of LAYS[c](a)){if(!L)continue;const b=B[L[0]];b.className=L[1]+(L[3]?' '+L[3]:'')+(HOLD[L[0]]&&K[HOLD[L[0]]]?' on':'');/* heli2: a held button stays held when the layout changes */if(b.dataset.h!==L[2]){b.innerHTML=L[2];b.dataset.h=L[2]}}
@@ -13617,7 +13684,7 @@ function loop(){
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
- if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{RUBBLE.step(dt)}catch(e){}try{SNIPE.step(dt)}catch(e){}try{BEACHT.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{ROW.step(dt)}catch(e){}try{ROOTS.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{DEAL.step(dt)}catch(e){}try{VOLLEY.step(dt)}catch(e){}try{DRAGON.step(dt)}catch(e){}try{MAINP.step(dt)}catch(e){}try{FRIS.step(dt)}catch(e){if(!FRIS.err){FRIS.err=1;console.warn('fris',e)}}try{lieAvoid()}catch(e){}try{TRACKS.step(dt)}catch(e){}try{HAWK.step(dt)}catch(e){if(!HAWK.err){HAWK.err=1;console.warn('hawk',e)}}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
+ if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;if(!MV.lock)MV.az=az;try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{RUBBLE.step(dt)}catch(e){}try{SNIPE.step(dt)}catch(e){}try{GANG.step(dt)}catch(e){if(!GANG.err){GANG.err=1;console.warn('gang',e)}}try{BEACHT.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{ROW.step(dt)}catch(e){}try{ROOTS.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{DEAL.step(dt)}catch(e){}try{VOLLEY.step(dt)}catch(e){}try{DRAGON.step(dt)}catch(e){}try{MAINP.step(dt)}catch(e){}try{FRIS.step(dt)}catch(e){if(!FRIS.err){FRIS.err=1;console.warn('fris',e)}}try{lieAvoid()}catch(e){}try{TRACKS.step(dt)}catch(e){}try{HAWK.step(dt)}catch(e){if(!HAWK.err){HAWK.err=1;console.warn('hawk',e)}}try{TAPGO.step(dt)}catch(e){}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
