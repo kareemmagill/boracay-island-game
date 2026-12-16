@@ -432,6 +432,10 @@ if(APP)document.documentElement.classList.add('app');else document.documentEleme
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
 var BUILD={v:'Beta 1.24',d:'16 Dec 2026',notes:[
+  ['SUNBATHE now shows whenever you stand next to a sunbed, from any side.',''],
+  ['Heat now matches your weapon: at most 1 with fists or a knife, 2 once you carry a gun. Every police officer you kill lets it climb one level higher.',''],
+  ['Sunbathing clears your Heat at once. Police never carry a bigger gun than your best one, and their own grenades no longer hurt other officers.',''],
+  ['Tourists and beach toughs who fight back are much weaker now: they hit softly and go down after a few punches, or exactly two knife slices.',''],
   ['The Status line under your cash is gone.',''],
   ['Heat is now shown as flames, in a box the same size as the time of day.',''],
   ['Phone: SPRINT only appears once you have Heat. The sound on/off button and the Speedos warning are gone.',''],
@@ -2559,7 +2563,7 @@ function promote(c){
  let look,yaw=0;
  if(c.kind==='w'){C.wAttr.array[c.i*4+3]=0;C.wAttr.needsUpdate=true;look=C.walkers[c.i][2][2];yaw=Math.atan2(c.dx,c.dz)}
  else{C.lie.C.array[c.i*3+1]=-1000;C.lie.C.needsUpdate=true;look=C.lie.Y.array[c.i*2+1]%C.V;yaw=C.lie.Y.array[c.i*2]}
- const a={x:c.x,z:c.z,y:gy(c.x,c.z),dx:Math.sin(yaw),dz:Math.cos(yaw),look,hp:100,st:'calm',t:4,spd:0,wa:Math.random()*6.28,cool:.5,run:4.6+Math.random()*1.6,brave:Math.random()<.3,src:c,ph:Math.random()};
+ const a={x:c.x,z:c.z,y:gy(c.x,c.z),dx:Math.sin(yaw),dz:Math.cos(yaw),look,hp:35,hp0:35,st:'calm',t:4,spd:0,wa:Math.random()*6.28,cool:.5,run:4.6+Math.random()*1.6,brave:Math.random()<.3,src:c,ph:Math.random()};
  A.push(a);return a;
 }
 function demote(a){const C=ISL.crowd,c=a.src;
@@ -2579,7 +2583,7 @@ function knockDown(a,fx,fz){
  splat(a.x,a.z,.25,.85+Math.random()*.4);
 }
 function hitActor(a,W,fx,fz){
- a.hp-=W.dmg*(.85+Math.random()*.3)*(1-(a.arm||0));   // a vest takes the edge off
+ a.hp-=W.k==='knife'&&a.hp0?a.hp0*.55:W.dmg*(.85+Math.random()*.3)*(1-(a.arm||0));   /* a tourist always takes exactly two knife slices */   // a vest takes the edge off
  const gun=W.k==='gun',kn=W.k==='knife';
  spray(a.x,a.y+1.25,a.z,fx,fz,gun?18:kn?22:7,gun?2.6:1.3);
  if(!(W.k==='fist'&&Math.random()<.5))splat(a.x+fx*.7+(Math.random()-.5)*.5,a.z+fz*.7+(Math.random()-.5)*.5,.1+Math.random()*.2);
@@ -2663,7 +2667,7 @@ function stepFight(dt){sepActors();ARMS.step(dt);
   else if(a.st==='fight'){a.t-=dt;
    if(car.driving||MODE||FIGHT.downT>0||a.t<=0||d>28){a.st='flee';a.t=6}
    else{if(d>1.1){vx=-dx/d;vz=-dz/d;sp=d>4?4.6:1.8}else{a.dx=-dx/d;a.dz=-dz/d}
-    a.cool-=dt;if(d<=1.45&&a.cool<=0){a.cool=.65+Math.random()*.45;a.punchT=.28;a.arm=a.arm?0:1;hurtPlayer(6+Math.random()*5,-dx/d,-dz/d)}}}
+    a.cool-=dt;if(d<=1.45&&a.cool<=0){a.cool=1.1+Math.random()*.6;a.punchT=.28;a.arm=a.arm?0:1;hurtPlayer(2+Math.random()*2,-dx/d,-dz/d)}}}
   else{a.wa+=(Math.random()-.5)*dt;vx=Math.cos(a.wa);vz=Math.sin(a.wa);sp=1.1}
   if(sp>0){const l=Math.hypot(vx,vz)||1;vx/=l;vz/=l;const nx=a.x+vx*sp*dt,nz=a.z+vz*sp*dt;
    if(!blocked(nx,nz)){a.x=nx;a.z=nz}else if(!blocked(nx,a.z))a.x=nx;else if(!blocked(a.x,nz))a.z=nz;else{const o=pushOutB(a.x,a.z,.5);if(o){a.x+=o[0]*.3;a.z+=o[1]*.3}const s=(a.ph<.5?1:-1)*sp*dt,px=a.x-vz*s,pz=a.z+vx*s;if(!blocked(px,pz)){a.x=px;a.z=pz}else a.wa+=1.7+Math.random()}
@@ -2756,7 +2760,7 @@ var ARMS={
   dmgSpark(x,y+1,z,12);const fd=Math.hypot(focus.x-x,focus.z-z);DMG.flash=Math.max(DMG.flash,.6*Math.max(0,1-fd/80));DMG.shake=Math.max(DMG.shake,.9*Math.max(0,1-fd/60));
   FIGHT.noise={x,z,r:60,t};const R=6;
   if(ISL.crowd&&where==='island'){for(const c of crowdNear(x,z,R)){const a=promote(c);if(a)dmgBlast(a,x,z)}
-   for(let i=FIGHT.actors.length-1;i>=0;i--){const a=FIGHT.actors[i];if(a&&a.st!=='down'&&Math.hypot(a.x-x,a.z-z)<R)dmgBlast(a,x,z)}scare(x,z,40,28,12)}
+   for(let i=FIGHT.actors.length-1;i>=0;i--){const a=FIGHT.actors[i];if(a&&a.st!=='down'&&!(a.cop&&!byP)&&Math.hypot(a.x-x,a.z-z)<R)dmgBlast(a,x,z)}scare(x,z,40,28,12)}
   if(player.visible&&!car.driving&&!(MODE&&MODE.name!=='horse'&&MODE.name!=='skate')){const p=MODE&&MODE.focus?MODE.focus:player.position,d=Math.hypot(p.x-x,p.z-z);
    if(d<R)hurtPlayer((1-d/R)*(byP?55:40),(p.x-x)/(d||1),(p.z-z)/(d||1),'blast')}
   for(let i=VEH.length-1;i>=0;i--){const v=VEH[i];if(v.wk)continue;const d=Math.hypot(v.x-x,v.z-z);if(d<R)try{dmgHit(v,(byP?200:90)*(1-d/R),1)}catch(_){}}
@@ -2765,6 +2769,7 @@ var ARMS={
  copKit(c){const h=CRIME.heat||0,r=Math.random(),q=Math.random();let w='pistol',a=0;
   if(h>=5)w=r<.15?'flame':r<.3?'gl':r<.6?'uzi':r<.85?'shotgun':'pistol';else if(h>=4)w=r<.1?'gl':r<.4?'uzi':r<.7?'shotgun':'pistol';else if(h>=3)w=r<.35?'shotgun':'pistol';
   if(h>=5)a=q<.4?2:q<.7?1:0;else if(h>=4)a=q<.25?2:q<.6?1:0;else if(h>=3)a=q<.3?1:0;
+  /* never a bigger gun than your own best (a pistol at least) */{const O=['pistol','shotgun','uzi','gl','flame'];let m=0;for(let i=0;i<O.length;i++)if(this.has&&this.has[O[i]])m=i;if(O.indexOf(w)>m)w=O[m]}
   c.wp=w;c.armK=a?(a===2?'heavy':'vest'):null;c.arm=a===2?.6:a===1?.4:0},
  /* an armed officer's shot at you, by what he carries; true = he fired */
  copFire(c,d,heat){const w=c.wp||'pistol',inCar=car.driving;
@@ -2795,10 +2800,10 @@ var ARMS={
   g.position.set(x,y,z);scene.add(g);this.drops.push({k,x,z,g,m,life:keep?1e9:90})},
  clearDrops(){for(const d of this.drops)scene.remove(d.g);this.drops.length=0},
  /* start of a holiday: empty-handed, and a pistol on the sand a few steps ahead */
- reset(){this.has={};this.ammo={};this.armour=0;this.knife=false;this.burst=0;this.clearDrops();this.pick();if(FIGHT.w===3)equip(0);
+ reset(){CRIME.copK=0;this.has={};this.ammo={};this.armour=0;this.knife=false;this.burst=0;this.clearDrops();this.pick();if(FIGHT.w===3)equip(0);
  },
  /* a new life: keep the pistol, lose the rest and the armour */
- newLife(){const p=!!this.has.pistol;this.has={pistol:p};this.ammo={};this.armour=0;this.burst=0;this.pick()},
+ newLife(){CRIME.copK=0;const p=!!this.has.pistol;this.has={pistol:p};this.ammo={};this.armour=0;this.burst=0;this.pick()},
  step(dt){
   if(this.burst>0&&FIGHT.cd<=0&&FIGHT.w===3&&this.cur==='uzi'&&!car.driving){this.burst--;this.inBurst=true;FIGHT.cd=0;attack();this.inBurst=false;FIGHT.cd=.08}
   for(let i=this.nades.length-1;i>=0;i--){const n=this.nades[i];n.t+=dt;n.vy-=9.8*dt;n.x+=n.vx*dt;n.y+=n.vy*dt;n.z+=n.vz*dt;n.mesh.position.set(n.x,n.y,n.z);
@@ -3401,7 +3406,10 @@ function raiseHeat(kind){
  const s=selfXZ();CRIME.seenT=0;CRIME.last={x:s[0],z:s[1]};
  if(CRIME.heat!==was){CRIME.pipT=1.2;CRIME.emit('heat',CRIME.heat,was)}
  toast(CRIME_NAME[kind]+' reported',1.8)}
-function setHeat(h){const was=CRIME.heat;CRIME.heat=Math.max(0,Math.min(5,h|0));CRIME.pts=HEAT_PTS[CRIME.heat];
+function setHeat(h){const was=CRIME.heat;h=h|0;
+ /* Heat is capped by what you carry: 1 with fists or a knife, 2 with a gun; each officer you kill lets it climb one more */
+ if(h>was&&typeof ARMS!=='undefined'){const cap=(ARMS.any()?2:1)+(CRIME.copK||0);h=Math.max(was,Math.min(h,cap))}
+ CRIME.heat=Math.max(0,Math.min(5,h));CRIME.pts=HEAT_PTS[CRIME.heat];
  if(CRIME.heat){const s=selfXZ();CRIME.seenT=0;CRIME.last={x:s[0],z:s[1]}}else CRIME.last=null;
  if(CRIME.heat!==was)CRIME.emit('heat',CRIME.heat,was)}
 const searchR=()=>60+35*CRIME.heat;
@@ -6111,7 +6119,7 @@ function addCop(x,z,cs,extra){if(POLICE.cops.length>=20)return null;
 function dropCop(c){const S=POLICE;let i=S.cops.indexOf(c);if(i>=0)S.cops.splice(i,1);i=FIGHT.actors.indexOf(c);if(i>=0)FIGHT.actors.splice(i,1);polUnblip(c.blip)}
 // an officer killed (by anything): out of the crowd's body list, a 3D body in uniform instead, cash on the ground
 function killCop(c){
- const S=POLICE;if(c.dead)return;c.dead=true;dropCop(c);
+ const S=POLICE;if(c.dead)return;c.dead=true;CRIME.copK=(CRIME.copK||0)+1;dropCop(c);
  const bi=FIGHT.bodies.indexOf(c);if(bi>=0){FIGHT.bodies.splice(bi,1);const C=ISL.crowd,Bd=C.bodies;FIGHT.bodies.forEach((b,i)=>{Bd.C.array.set([b.x,b.y+.24,b.z],i*3);Bd.Y.array.set([b.bodyYaw||0,2*C.V+b.look],i*2)});Bd.C.needsUpdate=Bd.Y.needsUpdate=true;Bd.geo.instanceCount=FIGHT.bodies.length}
  if(!c.reportedDead)polReport('copmurder',c.x,c.z,c);
  if(!(c.rag&&RAG.list.includes(c.rag)))copCorpse(c,c.x,c.z);
@@ -8842,15 +8850,15 @@ var LOUNGE={list:[],tries:0,built:false,FR:[.08,.1,.13,.15,.18,.21,.25,.28,.31,.
  PRICE:0,lie:null,
  slot(){if(car.driving||(typeof MODE!=='undefined'&&MODE)||CRIME.state||where!=='island'||FIGHT.downT>0)return null;const p=player.position;
   for(const r of this.list){if(Math.hypot(p.x-r.x,p.z-r.z)>r.hw+3)continue;const lx=(p.x-r.x)*r.ux+(p.z-r.z)*r.uz,lz=(p.x-r.x)*r.fx+(p.z-r.z)*r.fz;
-   if(lz<.6||lz>2.4)continue;let bi=-1,bd=.75;r.xs.forEach((x,i)=>{if(x==null)return;const d=Math.abs(lx-x);if(d<bd){bd=d;bi=i}});if(bi>=0)return {r,i:bi}}return null},
+   if(lz<-2.2||lz>3.2)continue;let bi=-1,bd=1.3;   /* anywhere round a bed: beside it, at either end */r.xs.forEach((x,i)=>{if(x==null)return;const d=Math.abs(lx-x);if(d<bd){bd=d;bi=i}});if(bi>=0)return {r,i:bi}}return null},
  hint(){if(this.lie){const h=Math.round(FIGHT.hp);return 'On your sunbed: resting'+(h<100?' (health '+h+')':'')+(CRIME.heat?(CRIME.seen?' · an officer can see you!':' · lying low, Heat cooling'):'')+' · move to get up'}
   const s=this.slot();return s?(APP||usedTouch?'Tap the yellow button to ':'Press E to ')+'sunbathe on a free sunbed: tans you and cools your Heat':''},
  act(){return this.lie?'GET UP':this.slot()?'SUNBATHE':''},
  use(){if(this.lie){this.getUp();return true}const s=this.slot();if(!s)return false;
   if(this.PRICE&&CRIME.cash<this.PRICE){toast('Beach attendant: "Sunbed is ₱'+this.PRICE+', sir." You can\'t afford it.',2.4);return true}
-  addCash(-this.PRICE);const {r,i}=s,x=r.xs[i];this.lie={r,i,x:r.x+r.ux*x+r.fx*.75,z:r.z+r.uz*x+r.fz*.75,t:0,cool:0};
+  addCash(-this.PRICE);if(CRIME.heat>0){CRIME.seenT=0;setHeat(0)}const {r,i}=s,x=r.xs[i];this.lie={r,i,x:r.x+r.ux*x+r.fx*.75,z:r.z+r.uz*x+r.fz*.75,t:0,cool:0};
   player.position.x=this.lie.x;player.position.z=this.lie.z;try{SFX.play&&SFX.play('cash')}catch(e){}
-  toast('Sunbathing: you tan, rest and lie low.'+(CRIME.heat?' Officers won\'t spot you unless they come close.':''),3);return true},
+  toast('Sunbathing: you tan and rest. Heat gone',3);return true},
  getUp(msg){if(!this.lie)return;const L=this.lie;this.lie=null;player.position.x=L.x+L.r.fx*.6;player.position.z=L.z+L.r.fz*.6;if(msg)toast(msg,2.2)},
  /* officers more than 6 m off can't see you on the sunbed */
  hidden(x,z){const L=this.lie;if(!L||Math.hypot(x-L.x,z-L.z)>.8)return false;
@@ -9072,7 +9080,7 @@ var NPPL={built:false,tries:0,spots:[],pool:[],N:LOWQ?45:80,couples:[],mug:[],ga
     const b=LOOKS[Math.floor(Math.random()*LOOKS.length)],P=sbPerson(Object.assign({},b,{top:tough[i%tough.length],topKind:'shirt',bottom:'#22222a',bottomKind:'pants',hat:Math.random()<.5?'cap':null,hatC:'#111'}));
     P.R.mesh.castShadow=false;P.R.mesh.visible=false;const r=Math.random(),wp=r<.15?'gun':r<.45?'knife':'fist';
     if(wp!=='fist'){const m=new THREE.Mesh(B(.06,wp==='gun'?.22:.28,wp==='gun'?.12:.03),toon({color:wp==='gun'?'#1b1a1f':'#c8ccd4'}));m.position.set(0,-.7,.06);P.M.arms[1].add(m)}
-    this.gang.push({P,hx:x,hz:z,x,z,yaw:Math.atan2(cx-x,cz-z),gx:cx,gz:cz,st:'idle',t:rnd(8,30),hp:100,wp,cool:0,stun:0,punch:0,look:0,ph:Math.random()*6,tgt:null})}}
+    this.gang.push({P,hx:x,hz:z,x,z,yaw:Math.atan2(cx-x,cz-z),gx:cx,gz:cz,st:'idle',t:rnd(8,30),hp:45,wp,cool:0,stun:0,punch:0,look:0,ph:Math.random()*6,tgt:null})}}
   const a0=attack;attack=function(){try{NPPL.gangHit(2.4,false)}catch(e){}return a0.apply(this,arguments)};
   CRIME.on('crime',(k)=>{if(/gunfire|shooting/.test(k))NPPL.gangHit(40,true)})},
  gangHit(r,shot){if(!NIGHT.on)return;const p=player.position,fa=typeof pAnim!=='undefined'&&pAnim.head!=null?pAnim.head:0;let best=null,bd=r;
@@ -9096,7 +9104,7 @@ var NPPL={built:false,tries:0,spots:[],pool:[],N:LOWQ?45:80,couples:[],mug:[],ga
    else if(g.st==='hostile'){if(!alive||g.t<=0||d>40){g.st='back';continue}g.yaw=Math.atan2(dx,dz);
     if(g.wp==='gun'&&d<14&&d>3){if(g.cool<=0){g.cool=1.6;g.punch=.25;if(Math.random()<.4)hurtPlayer(12,dx/d,dz/d,'shot')}}
     else if(d>1.3){if(g.stun<=0)this.gangMove(g,dx/d,dz/d,5.2*dt);g.ph+=dt*12}
-    else if(g.cool<=0&&g.stun<=0){g.cool=1.1+Math.random()*.5;g.punch=.3;hurtPlayer(g.wp==='knife'?12:5,dx/d,dz/d,g.wp==='knife'?'stabbed':'beaten')}}
+    else if(g.cool<=0&&g.stun<=0){g.cool=1.4+Math.random()*.6;g.punch=.3;hurtPlayer(g.wp==='knife'?5:3,dx/d,dz/d,g.wp==='knife'?'stabbed':'beaten')}}
    if(g.punch>0)g.punch-=dt;
    const M=g.P.M,vis=Math.hypot(g.x-px,g.z-pz)<110;g.P.R.mesh.visible=vis;if(!vis)continue;
    M.g.position.set(g.x,this.gh(g.x,g.z),g.z);M.g.rotation.y=g.yaw;const b=M.body;b.rotation.set(0,0,0);b.position.y=0;for(const L of M.legs)L.rotation.set(0,0,0);for(const A of M.arms)A.rotation.set(0,0,0);
