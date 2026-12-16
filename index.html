@@ -431,7 +431,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.38',d:'16 Dec 2026',notes:[
+var BUILD={v:'Beta 1.39',d:'16 Dec 2026',notes:[
+  ['Your gang now moves like a flock: an arrowhead behind you with you at the point (rows of 2, 3, 4, 5, 6), top ranks nearest you. The shape turns smoothly with you, keeps pace when you walk and sprints to catch up, and each member steers round walls, water, trees and sunbeds instead of walking into them. Pickpocketing: if someone catches you, they either start a fight or run off to get the police, and the call comes in a few seconds later.',''],
   ['Life bars: gang members and your dog now have health. A bar shows over their head once they are hurt. Whoever they fight hits back; badly hurt members limp and fall behind; they heal slowly after a fight and fast on a sunbed. If one dies their gun and armour go with them, and they stop counting toward the next rank. Your dog now joins any fight you start: it goes for whoever you hit, bites, and can be killed.',''],
   ['Your gang only fights people you have hit first. The LOW camera is now the default. It trails a little behind you and swings right round when you turn back, so it always ends up behind you. Gang ranks: workers (₱1,000), then lifeguards (₱2,000), then security guards (₱3,000), then police (₱5,000). To bribe a rank you need 5 of the rank below in your gang right now; up to 5 of each. Security guards at D\'Mall can now be bribed, the police only when you have no Heat. The BRIBE button shows the price, and top ranks walk nearest you.',''],
   ['A bribed worker now puts their goods down, ties on the gang bandana, then falls in and walks with you. Gang members only walk when they are really moving, and they step round sunbeds instead of through them. When you sunbathe, your gang does too: each grabs a free sunbed near you, and anyone without one stands and waits. Your gang lasts one day: every day starts with no gang. Your gang now follows in a line a little behind you (rows of five) with room between each of them, and they no longer fade out when the camera looks through them. Tourists no longer wear red caps (they are blue now), so only your gang wears red on the head. Gang ranks: bribe workers and taho vendors first. With 5 workers, lifeguards will join (stand by a lifeguard tower and tap BRIBE). With 5 lifeguards, police officers will join, bringing their gun. Your gang can now grow to 16. The HIGH camera view is gone: CHANGE VIEWS now steps through Auto, Low and Close. The gang bandana now sits above the eyes, slopes down to a knot at the back, and moves with your head.',''],
@@ -2850,6 +2851,18 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
   else{P.arms[0].rotation.set(0,0,0);P.arms[1].rotation.set(0,0,0)}
   if(j<=0){m.join=0;m.band.visible=true;P.body.rotation.set(0,0,0);P.body.position.set(0,0,0)}
   m.g.position.set(m.x,heightAt(m.x,m.z),m.z);m.g.rotation.y=m.yaw},
+ /* the arrowhead: you at the point, then rows of 2, 3, 4, 5, 6... behind, top ranks nearest you. Returns [metres back, metres to the side] */
+ slot(i,n){if(n===1)return[2.1,0];let r=0,st=0;while(i>=st+r+2){st+=r+2;r++}const inRow=Math.min(r+2,n-st),col=i-st-(inRow-1)/2;return[2+r*1.3,col*1.35]},
+ /* tree trunks near a point (palms and trees, not bushes), from a grid built once */
+ tree(x,z,r){const G=this.tg||(this.tg=(()=>{const M=new Map();if(typeof TREES==='undefined')return M;for(const q of TREES){if(q[0]===10||q[0]===11)continue;const k=Math.floor(q[1]/8)*100000+Math.floor(q[3]/8);(M.get(k)||M.set(k,[]).get(k)).push(q)}return M})());
+  if(this.tgN!==(typeof TREES==='undefined'?0:TREES.length)){this.tgN=TREES.length;this.tg=null;return this.tree(x,z,r)}
+  const cx=Math.floor(x/8),cz=Math.floor(z/8);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=G.get((cx+a)*100000+cz+b);if(L)for(const q of L){const rr=r+.28*(q[4]||1);if((q[1]-x)**2+(q[3]-z)**2<rr*rr)return q}}return null},
+ /* a little smart: head for the slot, and if a wall, the water or a trunk is in the way, bend left or right round it (keeping to one side) */
+ steer(m,ux,uz,sp){const look=Math.max(.9,sp*5);
+  const ok=a=>{const c=Math.cos(a),s=Math.sin(a),vx=ux*c+uz*s,vz=-ux*s+uz*c,nx=m.x+vx*sp,nz=m.z+vz*sp,ax=m.x+vx*look,az=m.z+vz*look;
+   if(typeof blocked==='function'&&(blocked(nx,nz)||blocked(ax,az)))return null;if(this.tree(nx,nz,.3)||this.tree(ax,az,.45))return null;return[nx,nz,vx,vz]};
+  const sd=m.side||1;for(const a of [0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1]){const r=ok(a*sd);if(r){if(a)m.side=a*sd>0?1:-1;else if(Math.random()<.01)m.side=Math.random()<.5?1:-1;return r}}
+  /* boxed in: just slide, so nobody freezes */const nx=m.x+ux*sp,nz=m.z+uz*sp;return typeof blocked==='function'&&blocked(nx,nz)?null:[nx,nz,ux,uz]},
  /* sunbeds are solid: step round them, not through */
  bedPush(m){if(typeof LOUNGE==='undefined'||!LOUNGE.list)return;for(const r of LOUNGE.list){if(Math.abs(r.x-m.x)>40||Math.abs(r.z-m.z)>40)continue;
    const dx=m.x-r.x,dz=m.z-r.z,u=dx*r.ux+dz*r.uz,f=dx*r.fx+dz*r.fz;if(f<-1.35||f>1.3)continue;
@@ -2878,6 +2891,8 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
   for(const m of this.list.filter(m=>m.hp<=0))this.die(m);this.dyingStep(dt);
   if(!this.list.length)return;const p=player.position,away=car.driving||!!MODE||where!=='island';
   const sun=typeof LOUNGE!=='undefined'&&!!LOUNGE.lie;if(sun&&!this.sunOn)this.beds();if(!sun&&this.sunOn){this.sunOn=false;for(const m of this.list){m.bed=null;if(m.lying){m.lying=false;m.P.body.rotation.set(0,0,0);m.P.body.position.set(0,0,0)}}}
+  /* the flock turns smoothly with you, not snapping round each time you change direction */
+  {const hh=pAnim.head||0;if(this.fh==null)this.fh=hh;if(pAnim.walk)this.fh+=wrapA(hh-this.fh)*Math.min(1,dt*2.4)}
   for(const m of this.list){
    /* healing: slowly once out of the fight for 8 s, quickly lying on a sunbed */
    if(m.hitT==null||t-m.hitT>8)m.hp=Math.min(m.hp0,m.hp+dt*(this.sunOn&&m.lying?6:1.2));this.bar(m);
@@ -2888,7 +2903,7 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
    if(m.join>0){this.joinStep(m,dt,p);continue}
    const ox0=m.x,oz0=m.z;
    if((m.think-=dt)<=0){m.think=.4;const e=this.enemy(m);if(e)m.tgt=e;else{const l=this.loot(m);m.tgt=l||null}}
-   let tx,tz,stop,run=false;const T=m.tgt;
+   let tx,tz,stop,run=false,fol=false;const T=m.tgt;
    if(T&&T.g&&ARMS.drops.includes(T)){tx=T.x;tz=T.z;stop=.6;run=true;
     if(Math.hypot(T.x-m.x,T.z-m.z)<1.2){scene.remove(T.g);ARMS.drops.splice(ARMS.drops.indexOf(T),1);if(ARMS.G[T.k]){m.gun=T.k;toast('Your gang picks up the '+ARMS.G[T.k].n.toLowerCase(),1.8)}else{m.vest=true;toast('Your gang puts on the vest',1.8)}this.kit(m);m.tgt=null}}
    else if(T&&T.st&&T.st!=='down'&&!T.dead){const d=Math.hypot(T.x-m.x,T.z-m.z),rng=m.gun?(m.gun==='flame'?6:16):1.3;tx=T.x;tz=T.z;stop=rng*.85;run=true;
@@ -2897,15 +2912,16 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
      if(m.gun){m.cd=m.gun==='uzi'?.35:m.gun==='shotgun'?1.1:.8;this._hit=1;try{hitActor(T,{k:'gun',n:'Gun',dmg:m.gun==='shotgun'?60:m.gun==='gl'?80:32,range:rng,cone:.3,cd:m.cd},fx,fz)}finally{this._hit=0}
       try{const a=FIGHT.tracer.geometry.attributes.position;a.setXYZ(0,m.x+fx*.5,heightAt(m.x,m.z)+1.3,m.z+fz*.5);a.setXYZ(1,T.x,gy(T.x,T.z)+1.2,T.z);a.needsUpdate=true;FIGHT.tracer.visible=true;FIGHT.tracerT=.06}catch(e){}}
      else{m.cd=.9;m.punch=.3;this._hit=1;try{hitActor(T,{k:'fist',n:'Fist',dmg:16,range:1.3,cone:1,cd:.9},fx,fz)}finally{this._hit=0}}}}
-   else{m.tgt=null;/* in line behind you: rows of five, a pace apart, the first row 2.4 m back */const i=this.list.indexOf(m),row=Math.floor(i/5),inRow=Math.min(5,this.list.length-row*5),col=i%5-(inRow-1)/2,h=pAnim.head||0,fx=Math.sin(h),fz=Math.cos(h),bk=2.4+row*1.3;
-    tx=p.x-fx*bk+fz*col*1.05;tz=p.z-fz*bk-fx*col*1.05;stop=.15;run=Math.hypot(tx-m.x,tz-m.z)>5;if(!pAnim.walk&&Math.hypot(tx-m.x,tz-m.z)<.5)m.yaw=h}
+   else{m.tgt=null;fol=true;const [bk,sd]=this.slot(this.list.indexOf(m),this.list.length),h=this.fh,fx=Math.sin(h),fz=Math.cos(h);
+    tx=p.x-fx*bk+fz*sd;tz=p.z-fz*bk-fx*sd;stop=.1;if(!pAnim.walk&&Math.hypot(tx-m.x,tz-m.z)<.6)m.yaw+=wrapA(h-m.yaw)*Math.min(1,dt*5)}
    const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);let mv=false;
-   if(d>stop){const sp=Math.min(d-stop,(run?7.5:4.6)*dt*(m.hp<m.hp0*.4?.55:1)),   /* badly hurt: limping, they fall behind */nx=m.x+dx/d*sp,nz=m.z+dz/d*sp;
-    if(typeof blocked!=='function'||!blocked(nx,nz)){m.x=nx;m.z=nz}else{m.x+=dz/d*sp;m.z-=dx/d*sp}m.yaw=Math.atan2(dx,dz);mv=true}
+   if(d>stop){/* in formation: as fast as it takes to hold the slot (they keep pace with you, and sprint to catch up); otherwise walk or run */
+    const lim=m.hp<m.hp0*.4?.55:1,v=fol?Math.min(pAnim.walk&&K.shift?15:12,Math.max(1.2,(d-stop)*3.2)):(run?7.5:4.6);if(fol)run=v>6.5;
+    const sp=Math.min(d-stop,v*lim*dt),r=this.steer(m,dx/d,dz/d,sp);if(r){m.x=r[0];m.z=r[1];m.yaw+=wrapA(Math.atan2(r[2],r[3])-m.yaw)*Math.min(1,dt*12)}mv=!!r}
    /* personal space: a metre from every other gang member, and from you */
    for(const o of this.list){if(o===m||o.hid)continue;const ex=m.x-o.x,ez=m.z-o.z,e=Math.hypot(ex,ez);if(e<1&&e>1e-4){const k=(1-e)*.5;m.x+=ex/e*k;m.z+=ez/e*k;o.x-=ex/e*k;o.z-=ez/e*k}else if(e<=1e-4){m.x+=.5}}
    {const ex=m.x-p.x,ez=m.z-p.z,e=Math.hypot(ex,ez);if(e<.9&&e>1e-4){m.x=p.x+ex/e*.9;m.z=p.z+ez/e*.9}}
-   this.bedPush(m);
+   this.bedPush(m);{const q=this.tree(m.x,m.z,.3);if(q){const ex=m.x-q[1],ez=m.z-q[3],e=Math.hypot(ex,ez)||1,rr=.3+.28*(q[4]||1);m.x=q[1]+ex/e*rr;m.z=q[3]+ez/e*rr}}
    const P=m.P;m.g.position.set(m.x,heightAt(m.x,m.z),m.z);m.g.rotation.y=m.yaw;
    /* walk only when really moving: the speed over this frame, smoothed */
    m.spd=(m.spd||0)+((Math.hypot(m.x-ox0,m.z-oz0)/Math.max(dt,1e-3))-(m.spd||0))*Math.min(1,dt*8);mv=m.spd>.6;run=run&&m.spd>4;
@@ -6678,8 +6694,10 @@ function polSunRob(){const S=POLICE;if(FIGHT.w>1||car.driving||MODE||FIGHT.downT
  if(a){a.robbedBy=1;if(Math.random()<.55){a.st='fight';a.t=22;a.cool=.4;toast('"Thief!" They fight back',1.8);for(const b of FIGHT.actors)if(b!==a&&!b.cop&&b.st!=='down'&&b.st!=='fight'&&Math.hypot(b.x-a.x,b.z-a.z)<6&&Math.random()<.3){b.st='fight';b.t=12;b.cool=.8}}else{a.st='flee';a.t=10;toast('"Thief! Help!"',1.8);if(!seen)S.sunCalls.push({a,t:t+6})}}
  return true}
 // unarmed: PINCH (tap or click) only ever robs, never hurts: a sunbather, else anyone within reach (behind them is safer)
-function polFightBack(a){if(Math.random()<.6){a.st='fight';a.t=16;a.cool=.4+Math.random()*.4;a.stun=0;toast('They want their money back!',1.4);
-  for(const b of FIGHT.actors)if(b!==a&&!b.cop&&b.st!=='down'&&b.st!=='fight'&&Math.hypot(b.x-a.x,b.z-a.z)<6&&Math.random()<.3){b.st='fight';b.t=12;b.cool=.8}}else{a.st='flee';a.t=10}}
+function polFightBack(a){if(Math.random()<.5){a.st='fight';a.t=16;a.cool=.4+Math.random()*.4;a.stun=0;toast('They want their money back!',1.4);
+  for(const b of FIGHT.actors)if(b!==a&&!b.cop&&b.st!=='down'&&b.st!=='fight'&&Math.hypot(b.x-a.x,b.z-a.z)<6&&Math.random()<.3){b.st='fight';b.t=12;b.cool=.8}}
+  /* or they run off to fetch the police: a few seconds later the call comes in */
+  else{a.st='flee';a.t=10;toast('They run off to get the police!',1.8);CRIME.calls.push({kind:'pickpocket',x:a.x,z:a.z,t:t+5+Math.random()*3})}}
 function polPinch(){const S=POLICE;if(polSunRob())return true;if(car.driving||MODE||FIGHT.downT>0||CRIME.state||S.act||where!=='island')return false;
  const [px,pz]=selfXZ();let best=null,bd=2.6;let front=0;for(const c of crowdNear(px,pz,2.6)){if(S.robbed.get(c.kind+c.i)>t)continue;if(c.kind==='w'&&c.d>1.9)continue;if(!polBehind(c,px,pz))front++;if(c.d<bd){bd=c.d;best=c}}
  if(!best){toast('No one close enough to rob',1.2);return false}
