@@ -431,7 +431,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.43',d:'16 Dec 2026',notes:[
+var BUILD={v:'Beta 1.44',d:'16 Dec 2026',notes:[
+  ['Shootouts: when the police shoot at you, the camera swings round behind you and pulls back so you can see the officers who are firing. It settles back a few seconds after they stop.',''],
   ['Pickpocketing has consequences: every tourist you rob gets up. About 3 in 10 fight you and the rest run off to fetch the police. Rob them unseen and you get a few seconds head start before they notice their wallet is gone.',''],
   ['A pack of dogs: BEFRIEND as many stray dogs as you like (free, up to 6). They follow you in pairs, join any fight you start, bite whoever you hit, and can be hit, shot and killed. Each has its own life bar and heals once the fight is over. Your own shots pass them by. Surviving dogs stay with you into the next day. When you befriend one you bend down and pat it on the head. Your pack runs beside you on a horse, a skateboard, a bicycle or a pedicab, but get into anything with an engine and they leave you.',''],
   ['Fire is deadly: a gang member who catches fire runs about wildly, zig-zagging, until the flames kill them, and the sea no longer saves them. Their body smoulders where they fall.',''],
@@ -6609,7 +6610,7 @@ let grab=0,pull=false,seen=false;
      if(d>SR[1])copGo(c,tx,tz,7.6,dt),sp=c.spd;else if(d<SR[0])copMove(c,-dx,-dz,4.6,dt),sp=c.spd;else{c.dx=dx/d;c.dz=dz/d}
      if(d<=14){fr=6;c.dx=dx/d;c.dz=dz/d}
      if(!S.warnAt&&c.sees&&d<18){S.warnAt=t;toast('POLICE! STOP OR WE SHOOT!',2);if(typeof SFX!=='undefined'&&SFX.play)try{SFX.play('heat')}catch(_){}}
-     c.cool-=dt;if(c.cool<=0&&d<=SR[1]+1&&d>=SR[0]-1.5&&FIGHT.downT<=0&&S.warnAt&&t-S.warnAt>2.4)ARMS.copFire(c,d,heat)
+     c.cool-=dt;if(c.cool<=0&&d<=SR[1]+1&&d>=SR[0]-1.5&&FIGHT.downT<=0&&S.warnAt&&t-S.warnAt>2.4){try{COPCAM.shot(c)}catch(_){}ARMS.copFire(c,d,heat)}
     }else if(onFoot||car.driving){
      // close in and cuff (or open the door)
      if(c.ring==null)c.ring=Math.random()*6.283;let gx=tx,gz=tz;if(!car.driving&&d<7){gx=px+Math.cos(c.ring)*1.05;gz=pz+Math.sin(c.ring)*1.05}
@@ -7672,6 +7673,8 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
  // the camera, every frame in chase mode: target (tx,ty,tz), behind = the base chase yaw (car / mode yaw, walking heading)
  place(dt,tx,ty,tz,behind){
   const S=CAMX;if(!S.inited){S.inited=1;S.init()}let p=S.P[S.i];if(typeof COMBAT!=='undefined'&&COMBAT.on){p=COMBAT.P;p.a=COMBAT.a}else if(p.auto)p=S.autoP(dt,tx,ty,tz,behind);const k=1-Math.exp(-dt*2.2);
+  /* police shooting at you: blend in the framing (weight S.fw) */
+  {const F=!car.driving&&!MODE&&where==='island'&&p.pitch<=80&&p.yaw!=='north'&&typeof COPCAM!=='undefined'?COPCAM.frame(tx,tz):null;S.fw=S.fw||0;S.fw+=((F?1:0)-S.fw)*Math.min(1,dt*(F?2.5:1.2));if(F){S.ffx=F.x;S.ffz=F.z;S.ffar=F.far}}
   // speed and travel direction from the target's own motion (teleports ignored), heavily smoothed: no jitter
   if(S.lt){const dx=tx-S.lt.x,dz=tz-S.lt.z,d=Math.hypot(dx,dz);if(dt>0&&d<dt*80+.5){const vx=dx/dt,vz=dz/dt,kv=1-Math.exp(-dt*3);S.vx+=(vx-S.vx)*kv;S.vz+=(vz-S.vz)*kv}}else S.lt=new THREE.Vector3();
   S.lt.set(tx,ty,tz);
@@ -7679,10 +7682,11 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
   // look-ahead: up to ~0.55 s of travel, capped, eased
   const la=Math.min(1,S.sp/3)*(p.ld!=null?p.ld:1)*(.5+.25*Math.max(0,Math.min(1,(p.pitch-60)/26.5))),lx=Math.max(-14,Math.min(14,S.vx*la)),lz=Math.max(-14,Math.min(14,S.vz*la));
   S.lx+=(lx-S.lx)*k;S.lz+=(lz-S.lz)*k;
-  const dW=p.d*(1+S.sp*p.zk)*chase.zoom;S.d=S.d?S.d+(dW-S.d)*(1-Math.exp(-dt*(p.auto?3:1.6))):dW;
+  let dW=p.d*(1+S.sp*p.zk)*chase.zoom;if(S.fw>.01)dW+=(Math.max(dW,Math.min(38,S.ffar*.75+6))-dW)*S.fw;S.d=S.d?S.d+(dW-S.d)*(1-Math.exp(-dt*(p.auto?3:1.6))):dW;
   // yaw
   let want;if(p.yaw==='north')want=0;else if(p.yaw==='fixed')want=p.a+chase.off;else if(p.yaw==='orbit'){S.orb+=dt*.16;want=S.orb+chase.off}
   else if(p.yaw==='side'){want=Math.PI/2+chase.off}else want=behind+chase.off;
+  if(S.fw>.01){const fa=Math.atan2(tx-S.ffx,tz-S.ffz);want+=wrapA(fa-want)*S.fw;if(typeof COMBAT!=='undefined'&&COMBAT.on&&S.fw>.5)COMBAT.a=S.az-chase.off}
   {if(S.oc==null){S.oc=0;S.ocTg=0;S.ocP=0;S.ocPT=0;S.bT=0;S.ocK=0;S.manT=0;S.lOff=chase.off}
    if(gest||look||chase.off!==S.lOff){S.manT=3;S.ocTg=0;S.ocPT=0}S.lOff=chase.off;S.manT-=dt;
    S.ocK-=dt;if(S.ocK<=0&&!p.auto&&p.pitch<=80&&p.yaw!=='orbit'&&S.manT<=0&&where==='island'){S.ocK=.2;
@@ -7697,7 +7701,8 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
   az=S.az;
   // field of view per preset
   const base=Math.min(88,Math.max(60,2*Math.atan(Math.tan(.524)/ASPECT*.8)*180/Math.PI)),fv=base*(p.fk||1);if(Math.abs(pcam.fov-fv)>.05){pcam.fov+=(fv-pcam.fov)*Math.min(1,dt*5);if(Math.abs(pcam.fov-fv)<.06)pcam.fov=fv;pcam.updateProjectionMatrix()}
-  const ax=tx+S.lx,az0=tz+S.lz,el=Math.min(p.auto?86.5:85,p.pitch+(p.pitch>80||p.auto?0:S.ocP||0))*Math.PI/180,ty0=ty-.6+(p.lk||0);
+  const fsx=S.fw>.01?Math.max(-10,Math.min(10,(S.ffx-tx)*.3))*S.fw:0,fsz=S.fw>.01?Math.max(-10,Math.min(10,(S.ffz-tz)*.3))*S.fw:0;
+  const ax=tx+S.lx+fsx,az0=tz+S.lz+fsz,el=Math.min(p.auto?86.5:85,p.pitch+(p.pitch>80||p.auto?0:S.ocP||0))*Math.PI/180,ty0=ty-.6+(p.lk||0);
   if(p.pitch>80&&!p.auto){   // straight down (a hair of tilt so figures read): north up, or turned with you
    const fx=-Math.sin(S.az),fz=-Math.cos(S.az);pcam.up.set(fx,0,fz);
    pcam.position.set(ax-fx*S.d*.06,ty+S.d,az0-fz*S.d*.06);dmgShake(pcam);pcam.lookAt(ax,ty,az0);
@@ -10844,6 +10849,12 @@ var MV={az:0,lock:false};
 /* COMBAT: police after you (Heat) and a gun out, on foot: a low top-down view that holds its bearing (no swinging), and
    a press of the right thumb (or a click) on the screen fires that way, at the officer nearest the spot, whichever way you
    are running; hold to keep firing */
+/* COPCAM: officers who have fired at you in the last 4 s (within 45 m). While there are any and you are on foot, the camera
+   swings round to the far side of you from them and pulls back, so you and the shooters are in the same shot */
+var COPCAM={L:new Map(),
+ shot(c){this.L.set(c,t)},
+ frame(px,pz){let sx=0,sz=0,n=0,far=0;for(const [c,tt] of this.L){if(t-tt>4||c.dead||c.st==='down'){this.L.delete(c);continue}const d=Math.hypot(c.x-px,c.z-pz);if(d>45)continue;sx+=c.x;sz+=c.z;n++;far=Math.max(far,d)}
+  return n?{x:sx/n,z:sz/n,far}:null}};
 var COMBAT={on:false,skip:false,a:0,aim:null,P:{n:'Gunfight',pitch:66,d:15,yaw:'fixed',a:0,zk:0,ld:.25},ray:null,
  want(){if(CRIME.heat<=0)this.skip=false;return !this.skip&&typeof WEAPONS!=='undefined'&&FIGHT.w>0&&WEAPONS[FIGHT.w].k==='gun'&&CRIME.heat>0&&!car.driving&&!MODE&&where==='island'&&!CRIME.state&&camMode==='chase'},
  ground(cx,cy){const r=cv.getBoundingClientRect(),v=new THREE.Vector2((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);this.ray=this.ray||new THREE.Raycaster();this.ray.setFromCamera(v,pcam);
