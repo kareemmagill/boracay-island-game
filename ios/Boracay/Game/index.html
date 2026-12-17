@@ -464,7 +464,10 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.52',d:'17 Dec 2026',notes:[
+var BUILD={v:'Beta 1.53',d:'17 Dec 2026',notes:[
+  ['NEW: rob from any side. Tap the purse over someone and he walks straight up to them, front, back or side, and lifts the wallet. The risk is the same from every side, and they still notice a few seconds later','tapgo'],
+  ['NEW: green handshake badges float over people you can bribe into your gang, like the taho sellers walking the beach, so you can spot them from far away','badges'],
+  ['Catamarans now leave two wakes, one behind each hull\'s engine','catwake'],
   ['NEW: tap to walk. Tap anywhere and he walks there, finding his own way round buildings and walls. No thumb stick on foot or in the water. Drag a finger to turn the view, pinch to zoom','walk'],
   ['Tap a car, scooter or bike and he walks all the way over to it before he gets on',''],
   ['Tap the top of Willy\'s Rock and he walks round to the steps and climbs them. Tap the sand to come back down','rock'],
@@ -659,7 +662,9 @@ const DEMO={
  diveboat(){this._wait(()=>{const o=PARAWS.list.find(q=>q.dv);TOD.go(1,true);if(CRIME.cash<5000)addCash(5000-CRIME.cash);this._put(o.x-o.nx*6,o.z-o.nz*6,Math.atan2(o.nx,o.nz));toast('DEMO: a dive boat. Wade out and tap RENT (₱5,000)',6)},()=>typeof PARAWS!=='undefined'&&PARAWS.list.some(q=>q.dv))},
  paraws(){this._wait(()=>{const o=PARAWS.list[1]||PARAWS.list[0];TOD.go(1,true);if(FIGHT.w)armToggle();if(CRIME.cash<1500)addCash(1500-CRIME.cash);this._put(o.x-o.nx*7,o.z-o.nz*7,Math.atan2(o.nx,o.nz));toast('DEMO: paraws in the shallows. Walk up and tap SAIL (₱1,500)',6)},()=>typeof PARAWS!=='undefined'&&PARAWS.list.length)},
  serina(){this._wait(()=>{const p=SERINA.p;TOD.go(1,true);if(FIGHT.w)armToggle();if(CRIME.cash<800)addCash(800-CRIME.cash);this._put(p.x,p.z,0);toast('DEMO: Serina\'s boutique. Tap BUY for a Boracay tee',6)},()=>typeof SERINA!=='undefined'&&SERINA.p)},
- tapgo(){this._wait(()=>{const [px,pz]=selfXZ();TOD.go(1,true);if(FIGHT.w)armToggle();toast(TAPGO.on()?'DEMO: walk up behind a tourist and tap the purse that pops up over them to lift their wallet':'DEMO: tap on anyone near you. You walk round behind them and lift their wallet',6)},()=>ISL.crowd)},
+ badges(){this._wait(()=>{const v=TAHO.list.find(q=>!q.gone&&(q.x||q.z));TOD.go(1,true);if(CRIME.cash<2000)addCash(2000-CRIME.cash);/* along the sand, 32 m up the beach ahead of him, so he walks towards you */let x=v.x,z=v.z;const Y=v.yaw||0;for(const a of [Y,Y+Math.PI,Y+.5,Y-.5,Y+Math.PI+.5,Y+Math.PI-.5,Y+1.57,Y-1.57]){const qx=v.x+Math.sin(a)*32,qz=v.z+Math.cos(a)*32;if(TAHO.sand(qx,qz)&&!pushOutB(qx,qz,.4)){x=qx;z=qz;break}}this._put(x,z,Math.atan2(v.x-x,v.z-z));toast('DEMO: the green handshake marks someone you can bribe into your gang. Walk over and tap them',6)},()=>typeof TAHO!=='undefined'&&TAHO.list&&TAHO.list.some(q=>!q.gone&&(q.x||q.z)))},
+ catwake(){this._wait(()=>{const B=B2.soniya&&!B2.soniya.dead?B2.soniya:BOAT.free.find(b=>b.cat&&!b.dead&&!b.ai);if(!B){toast('No free catamaran nearby',2);return}TOD.go(1,true);player.position.set(B.x,.5,B.z);seaTake(B,'f');B.thr=1;toast('DEMO: a catamaran has two engines, so two wakes. Look behind the boat',6)},()=>typeof B2!=='undefined'&&(B2.soniya||BOAT.free.some(b=>b.cat)))},
+ tapgo(){this._wait(()=>{const [px,pz]=selfXZ();TOD.go(1,true);if(FIGHT.w)armToggle();toast(TAPGO.on()?'DEMO: walk up close to a tourist and tap the purse that pops up over them: you step over and lift their wallet':'DEMO: tap on anyone near you. You step over and lift their wallet',6)},()=>ISL.crowd)},
  pick(){this._wait(()=>{const C=ISL.crowd,Y=C.lie.Y.array,A=C.lie.C.array;let b=-1,bd=1e9;for(let i=0;i<C.lie.n;i++){if(A[i*3+1]<-500||Y[i*2+1]<C.V)continue;const e=Math.hypot(A[i*3]+524.9,A[i*3+2]-1384.5);if(e<bd){bd=e;b=i}}
   const x=A[b*3],z=A[b*3+2],y=Y[b*2];this._put(x-Math.sin(y)*1.3,z-Math.cos(y)*1.3,y);
   toast('DEMO: you are right behind someone sitting on the sand. '+(APP?'Tap PINCH':'Click')+' to lift their cash. Then try from in front of someone.',6)},()=>ISL.crowd&&ISL.crowd.lie)},
@@ -5189,8 +5194,10 @@ function seaSim(Bt,dt,man){
   let tg;if(Bt.thr>.05&&th>.7)tg=(as<0?-1:1)*Math.max(.2,Math.min(1.35,th*.5));else{tg=Math.atan2(-as,af);if(tg>Math.PI/2)tg-=Math.PI;else if(tg<-Math.PI/2)tg+=Math.PI;tg+=Math.sin(t*13)*.12}   // luffing: edge-on to the wind
   Bt.trim+=wrapA(tg-Bt.trim)*Math.min(1,dt*3);Bt.sail.rotation.y=Bt.trim;Bt.flag.rotation.y=Math.atan2(-as,af)+Math.sin(t*9)*.15}
  // foam wake from the stern (the bow going astern), a bow wave and spray when fast
- if(au>1.2){Bt.wk-=dt*au*2.2;while(Bt.wk<0){Bt.wk+=1;const a=Bt.u>0?D.cx-D.hl:D.cx+D.hl,j=(Math.random()-.5)*1.2;
-  seaFx(SEA_FX.disc,Bt.x+c*a+s*j,.06,Bt.z-s*a+c*j,Bt.vx*.1+s*j*.6,0,Bt.vz*.1+c*j*.6,.35+Math.random()*.25,.45,2.8+Math.random())}}
+ if(au>1.2){Bt.wk-=dt*au*2.2;while(Bt.wk<0){Bt.wk+=1;const a=Bt.u>0?D.cx-D.hl:D.cx+D.hl;
+  /* a catamaran (1.53): two wakes, one behind each hull's engine, spreading a little outward */
+  for(const sd of Bt.cat?[-1,1]:[0]){const r=(Math.random()-.5)*(Bt.cat?.5:1.2),j=sd*D.hw*.78+r,o=r*.6+sd*.3;
+   seaFx(SEA_FX.disc,Bt.x+c*a+s*j,.06,Bt.z-s*a+c*j,Bt.vx*.1+s*o,0,Bt.vz*.1+c*o,.35+Math.random()*.25,.45,2.8+Math.random())}}}
  if(au>4&&Math.random()<dt*au*1.5){const a=D.cx+D.hl*.85;for(const sd of [-1,1])seaFx(SEA_FX.disc,Bt.x+c*a+s*sd*D.hw,.06,Bt.z-s*a+c*sd*D.hw,s*sd*1.4+Bt.vx*.3,0,c*sd*1.4+Bt.vz*.3,.3,.5,1.6)}
  if(au>6&&Math.random()<dt*au*.8){const a=D.cx+D.hl*.9,sd=Math.random()<.5?-1:1;seaFx(SEA_FX.drop,Bt.x+c*a+s*sd*D.hw,.3,Bt.z-s*a+c*sd*D.hw,Bt.vx*.7+s*sd*1.5,2+Math.random()*1.5,Bt.vz*.7+c*sd*1.5,1,0,1.2)}}
 // G: how far the keel (bow, middle, stern) sits below the seabed. Sliding friction grows with it, much weaker back down
@@ -6922,11 +6929,13 @@ function polFightBack(a){if(Math.random()<.3){a.st='fight';a.t=16;a.cool=.4+Math
 function polPinch(){const S=POLICE;if(polSunRob())return true;if(car.driving||MODE||FIGHT.downT>0||CRIME.state||S.act||where!=='island')return false;
  const [px,pz]=selfXZ();let best=null,bd=2.6;let front=0;for(const c of crowdNear(px,pz,2.6)){if(S.robbed.get(c.kind+c.i)>t)continue;if(c.kind==='w'&&c.d>1.9)continue;if(!polBehind(c,px,pz))front++;if(c.d<bd){bd=c.d;best=c}}
  if(!best){toast('No one close enough to rob',1.2);return false}
- const behind=best.kind!=='w'||(px-best.x)*best.dx+(pz-best.z)*best.dz<=-.05;pAnim.head=Math.atan2(best.x-px,best.z-pz);const pd=best.kind==='w'?1.15:1.4;pAnim.pick={t0:t,dur:pd,low:best.kind==='w'?0:1};
+ const behind=true;   /* 1.53: the same small risk from any side */pAnim.head=Math.atan2(best.x-px,best.z-pz);const pd=best.kind==='w'?1.15:1.4;pAnim.pick={t0:t,dur:pd,low:best.kind==='w'?0:1};
  S.act={k:'pick',pinch:1,c:best,t:0,dur:pd,x:best.x,z:best.z,risk:best.kind==='l'?0:behind?(best.kind==='w'?.24:.1):.5};return true}
 function polKey(c){return c.kind+c.i}
-/* pickpocketing works only from behind: a walker or someone sitting up on the sand; anyone lying asleep, from any side */
-function polBehind(c,px,pz){if(c.kind==='w')return c.dx==null||(px-c.x)*c.dx+(pz-c.z)*c.dz<=-.05;
+/* Beta 1.53: a pocket can be picked from any side, no need to get round behind. The victim still finds out a few seconds
+   later (POLICE.disc). The old from-behind test is kept below, unused */
+function polBehind(c,px,pz){return true}
+function polBehindOld(c,px,pz){if(c.kind==='w')return c.dx==null||(px-c.x)*c.dx+(pz-c.z)*c.dz<=-.05;
  if(c.kind==='l')return true;   /* sunbathers never notice */
  const C=ISL.crowd;if(!C)return true;const Y=C.lie.Y.array;if(Y[c.i*2+1]<C.V)return true;   /* lying down: asleep */
  const y=Y[c.i*2];return (px-c.x)*Math.sin(y)+(pz-c.z)*Math.cos(y)<=-.05}
@@ -12373,7 +12382,7 @@ var CSANDS={built:false,err:0,
 var HOARD={built:false,err:0,tipI:0,
  TIPS:['"Bikes on the beach? The police will whistle, but nobody will chase you."','"Exit Bar is where everyone ends up after dark. Red Coconut next door has a live band."',
   '"Kayaks and water bikes are for rent all along the beach. ₱500 to ₱600."','"Swim between the flags. The lifeguards whistle if you go out too far."',
-  '"Keep your wallet in front of you in D\'Mall. Pickpockets work from behind."','"Sunset is the best time on White Beach. Paraws sail until dark."','"Lost? Station 1 is this end, D\'Mall and Station 2 are that way."','"Tours from this desk: island hopping, parasailing, party boat, sunset cruise, banana boat, helmet diving. Book with an accredited guide."'],
+  '"Keep your wallet in front of you in D\'Mall. Pickpockets are quick."','"Sunset is the best time on White Beach. Paraws sail until dark."','"Lost? Station 1 is this end, D\'Mall and Station 2 are that way."','"Tours from this desk: island hopping, parasailing, party boat, sunset cruise, banana boat, helmet diving. Book with an accredited guide."'],
  cv(w,h,draw){return FRONTS.tex(w,h,draw)},
  corr(c,w,h,base,rust){c.fillStyle=base;c.fillRect(0,0,w,h);for(let x=0;x<w;x+=8){c.fillStyle='rgba(0,0,0,.09)';c.fillRect(x,0,3,h);c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x+4,0,2,h)}
   for(let i=0;i<rust;i++){const x=Math.random()*w,y=Math.random()*h;c.fillStyle='rgba(120,55,20,'+(.25+Math.random()*.4)+')';c.fillRect(x,y,1+Math.random()*3,4+Math.random()*30)}},
@@ -12707,8 +12716,8 @@ var TAPGO={c:null,g:null,v:new THREE.Vector3(),
   pAnim.head=Math.atan2(g.x-p.x,g.z-p.z);if(MODE&&MODE.name==='horse'){pAnim.hAim=pAnim.head;pAnim.hAimUntil=t+1.5}
   AIMAT={x:g.x,z:g.z,c:c?(c.a?{x:c.x,z:c.z,a:c.a}:c):null};attack();AIMAT=null},
  step(dt){this.mstep();if(this.on()){this.unstick();this.tipStep(dt)}if(this.g)this.walkTo();const c=this.c;if(!c)return;this.t+=dt;if(car.driving||MODE||CRIME.state||FIGHT.downT>0||FIGHT.w>0||this.t>14||MOB.stick||K.w||K.a||K.s||K.d||K.arrowup||K.arrowdown){this.c=null;pAnim.walk=false;return}
-  this.pos(c);const f=this.face(c),p=player.position,bx=f?c.x-f[0]*.75:c.x,bz=f?c.z-f[1]*.75:c.z,dx=bx-p.x,dz=bz-p.z,d=Math.hypot(dx,dz);
-  if(d<.35||(!f&&Math.hypot(c.x-p.x,c.z-p.z)<1.2)){this.c=null;pAnim.walk=false;pAnim.head=Math.atan2(c.x-p.x,c.z-p.z);polPinch();return}
+  this.pos(c);const p=player.position,dx=c.x-p.x,dz=c.z-p.z,d=Math.hypot(dx,dz);   /* 1.53: straight to the nearest side of them, no circling round behind */
+  if(d<1.15){this.c=null;pAnim.walk=false;pAnim.head=Math.atan2(dx,dz);polPinch();return}
   const sp=(d>4?5.2:2.6)*dt,k=Math.min(1,sp/d),nx=p.x+dx*k,nz=p.z+dz*k;if(!blocked(nx,nz)){p.x=nx;p.z=nz}else{p.x+=dz/d*sp;p.z-=dx/d*sp}pAnim.walk=true;pAnim.head=Math.atan2(dx,dz)}};
 if(TAPGO.on())document.documentElement.classList.add('tapgo');
 (function(){let d0=null;addEventListener('pointerdown',e=>{if(e.target.tagName!=='CANVAS'||e.target.id!==R.domElement.id&&e.target!==R.domElement)return;if(e.pointerType==='mouse'&&(e.button!==0||FIGHT.w>0))return;d0={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId}});
@@ -12731,7 +12740,7 @@ var POPS={list:[],cool:new Map(),sT:0,nT:0,wT:0,n:0,go:null,_v:new THREE.Vector3
  /* can your money win this rank over right now? (the same checks GANG.bribe makes, without the messages) */
  canRank(r){const G=GANG,RK=G.RANKS,k=RK[r][0],cost=RK[r][3];if(G.list.length>=G.MAX||CRIME.cash<cost)return false;
   if(r>0&&G.n(RK[r-1][0])<G.PER)return false;if(r===3&&CRIME.heat>0)return false;return G.n(k)<G.PER},
- /* the chances near you. A purse only shows when you are close: right behind a walker, or next to someone on the sand */
+ /* the chances near you. A purse only shows when you are close to someone (any side, 1.53) */
  RW:3.2,
  hid(c){const C=ISL.crowd;return c.kind==='w'&&C.wAttr.array[c.i*4+3]===0||c.kind==='l'&&C.lie.C.array[c.i*3+1]<-500},
  robbed(c){const S=POLICE;return S.robbed.get(c.kind+c.i)>t||c.kind==='l'&&S.sunRobbed.has(c.i)},
@@ -12739,15 +12748,15 @@ var POPS={list:[],cool:new Map(),sT:0,nT:0,wT:0,n:0,go:null,_v:new THREE.Vector3
   for(const c of crowdNear(px,pz,this.RW)){if(this.robbed(c)||this.hid(c)||!polBehind(c,px,pz))continue;
    out.push({key:'w'+c.kind+c.i,ty:'w',c,x:c.x,z:c.z,d:c.d,hy:c.kind==='w'?2.05:.75})}
   return out.sort((a,b)=>a.d-b.d).slice(0,2)},
- recruits(px,pz){const out=[],R=14,add=(r,o,x,z,reach,hy)=>{const d=Math.hypot(x-px,z-pz);if(d<R&&this.canRank(r))out.push({key:'h'+this.id(o),ty:'h',r,o,x,z,d,reach,hy:hy||2.1})};
+ recruits(px,pz,RR,all){const out=[],R=RR||14,add=(r,o,x,z,reach,hy)=>{const d=Math.hypot(x-px,z-pz);if(d<R&&this.canRank(r))out.push({key:'h'+this.id(o),ty:'h',r,o,x,z,d,reach,hy:hy||2.1})};
   if(GANG.list.length>=GANG.MAX)return out;
   if(typeof TAHO!=='undefined'&&TAHO.list)for(const v of TAHO.list)if(!v.gone&&v.R&&v.R.mesh.visible)add(0,v,v.x,v.z,2.2);
   if(typeof LIFEG!=='undefined'&&LIFEG.list&&!NIGHT.on)for(const c of LIFEG.list)if(c.P.some(q=>!q.gone&&!q.act))add(1,c,c.x,c.z,3.8,3.6);
   if(typeof GUARDS!=='undefined'&&GUARDS.list)for(const g of GUARDS.list)if(!g.gone&&g.st==='post'&&g.P.g.visible)add(2,g,g.x,g.z,2.2);
   for(const c of POLICE.cops)if(!c.dead&&c.st!=='down'&&!c.car&&c.hp>0)add(c.sec?2:3,c,c.x,c.z,c.sec?2.2:2.4);
   /* at a stall: the seller is right here, so the handshake sits over your own head */
-  if(!out.length&&GANG.vendorNear()&&this.canRank(0))out.push({key:'hv',ty:'h',r:0,o:null,me:1,x:px,z:pz,d:0,reach:0,hy:2.15});
-  return out.sort((a,b)=>a.d-b.d).slice(0,1)},
+  if(!all&&!out.length&&GANG.vendorNear()&&this.canRank(0))out.push({key:'hv',ty:'h',r:0,o:null,me:1,x:px,z:pz,d:0,reach:0,hy:2.15});
+  out.sort((a,b)=>a.d-b.d);return all?out:out.slice(0,1)},
  dogs(px,pz){const out=[];if(typeof DOG==='undefined'||!DOG.list||PET.pets().length>=PET.MAX||NIGHT.on&&NIGHT.off.dogs)return out;
   for(const d of DOG.list){if(!d.on||d.dead||d.pet)continue;const e=Math.hypot(d.x-px,d.z-pz);if(e<13)out.push({key:'d'+this.id(d),ty:'d',o:d,x:d.x,z:d.z,d:e,hy:1.05})}
   return out.sort((a,b)=>a.d-b.d).slice(0,1)},
@@ -12813,6 +12822,25 @@ var POPS={list:[],cool:new Map(),sT:0,nT:0,wT:0,n:0,go:null,_v:new THREE.Vector3
   if(has('l')<2)C.push(...this.loot(px,pz));
   if(!fight&&!this.go&&!TAPGO.c&&!POLICE.act){if(!has('h'))C.push(...this.recruits(px,pz));if(!has('d'))C.push(...this.dogs(px,pz))}
   for(const o of C){if(this.list.some(q=>q.key===o.key)||(this.cool.get(o.key)||0)>t)continue;if(this.add(o)){this.nT=t+.5;if(o.ty==='w')this.wT=t+1;return}}}};
+/* BMK (Beta 1.53): a small green handshake badge bobbing over everyone your money can win over right now (the taho sellers
+   walking the beach first, then lifeguards, guards and police as your gang grows), seen from up to 90 m and through trees so
+   they are easy to spot. It hides while the handshake icon for that person is up, in a fight, in a ride or in the water */
+var BMK={sp:[],tex:null,T:0,L:[],
+ sprite(i){if(this.sp[i])return this.sp[i];if(!this.tex){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+   g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(66,50,42,0,7);g.fill();
+   g.fillStyle='#2fae5e';g.beginPath();g.moveTo(48,80);g.lineTo(80,80);g.lineTo(64,124);g.closePath();g.fill();
+   g.beginPath();g.arc(64,47,42,0,7);g.fill();g.lineWidth=7;g.strokeStyle='#ffffff';g.stroke();
+   g.font='48px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('\u{1F91D}',64,50);
+   this.tex=new THREE.CanvasTexture(c)}
+  const m=new THREE.Sprite(new THREE.SpriteMaterial({map:this.tex,transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false}));
+  m.center.set(.5,0);m.scale.set(.088,.088,1);m.renderOrder=30;m.visible=false;m.frustumCulled=false;scene.add(m);return this.sp[i]=m},
+ step(dt){const P=typeof POPS!=='undefined'?POPS:null;
+  const on=P&&P.on()&&P.ok()&&!(MOB.fightNow&&MOB.fightNow())&&!P.go;
+  if(on&&(this.T-=dt)<=0){this.T=.3;const [px,pz]=selfXZ();this.L=P.recruits(px,pz,90,true).filter(o=>!o.me).slice(0,6)}
+  const L=on?this.L:[];let n=0;
+  for(const o of L){if(P.list.some(q=>q.key===o.key))continue;const T=P.tgt(o);if(!T)continue;
+   const m=this.sprite(n++);m.visible=true;m.position.set(T[0],heightAt(T[0],T[1])+o.hy+.45+Math.sin(t*3+n)*.12,T[1])}
+  for(let i=n;i<this.sp.length;i++)this.sp[i].visible=false}};
 /* TAP1: the phone scheme. Left thumb: a floating stick (push it right out to sprint). Right thumb: up to three round buttons
    that change with what you are doing: GREEN the friendly or main move (get in, rent, buy, jump, get out once stopped),
    YELLOW the other one (put the gun away, handbrake, get off), RED the rough one (draw the gun, rob, shoot). Tapping the
@@ -13753,7 +13781,7 @@ var ROW={built:false,err:0,P:[],
     const nt=F.tex(128,80,(c,Wd,Hd)=>{c.fillStyle='#f0ece2';c.beginPath();c.ellipse(Wd/2,Hd/2,Wd/2-2,Hd/2-2,0,0,7);c.fill();c.fillStyle='#111';c.font='bold 17px Impact,system-ui';c.textAlign='center';c.fillText('NO',Wd/2,22);c.fillText('TRESPASSING',Wd/2,42);c.font='bold 13px system-ui';c.fillText('PRIVATE PROPERTY',Wd/2,62)});
     b(.08,2.6,.08,'#8a7a5a',3,1.3,.8);F.plane(1.4,.9,nt,3,2.3,.85,g)
     /* beached kayaks (two blue, one white and grey) and a long orange pipe leaning on the fence, from the photo */
-    for(const [x,c] of [[-h+2.5,'#2a6ad0'],[-h+4.2,'#3a8ae0'],[-h+5.9,'#c8ccd0']]){const k=new THREE.Mesh(new THREE.CapsuleGeometry?new THREE.CylinderGeometry(.32,.32,3.6,8):B(.6,.3,3.6),toon({color:c}));k.position.set(x,.25,2.4);k.rotation.set(Math.PI/2,0,.15);k.scale.set(1,1,.55);g.add(k)}
+    for(const [x,c] of [[-h+2.5,'#2a6ad0'],[-h+4.2,'#3a8ae0'],[-h+5.9,'#c8ccd0']]){const k=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,3.6,8),toon({color:c}));k.position.set(x,.25,2.4);k.rotation.set(Math.PI/2,0,.15);k.scale.set(1,1,.55);g.add(k)}
     const op=b(6,.22,.22,'#e8582a',-h+6,.7,1.2);op.rotation.z=.18;op.rotation.y=-.25}
    if(sp.ruin===3){b(W,.4,6,'#d8d0b8',0,3.6,-2);for(const x of [-h+.3,-1,2.2,h-.3])b(.6,3.4,.6,'#e0d8c0',x,1.7,.6);for(let i=0;i<9;i++)b(.1,2.6,.1,'#b8ae94',-h+1.2+i*.5,1.3,.4);b(3,2.4,.05,'#8a8a82',3,1.3,.3);b(W,.5,1.6,'#9a8a6a',0,3.9,.4)}
    /* fallen palms' root balls on the sand (photo): a tangle of dark roots packed with coral rock, a stub of trunk */
@@ -14354,7 +14382,7 @@ function loop(){
      pushed forward, it simply follows the camera */
   {const sx=pad.x+(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),sy=pad.y+(K.s||K.arrowdown?1:0)-(K.w||K.arrowup?1:0),sm=Math.hypot(sx,sy);
    if(sm<=.1)MV.hold=false;else if(!MV.hold){MV.hold=true;if(!MV.lock)MV.az=az}
-   if(!MV.lock&&(!MV.hold||sy<-.7*sm))MV.az=az}try{COMBAT.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{RUBBLE.step(dt)}catch(e){}try{SNIPE.step(dt)}catch(e){}try{GANG.step(dt)}catch(e){if(!GANG.err){GANG.err=1;console.warn('gang',e)}}try{BEACHT.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{ROW.step(dt)}catch(e){}try{ROOTS.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{DEAL.step(dt)}catch(e){}try{VOLLEY.step(dt)}catch(e){}try{DRAGON.step(dt)}catch(e){}try{MAINP.step(dt)}catch(e){}try{FRIS.step(dt)}catch(e){if(!FRIS.err){FRIS.err=1;console.warn('fris',e)}}try{lieAvoid()}catch(e){}try{TRACKS.step(dt)}catch(e){}try{HAWK.step(dt)}catch(e){if(!HAWK.err){HAWK.err=1;console.warn('hawk',e)}}try{TAPGO.step(dt)}catch(e){}try{POPS.step(dt)}catch(e){if(!POPS.err){POPS.err=1;console.warn('pops',e)}}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
+   if(!MV.lock&&(!MV.hold||sy<-.7*sm))MV.az=az}try{COMBAT.step(dt)}catch(e){}try{BMK.step(dt)}catch(e){}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{RUBBLE.step(dt)}catch(e){}try{SNIPE.step(dt)}catch(e){}try{GANG.step(dt)}catch(e){if(!GANG.err){GANG.err=1;console.warn('gang',e)}}try{BEACHT.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{ROW.step(dt)}catch(e){}try{ROOTS.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{DEAL.step(dt)}catch(e){}try{VOLLEY.step(dt)}catch(e){}try{DRAGON.step(dt)}catch(e){}try{MAINP.step(dt)}catch(e){}try{FRIS.step(dt)}catch(e){if(!FRIS.err){FRIS.err=1;console.warn('fris',e)}}try{lieAvoid()}catch(e){}try{TRACKS.step(dt)}catch(e){}try{HAWK.step(dt)}catch(e){if(!HAWK.err){HAWK.err=1;console.warn('hawk',e)}}try{TAPGO.step(dt)}catch(e){}try{POPS.step(dt)}catch(e){if(!POPS.err){POPS.err=1;console.warn('pops',e)}}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
