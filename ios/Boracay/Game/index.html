@@ -350,6 +350,12 @@ html.desk #deskKeys{display:block;position:absolute;left:14px;top:50%;transform:
 #deskKeys.min{width:auto;padding:6px 10px}
 #deskKeys.min section{display:none}
 #deskKeys.hide{opacity:0;pointer-events:none}
+html.tapgo[data-ctx="foot"] #stk,html.tapgo[data-ctx="swim"] #stk,html.tapgo[data-ctx="foot"] #stz,html.tapgo[data-ctx="swim"] #stz{display:none!important}   /* tap to go: no stick on foot */
+/* the red cross where you tap to shoot */
+.tapx{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;z-index:40;filter:drop-shadow(0 0 1.5px #000);animation:tapx .6s ease-out forwards}
+.tapx:before,.tapx:after{content:'';position:absolute;left:2px;top:14px;width:30px;height:6px;background:#ff2b2b;border-radius:3px}
+.tapx:before{transform:rotate(45deg)}.tapx:after{transform:rotate(-45deg)}
+@keyframes tapx{0%{transform:scale(1.6);opacity:1}25%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
 #crimeHud #todHud{white-space:nowrap;padding:2px 3px!important;letter-spacing:-.15px}   /* iPhone fonts are a little wider: keep the time on one line */
 </style>
 <script>/* choose the full-screen game layout before the first paint (the same test as APP below), so the old page with the keyboard keys never flashes up while the 3D library downloads */
@@ -458,7 +464,21 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.51',d:'17 Dec 2026',notes:[
+var BUILD={v:'Beta 1.52',d:'17 Dec 2026',notes:[
+  ['NEW: tap to walk. Tap anywhere and he walks there, finding his own way round buildings and walls. No thumb stick on foot or in the water. Drag a finger to turn the view, pinch to zoom','walk'],
+  ['Tap a car, scooter or bike and he walks all the way over to it before he gets on',''],
+  ['Tap the top of Willy\'s Rock and he walks round to the steps and climbs them. Tap the sand to come back down','rock'],
+  ['The sea turns darker blue where it is too deep to stand, with a pale line along the edge: you wade up to the line and swim past it','wade'],
+  ['Tap to shoot: with a gun out, tap the person you want to hit. A red cross shows where you tapped','gunfight'],
+  ['The PUNCH button is gone. Tap someone right next to you to punch them. Tap someone a few steps away and he steps in and punches',''],
+  ['Shotgun: a wide spread of pellets that can hit two or three people at once, and a harder kick back. Police officers standing beside a palm or a post no longer shrug it off','gunfight'],
+  ['Fewer police at the start: fewer officers on the beat and fewer patrol cars, and at Heat 1 only officers who see you, or are right there, come after you',''],
+  ['Health now comes back by itself up to 60, a few seconds after you were last hurt',''],
+  ['A massage or a sunbed now clears your Heat and calls everyone off: the police leave, and tourists chasing you calm down','massage'],
+  ['Your dogs now go for any police officer who is chasing you',''],
+  ['A car blowing up only kills you if you are right beside it. A few metres away it just hurts',''],
+  ['Walking pace: tapping somewhere no longer makes him sprint there',''],
+  ['Night is switched off for now, and the fireworks with it: after the evening, a new morning starts',''],
   ['Icons now sit right above the person, dog or thing they are for, with a little pointer down to it, and move with them. Each icon is a clock: a hand sweeps round and greys it over, and the number in the corner counts the seconds down. Tap it before it reaches zero','icons'],
   ['The purse only pops up when you are close: right behind a walking tourist, or next to a sunbather. Step away, or round in front of them, and it goes',''],
   ['Phones: the old computer page with the keyboard keys no longer flashes up while the game loads. On iPhone the time under Heat stays on one line, and a seller calling out no longer covers a tip. Tested on iPhone 13, iPhone SE, small Android and big phones, upright and sideways',''],
@@ -551,6 +571,10 @@ const DEMO={
  _out(c,minD){for(let o=12;o<140;o+=2){const x=c.x+c.fx*o,z=c.z+c.fz*o;if(seaDepth(x,z)>minD)return[x,z]}return null},
  icons(){this._wait(()=>{const c=this._st(),x=c.x-c.fx*14+c.ux*6,z=c.z-c.fz*14+c.uz*6;TOD.go(1,true);if(CRIME.cash<1500)addCash(1500-CRIME.cash);this._put(x,z,Math.atan2(c.ux,c.uz));
   try{ARMS.drop('pistol',x+c.ux*7,z+c.uz*7)}catch(e){}toast('DEMO: icons pop up over chances near you. Tap one before its ring runs out',6)},()=>LIFEG.built&&LIFEG.list.length&&ISL.crowd)},
+ rock(){this._wait(()=>{const R=ROCKW,c=Math.cos(R.A),s=Math.sin(R.A),q=[R.X+13*c+11*s,R.Z-13*s+11*c];TOD.go(1,true);this._put(q[0],q[1],Math.atan2(R.X-q[0],R.Z-q[1]));TAPGO.tip=1;
+  toast('DEMO: Willy\'s Rock. Tap the top of the rock: he walks round to the steps and climbs up. Tap the sand to come back down',6)},()=>typeof ROCKW!=='undefined'&&ISL.ready)},
+ walk(){this._wait(()=>{const c=this._st(),x=c.x-c.fx*16,z=c.z-c.fz*16;TOD.go(1,true);this._put(x,z,Math.atan2(c.fx,c.fz));TAPGO.tip=1;
+  toast('DEMO: tap anywhere to walk there, even behind a building: he finds a way round. Tap a car or bike to walk over and get on. Drag a finger to turn the view',6)},()=>LIFEG.built&&LIFEG.list.length&&ISL.crowd)},
  rescue(){this._wait(()=>{const c=this._st(),q=this._out(c,2.2);this._put(q[0],q[1]);SEA.sw=true;player.position.y=.05;pAnim.pose='swim';S3.sta=.32;
   toast('DEMO: you are worn out at sea by Lifeguard Station '+c.n+'. Wait: he is coming for you.',5)},()=>LIFEG.built&&LIFEG.list.length&&ISL.crowd)},
  rescuecop(){this._wait(()=>{const c=this._st(),q=this._out(c,1.6);this._put(q[0],q[1]);SEA.sw=true;player.position.y=.05;pAnim.pose='swim';
@@ -608,7 +632,7 @@ const DEMO={
   for(let k=0;k<2;k++)try{const o=addCop(c.x-c.fx*5+c.ux*(26+k*3),c.z-c.fz*5+c.uz*(26+k*3),'resp');if(o)o.stun=2}catch(e){}
   toast('DEMO: pistol out, Heat 2, two officers coming. '+(APP?'Press on them':'Click on them')+' to shoot while you run with the left thumb.',6)},()=>LIFEG.built&&LIFEG.list.length)},
  wade(){this._wait(()=>{const c=this._st();let q=null;for(let o=2;o<60&&!q;o+=.5){const x=c.x+c.fx*o,z=c.z+c.fz*o;if(seaDepth(x,z)>.15)q=[x,z]}this._put(q[0],q[1],Math.atan2(c.fx,c.fz));
-  toast('DEMO: walk out to sea: you wade until it is about 1.2 m deep, then swim. Watch the waves on the sand.',5)},()=>LIFEG.built&&LIFEG.list.length)},
+  toast('DEMO: walk out to sea. The pale water is wading depth. Past the pale line it turns darker blue: too deep to stand, so you swim',6)},()=>LIFEG.built&&LIFEG.list.length)},
  lifeg(){this._wait(()=>{const c=this._st();this._put(c.x+c.fx*7+c.ux*6,c.z+c.fz*7+c.uz*6,Math.atan2(-c.ux,-c.uz));
   toast('DEMO: Lifeguard Station '+c.n+'. Walk along the beach: there are 10 of them.',5)},()=>LIFEG.built&&LIFEG.list.length)},
  shoplabels(){this._wait(()=>{const w=PLAYA.w||{x:-760,z:930,nx:1,nz:0};TOD.go(1,true);this._put(w.x+w.nx*12,w.z+w.nz*12,0);toast('DEMO: shops along White Beach are named on the minimap',6)},()=>typeof SHOPLAB!=='undefined')},
@@ -635,7 +659,7 @@ const DEMO={
  diveboat(){this._wait(()=>{const o=PARAWS.list.find(q=>q.dv);TOD.go(1,true);if(CRIME.cash<5000)addCash(5000-CRIME.cash);this._put(o.x-o.nx*6,o.z-o.nz*6,Math.atan2(o.nx,o.nz));toast('DEMO: a dive boat. Wade out and tap RENT (₱5,000)',6)},()=>typeof PARAWS!=='undefined'&&PARAWS.list.some(q=>q.dv))},
  paraws(){this._wait(()=>{const o=PARAWS.list[1]||PARAWS.list[0];TOD.go(1,true);if(FIGHT.w)armToggle();if(CRIME.cash<1500)addCash(1500-CRIME.cash);this._put(o.x-o.nx*7,o.z-o.nz*7,Math.atan2(o.nx,o.nz));toast('DEMO: paraws in the shallows. Walk up and tap SAIL (₱1,500)',6)},()=>typeof PARAWS!=='undefined'&&PARAWS.list.length)},
  serina(){this._wait(()=>{const p=SERINA.p;TOD.go(1,true);if(FIGHT.w)armToggle();if(CRIME.cash<800)addCash(800-CRIME.cash);this._put(p.x,p.z,0);toast('DEMO: Serina\'s boutique. Tap BUY for a Boracay tee',6)},()=>typeof SERINA!=='undefined'&&SERINA.p)},
- tapgo(){this._wait(()=>{const [px,pz]=selfXZ();TOD.go(1,true);if(FIGHT.w)armToggle();toast('DEMO: tap on anyone near you. You walk round behind them and lift their wallet',6)},()=>ISL.crowd)},
+ tapgo(){this._wait(()=>{const [px,pz]=selfXZ();TOD.go(1,true);if(FIGHT.w)armToggle();toast(TAPGO.on()?'DEMO: walk up behind a tourist and tap the purse that pops up over them to lift their wallet':'DEMO: tap on anyone near you. You walk round behind them and lift their wallet',6)},()=>ISL.crowd)},
  pick(){this._wait(()=>{const C=ISL.crowd,Y=C.lie.Y.array,A=C.lie.C.array;let b=-1,bd=1e9;for(let i=0;i<C.lie.n;i++){if(A[i*3+1]<-500||Y[i*2+1]<C.V)continue;const e=Math.hypot(A[i*3]+524.9,A[i*3+2]-1384.5);if(e<bd){bd=e;b=i}}
   const x=A[b*3],z=A[b*3+2],y=Y[b*2];this._put(x-Math.sin(y)*1.3,z-Math.cos(y)*1.3,y);
   toast('DEMO: you are right behind someone sitting on the sand. '+(APP?'Tap PINCH':'Click')+' to lift their cash. Then try from in front of someone.',6)},()=>ISL.crowd&&ISL.crowd.lie)},
@@ -1034,7 +1058,12 @@ function buildIsland(D){
      c*=1.0+(n-.5)*.04*df+(n2-.5)*.035;
      if(sand&&n>.965)c*=mix(1.0,.86,df);
      if(!sand&&bi!=5&&bi!=6&&n<.06)c*=mix(1.0,1.12,df);
-    }else{c=mix(c,vec3(.30,.70,.78),clamp(.45-h*.25,0.0,.75));c*=1.0+(n-.5)*.05*df;}
+    }else{c=mix(c,vec3(.30,.70,.78),clamp(.45-h*.25,0.0,.75));
+     /* 1.52: deeper than 1.2 m you swim, so that water is a deeper blue, with a pale lip along the drop-off: wade up to the line.
+        The seabed mesh is drawn at half the depth (islandH), so 1.2 m deep is h = -0.6 here */
+     float dp=1.0-smoothstep(-.64,-.56,h);c=mix(c,vec3(.10,.42,.66),dp*.66);
+     float lp=1.0-smoothstep(0.0,.035,abs(h+.6));c=mix(c,vec3(.80,.96,.99),lp*.5);
+     c*=1.0+(n-.5)*.05*df;}
     diffuseColor.rgb*=c;`)};
  const terrain=new THREE.Mesh(tg,groundMat);terrain.receiveShadow=true;scene.add(terrain);
  const sea=new THREE.Mesh(new THREE.PlaneGeometry(SX+6000,SY+6000),new THREE.MeshBasicMaterial({color:'#38c4d6',transparent:true,opacity:.32,depthWrite:false}));
@@ -2746,8 +2775,8 @@ function stepFight(dt){sepActors();ARMS.step(dt);
  if(FIGHT.tracerT>0&&(FIGHT.tracerT-=dt)<=0)FIGHT.tracer.visible=false;
  if(FIGHT.puffT>0){FIGHT.puffT-=dt;FIGHT.puff.scale.setScalar(1+(.15-FIGHT.puffT)*8);if(FIGHT.puffT<=0)FIGHT.puff.visible=false}
  if(!ISL.crowd||!BLOOD.pts)return;   // no crowd (the island failed to load): the timers above still have to run
- if(FIGHT.downT>0){if(!CRIME.state){FIGHT.downT-=dt;if(FIGHT.downT<=0)FIGHT.hp=Math.max(FIGHT.hp,SVC_REGEN,SVC_GETUP)}}
- else{FIGHT.hurtT-=dt;if(FIGHT.hurtT<=0&&FIGHT.hp<SVC_REGEN)FIGHT.hp=Math.min(SVC_REGEN,FIGHT.hp+8*dt)}
+ if(FIGHT.downT>0){if(!CRIME.state){FIGHT.downT-=dt;if(FIGHT.downT<=0)FIGHT.hp=Math.max(FIGHT.hp,SVC_GETUP)}}
+ else{FIGHT.hurtT-=dt;if(FIGHT.hurtT<=0&&FIGHT.hp<SVC_REGEN)FIGHT.hp=Math.min(SVC_REGEN,FIGHT.hp+2.5*dt)}
  const p=player.position,C=ISL.crowd,AM=C.actorMesh.geometry,IA=AM.attributes.iA.array,IB=AM.attributes.iB.array,IP=AM.attributes.iP.array;let n=0;
  const FM=C.fightMesh.geometry,FA=FM.attributes.iA.array,FB=FM.attributes.iB.array,FP=FM.attributes.iP.array;let nf=0;
  for(const a of FIGHT.actors.slice()){
@@ -2844,7 +2873,8 @@ var PET={MAX:6,
   for(const d of DOG.list)if(d.bs&&(d.dead||!d.pet))d.bs.visible=false;
   const L=this.pets();if(!L.length)return;if(this.motor()&&where==='island'){this.leave(L);return}if(L.length!==this.n){this.n=L.length;this.slots(L)}
   const p=player.position,foot=!car.driving&&!MODE&&where==='island',foes=[];
-  if(foot)for(const e of FIGHT.actors){if(e.st==='down'||e.dead||e.provT==null||t-e.provT>30)continue;if(Math.hypot(e.x-p.x,e.z-p.z)>28)continue;foes.push(e)}
+  if(foot)for(const e of FIGHT.actors){if(e.st==='down'||e.dead)continue;const ch=e.cop&&CRIME.heat>0&&e.cs==='resp'&&e.hp>0;   /* 1.52: an officer after you is always fair game */
+   if(!ch&&(e.provT==null||t-e.provT>30))continue;if(Math.hypot(e.x-p.x,e.z-p.z)>28)continue;foes.push(e)}
   for(const d of L){if(d.php==null)d.php=d.php0=60;
    let a=null,bd=26;for(const e of foes){const q=Math.hypot(e.x-d.x,e.z-d.z);if(q<bd){bd=q;a=e}}d.atk=a;
    if(a){const q=Math.hypot(a.x-d.x,a.z-d.z),ux=(a.x-d.x)/(q||1),uz=(a.z-d.z)/(q||1);d.bcd=(d.bcd||0)-dt;
@@ -3174,6 +3204,21 @@ var ARMS={kits:new Map(),dmgK:0,
  hitW(W,d){if(this.cur!=='shotgun')return W;return Object.assign({},W,{dmg:d<6?130:Math.max(25,130-(d-6)*6)})},
  /* grenade launcher and flamethrower don't fire bullets: handled here (true = done) */
  fire(hx,hz,best){const k=this.cur,p=player.position;
+  /* the shotgun (Beta 1.52): 8 pellets fanned over about 36 degrees, each stopped by the first person, wall or tree in its way, so
+     one blast can drop two or three people standing close together. Every pellet that lands adds damage (fewer far away). It kicks:
+     you are shoved back about 0.7 m and the view shakes */
+  if(k==='shotgun'){const W=WEAPONS[FIGHT.w],Rg=W.range||24,SP=.31,N=8,y0=p.y+1.38;
+   if(best){const dx=best.x-p.x,dz=best.z-p.z,d=Math.hypot(dx,dz);if(d>.3){hx=dx/d;hz=dz/d}}pAnim.head=Math.atan2(hx,hz);
+   const L=[];for(const a of FIGHT.actors)if(a.st!=='down'&&a.hp>0)L.push(a);for(const c of crowdNear(p.x,p.z,Rg))L.push(c);
+   const hit=new Map(),seg=[];
+   for(let i=0;i<N;i++){const j=(i/(N-1)-.5)*2*SP+(Math.random()-.5)*.06,cj=Math.cos(j),sj=Math.sin(j),ux=hx*cj-hz*sj,uz=hx*sj+hz*cj;
+    let e=Rg*(.85+Math.random()*.15);for(let q=1;q<e;q+=.7)if(pushOutB(p.x+ux*q,p.z+uz*q,.05)){e=q;break}
+    let tb=null;for(const o of L){const rx=o.x-p.x,rz=o.z-p.z,al=rx*ux+rz*uz;if(al<.3||al>e)continue;if(Math.abs(rx*uz-rz*ux)<.5){tb=o;e=al}}
+    if(tb)hit.set(tb,(hit.get(tb)||0)+1);seg.push(p.x+ux*.55,y0,p.z+uz*.55,p.x+ux*e,tb?gy(p.x+ux*e,p.z+uz*e)+1.1:y0-.3*e/Rg,p.z+uz*e)}
+   try{dmgShot(p.x,p.z,hx,hz,Rg*.6)}catch(_){}   /* the middle of the blast still hits a car in the way */
+   for(const [o,n] of hit){const d=Math.hypot(o.x-p.x,o.z-p.z)||1,a=o.st?o:promote(o);if(!a)continue;const w=this.hitW(W,d);hitActor(a,Object.assign({},w,{dmg:w.dmg*Math.min(1,.4+.2*n)}),(o.x-p.x)/d,(o.z-p.z)/d)}
+   this.pellets(seg);if(!car.driving&&!MODE)this.kick={x:-hx,z:-hz,t:.16,v:4.5};DMG.shake=Math.max(DMG.shake||0,.32);
+   this.spent();this.noise(p);return true}
   if(k==='gl'){let d=best?Math.hypot(best.x-p.x,best.z-p.z):25;d=Math.min(d,this.G.gl.range);for(let s=1;s<d;s+=.8)if(pushOutB(p.x+hx*s,p.z+hz*s,.05)){d=s;break}
    this.lob(p.x+hx*.6,p.y+1.4,p.z+hz*.6,p.x+hx*d,p.z+hz*d,true);this.spent();this.noise(p);return true}
   if(k==='flame'){let n=0;const L=[];for(const a of FIGHT.actors)if(a.st!=='down')L.push(a);for(const c of crowdNear(p.x,p.z,9))L.push(c);
@@ -3182,6 +3227,9 @@ var ARMS={kits:new Map(),dmgK:0,
    for(let s=2;s<=8;s+=2)try{RUBBLE.burn(p.x+hx*s,p.z+hz*s)}catch(e){}
    this.flameFx(p.x+hx*.6,p.y+1.3,p.z+hz*.6,hx,hz,9);this.spent();this.noise(p);return true}
   return false},
+ pellets(seg){let m=this.pel;if(!m){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(48),3));
+   m=this.pel=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#ffd27a',transparent:true,opacity:.85}));m.frustumCulled=false;scene.add(m)}
+  const a=m.geometry.attributes.position;for(let i=0;i<16;i++)a.setXYZ(i,seg[i*3],seg[i*3+1],seg[i*3+2]);a.needsUpdate=true;m.visible=true;this.pelT=.07},
  noise(p){FIGHT.noise={x:p.x,z:p.z,r:45,t};if(t-CRIME.gunT>4){CRIME.gunT=t;crime('gunfire',p.x,p.z)}scare(p.x,p.z,30,26,10)},
  flameFx(x,y,z,hx,hz,r){for(let i=0;i<7;i++){const s=r*(.9+Math.random()*.5),j=(Math.random()-.5)*.35;dmgFx(x,y,z,(hx+(-hz)*j)*s,.6+Math.random()*1.2,(hz+hx*j)*s,.5+Math.random()*.3,.25,1.4,1,.85,.3,.9,.2,.05,-1.5)}},
  lob(x,y,z,tx,tz,byP){const d=Math.hypot(tx-x,tz-z),T=.55+d/40,g=gy(tx,tz);
@@ -3248,7 +3296,8 @@ var ARMS={kits:new Map(),dmgK:0,
  },
  /* a new life: keep the pistol, lose the rest and the armour */
  newLife(){CRIME.copK=0;const p=!!this.has.pistol;this.has={pistol:p};this.ammo={};this.armour=0;this.wear={};try{if(GANG.list.length)toast('A new day: your gang has gone home'+(PET.pets().length>1?'. Only your dogs are still with you':PET.has()?'. Only your dog is still with you':''),2.6);GANG.clear()}catch(e){}this.burst=0;this.pick()},
- step(dt){
+ step(dt){if(this.pelT>0&&(this.pelT-=dt)<=0&&this.pel)this.pel.visible=false;
+  if(this.kick){const k=this.kick,p=player.position,st=Math.min(dt,k.t)*k.v;k.t-=dt;if(!car.driving&&!MODE){const nx=p.x+k.x*st,nz=p.z+k.z*st;if(!seaPB(nx,p.z))p.x=nx;if(!seaPB(p.x,nz))p.z=nz}if(k.t<=0)this.kick=null}   /* the shotgun's kick */
   if(this.burst>0&&FIGHT.cd<=0&&FIGHT.w===3&&this.cur==='uzi'&&!car.driving){this.burst--;this.inBurst=true;FIGHT.cd=0;attack();this.inBurst=false;FIGHT.cd=.08}
   for(let i=this.nades.length-1;i>=0;i--){const n=this.nades[i];n.t+=dt;n.vy-=9.8*dt;n.x+=n.vx*dt;n.y+=n.vy*dt;n.z+=n.vz*dt;n.mesh.position.set(n.x,n.y,n.z);
    if(n.t>=n.T||n.y<gy(n.x,n.z)+.1&&n.t>.15){scene.remove(n.mesh);this.nades.splice(i,1);this.boom(n.x,n.z,n.byP)}}
@@ -6396,7 +6445,8 @@ function buildDmallShops(D){
 // Robbery (USES/HINTS): pickpocket a sunbather or a walker from behind (hold E), hold up someone with a knife or pistol out
 // (E), empty a till behind a beach bar, in a beachfront restaurant or at a D'Mall shop counter (hold E), and cash dropped by
 // anyone knocked down (walk over it). Carjacked drivers chase their car on foot and pull the player out if he stops.
-const POLICE={cops:[],cars:[],owners:[],ownCars:[],corpses:[],cash:[],trail:[],tills:[],beats:[],sunRobbed:new Set(),sun:null,sunRobs:0,sunCalls:[],disc:[],fleetN:14,cfg:{foot:90,cars:14},robbed:new Map(),act:null,cand:null,
+const POLICE={cops:[],cars:[],owners:[],ownCars:[],corpses:[],cash:[],trail:[],tills:[],beats:[],sunRobbed:new Set(),sun:null,sunRobs:0,sunCalls:[],disc:[],fleetN:8,cfg:{foot:55,cars:8},   /* 1.52: fewer officers on the beat and fewer patrol cars (were 90 and 14) */
+ robbed:new Map(),act:null,cand:null,
  arrestT:0,pullT:0,hostileT:0,seenC:false,seenT:0,manT:0,patT:0,dispF:0,dispC:0,pv:0,px:null,pz:null,barNext:null,heliShot:2,
  ready:false,shots:0,hits:0,busts:0,
  // D'Mall posts from Street View markers: the homes (and starting points) of the D'Mall beats
@@ -6667,7 +6717,7 @@ let grab=0,pull=false,seen=false;
      if(e>.3&&!blocked(gx,gz)){copGo(c,gx,gz,e>4?8.5:e>1.5?4:2.2,dt);sp=c.spd;fr=-1}else{c.dx=dx/d;c.dz=dz/d}}}}
   else if(c.stun>0){c.stun-=dt;fr=8}
   else if(c.cs==='beat'){const b=c.beat,lead=b.cops.find(q=>!q.dead&&q.cs==='beat');
-   if(heat>0&&(c.sees||d<50)&&(!c.sec||heat<=1)&&(!CRIME.solo||c===CRIME.soloCop)){c.cs='resp'}
+   if(heat>0&&(c.sees||d<(heat>=2?50:18))&&(!c.sec||heat<=1)&&(!CRIME.solo||c===CRIME.soloCop)){c.cs='resp'}   /* at Heat 1 only officers who see you, or are right there, come */
    else if(lead!==c){   // the partner keeps alongside, and turns to chat when they stop
     const ox=lead.x-lead.dz*.9,oz=lead.z+lead.dx*.9,ex=ox-c.x,ez=oz-c.z,e=Math.hypot(ex,ez);
     if(e>.5){copMove(c,ex,ez,e>3?2.6:1.35,dt);sp=c.spd}else if(b.pause>0){const fx=lead.x-c.x,fz=lead.z-c.z,f=Math.hypot(fx,fz)||1;c.dx=fx/f;c.dz=fz/f}else{c.dx=lead.dx;c.dz=lead.dz}}
@@ -6798,7 +6848,7 @@ function stepPolCars(dt,px,pz,heat){
  return seen;
 }
 // ---- dispatch: patrols round White Beach and D'Mall, more units with more Heat
-const POL_FOOT=[0,2,4,5,6,7],POL_CARS=[0,1,2,3,4,5];
+const POL_FOOT=[0,1,2,3,5,7],POL_CARS=[0,1,1,2,3,5];   /* Beta 1.52: fewer at low Heat, so a game can run longer (was [0,2,4,5,6,7] and [0,1,2,3,4,5]) */
 function polManage(px,pz,heat){
  const S=POLICE;
  polBeats(px,pz,1);
@@ -6813,7 +6863,7 @@ function polManage(px,pz,heat){
  const foot=S.cops.filter(c=>c.cs==='resp').length;
  if(foot<POL_FOOT[heat]){const pat=S.cops.filter(c=>c.cs==='beat'&&(!c.sec||heat<=1)&&Math.hypot(c.x-px,c.z-pz)<170).sort((a,b)=>Math.hypot(a.x-px,a.z-pz)-Math.hypot(b.x-px,b.z-pz));
   for(const c of pat.slice(0,POL_FOOT[heat]-foot)){c.cs='resp';c.lead=null}
-  if(pat.length<POL_FOOT[heat]-foot&&S.dispF<=0&&!car.driving){const at=polFootSpot(px,pz,55,95);if(at){for(let k=0;k<2;k++)addCop(at[0]+k*.8,at[1]+k*.5,'resp');S.dispF=heat>=3?4:7;if(!S.toldF){S.toldF=1;toast('Police on foot are coming',2)}}}}
+  if(pat.length<POL_FOOT[heat]-foot&&S.dispF<=0&&!car.driving){const at=polFootSpot(px,pz,55,95);if(at){for(let k=0;k<Math.min(2,POL_FOOT[heat]-foot-pat.length);k++)addCop(at[0]+k*.8,at[1]+k*.5,'resp');S.dispF=heat>=3?4:7;if(!S.toldF){S.toldF=1;toast('Police on foot are coming',2)}}}}
  const cars=S.cars.filter(v=>v.pol.st==='chase'||v.pol.st==='parked').length,wantC=car.driving?Math.max(1,POL_CARS[heat]):heat>=2?POL_CARS[heat]-1:0;
  if(cars<wantC){const pc=S.cars.filter(v=>v.pol.st==='patrol'&&Math.hypot(v.x-px,v.z-pz)<350).sort((a,b)=>Math.hypot(a.x-px,a.z-pz)-Math.hypot(b.x-px,b.z-pz))[0];if(pc)pc.pol.st='chase';
   else if(S.dispC<=0){const bk=Math.random()<.25,at=polRoadSpot(px,pz,110,230,bk);if(at){addPolCar(at,'chase',bk);S.dispC=heat>=3?5:8;if(!S.toldC){S.toldC=1;toast('Police cars responding',2)}}}}
@@ -7500,7 +7550,7 @@ function dmgBoom(x,z,src){PRAG.bx=x;PRAG.bz=z;PRAG.bt=performance.now();
  if(typeof DOG!=='undefined'&&DOG.ready)for(const d of DOG.list){if(!d.on||d.dead)continue;const dd=Math.hypot(d.x-x,d.z-z);if(dd<7)dmgDogDown(d,(d.x-x)/(dd||1),(d.z-z)/(dd||1));else if(dd<45){d.st='flee';d.thx=x;d.thz=z;d.t=4+Math.random()*3;d.fs=7.5;d.fo=dmgRnd(.8);d.melee=false;d.buddy=null}}
  // the player on foot
  if(player.visible&&!car.driving&&(!MODE||MODE.name==='horse'||MODE.name==='skate')){const p=MODE&&MODE.focus?MODE.focus:player.position,d=Math.hypot(p.x-x,p.z-z),ux=(p.x-x)/(d||1),uz=(p.z-z)/(d||1);
-  if(d<4.5){if(!die('blast'))hurtPlayer(500,ux,uz,'blast')}else if(d<11)hurtPlayer((11-d)*10,ux,uz,'blast')}
+  if(d<2.8){if(!die('blast'))hurtPlayer(500,ux,uz,'blast')}else if(d<8)hurtPlayer((8-d)*7,ux,uz,'blast')}   /* Beta 1.52: deadly only right beside the car (was 4.5 m, and hurt out to 11 m) */
  // other vehicles: damaged and thrown (chain reactions), the player's included
  for(let i=VEH.length-1;i>=0;i--){const v=VEH[i];if(v===src||v.wk)continue;const d=Math.hypot(v.x-x,v.z-z);if(d>11)continue;const k=1-d/11,ux=(v.x-x)/(d||1),uz=(v.z-z)/(d||1),s=8*k/Math.sqrt(DMG_M[v.ti]);
   if(v.mode!=='wreck')dmgHit(v,280*k,1.2+Math.random()*2.2);dmgVel(v);dmgSetVel(v,DMG.tvx+ux*s,DMG.tvz+uz*s,dmgRnd(2*k))}
@@ -9378,9 +9428,9 @@ var LOUNGE={list:[],tries:0,built:false,FR:[.08,.1,.13,.15,.18,.21,.25,.28,.31,.
  act(){return this.lie?'GET UP':this.slot()?'SUNBATHE ₱150':''},
  use(){if(this.lie){this.getUp();return true}const s=this.slot();if(!s)return false;
   if(this.PRICE&&CRIME.cash<this.PRICE){toast('Beach attendant: "Sunbed is ₱'+this.PRICE+', sir." You can\'t afford it.',2.4);return true}
-  addCash(-this.PRICE);if(CRIME.heat>0){CRIME.seenT=0;setHeat(0)}const {r,i}=s,x=r.xs[i];this.lie={r,i,x:r.x+r.ux*x+r.fx*.75,z:r.z+r.uz*x+r.fz*.75,t:0,cool:0};
+  addCash(-this.PRICE);calmDown();const {r,i}=s,x=r.xs[i];this.lie={r,i,x:r.x+r.ux*x+r.fx*.75,z:r.z+r.uz*x+r.fz*.75,t:0,cool:0};
   player.position.x=this.lie.x;player.position.z=this.lie.z;try{SFX.play&&SFX.play('cash')}catch(e){}
-  toast('₱150 to the attendant. Sunbathing: you tan and rest. Heat gone',3);return true},
+  toast('₱150 to the attendant. Sunbathing: you tan and rest. Heat gone, nobody is after you now',3);return true},
  getUp(msg){if(!this.lie)return;const L=this.lie;this.lie=null;player.position.x=L.x+L.r.fx*.6;player.position.z=L.z+L.r.fz*.6;if(msg)toast(msg,2.2)},
  /* officers more than 6 m off can't see you on the sunbed */
  hidden(x,z){const L=this.lie;if(!L||Math.hypot(x-L.x,z-L.z)>.8)return false;
@@ -9769,7 +9819,7 @@ var FW={list:[],t:25,show:0,next:0,pad:null,
   const pts=new THREE.Points(g,m);pts.frustumCulled=false;scene.add(pts);this.list.push({k:'burst',m:pts,vel,t:0,life:2.6+Math.random()*.8});
   try{const L=new THREE.PointLight(new THREE.Color(c1[0],c1[1],c1[2]),3,600,1.5);L.position.set(o.x,o.y,o.z);scene.add(L);this.list.push({k:'light',m:L,t:0})}catch(e){}
   this.snd('bang',o.x,o.z)},
- step(dt){if(typeof NIGHT==='undefined'||!NIGHT.on||where!=='island'){if(this.list.length)this.clear();return}
+ step(dt){if(typeof NIGHT==='undefined'||!NIGHT.on||NONIGHT||where!=='island'){if(this.list.length)this.clear();return}
   this.t-=dt;if(this.t<=0&&!this.show){this.near=null;if(!this.findNear()){this.t=8;return}this.show=7+Math.floor(Math.random()*8);this.next=0;this.t=40+Math.random()*70}
   if(this.show>0){this.next-=dt;if(this.next<=0){this.launch();this.show--;this.next=.35+Math.random()*1.1;if(Math.random()<.25){this.launch();this.show=Math.max(0,this.show-1)}}}
   for(let i=this.list.length-1;i>=0;i--){const o=this.list[i];
@@ -10240,7 +10290,9 @@ const SHOPS={list:[],ready:false,bank:+(localStorage.getItem('boracay.bank')||0)
    API: SVC.list [{k:'hotel'|'hosp'|'pharm',x,z,dx,dz,n,price,tier}], SVC.of(k), SVC.step(dt), SVC.hold (true while a card or
    the fade is up: the game is paused), SVC_REGEN (health comes back on its own only up to this; the rest is bought).
    NIGHT.set(!NIGHT.on) is called on check-in (night after a day stay, morning after a night stay). */
-var SVC_REGEN=0;var SVC_GETUP=15;   /* health never refills by itself: only a pharmacy, hospital or hotel (up to 50) restores it; getting up after a knock-down leaves you on 15 */
+var SVC_REGEN=60;var SVC_GETUP=15;   /* Beta 1.52: health creeps back to 60 by itself (2.5 a second, 5 s after your last hurt); above that is bought */
+/* a massage or a sunbed (1.52): Heat off, the police stand down, and anyone chasing you (tourists too) calms down */
+function calmDown(){try{SVC.lieLow()}catch(e){}try{for(const a of FIGHT.actors)if(!a.cop&&(a.st==='flee'||a.st==='fight')){a.st='calm';a.t=6;a.robbedBy=0;a.provT=null}}catch(e){}}   /* health never refills by itself: only a pharmacy, hospital or hotel (up to 50) restores it; getting up after a knock-down leaves you on 15 */
 /* ---------- night: a hotel stay (or ?night, or NIGHT.set(true) in the console) turns Boracay to night ----------
    NIGHT.set(on)       switch (synchronous; the night dressing is built the first time and kept; set(false) puts the day back exactly)
    NIGHT.on            true at night
@@ -10253,6 +10305,9 @@ var SVC_REGEN=0;var SVC_GETUP=15;   /* health never refills by itself: only a ph
    each building's windows, dark where BLACKOUT says the power is off), sodium street lamps with light pools, string lights on White
    Beach and D'Mall, beach parties with sweeping lights, a bar, lanterns, a bonfire and music, neon on D'Mall, tiki torches by the
    resorts, and a few real point lights moved to the glows nearest the player. No dancers yet: the parties are empty. */
+/* night is switched off for now: the day goes from sunset straight to the next morning, a hotel room sleeps you through
+   to morning, and there are no fireworks. ?night in the address brings it all back */
+var NONIGHT=!/[?&]night\b/.test(location.search);
 var NIGHT={on:false,built:false,lit:{lamps:1,strings:1,parties:1,neon:1,torches:1,music:1},off:{},sys:{},hid:[],dome:null,
  U:{uT:{value:0},uBO:{value:Array.from({length:8},()=>new THREE.Vector4(0,0,0,1))},uNight:{value:0}},
  PH:matchMedia('(pointer:coarse)').matches||/[?&]app\b/.test(location.search),
@@ -10266,7 +10321,7 @@ var NIGHT={on:false,built:false,lit:{lamps:1,strings:1,parties:1,neon:1,torches:
     'float h=fract(sin(dot(wc+bc*3.7+vSt*1.31,vec2(12.9898,78.233)))*43758.5453),hb=fract(sin(dot(bc,vec2(39.3,11.7)))*9631.7);'+
     'float lit=step(h,(fl<.5?.62:.18+.4*hb));for(int i=0;i<8;i++){vec4 b=uBO[i];if(b.z>0.&&distance(vWxz,b.xy)<b.z)lit*=b.w;}'+
     'vec3 col=mix(vec3(1.,.66,.32),vec3(.72,.84,1.),step(.82,fract(h*7.3)));totalEmissiveRadiance+=col*lit*uNight*(fl<.5?1.25:1.);}}')},
- set(on){on=!!on;if(on===this.on&&(this.ready||!on))return;this.on=on;try{sessionStorage.setItem('boracayNight',on?'1':'0')}catch(_){}
+ set(on){on=!!on&&!NONIGHT;if(on===this.on&&(this.ready||!on))return;this.on=on;try{sessionStorage.setItem('boracayNight',on?'1':'0')}catch(_){}
   if(on&&!this.ready){if(!ISL.ready){this.want=1;return}try{this.build()}catch(e){console.error('night build',e);this.on=false;return}}
   if(!this.ready)return;this.card(on);
   if(on)this.toNight();else this.toDay()},
@@ -10593,9 +10648,9 @@ var SVC={list:[],ready:false,tried:0,near:null,hold:false,card:null,fadeEl:null,
  outside(o){const x=o.x+o.dx*.6,z=o.z+o.dz*.6;player.position.set(x,heightAt(x,z),z);focus.set(x,Math.max(0,heightAt(x,z)),z);
   const yaw=Math.atan2(o.dx,o.dz);if(typeof chase!=='undefined'){chase.walkBehind=yaw+Math.PI;az=chase.walkBehind;pAnim.head=yaw}},
  stay(o){this.closeCard();if(this.money()<o.price){this.pause(false);toast('You can’t afford a room here ('+this.fmt(o.price)+')',2);return}
-  const night=!NIGHT.on;this.fade(true,'\u{1F511} You check in at '+o.n+'…','');
+  const night=!NIGHT.on&&!NONIGHT;this.fade(true,'\u{1F511} You check in at '+o.n+'…','');
   setTimeout(()=>{if(this.fadeEl)this.fadeEl.querySelector('small').textContent=night?'zzz … you sleep till the sun goes down':'zzz … you sleep through the night'},900);
-  setTimeout(()=>{this.pay(o.price);const was=this.lieLow();try{cleanSlate()}catch(e){}FIGHT.hp=Math.max(FIGHT.hp,50);FIGHT.hurtT=0;NIGHT.set(night);this.outside(o);
+  setTimeout(()=>{this.pay(o.price);const was=this.lieLow();try{cleanSlate()}catch(e){}FIGHT.hp=Math.max(FIGHT.hp,50);FIGHT.hurtT=0;NIGHT.set(night);if(!night)try{TOD.go(0,true)}catch(e){}this.outside(o);
    setTimeout(()=>{this.fade(false);this.pause(false);toast(night?'Night falls on Boracay — Heat cleared':'Good morning — '+(was?'Heat cleared, ':'')+'a new day on Boracay',4)},350)},2600)},
  treat(o,half){this.closeCard();this.fade(true,'✚ '+o.n,'Stitched up and sent on your way…');
   setTimeout(()=>{const take=Math.min(half,CRIME.cash);CRIME.cash-=take;CRIME.shown=CRIME.cash;FIGHT.hp=100;FIGHT.hurtT=0;const was=this.lieLow();this.outside(o);
@@ -10967,6 +11022,7 @@ var COPCAM={L:new Map(),
   return n?{x:sx/n,z:sz/n,far}:null}};
 var COMBAT={on:false,skip:false,a:0,aim:null,P:{n:'Gunfight',pitch:66,d:15,yaw:'fixed',a:0,zk:0,ld:.25},ray:null,
  want(){if(CRIME.heat<=0)this.skip=false;return !this.skip&&typeof WEAPONS!=='undefined'&&FIGHT.w>0&&WEAPONS[FIGHT.w].k==='gun'&&CRIME.heat>0&&!car.driving&&!MODE&&where==='island'&&!CRIME.state&&camMode==='chase'},
+ near(g){for(const a of FIGHT.actors)if(a.st!=='down'&&a.hp>0&&Math.hypot(a.x-g.x,a.z-g.z)<6)return true;if(typeof POLICE!=='undefined')for(const c of POLICE.cops)if(c.hp>0&&Math.hypot(c.x-g.x,c.z-g.z)<6)return true;return false},
  ground(cx,cy){const r=cv.getBoundingClientRect(),v=new THREE.Vector2((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);this.ray=this.ray||new THREE.Raycaster();this.ray.setFromCamera(v,pcam);
   const o=this.ray.ray.origin,d=this.ray.ray.direction,py=player.position.y+1;if(Math.abs(d.y)<1e-3)return null;const k=(py-o.y)/d.y;if(k<0)return null;return{x:o.x+d.x*k,z:o.z+d.z*k}},
  step(dt){const w=this.want();if(w&&!this.on){this.on=true;this.a=CAMX.az||az;toast('Gunfight view: '+(APP?'press':'click')+' on an officer to shoot that way',2.4)}else if(!w&&this.on){this.on=false;this.aim=null}
@@ -10985,7 +11041,10 @@ function tapCar(cx,cy){
   const sx=r.left+(v.x+1)/2*r.width,sy=r.top+(1-v.y)/2*r.height,pxPerM=camMode==='chase'?r.height/(2*Math.tan(pcam.fov*Math.PI/360)*pcam.position.distanceTo(w)):r.height/VIEW;
   const d=Math.hypot(cx-sx,cy-sy);if(d<Math.max(30,len*.6*pxPerM)&&d<bd){bd=d;best=o}}
  if(!best)return false;
- if(best===car&&car.driving)exitCar();else enterVeh(best);
+ const bl=best===car?car.P.len:VT[best.ti].len;
+ if(best===car&&car.driving)exitCar();
+ else if(!car.driving&&!MODE&&typeof TAPGO!=='undefined'&&TAPGO.on()&&Math.hypot(best.x-player.position.x,best.z-player.position.z)>bl/2+2.2)TAPGO.goVeh(best);   /* walk over to it first */
+ else enterVeh(best);
  return true;
 }
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -10993,7 +11052,7 @@ addEventListener('pointermove',e=>wheelMove(e.clientX,e.clientY));
 addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&WHEEL.mode==='mouse')closeWheel(true)});
 cv.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button===2){armToggle();e.preventDefault();return}
- if(COMBAT.on&&(e.pointerType!=='mouse'||e.button===0)){const g=COMBAT.ground(e.clientX,e.clientY);if(g){COMBAT.aim={id:e.pointerId,x:g.x,z:g.z};try{cv.setPointerCapture(e.pointerId)}catch(_){}if(e.pointerType==='touch')usedTouch=true;e.preventDefault();return}}
+ if(COMBAT.on&&(e.pointerType!=='mouse'||e.button===0)){const g=COMBAT.ground(e.clientX,e.clientY);if(g&&(!TAPGO.on()||COMBAT.near(g))){COMBAT.pt=performance.now();TAPGO.cross(e.clientX,e.clientY);COMBAT.aim={id:e.pointerId,x:g.x,z:g.z};try{cv.setPointerCapture(e.pointerId)}catch(_){}if(e.pointerType==='touch')usedTouch=true;e.preventDefault();return}}
  if(e.pointerType==='mouse'&&e.button===0&&FIGHT.w>0&&!car.driving){TAPGO.shoot(e.clientX,e.clientY)}
  if(e.pointerType==='touch')usedTouch=true;
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t0:performance.now()});try{cv.setPointerCapture(e.pointerId)}catch(_){}
@@ -11010,7 +11069,7 @@ const end=e=>{if(COMBAT.aim&&COMBAT.aim.id===e.pointerId){COMBAT.aim=null;return
  if(gest){if(ptrs.size<2){tAz=snapAz(tAz);chase.off=snapOff(chase.off);gest=null;touch=null;look=null}return}
  if(look){if(camMode!=='chase')tAz=snapAz(tAz);look=null}
  touch=null;
- if(p&&e.type==='pointerup'&&performance.now()-p.t0<350&&Math.hypot(p.x-p.x0,p.y-p.y0)<12&&!(e.pointerType==='mouse'&&FIGHT.w>0&&!car.driving))tapCar(p.x,p.y)};
+ if(p&&e.type==='pointerup'&&performance.now()-p.t0<350&&Math.hypot(p.x-p.x0,p.y-p.y0)<12&&!(e.pointerType==='mouse'&&FIGHT.w>0&&!car.driving)&&tapCar(p.x,p.y))TAPGO.ate=performance.now()};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 // stop Safari zooming the whole page on a pinch or double tap
 for(const ev of ['gesturestart','gesturechange'])document.addEventListener(ev,e=>e.preventDefault());
@@ -11078,7 +11137,7 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  const HOL=()=>FIGHT.w>=2?['tHol',icon('⤓','HOLSTER'),'k']:null;
  const put=(L,hol)=>{L=L.filter(Boolean);const sl=['s1','s3','s2'],out=[];const n=hol?2:3;L.slice(0,n).forEach((q,i)=>out.push([q[0],sl[i],q[1],q[2]]));if(hol)out.push([hol[0],'s2',hol[1],hol[2]]);return out};
  const LAYS={
-  foot:a=>{const F=MOB.fight,k=F?ATKL():DRWL(),A=['tHit',icon(k[1],k[0]),'r'];
+  foot:a=>{const F=MOB.fight,k=F?ATKL():DRWL(),A=k[0]==='PUNCH'&&typeof TAPGO!=='undefined'&&TAPGO.on()?null:['tHit',icon(k[1],k[0]),'r'];   /* 1.52: no PUNCH button, tap someone beside you */
    const ic=typeof POPS!=='undefined'&&POPS.on(),act=a?['tGet',icon('✋',a),'g']:null,rob=MOB.robNear&&!ic?['tRob',icon('🤏','PICK-<br>POCKET'),'y']:null,brb=GANG.canBribe()&&!ic?['tBrb',icon('₱','BRIBE<br>₱'+GANG.price().toLocaleString()),'g']:null;   /* POPS: icons do these now */
    /* in a fight: attack first, then a way out. Calm: rob whoever is in reach, else use what is here, else bribe; a punch is
       the main button only when there is nothing else, and an extra only when someone is in reach */
@@ -12534,25 +12593,124 @@ var SBUX={built:false,err:0,PRICE:220,
  step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('sbux',e);if(++this.err>5)this.built=true}}}};
 /* TAPGO: tap (or click) on anyone on screen. Unarmed: you walk round behind them and pick their pocket. Armed: you turn and
    fire (or stab or punch) at them. A tap on empty ground with a weapon fires that way. Moving the stick cancels the walk. */
-var TAPGO={c:null,v:new THREE.Vector3(),
+var TAPGO={c:null,g:null,v:new THREE.Vector3(),
+ /* tap to go (Beta 1.52): on a phone there is no stick on foot or in the water. Tap the ground and you walk there, tap far off
+    and you run, tap again to change your mind; a small ring marks the spot. A person under your finger: you walk up to them
+    (robbing stays on the purse icon). ?stick in the address brings the old thumb stick back */
+ on(){return APP&&!/[?&]stick\b/.test(location.search)&&!(typeof TAP1!=='undefined'&&TAP1.on())},
+ ground(cx,cy){const r=R.domElement.getBoundingClientRect(),ray=this.ray||(this.ray=new THREE.Raycaster());ray.setFromCamera({x:(cx-r.left)/r.width*2-1,y:-(cy-r.top)/r.height*2+1},pcam);
+  const o=ray.ray.origin,d=ray.ray.direction,p=player.position,far=()=>{const l=Math.hypot(d.x,d.z)||1;return {x:p.x+d.x/l*60,z:p.z+d.z/l*60}};
+  if(typeof ROCKW!=='undefined'){const kc=(ROCKW.X-o.x)*d.x+(ROCKW.Z-o.z)*d.z;if(kc>0&&kc<260)for(let k=Math.max(0,kc-30);k<kc+30;k+=.2){const x=o.x+d.x*k,z=o.z+d.z*k,h=ROCKW.h(x,z);if(h!=null&&o.y+d.y*k<=h+.05)return {x,z}}}   /* a tap on Willy's Rock */
+  if(d.y>-.02)return far();let y=p.y,x=p.x,z=p.z;   /* the sky or the far horizon: walk off that way */
+  for(let i=0;i<3;i++){const k=(y-o.y)/d.y;if(k<0)return far();x=o.x+d.x*k;z=o.z+d.z*k;y=Math.max(heightAt(x,z),0)}
+  const dx=x-p.x,dz=z-p.z,L=Math.hypot(dx,dz);if(L>70){x=p.x+dx/L*70;z=p.z+dz/L*70}return {x,z}},
+ goVeh(v){this.go(v.x,v.z,true);if(this.g)this.g.veh=v},
+ /* a punch (or a stab with the knife out) at someone you tapped right beside you */
+ punch(q){const p=player.position;if(FIGHT.w<2)equip(1);MOB.atkT=t;pAnim.head=Math.atan2(q.x-p.x,q.z-p.z);AIMAT={x:q.x,z:q.z,c:q.a?{x:q.x,z:q.z,a:q.a}:q};try{attack()}finally{AIMAT=null}},
+ go(x,z,near){const p=player.position;this.c=null;if(typeof POPS!=='undefined')POPS.go=null;
+  let pts=null;try{pts=this.rockRoute(p.x,p.z,x,z)||this.route(p.x,p.z,x,z)}catch(e){console.warn('route',e)}if(!pts||!pts.length)pts=[[x,z]];
+  const L=pts.reduce((a,q,i)=>a+Math.hypot(q[0]-(i?pts[i-1][0]:p.x),q[1]-(i?pts[i-1][1]:p.z)),0),E=pts[pts.length-1];
+  this.g={x:E[0],z:E[1],near,pts,k:0,best:1e9,bt:t,rp:0,run:false,L};this.mark(E[0],E[1])},   /* no sprinting on a tap: the normal pace (1.52) */
+ /* a way round walls: A* over a 1 m grid round you and the spot (seaPB: buildings, walls, posts and the map edge; deep water
+    costs more than sand, so he keeps to land), then the corners are pulled tight so he walks straight lines between them.
+    A spot inside a building moves to the nearest open ground; a spot he cannot reach: as close as he can get */
+ /* Willy's Rock: up by its curved stair (the foot of the stair, every step, the top) and down the same way */
+ rockRoute(sx,sz,gx,gz){if(typeof ROCKW==='undefined')return null;const R=ROCKW,on=R.on,tg=R.h(gx,gz)!=null;if(!on&&!tg)return null;
+  const c=Math.cos(R.A),s=Math.sin(R.A),W=(lx,lz)=>[R.X+lx*c+lz*s,R.Z-lx*s+lz*c],st=[];for(let i=0;i<=8;i++){const a=i/8*1.4;st.push(W(6.9+Math.sin(a)*1.6,1.2+i*.55))}
+  const B=W(8.5,6.7),T=W(6,1);let k=0,bd=1e9;st.forEach((q,i)=>{const d=Math.hypot(q[0]-sx,q[1]-sz);if(d<bd){bd=d;k=i}});
+  if(!on){let r=null;try{r=this.route(sx,sz,B[0],B[1])}catch(e){}return (r||[B]).concat(st.slice().reverse(),[T,[gx,gz]])}
+  if(tg)return bd<1.1?st.slice(0,k).reverse().concat([T,[gx,gz]]):[[gx,gz]];   /* on the stair: on up to the top */
+  let r=null;try{r=this.route(B[0],B[1],gx,gz)}catch(e){}return (bd>1.1?[T]:[]).concat(st.slice(k),[B],r||[[gx,gz]])},
+ /* walls for a walker r m wide (seaPB is r = .5): routes are planned with room to spare */
+ wall(x,z,r){if(inTrack(x,z)||!ISL.ready)return seaPB(x,z);return Math.abs(x)>ISL.SX/2-50||Math.abs(z)>ISL.SY/2-50||!!pushOutB(x,z,r)},
+ los(ax,az,bx,bz,r){const n=Math.ceil(Math.hypot(bx-ax,bz-az)/.35);for(let i=1;i<=n;i++){const k=i/n;if(this.wall(ax+(bx-ax)*k,az+(bz-az)*k,r))return false}return true},
+ route(sx,sz,gx,gz){if(!this.wall(gx,gz,.5)&&this.los(sx,sz,gx,gz,.55))return [[gx,gz]];
+  const a=this.plan(sx,sz,gx,gz,.8);if(a&&a.full)return a.pts;const b=this.plan(sx,sz,gx,gz,.5);if(b&&b.full)return b.pts;return (b||a||{}).pts||null},
+ plan(sx,sz,gx,gz,R){
+  const M=22,ox=Math.min(sx,gx)-M,oz=Math.min(sz,gz)-M,W=Math.ceil(Math.max(sx,gx)+M-ox),H=Math.ceil(Math.max(sz,gz)+M-oz),N=W*H;
+  const B=new Uint8Array(N),G=new Float32Array(N).fill(1e9),P=new Int32Array(N).fill(-1),S=new Uint8Array(N),cx=i=>ox+i%W+.5,cz=i=>oz+Math.floor(i/W)+.5;
+  const st=i=>{if(!B[i]){const x=cx(i),z=cz(i);B[i]=this.wall(x,z,R)?1:seaDepth(x,z)>1.1?3:2}return B[i]},bl=i=>st(i)===1;   /* 1 wall, 2 open, 3 sea */
+  const at=(x,z)=>Math.floor(z-oz)*W+Math.floor(x-ox),s=at(sx,sz);let e=at(gx,gz);
+  if(bl(e)){const ex=e%W,ez=Math.floor(e/W);let f=-1,fd=1e9;
+   for(let r=1;r<=10&&f<0;r++)for(let u=-r;u<=r;u++)for(let v=-r;v<=r;v++){if(Math.max(Math.abs(u),Math.abs(v))!==r)continue;const jx=ex+u,jz=ez+v;if(jx<0||jz<0||jx>=W||jz>=H)continue;
+    const j=jz*W+jx;if(bl(j))continue;const dd=u*u+v*v+.01*((cx(j)-sx)**2+(cz(j)-sz)**2);if(dd<fd){fd=dd;f=j}}
+   if(f<0)return null;e=f;gx=cx(e);gz=cz(e)}
+  const h=i=>{const a=Math.abs(cx(i)-gx),b=Math.abs(cz(i)-gz);return Math.max(a,b)+.414*Math.min(a,b)};
+  const HF=[],HI=[],push=(f,i)=>{let k=HF.length;HF.push(f);HI.push(i);while(k){const q=(k-1)>>1;if(HF[q]<=f)break;HF[k]=HF[q];HI[k]=HI[q];k=q}HF[k]=f;HI[k]=i},
+   pop=()=>{const r=HI[0],lf=HF.pop(),li=HI.pop();if(HF.length){let k=0;for(;;){let c=2*k+1;if(c>=HF.length)break;if(c+1<HF.length&&HF[c+1]<HF[c])c++;if(HF[c]>=lf)break;HF[k]=HF[c];HI[k]=HI[c];k=c}HF[k]=lf;HI[k]=li}return r};
+  G[s]=0;push(h(s),s);let n=0,bi=s,bh=h(s);
+  while(HF.length){const i=pop();if(S[i])continue;S[i]=1;if(i===e)break;if(++n>7000)break;const hi=h(i);if(hi<bh){bh=hi;bi=i}
+   const ix=i%W,iz=Math.floor(i/W);
+   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dz)continue;const jx=ix+dx,jz=iz+dz;if(jx<0||jz<0||jx>=W||jz>=H)continue;const j=jz*W+jx;if(S[j]||bl(j))continue;
+    if(dx&&dz&&(bl(iz*W+jx)||bl(jz*W+ix)))continue;   /* no cutting a corner */
+    const g=G[i]+(dx&&dz?1.414:1)*(st(j)===3?2.5:1);if(g<G[j]){G[j]=g;P[j]=i;push(g+h(j),j)}}}
+  const full=!!S[e],end=full?e:bi;this.rn=n;if(end===s)return null;
+  const pts=[];for(let i=end;i>=0&&i!==s;i=P[i])pts.push([cx(i),cz(i)]);pts.reverse();if(full)pts[pts.length-1]=[gx,gz];
+  /* pull the corners tight: from each turn, straight on to the furthest point of the route in clear sight (real walls, with room) */
+  const out=[];let ax=sx,az=sz,k=0;while(k<pts.length){let j=k;while(j+1<pts.length&&this.los(ax,az,pts[j+1][0],pts[j+1][1],Math.min(R,.6)))j++;out.push(pts[j]);ax=pts[j][0];az=pts[j][1];k=j+1}
+  return {pts:out,full}},
+ stop(){if(!this.g)return;this.g=null;pad.x=pad.y=0;if(this.sh){this.sh=false;K.shift=false}if(this.mk)this.mk.userData.out=t},
+ mark(x,z){let m=this.mk;if(!m){m=new THREE.Group();const mat=new THREE.MeshBasicMaterial({color:'#ffd34d',transparent:true,opacity:.9,depthWrite:false});
+   m.add(new THREE.Mesh(new THREE.RingGeometry(.42,.6,28).rotateX(-Math.PI/2),mat),new THREE.Mesh(new THREE.CircleGeometry(.13,14).rotateX(-Math.PI/2),mat));
+   m.renderOrder=5;m.userData.mat=mat;scene.add(m);this.mk=m}
+  const rh=typeof ROCKW!=='undefined'?ROCKW.h(x,z):null;m.position.set(x,Math.max(heightAt(x,z),0,rh==null?-9:rh)+.06,z);m.visible=true;m.userData.t0=t;m.userData.out=null},
+ mstep(){const m=this.mk;if(!m||!m.visible)return;const u=m.userData,a=t-u.t0;let s=a<.25?1.8-.8*a/.25:1+.08*Math.sin(a*6),op=.9;
+  if(u.out!=null){const k=(t-u.out)/.3;op=.9*(1-k);s*=1+k*.6;if(k>=1)m.visible=false}m.scale.setScalar(s);u.mat.opacity=Math.max(0,op)},
+ walkTo(){const g=this.g,p=player.position;
+  if(car.driving||MODE||CRIME.state||FIGHT.downT>0||where!=='island'||WHEEL.open||(typeof MAP!=='undefined'&&MAP.open)||this.c||(typeof POPS!=='undefined'&&POPS.go)||MOB.stick||
+   K.w||K.a||K.s||K.d||K.arrowup||K.arrowdown||K.arrowleft||K.arrowright||(typeof SNIPE!=='undefined'&&SNIPE.on)){this.stop();return}
+  if(g.veh){const v=g.veh,vl=v===car?car.P.len:(VT[v.ti]||{len:4}).len,vd=Math.hypot(v.x-p.x,v.z-p.z);   /* walking to a ride: get in when you reach it */
+   if(v===car?!car.spawned:VEH.indexOf(v)<0||v.mode==='wreck'){this.stop();return}
+   if(vd<vl/2+1.6){this.stop();enterVeh(v);return}
+   if(vd>70){this.stop();toast('It got away',1.4);return}
+   if(Math.hypot(v.x-g.x,v.z-g.z)>3&&t-(g.vt||0)>.6){g.vt=t;let q=null;try{q=this.route(p.x,p.z,v.x,v.z)}catch(e){}if(q&&q.length){g.pts=q;g.k=0;g.x=q[q.length-1][0];g.z=q[q.length-1][1];g.best=1e9;g.bt=t}}}
+  if(g.hit){const h=g.hit;try{if(!h.st)this.pos(h)}catch(e){}g.x=h.x;g.z=h.z;g.pts[g.pts.length-1]=[h.x,h.z]}   /* stepping in for a punch: keep after them */
+  const fd=Math.hypot(g.x-p.x,g.z-p.z);if(!g.veh&&fd<(g.near?1.3:SEA.sw?1.4:.5)||fd>90){const h=fd<=90&&g.hit;this.stop();if(h)this.punch(h);return}
+  let w=g.pts[g.k],last=g.k===g.pts.length-1,dx=w[0]-p.x,dz=w[1]-p.z,d=Math.hypot(dx,dz);
+  /* round the corner: on to the next turn once you are at this one, or the next one is in clear sight already */
+  let nx=!last&&d<.5;if(!last&&!nx&&t-(g.lt||0)>.2){g.lt=t;const q=g.pts[g.k+1];nx=!(typeof ROCKW!=='undefined'&&(ROCKW.on||ROCKW.h(q[0],q[1])!=null))&&this.los(p.x,p.z,q[0],q[1],.55)}   /* on Willy's Rock: every step in turn */
+  if(nx){g.k++;g.best=1e9;g.bt=t;w=g.pts[g.k];last=g.k===g.pts.length-1;dx=w[0]-p.x;dz=w[1]-p.z;d=Math.hypot(dx,dz)}
+  if(d<g.best-.2){g.best=d;g.bt=t}else if(t-g.bt>.8){   /* held up (a post, a parked car, a crowd): find another way, three times, then give up */
+   if(g.rp>=3){this.stop();return}let q=null;try{q=this.rockRoute(p.x,p.z,g.x,g.z)||this.route(p.x,p.z,g.x,g.z)}catch(e){}if(!q||!q.length){this.stop();return}g.pts=q;g.k=0;g.best=1e9;g.bt=t;g.rp++;return}
+  if(d<.01)return;
+  /* the walking code reads the stick in its frame MV.az (right = (cos,-sin), down = (sin,cos)): point the same input at the next turn */
+  const ux=dx/d,uz=dz/d,A=MV.az,m=last&&d<1.5?Math.max(.5,d/1.5):1;
+  pad.x=(ux*Math.cos(A)-uz*Math.sin(A))*m;pad.y=(ux*Math.sin(A)+uz*Math.cos(A))*m;
+  const run=g.run&&fd>2.5;if(run!==!!this.sh){this.sh=run;K.shift=run}},
+ /* a red cross where your finger fired */
+ cross(cx,cy){const e=document.createElement('div');e.className='tapx';e.style.left=cx+'px';e.style.top=cy+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),650)},
+ /* a stick still held as you step out of a ride: let it go, the stick is hidden on foot */
+ unstick(){if(MOB.stick&&(MOB.ctx==='foot'||MOB.ctx==='swim')){MOB.stick=null;MOB.rim=false;pad.x=pad.y=0;const b=document.getElementById('stk'),k=document.getElementById('knob');if(b)b.classList.remove('on','sprint');if(k)k.style.transform=''}},
+ tipStep(dt){if(this.tip||!STARTED||MOB.ctx!=='foot'||(typeof ATTRACT!=='undefined'&&ATTRACT.on)||(typeof INTRO!=='undefined'&&INTRO.t>=0&&INTRO.t<INTRO.dur))return;
+  if((this.tipT=(this.tipT||0)+dt)>4){this.tip=1;toast('Tap anywhere to walk there. Tap someone right beside you to punch them. Drag a finger to turn the view',5)}},
  pos(c){if(c.kind==='w'&&ISL.crowd){const w=crowdWalker(c.i);c.x=w.x;c.z=w.z;c.dx=w.dx;c.dz=w.dz}if(c.a){c.x=c.a.x;c.z=c.a.z}return c},
  face(c){if(c.kind==='w')return [c.dx||0,c.dz||1];if(c.kind==='l'&&ISL.crowd){const y=ISL.crowd.lie.Y.array[c.i*2];return [Math.sin(y),Math.cos(y)]}if(c.a&&c.a.dx!=null)return [c.a.dx,c.a.dz];return null},
  pick(cx,cy,rad){const r=R.domElement.getBoundingClientRect(),[px,pz]=selfXZ(),L=[];for(const c of crowdNear(px,pz,40))L.push(c);
   for(const a of FIGHT.actors)if(a.st!=='down')L.push({a,x:a.x,z:a.z,cop:a.cop});if(typeof POLICE!=='undefined')for(const c of POLICE.cops)if(c.hp>0&&!c.car)L.push({a:c,x:c.x,z:c.z,cop:1});
   let best=null,bd=rad||48;for(const c of L){this.v.set(c.x,(c.kind==='l'?.5:1.1)+(heightAt?heightAt(c.x,c.z):0),c.z).project(pcam);if(this.v.z>1)continue;const sx=r.left+(this.v.x+1)/2*r.width,sy=r.top+(1-this.v.y)/2*r.height,d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=c}}return best},
- tap(cx,cy){const onH=!!(MODE&&MODE.name==='horse');if(FIGHT.w>0&&!car.driving&&(!MODE||onH)&&FIGHT.downT<=0&&where==='island'&&!WHEEL.open){this.shoot(cx,cy);return}
-  if(car.driving||MODE||CRIME.state||FIGHT.downT>0||where!=='island'||WHEEL.open)return;const c=this.pick(cx,cy);const [px,pz]=selfXZ();
+ tap(cx,cy){if(performance.now()-(this.ate||0)<450)return;   /* that tap got you into a car */
+  const onH=!!(MODE&&MODE.name==='horse'),tg=this.on()&&!onH,gun=FIGHT.w>0&&WEAPONS[FIGHT.w].k==='gun';
+  if(FIGHT.w>0&&!car.driving&&(!MODE||onH)&&FIGHT.downT<=0&&where==='island'&&!WHEEL.open){if(!tg){this.shoot(cx,cy);return}
+   if(gun){if(performance.now()-(COMBAT.pt||0)<600)return;   /* that press fired in a gunfight */
+    if(this.pick(cx,cy,44)){this.shoot(cx,cy);return}}}   /* a gun out: a person under your finger gets shot, open ground is somewhere to go */
+  if(car.driving||MODE||CRIME.state||FIGHT.downT>0||where!=='island'||WHEEL.open)return;
+  if(tg){const q=this.pick(cx,cy,44);
+   /* no gun out (1.52, the PUNCH button is gone): tap someone right beside you to punch them, or stab with the knife out */
+   if(q&&!gun){const p=player.position,d=Math.hypot(q.x-p.x,q.z-p.z);if(d<1.6){this.stop();this.c=null;this.punch(q);return}if(d<3.2){this.go(q.x,q.z,true);if(this.g)this.g.hit=q;return}}
+   const g=q?{x:q.x,z:q.z}:this.ground(cx,cy);if(g)this.go(g.x,g.z,!!q);return}
+  const c=this.pick(cx,cy);const [px,pz]=selfXZ();
   if(!c){toast('Tap on someone to rob them',1.2);return}if(c.cop){toast('Not a police officer!',1.4);return}this.c=c;this.t=0},
  /* point and shoot: fire exactly at the spot under your finger or cursor, or at the person drawn there */
- shoot(cx,cy){const c=this.pick(cx,cy,30),p=player.position;let g=c?{x:c.x,z:c.z}:COMBAT.ground(cx,cy);
+ shoot(cx,cy){this.cross(cx,cy);const c=this.pick(cx,cy,44),p=player.position;let g=c?{x:c.x,z:c.z}:COMBAT.ground(cx,cy);
   if(!g){const r=R.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera({x:(cx-r.left)/r.width*2-1,y:-(cy-r.top)/r.height*2+1},pcam);const d=ray.ray.direction,l=Math.hypot(d.x,d.z);if(l<.05)return;g={x:p.x+d.x/l*40,z:p.z+d.z/l*40}}
   if(!c){const dx=g.x-p.x,dz=g.z-p.z,d=Math.hypot(dx,dz);if(d<1.5&&d>.01){g.x=p.x+dx/d*1.5;g.z=p.z+dz/d*1.5}}
   pAnim.head=Math.atan2(g.x-p.x,g.z-p.z);if(MODE&&MODE.name==='horse'){pAnim.hAim=pAnim.head;pAnim.hAimUntil=t+1.5}
   AIMAT={x:g.x,z:g.z,c:c?(c.a?{x:c.x,z:c.z,a:c.a}:c):null};attack();AIMAT=null},
- step(dt){const c=this.c;if(!c)return;this.t+=dt;if(car.driving||MODE||CRIME.state||FIGHT.downT>0||FIGHT.w>0||this.t>14||MOB.stick||K.w||K.a||K.s||K.d||K.arrowup||K.arrowdown){this.c=null;pAnim.walk=false;return}
+ step(dt){this.mstep();if(this.on()){this.unstick();this.tipStep(dt)}if(this.g)this.walkTo();const c=this.c;if(!c)return;this.t+=dt;if(car.driving||MODE||CRIME.state||FIGHT.downT>0||FIGHT.w>0||this.t>14||MOB.stick||K.w||K.a||K.s||K.d||K.arrowup||K.arrowdown){this.c=null;pAnim.walk=false;return}
   this.pos(c);const f=this.face(c),p=player.position,bx=f?c.x-f[0]*.75:c.x,bz=f?c.z-f[1]*.75:c.z,dx=bx-p.x,dz=bz-p.z,d=Math.hypot(dx,dz);
   if(d<.35||(!f&&Math.hypot(c.x-p.x,c.z-p.z)<1.2)){this.c=null;pAnim.walk=false;pAnim.head=Math.atan2(c.x-p.x,c.z-p.z);polPinch();return}
   const sp=(d>4?5.2:2.6)*dt,k=Math.min(1,sp/d),nx=p.x+dx*k,nz=p.z+dz*k;if(!blocked(nx,nz)){p.x=nx;p.z=nz}else{p.x+=dz/d*sp;p.z-=dx/d*sp}pAnim.walk=true;pAnim.head=Math.atan2(dx,dz)}};
+if(TAPGO.on())document.documentElement.classList.add('tapgo');
 (function(){let d0=null;addEventListener('pointerdown',e=>{if(e.target.tagName!=='CANVAS'||e.target.id!==R.domElement.id&&e.target!==R.domElement)return;if(e.pointerType==='mouse'&&(e.button!==0||FIGHT.w>0))return;d0={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId}});
  addEventListener('pointerup',e=>{if(!d0||e.pointerId!==d0.id)return;const q=d0;d0=null;if(performance.now()-q.t>350||Math.hypot(e.clientX-q.x,e.clientY-q.y)>14)return;try{TAPGO.tap(e.clientX,e.clientY)}catch(err){console.warn('tap',err)}})})();
 /* POPS: opportunity icons (Beta 1.50, reworked in 1.51; after the pop-up bubbles of a phone strategy game). A chance pops up
@@ -13174,8 +13332,8 @@ var SPA={built:false,err:0,sel:0,lastT:-9,
  use(){if(!this.near()||(typeof NIGHT!=='undefined'&&NIGHT.on))return false;const now=performance.now()/1000,quick=now-this.lastT<.5;this.lastT=now;
   if(!quick){this.sel=(this.sel+1)%this.OPT.length;const o=this.OPT[this.sel];toast(o[0]+' (₱'+o[1].toLocaleString()+(o[3]?', +'+o[3]+' health':'')+(o[4]?', Status +'+o[4]:'')+'). Double-tap SPA to book',2.4);return true}
   this.lastT=-9;const [n,pr,,hp,st]=this.OPT[this.sel];if(CRIME.cash<pr){toast(n+': ₱'+pr.toLocaleString()+'. You can\'t afford it',2);return true}
-  addCash(-pr);if(hp)FIGHT.hp=Math.min(100,FIGHT.hp+hp);if(st){try{STATUS.add(st)}catch(e){}}
-  toast('Casa Fiesta Spa: '+n+'. You float back out onto the beach. ₱'+pr.toLocaleString()+(hp?', +'+hp+' health':'')+(st?', Status +'+st:''),3.4);return true},
+  addCash(-pr);if(hp){FIGHT.hp=Math.min(100,FIGHT.hp+hp);calmDown()}if(st){try{STATUS.add(st)}catch(e){}}
+  toast('Casa Fiesta Spa: '+n+'. You float back out onto the beach. ₱'+pr.toLocaleString()+(hp?', +'+hp+' health. Heat gone, nobody is after you':'')+(st?', Status +'+st:''),3.4);return true},
  step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('spa',e);if(++this.err>5)this.built=true}}}};
 /* WATS: Watsons Pharmacy with Icebergs next door (photo): a teal fascia with the white and green shop name and a red cross,
    sunset-painted upper windows, a glass front with shelves of bottles, a sunscreen stand, a surfboard mirror and a white
@@ -14106,7 +14264,7 @@ var TOD={ph:0,t:0,N:['Morning','Daytime','Sunset','Night'],IC:['🌅','☀️','
   this.base={band:d.material.uniforms.uC.value.map(c=>c.clone()),sun:sun.color.clone(),si:sun.intensity,amb:a.color.clone(),ai:a.intensity,fog:scene.fog.color.clone(),a};return true},
  target(){const B=this.base;if(this.ph===2){const P=this.PAL.sunset;return this._sp||(this._sp={band:P.band.map(c=>new THREE.Color(c)),sun:new THREE.Color(P.sun),si:P.si,amb:new THREE.Color(P.amb),ai:P.ai,fog:new THREE.Color(P.fog)})}
   return{band:B.band,sun:B.sun,si:this.ph===1?B.si*1.15:B.si,amb:B.amb,ai:this.ph===1?B.ai*1.05:B.ai,fog:B.fog}},
- go(ph,quiet){this.ph=ph;this.t=0;const n=this.N[ph];if(ph===0&&CRIME.heat>0&&!CRIME.state){const was=CRIME.heat;CRIME.heat=0;CRIME.pts=0;CRIME.last=null;CRIME.calls.length=0;CRIME.emit('heat',0,was)}
+ go(ph,quiet){const skip=ph===3&&NONIGHT;if(skip)ph=0;this.ph=ph;this.t=0;const n=this.N[ph];if(skip&&!quiet)toast('\u{1F305} Morning: a new day on Boracay',2.6);if(ph===0&&CRIME.heat>0&&!CRIME.state){const was=CRIME.heat;CRIME.heat=0;CRIME.pts=0;CRIME.last=null;CRIME.calls.length=0;CRIME.emit('heat',0,was)}
   if(ph===3){if(!NIGHT.on)NIGHT.set(true)}else if(NIGHT.on)NIGHT.set(false);this.wasNight=NIGHT.on;
   if(!quiet&&ph!==3&&ph!==0)toast(this.IC[ph]+' '+n+(ph===2?': the sky turns gold over White Beach':': the sun is high'),2.6);this.hud()},
  clock(){const [a,b]=this.H[this.ph],h=a+(b-a)*Math.min(1,this.t/this.LEN[this.ph]),hh=Math.floor(h)%24,mm=Math.floor((h%1)*60/10)*10;return (hh%12||12)+':'+(mm<10?'0':'')+mm+(hh<12?' am':' pm')},
