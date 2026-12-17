@@ -78,19 +78,20 @@ html.app #hud{top:calc(88px + env(safe-area-inset-top));left:calc(14px + env(saf
 #heat i.r{background:#e8372c;box-shadow:0 0 6px #e8372c}#heat i.b{background:#2f6fe0;box-shadow:0 0 6px #2f6fe0}#heat i.dim{background:#8a3a3a}
 #pops{position:absolute;left:0;top:0;pointer-events:none}#pops b{position:absolute;left:0;top:0;font:900 17px system-ui;text-shadow:2px 2px 0 #1b1622;white-space:nowrap;display:none}
 #toast{top:50px;transform:translateX(-50%) rotate(-1deg);transition:opacity .3s}
-/* opportunity icons (POPS): round, pinned where they popped up, a dashed tail to their target, a ring that drains */
-#opps{position:absolute;inset:0;pointer-events:none;z-index:9}
-#opps .otl{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(27,22,34,.9))}
-#opps .otl line{stroke:rgba(255,250,240,.9);stroke-width:2.5;stroke-dasharray:5 4;stroke-linecap:round}
-#opps .opp{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;padding:0;border:0;border-radius:50%;background:rgba(255,250,240,.94);color:#2a2236;
- pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 0 0 3px #2a2236,0 4px 0 3px rgba(0,0,0,.35);
+/* opportunity icons (POPS): round, right above the person or thing, a pointer under it, a clock that counts down */
+#opps{position:absolute;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+#opps .opp{position:absolute;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;padding:0;border:0;border-radius:50%;background:#fffaf0;color:#2a2236;
+ pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 0 0 3px var(--c),0 0 0 5px #2a2236,0 4px 0 5px rgba(0,0,0,.3);
  font:900 9px/1 system-ui,sans-serif;letter-spacing:.03em;-webkit-tap-highlight-color:transparent;cursor:pointer;user-select:none;-webkit-user-select:none}
-#opps .opp .rs{position:absolute;left:-7px;top:-7px;width:78px;height:78px;transform:rotate(-90deg);pointer-events:none;overflow:visible}
-#opps .opp .rb{fill:none;stroke:rgba(27,22,34,.35);stroke-width:6}
-#opps .opp .rg{fill:none;stroke:var(--c);stroke-width:6;stroke-dasharray:100 100;stroke-linecap:round}
-#opps .opp i{font-style:normal;font-size:26px;line-height:28px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--c)}
-#opps .opp i svg{width:26px;height:26px}
-#opps .opp span{color:#2a2236;white-space:nowrap}
+#opps .opp::after{content:'';position:absolute;left:50%;top:100%;margin:5px 0 0 -7px;border:7px solid transparent;border-top:9px solid #2a2236;border-bottom:0;pointer-events:none}
+#opps .opp .pie{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+#opps .opp .hand{position:absolute;left:50%;bottom:50%;width:3px;height:27px;margin-left:-1.5px;border-radius:2px;background:rgba(27,22,34,.7);transform-origin:50% 100%;pointer-events:none}
+#opps .opp i{position:relative;font-style:normal;font-size:24px;line-height:26px;height:26px;display:flex;align-items:center;justify-content:center;color:var(--c);filter:drop-shadow(0 0 1px #2a2236)}
+#opps .opp i svg{width:24px;height:24px}
+#opps .opp span{position:relative;color:#2a2236;white-space:nowrap;background:rgba(255,250,240,.88);border-radius:4px;padding:1px 3px}
+#opps .opp .sec{position:absolute;right:-10px;top:-10px;min-width:22px;height:22px;padding:0 4px;box-sizing:border-box;border-radius:11px;background:#2a2236;color:#fffaf0;
+ font:900 13px/22px system-ui,sans-serif;text-align:center;text-decoration:none;box-shadow:0 0 0 2px var(--c);pointer-events:none}
+#opps .opp.dim{opacity:.3;pointer-events:none}
 #opps .opp.in{animation:oppIn .34s cubic-bezier(.2,1.6,.4,1)}
 #opps .opp.end{animation:oppBlink .3s steps(2,jump-none) infinite}
 #opps .opp.out{animation:oppOut .3s ease-out forwards;pointer-events:none}
@@ -349,7 +350,10 @@ html.desk #deskKeys{display:block;position:absolute;left:14px;top:50%;transform:
 #deskKeys.min{width:auto;padding:6px 10px}
 #deskKeys.min section{display:none}
 #deskKeys.hide{opacity:0;pointer-events:none}
+#crimeHud #todHud{white-space:nowrap;padding:2px 3px!important;letter-spacing:-.15px}   /* iPhone fonts are a little wider: keep the time on one line */
 </style>
+<script>/* choose the full-screen game layout before the first paint (the same test as APP below), so the old page with the keyboard keys never flashes up while the 3D library downloads */
+(function(){var q=location.search,lo=matchMedia('(pointer:coarse)').matches||innerHeight<520||innerWidth<640;document.documentElement.classList.add(lo||/[?&]app\b/.test(q)||!/[?&]keys\b/.test(q)?'app':'desk')})();</script>
 </head>
 <body>
 <main>
@@ -399,7 +403,7 @@ html.desk #deskKeys{display:block;position:absolute;left:14px;top:50%;transform:
    x.fillStyle='#fffaf0';for(let xx=0;xx<W;xx+=2){const fy=150+Math.round(Math.sin(xx*.07+tt*1.8)*1.5+Math.sin(xx*.023-tt)*1.2);x.fillRect(xx,fy,2,1)}
    palm(22,182,26,92,1,tt);palm(46,182,8,70,1,tt);palm(300,182,-24,98,-1,tt)}
   function draw(ms){if(!document.getElementById('loadC'))return;const tt=ms/1000;
-   if(!panels(tt))sunset(tt);const pe=document.getElementById('loadPoster');if(!(pe&&pe.complete&&pe.naturalWidth)){T3(tt);T1(tt);T2(tt)}
+   if(!panels(tt))sunset(tt);/* the cover picture carries the title: no old pixel lettering underneath while it decodes */
    const k=Math.floor(tt/3.5);if(k!==draw.k){draw.k=k;tip=(tip+1)%TIPS.length;tipEl.textContent='Tip: '+TIPS[tip]}
    requestAnimationFrame(draw)}
   requestAnimationFrame(draw)})();
@@ -451,10 +455,13 @@ html.desk #deskKeys{display:block;position:absolute;left:14px;top:50%;transform:
 let LOW_W=640, LOW_H=360, ASPECT=16/9;
 var LOWQ=matchMedia('(pointer:coarse)').matches||innerHeight<520||innerWidth<640;/* phones and small windows: lighter graphics */
 const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.search);/* on-screen controls everywhere, so a mouse alone can play; ?keys gives the old keyboard page */
-if(APP)document.documentElement.classList.add('app');else document.documentElement.classList.add('desk');
+document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.50',d:'16 Dec 2026',notes:[
+var BUILD={v:'Beta 1.51',d:'17 Dec 2026',notes:[
+  ['Icons now sit right above the person, dog or thing they are for, with a little pointer down to it, and move with them. Each icon is a clock: a hand sweeps round and greys it over, and the number in the corner counts the seconds down. Tap it before it reaches zero','icons'],
+  ['The purse only pops up when you are close: right behind a walking tourist, or next to a sunbather. Step away, or round in front of them, and it goes',''],
+  ['Phones: the old computer page with the keyboard keys no longer flashes up while the game loads. On iPhone the time under Heat stays on one line, and a seller calling out no longer covers a tip. Tested on iPhone 13, iPhone SE, small Android and big phones, upright and sideways',''],
   ['NEW: chances pop up as round icons. A purse over a tourist whose back is to you, a handshake over someone your money can win over to your gang, a paw over a stray dog, and the item over a gun, knife or heart lying on the ground. Tap one before its ring runs out and you walk over and do it yourself. Miss it and it puffs away. Up to three at once; in a fight only items show','icons'],
   ['Phones: the PICKPOCKET, BRIBE and BEFRIEND buttons are gone, because the icons do those jobs now. The main thumb button keeps GET IN, shops and fighting. Keys E and B work as before',''],
   ['Bug sweep: every part of the game was checked and about 50 bugs fixed. The main ones follow.',''],
@@ -12548,77 +12555,87 @@ var TAPGO={c:null,v:new THREE.Vector3(),
   const sp=(d>4?5.2:2.6)*dt,k=Math.min(1,sp/d),nx=p.x+dx*k,nz=p.z+dz*k;if(!blocked(nx,nz)){p.x=nx;p.z=nz}else{p.x+=dz/d*sp;p.z-=dx/d*sp}pAnim.walk=true;pAnim.head=Math.atan2(dx,dz)}};
 (function(){let d0=null;addEventListener('pointerdown',e=>{if(e.target.tagName!=='CANVAS'||e.target.id!==R.domElement.id&&e.target!==R.domElement)return;if(e.pointerType==='mouse'&&(e.button!==0||FIGHT.w>0))return;d0={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId}});
  addEventListener('pointerup',e=>{if(!d0||e.pointerId!==d0.id)return;const q=d0;d0=null;if(performance.now()-q.t>350||Math.hypot(e.clientX-q.x,e.clientY-q.y)>14)return;try{TAPGO.tap(e.clientX,e.clientY)}catch(err){console.warn('tap',err)}})})();
-/* POPS: opportunity icons (Beta 1.50; after the pop-up bubbles of a phone strategy game he liked). A chance pops up
-   as a round icon over whoever or whatever it is about: a purse over a tourist whose back is to you, a handshake over someone
-   your money can win over, a paw over a stray dog, the item over anything lying on the ground. It stays where it popped up,
-   with a dashed tail to its target, and its ring drains: about 3 s for a purse, 4 s for a handshake or a paw, 6 s for an item.
-   Tap it in time and you walk over and do it yourself (same rules and pay as before); miss it and it puffs away, no harm done.
-   At most three at once, never over the stick or the thumb buttons; in a fight only items show. They replace the PICKPOCKET,
-   BRIBE and BEFRIEND buttons on phones. Keys still work. ?noicons in the address turns them off. */
+/* POPS: opportunity icons (Beta 1.50, reworked in 1.51; after the pop-up bubbles of a phone strategy game). A chance pops up
+   as a round icon right above whoever or whatever it is about, and moves with it: a purse over a tourist when you are close
+   behind them or next to them on the sand, a handshake over someone your money can win over, a paw over a stray dog, the item
+   over anything lying on the ground. Each icon is a little clock: its face greys over clockwise like a sweeping hand and the
+   number counts the seconds down (3 s for a purse, 4 s for a handshake or a paw, 6 s for an item). Tap it in time and you walk
+   over and do it yourself (same rules and pay as before); miss it and it puffs away. At most three at once; an icon that drifts
+   over the stick, the thumb buttons or the mini map fades and lets the touch through. In a fight only items show. They replace
+   the PICKPOCKET, BRIBE and BEFRIEND buttons on phones. Keys still work. ?noicons in the address turns them off. */
 var POPS={list:[],cool:new Map(),sT:0,nT:0,wT:0,n:0,go:null,_v:new THREE.Vector3(),
  DUR:{w:3,h:4,d:4,l:6},
  on(){return !/[?&]noicons\b/.test(location.search)},
- el(){if(this.root)return this.root;const r=document.getElementById('opps');if(!r)return null;this.root=r;
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','otl');r.appendChild(svg);this.svg=svg;return r},
+ el(){if(this.root)return this.root;const r=document.getElementById('opps');if(!r)return null;return this.root=r},
  ok(){return STARTED&&where==='island'&&!car.driving&&!MODE&&!CRIME.state&&FIGHT.downT<=0&&!SEA.sw&&pAnim.pose!=='swim'&&!(typeof SNIPE!=='undefined'&&SNIPE.on)&&
   !WHEEL.open&&!MAP.open&&!(typeof INTRO!=='undefined'&&INTRO.t>=0&&INTRO.t<INTRO.dur)&&!(typeof ATTRACT!=='undefined'&&ATTRACT.on)},
  id(o){return o._pk||(o._pk=++this.n)},
  /* can your money win this rank over right now? (the same checks GANG.bribe makes, without the messages) */
  canRank(r){const G=GANG,RK=G.RANKS,k=RK[r][0],cost=RK[r][3];if(G.list.length>=G.MAX||CRIME.cash<cost)return false;
   if(r>0&&G.n(RK[r-1][0])<G.PER)return false;if(r===3&&CRIME.heat>0)return false;return G.n(k)<G.PER},
- /* the chances near you */
- wallets(px,pz){const S=POLICE,C=ISL.crowd,out=[];if(!C)return out;
-  for(const c of crowdNear(px,pz,11)){if(c.d<1.2)continue;const k=c.kind+c.i;if(S.robbed.get(k)>t||c.kind==='l'&&S.sunRobbed.has(c.i))continue;
-   if(c.kind==='w'&&C.wAttr.array[c.i*4+3]===0||c.kind==='l'&&C.lie.C.array[c.i*3+1]<-500)continue;if(!polBehind(c,px,pz))continue;
-   out.push({key:'w'+k,ty:'w',c,x:c.x,z:c.z,d:c.d,hy:c.kind==='w'?2:.9})}
+ /* the chances near you. A purse only shows when you are close: right behind a walker, or next to someone on the sand */
+ RW:3.2,
+ hid(c){const C=ISL.crowd;return c.kind==='w'&&C.wAttr.array[c.i*4+3]===0||c.kind==='l'&&C.lie.C.array[c.i*3+1]<-500},
+ robbed(c){const S=POLICE;return S.robbed.get(c.kind+c.i)>t||c.kind==='l'&&S.sunRobbed.has(c.i)},
+ wallets(px,pz){const out=[];if(!ISL.crowd)return out;
+  for(const c of crowdNear(px,pz,this.RW)){if(this.robbed(c)||this.hid(c)||!polBehind(c,px,pz))continue;
+   out.push({key:'w'+c.kind+c.i,ty:'w',c,x:c.x,z:c.z,d:c.d,hy:c.kind==='w'?2.05:.75})}
   return out.sort((a,b)=>a.d-b.d).slice(0,2)},
- recruits(px,pz){const out=[],R=14,add=(r,o,x,z,reach,hy)=>{const d=Math.hypot(x-px,z-pz);if(d<R&&this.canRank(r))out.push({key:'h'+this.id(o),ty:'h',r,o,x,z,d,reach,hy:hy||2})};
+ recruits(px,pz){const out=[],R=14,add=(r,o,x,z,reach,hy)=>{const d=Math.hypot(x-px,z-pz);if(d<R&&this.canRank(r))out.push({key:'h'+this.id(o),ty:'h',r,o,x,z,d,reach,hy:hy||2.1})};
   if(GANG.list.length>=GANG.MAX)return out;
   if(typeof TAHO!=='undefined'&&TAHO.list)for(const v of TAHO.list)if(!v.gone&&v.R&&v.R.mesh.visible)add(0,v,v.x,v.z,2.2);
-  if(typeof LIFEG!=='undefined'&&LIFEG.list&&!NIGHT.on)for(const c of LIFEG.list)if(c.P.some(q=>!q.gone&&!q.act))add(1,c,c.x,c.z,3.8,3.2);
+  if(typeof LIFEG!=='undefined'&&LIFEG.list&&!NIGHT.on)for(const c of LIFEG.list)if(c.P.some(q=>!q.gone&&!q.act))add(1,c,c.x,c.z,3.8,3.6);
   if(typeof GUARDS!=='undefined'&&GUARDS.list)for(const g of GUARDS.list)if(!g.gone&&g.st==='post'&&g.P.g.visible)add(2,g,g.x,g.z,2.2);
   for(const c of POLICE.cops)if(!c.dead&&c.st!=='down'&&!c.car&&c.hp>0)add(c.sec?2:3,c,c.x,c.z,c.sec?2.2:2.4);
-  if(!out.length&&GANG.vendorNear()&&this.canRank(0)){const h=pAnim.head||0;out.push({key:'hv',ty:'h',r:0,o:null,x:px+Math.sin(h)*.4,z:pz+Math.cos(h)*.4,d:0,reach:0,hy:2.2,notail:1})}
+  /* at a stall: the seller is right here, so the handshake sits over your own head */
+  if(!out.length&&GANG.vendorNear()&&this.canRank(0))out.push({key:'hv',ty:'h',r:0,o:null,me:1,x:px,z:pz,d:0,reach:0,hy:2.15});
   return out.sort((a,b)=>a.d-b.d).slice(0,1)},
  dogs(px,pz){const out=[];if(typeof DOG==='undefined'||!DOG.list||PET.pets().length>=PET.MAX||NIGHT.on&&NIGHT.off.dogs)return out;
-  for(const d of DOG.list){if(!d.on||d.dead||d.pet)continue;const e=Math.hypot(d.x-px,d.z-pz);if(e<13)out.push({key:'d'+this.id(d),ty:'d',o:d,x:d.x,z:d.z,d:e,hy:1.1})}
+  for(const d of DOG.list){if(!d.on||d.dead||d.pet)continue;const e=Math.hypot(d.x-px,d.z-pz);if(e<13)out.push({key:'d'+this.id(d),ty:'d',o:d,x:d.x,z:d.z,d:e,hy:1.05})}
   return out.sort((a,b)=>a.d-b.d).slice(0,1)},
- loot(px,pz){const out=[];for(const q of ARMS.drops){const e=Math.hypot(q.x-px,q.z-pz);if(e<22&&e>1.9)out.push({key:'l'+this.id(q),ty:'l',o:q,x:q.x,z:q.z,d:e,hy:1.3})}
+ loot(px,pz){const out=[];for(const q of ARMS.drops){const e=Math.hypot(q.x-px,q.z-pz);if(e<22&&e>1.9)out.push({key:'l'+this.id(q),ty:'l',o:q,x:q.x,z:q.z,d:e,hy:1.15})}
   return out.sort((a,b)=>a.d-b.d).slice(0,2)},
  /* where the target is now ([x,z]), or null once it is gone */
  tgt(o){if(o.ty==='w'){const c=TAPGO.pos(o.c);return [c.x,c.z]}if(o.ty==='l')return ARMS.drops.includes(o.o)?[o.o.x,o.o.z]:null;
+  if(o.me)return selfXZ();
   if(o.ty==='d')return o.o.dead||o.o.pet||!o.o.on?null:[o.o.x,o.o.z];if(o.o&&o.o.x!=null)return [o.o.x,o.o.z];return [o.x,o.z]},
- still(o,fight){if(o.ty==='l')return !!this.tgt(o);if(fight)return false;if(o.ty==='w')return !(POLICE.robbed.get(o.c.kind+o.c.i)>t);
-  if(o.ty==='h')return this.canRank(o.r)&&!(o.o&&(o.o.gone||o.o.dead||o.o.car));return !!this.tgt(o)},
+ /* still worth showing? A purse goes as soon as you step away or they turn to face you */
+ still(o,fight){if(o.ty==='l')return !!this.tgt(o);if(fight)return false;
+  if(o.ty==='w'){if(this.robbed(o.c))return false;const [px,pz]=selfXZ(),T=this.tgt(o);return Math.hypot(T[0]-px,T[1]-pz)<this.RW+1&&polBehind(o.c,px,pz)}
+  if(o.ty==='h')return this.canRank(o.r)&&(o.me?!!GANG.vendorNear():!(o.o&&(o.o.gone||o.o.dead||o.o.car)));return !!this.tgt(o)},
  look(o){if(o.ty==='w')return['#f2b41c','👛','ROB'];if(o.ty==='h')return['#2fae5e','🤝','₱'+GANG.RANKS[o.r][3].toLocaleString()];if(o.ty==='d')return['#ff8a2a','🐾','FREE'];
   const k=o.o.k,G=ARMS.G[k]||ARMS.ARM[k],col=G?G.col:k==='heart'?'#ff4d6d':'#c8ccd4';
   const ico=ARMS.G[k]?WICON[3]:k==='knife'?WICON[2]:k==='heart'?'❤️':k==='helmet'?'⛑️':k==='knees'?'🦵':'🦺';
   return[col,ico,G?G.n.toUpperCase():k==='heart'?'HEALTH':'KNIFE']},
- scr(x,y,z){const v=this._v.set(x,y,z).project(curCam());if(v.z>1||Math.abs(v.x)>1.02||Math.abs(v.y)>1.02)return null;return [(v.x+1)/2*FRW,(1-v.y)/2*FRH]},
- /* a free spot for an icon near (sx, sy): not over the stick, the thumb buttons, the mini map or another icon */
- avoid(){const now=performance.now();if(this._ar&&now-this._at<1000)return this._ar;const A=[],F=document.getElementById('frame');const fr=F?F.getBoundingClientRect():{left:0,top:0};
-  for(const id of ['mmap','crimeHud','hud']){const e=document.getElementById(id);if(!e)continue;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;
-   A.push([r.left-fr.left-36,r.top-fr.top-36,r.right-fr.left+36,r.bottom-fr.top+36])}this._at=now;return this._ar=A},
- spot(sx,sy){const W=FRW,H=FRH,r=36,top=r+78,AV=this.avoid();let x=Math.max(r+6,Math.min(W-r-6,sx)),y=Math.max(top,Math.min(H-r-10,sy));
-  const bad=(x,y)=>x<250&&y>H-260||x>W-260&&y>H-260||x>W-200&&y<210||AV.some(a=>x>a[0]&&x<a[2]&&y>a[1]&&y<a[3])||this.list.some(o=>Math.hypot(o.sx-x,o.sy-y)<80);
-  for(let k=0;k<18&&bad(x,y);k++){y-=42;if(y<top){y=top+(k%3)*30;x+=x<W/2?70:-70;x=Math.max(r+6,Math.min(W-r-6,x))}}
-  return bad(x,y)?null:[x,y]},
- add(o){const T=this.tgt(o);if(!T)return false;const s=this.scr(T[0],heightAt(T[0],T[1])+o.hy,T[1]);if(!s)return false;const q=this.spot(s[0],s[1]-60);if(!q)return false;
+ /* screen spot of the icon's centre: right above the head (or the item), its pointer touching it */
+ scr(o){const T=this.tgt(o);if(!T)return null;const v=this._v.set(T[0],heightAt(T[0],T[1])+o.hy,T[1]).project(curCam());
+  if(v.z>1||Math.abs(v.x)>1.04||v.y>1.04||v.y<-1.04)return null;return [(v.x+1)/2*FRW,(1-v.y)/2*FRH-46]},
+ /* where an icon must not take touches: the stick, the thumb buttons, the mini map (read twice a second) */
+ zones(){const now=performance.now();if(this._zr&&now-this._zt<500)return this._zr;const Z=[],F=document.getElementById('frame'),fr=F?F.getBoundingClientRect():{left:0,top:0};
+  const add=(e,p)=>{if(!e)return;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return;Z.push([r.left-fr.left-p,r.top-fr.top-p,r.right-fr.left+p,r.bottom-fr.top+p])};
+  add(document.getElementById('stk'),44);add(document.getElementById('mmap'),30);for(const b of document.querySelectorAll('#mbt button'))if(b.offsetParent)add(b,34);
+  this._zt=now;return this._zr=Z},
+ inZone(x,y){return this.zones().some(a=>x>a[0]&&x<a[2]&&y>a[1]&&y<a[3])},
+ add(o){const q=this.scr(o);if(!q||this.inZone(q[0],q[1])||this.list.some(p=>Math.hypot(p.sx-q[0],p.sy-q[1])<64))return false;
   const [col,ico,lbl]=this.look(o),b=document.createElement('button');b.type='button';b.className='opp in';b.style.setProperty('--c',col);
-  b.innerHTML='<svg class="rs" viewBox="0 0 78 78"><circle class="rb" cx="39" cy="39" r="35"/><circle class="rg" cx="39" cy="39" r="35" pathLength="100"/></svg><i>'+ico+'</i><span>'+lbl+'</span>';
-  b.style.left=Math.round(q[0])+'px';b.style.top=Math.round(q[1])+'px';
-  const ln=document.createElementNS('http://www.w3.org/2000/svg','line');this.svg.appendChild(ln);
-  Object.assign(o,{b,ln,ring:b.querySelector('.rg'),sx:q[0],sy:q[1],dur:this.DUR[o.ty],end:t+this.DUR[o.ty]});
+  b.innerHTML='<b class="pie"></b><em class="hand"></em><i>'+ico+'</i><span>'+lbl+'</span><u class="sec"></u>';
+  Object.assign(o,{b,pie:b.querySelector('.pie'),hand:b.querySelector('.hand'),secEl:b.querySelector('.sec'),sec:-1,tint:/^#[0-9a-f]{6}$/i.test(col)?col+'40':'rgba(255,250,240,0)',
+   sx:q[0],sy:q[1],dim:false,dur:this.DUR[o.ty],end:t+this.DUR[o.ty]});
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(e.pointerType!=='mouse')usedTouch=true;this.take(o)});
   b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
-  this.root.appendChild(b);this.list.push(o);try{SFX.P.tap()}catch(_){}return true},
- kill(o,how){const i=this.list.indexOf(o);if(i<0)return;this.list.splice(i,1);o.b.classList.remove('in','end');o.b.classList.add(how);o.ln.remove();setTimeout(()=>o.b.remove(),340)},
+  this.root.appendChild(b);this.list.push(o);this.draw(o,o.dur);try{SFX.P.tap()}catch(_){}return true},
+ /* follow the target, and run the clock: the face greys over clockwise like a sweeping hand, the number counts the seconds down */
+ draw(o,left){const q=this.scr(o);if(!q){if(!o.off){o.off=1;o.b.style.visibility='hidden'}}else{if(o.off){o.off=0;o.b.style.visibility=''}
+   o.sx=q[0];o.sy=q[1];o.b.style.left=q[0].toFixed(1)+'px';o.b.style.top=q[1].toFixed(1)+'px';const dm=this.inZone(q[0],q[1]);if(dm!==o.dim){o.dim=dm;o.b.classList.toggle('dim',dm)}}
+  const a=Math.min(360,Math.max(0,(1-left/o.dur)*360)).toFixed(1);o.pie.style.background='conic-gradient(rgba(27,22,34,.3) 0deg '+a+'deg,'+o.tint+' '+a+'deg 360deg)';o.hand.style.transform='rotate('+a+'deg)';
+  const s=Math.max(1,Math.ceil(left));if(s!==o.sec){o.sec=s;o.secEl.textContent=s;if(s<=2&&s<o.dur)try{SFX.P.click()}catch(_){}}},
+ kill(o,how){const i=this.list.indexOf(o);if(i<0)return;this.list.splice(i,1);o.b.classList.remove('in','end','dim');o.b.classList.add(how);setTimeout(()=>o.b.remove(),340)},
  clear(){for(const o of this.list.slice())this.kill(o,'out')},
  /* tapped in time: walk over and do it */
  take(o){if(this.list.indexOf(o)<0||!this.ok())return;this.kill(o,'got');this.cool.set(o.key,t+10);try{SFX.P.click()}catch(_){}
   if(o.ty==='w'){if(FIGHT.w)equip(0);this.go=null;TAPGO.c=o.c;TAPGO.t=0;return}
   TAPGO.c=null;
-  if(o.ty==='h'){if(!o.o){GANG.bribe();return}this.go={o,r:o.reach,f:()=>GANG.bribe(),t:0};return}
+  if(o.ty==='h'){if(o.me||!o.o){GANG.bribe();return}this.go={o,r:o.reach,f:()=>GANG.bribe(),t:0};return}
   if(o.ty==='d'){this.go={o,r:1.7,f:()=>{if(!PET.use())toast('The dog wanders off',1.2)},t:0};return}
   this.go={o,r:.5,f:null,t:0}},
  walk(dt){const g=this.go;if(!g)return;g.t+=dt;const p=player.position;
@@ -12628,17 +12645,16 @@ var POPS={list:[],cool:new Map(),sT:0,nT:0,wT:0,n:0,go:null,_v:new THREE.Vector3
   const sp=(d>4?5.2:2.6)*dt,k=Math.min(1,sp/d),nx=p.x+dx*k,nz=p.z+dz*k;if(!blocked(nx,nz)){p.x=nx;p.z=nz}else{p.x+=dz/d*sp;p.z-=dx/d*sp}pAnim.walk=true;pAnim.head=Math.atan2(dx,dz)},
  step(dt){if(!this.on()||!this.el())return;this.walk(dt);
   const live=this.ok(),fight=live&&MOB.fightNow?MOB.fightNow():false;
-  for(const o of this.list.slice()){if(!live||!this.still(o,fight)){this.kill(o,'out');continue}const left=o.end-t;
+  for(const o of this.list.slice()){if(!live||!this.still(o,fight)){this.kill(o,'out');if(live&&o.ty==='w')this.cool.set(o.key,t+1.5);continue}const left=o.end-t;
    if(left<=0){this.kill(o,'out');this.cool.set(o.key,t+(o.ty==='w'?8:12));continue}
-   o.ring.style.strokeDashoffset=(100*(1-left/o.dur)).toFixed(1);if(left<1&&!o.b.classList.contains('end')){o.b.classList.remove('in');o.b.classList.add('end')}
-   const T=this.tgt(o),q=T&&this.scr(T[0],heightAt(T[0],T[1])+o.hy,T[1]);
-   if(q&&!o.notail){o.ln.setAttribute('x1',o.sx.toFixed(0));o.ln.setAttribute('y1',(o.sy+30).toFixed(0));o.ln.setAttribute('x2',q[0].toFixed(0));o.ln.setAttribute('y2',q[1].toFixed(0));o.ln.style.display=''}else o.ln.style.display='none'}
-  if(!live||(this.sT-=dt)>0)return;this.sT=.25;if(this.list.length>=3||t<this.nT)return;
+   this.draw(o,left);if(left<1&&!o.b.classList.contains('end')){o.b.classList.remove('in');o.b.classList.add('end')}}
+  if(!live||(this.sT-=dt)>0)return;this.sT=.2;if(this.list.length>=3||t<this.nT)return;
   if(this.cool.size>60)for(const [k,v] of this.cool)if(v<t)this.cool.delete(k);
   const [px,pz]=selfXZ(),has=ty=>this.list.filter(o=>o.ty===ty).length,C=[];
+  if(!fight&&!this.go&&!TAPGO.c&&!POLICE.act&&has('w')<2&&t>=this.wT)C.push(...this.wallets(px,pz));
   if(has('l')<2)C.push(...this.loot(px,pz));
-  if(!fight&&!this.go&&!TAPGO.c&&!POLICE.act){if(!has('h'))C.push(...this.recruits(px,pz));if(!has('d'))C.push(...this.dogs(px,pz));if(has('w')<2&&t>=this.wT)C.push(...this.wallets(px,pz))}
-  for(const o of C){if(this.list.some(q=>q.key===o.key)||(this.cool.get(o.key)||0)>t)continue;if(this.add(o)){this.nT=t+.6;if(o.ty==='w')this.wT=t+1.8;return}}}};
+  if(!fight&&!this.go&&!TAPGO.c&&!POLICE.act){if(!has('h'))C.push(...this.recruits(px,pz));if(!has('d'))C.push(...this.dogs(px,pz))}
+  for(const o of C){if(this.list.some(q=>q.key===o.key)||(this.cool.get(o.key)||0)>t)continue;if(this.add(o)){this.nT=t+.5;if(o.ty==='w')this.wT=t+1;return}}}};
 /* TAP1: the phone scheme. Left thumb: a floating stick (push it right out to sprint). Right thumb: up to three round buttons
    that change with what you are doing: GREEN the friendly or main move (get in, rent, buy, jump, get out once stopped),
    YELLOW the other one (put the gun away, handbrake, get off), RED the rough one (draw the gun, rob, shoot). Tapping the
@@ -14222,7 +14238,7 @@ function loop(){
  let hh='';if(!car.driving&&!MODE)for(const f of HINTS){hh=f()||'';if(hh)break}
  if(car.driving)h=typeof SHOPS!=='undefined'?SHOPS.driveHint():'';else if(MODE)h=MODE.hint||'';else if(hh)h=hh;else if(FIGHT.tip>0&&!nv)h=usedTouch||APP?'Tap HIT to attack':'Click or press F to attack';else if(nv)h=(usedTouch||APP?'Tap the '+nvName+' to ':'Press E to ')+(nvAI?'pull the driver out of':'get in')+(usedTouch||APP?'':' the '+nvName);
  else if(where==='track'&&!car.spawned&&Math.hypot(player.position.x-btn.position.x,player.position.z-btn.position.z)<30)h='Step on the red button';
- if(h&&APP)h=MOB.fix(h);hint.style.opacity=h?1:0;if(h&&hint.textContent!==h)hint.textContent=h;
+ if(h&&APP)h=MOB.fix(h);hint.style.opacity=h?1:0;if(h&&hint.textContent!==h)hint.textContent=h;if((h||'')!==hint._was){hint._was=h||'';try{tipStack()}catch(e){}}/* restack the seller's line under a tip that appears, changes or goes */
  if(APP)MOB.ui(nv,nvAI,hh);
  {const ms=car.driving?vF:MODE&&MODE.speed!=null?MODE.speed:null;speedEl.hidden=ms==null;if(ms!=null){const st=Math.round(Math.abs(ms)*2.6)+' mph';if(speedEl.textContent!==st)speedEl.textContent=st}}
 
