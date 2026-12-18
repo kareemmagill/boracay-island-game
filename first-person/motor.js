@@ -13,6 +13,36 @@ function wheel(b,s,z,detail){
     b.rod([1.05*s,.376,z],[1.045*s,.376+cos(a)*.249,z+sin(a)*.249],.037,j%2?chrome:'#a2afb3',.013,5);
   }
 }
+// Traffic uses the inexpensive exterior until a player takes the wheel.
+export function addCockpit(root,color,bodyBatch){
+  if(root.userData.wheel)return;
+  const b=bodyBatch||new Batch();
+  for(const d of [-1,0,1]){
+    const x=-.45+d*.18;
+    b.rod([x,.813,-.47],[x,.813,-.451],.094,chrome,.094,20,true);
+    b.rod([x,.813,-.45],[x,.813,-.438],.084,rubber,.084,20,true);
+    b.rod([x,.813,-.428],[x-.041,.848,-.428],.006,red);
+    for(let i=0;i<9;i++){
+      const a=i*.545-.58;
+      b.box(x+.07*cos(a),.813+.07*sin(a),-.429,.007,.012,.006,'#fffde4');
+    }
+  }
+  b.rod([-.45,.727,-.51],[-.45,.805,-.194],.042,dark);
+  const steering=new T.Group(),r=new Batch();
+  for(let k=0;k<32;k++){
+    const v=i=>[cos(i*TAU/32)*.203,sin(i*TAU/32)*.203,0];
+    r.rod(v(k),v(k+1),.021,k===7||k===8?color:tire,.021,8);
+    if([0,16,24].includes(k))r.rod([0,0,0],v(k),.021,steel);
+  }
+  r.rod([0,0,-.015],[0,0,.02],.061,dark,.061,12,true);
+  r.box(0,0,.025,.052,.031,.01,color);
+  steering.add(r.mesh());steering.position.set(-.45,.805,-.194);root.add(steering);root.userData.wheel=steering;
+  const glass=new Batch();
+  glass.quad([-.88,.867,-.79],[.88,.867,-.79],[.77,1.39,-.36],[-.77,1.39,-.36],'#59c1ed');
+  const pane=glass.mesh(new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.13,side:T.DoubleSide,depthWrite:false}),false);root.add(pane);
+  if(!bodyBatch)root.add(b.mesh());
+}
+
 export function carModel(color='#ffad03',detail=true,police=false){
   const root=new T.Group(),b=new Batch(),body=new Batch();
   // Chamfer the ends and leave a cutout in each sill for the tyres.
@@ -72,31 +102,7 @@ export function carModel(color='#ffad03',detail=true,police=false){
   b.box(0,1.325,-.298,.277,.079,.016,steel);
   b.box(0,.837,.993,1.853,.155,.431,rubber);
   b.box(0,.941,1.029,1.665,.097,.372,dark);
-  if(detail){
-    for(const d of [-1,0,1]){
-      const x=-.45+d*.18;
-      b.rod([x,.813,-.47],[x,.813,-.451],.094,chrome,.094,20,true);
-      b.rod([x,.813,-.45],[x,.813,-.438],.084,rubber,.084,20,true);
-      b.rod([x,.813,-.428],[x-.041,.848,-.428],.006,red);
-      for(let i=0;i<9;i++){
-        const a=i*.545-.58;
-        b.box(x+.07*cos(a),.813+.07*sin(a),-.429,.007,.012,.006,'#fffde4');
-      }
-    }
-    b.rod([-.45,.727,-.51],[-.45,.805,-.194],.042,dark);
-    const steering=new T.Group(),r=new Batch();
-    for(let k=0;k<32;k++){
-      const v=i=>[cos(i*TAU/32)*.203,sin(i*TAU/32)*.203,0];
-      r.rod(v(k),v(k+1),.021,k===7||k===8?color:tire,.021,8);
-      if([0,16,24].includes(k))r.rod([0,0,0],v(k),.021,steel);
-    }
-    r.rod([0,0,-.015],[0,0,.02],.061,dark,.061,12,true);
-    r.box(0,0,.025,.052,.031,.01,color);
-    steering.add(r.mesh());steering.position.set(-.45,.805,-.194);root.add(steering);root.userData.wheel=steering;
-    const glass=new Batch();
-    glass.quad([-.88,.867,-.79],[.88,.867,-.79],[.77,1.39,-.36],[-.77,1.39,-.36],'#59c1ed');
-    const pane=glass.mesh(new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.13,side:T.DoubleSide,depthWrite:false}),false);root.add(pane);
-  }
+  if(detail)addCockpit(root,color,b);
   // Twin rally stripes and raised boot lip.
   for(const s of [-1,1]){
     const x=s*.168;

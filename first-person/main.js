@@ -1,4 +1,5 @@
 import {driveStep,clearOfCars,recoverCar} from './driving.js';
+import {cockpitView,drivingPitch} from './vehicle-view.js';
 import {phoneProfile,pixelRatio,resolutionGovernor,flightView} from './quality.js';
 import {createRenderer} from './software.js';
 import * as T from './vendor/three.module.min.js';
@@ -68,6 +69,11 @@ function reset(o=vehicles.home){
   Object.assign(state,{hp:100,energy:100,heat:0,job:null,goal:null});
   force=true;show(null);
 }
+function centerDriver(car){
+  yaw=0;lookTimer=0;drag=null;
+  Object.assign(p,{x:car.x,z:car.z,y:ground(car),h:car.h,pitch:drivingPitch,alt:0,vx:0,vy:0,vz:0});
+  force=true;
+}
 function takeCar(){
   if(p.jet)return;
   const a=state.car;
@@ -86,8 +92,8 @@ function takeCar(){
     if(!v.owned){crime(2);v.owned=true;ui.toast('Vehicle reported stolen. Lose the patrol.')}
     v.type='parked';v.v=0;v.steer=0;
     v.manual=0;v.blocked=0;
-    state.car=v;p.h=v.h;p.pitch=-.124;yaw=0;p.x=v.x;p.z=v.z;p.y=ground(p);p.alt=0;
-    state.near=null;
+    state.car=v;state.near=null;
+    centerDriver(v);
     if(v===vehicles.hero)ui.toast(touch?'Use the stick to drive  ·  ↓ brake':'WASD or arrows to drive  ·  Space to brake',3);
   }
   force=true;
@@ -130,7 +136,7 @@ function action(key,value){
   if(key==='e')takeCar();
   if(key==='f'&&state.car&&Math.abs(state.car.v)<1){
     if(recoverCar(geo,vehicles.cars,state.car)){
-      yaw=0;p.pitch=-.124;force=true;ui.toast('Back on the road');
+      centerDriver(state.car);ui.toast('Back on the road');
     }else ui.toast('No clear lane nearby. Use R to return to White Beach.');
   }
   if(key==='space'&&!state.car&&!p.jet&&p.alt<.09)p.vy=5;
@@ -227,7 +233,7 @@ function crash(speed){
 function drive(dt,a,x,z,boost){
   const impact=driveStep(geo,vehicles.cars,a,dt,x,z,held('space')||held('control'),boost);
   if(impact)crash(impact);
-  if(lookTimer<state.t){yaw*=Math.exp(-dt*3.4);p.pitch+=(-.124-p.pitch)*dt*3}
+  if(lookTimer<state.t){yaw*=Math.exp(-dt*3.4);p.pitch+=(drivingPitch-p.pitch)*dt*3}
   p.x=a.x;p.z=a.z;p.y=ground(a);p.h=a.h+yaw;
   for(const o of vehicles.people)if(o.m.visible&&abs(a.v)>4&&hypot(a.x-o.x,a.z-o.zWorld)<1.55&&state.t>hitCooldown){
     a.v*=.38;crime();hitCooldown=state.t+1.4;ui.toast('Watch the pedestrians!');
@@ -313,15 +319,13 @@ function physics(dt){
   goalStep();
 }
 function cameraStep(){
-  let pitch=p.pitch;
   if(state.car){
-    const a=state.car,o=at(a,-.442,-.17);
-    camera.position.set(o.x,a.y+1.165,o.z);pitch+=a.pitch*.8;
+    cockpitView(camera,state.car,yaw,p.pitch);
   }else{
     const bob=!p.jet&&p.alt<.1?.026*sin(walk*2):0;
     camera.position.set(p.x,p.y+1.79+bob,p.z);
+    camera.rotation.set(p.pitch,-p.h,0,'YXZ');
   }
-  camera.rotation.set(pitch,-p.h,state.car?-.022*state.car.steer*state.car.v/20:0,'YXZ');
   controls(p,state.t,held("shift"));
   const {fog,far,near}=flightView(p.alt,p.y);
   scene.fog.density=fog;

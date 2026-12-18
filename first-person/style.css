@@ -121,6 +121,10 @@ footer .primary,.primary:hover{color:#092537;background:var(--mint);min-width:27
   #status{transform:scale(.70)}
   #job{top:65px;right:var(--edge);left:auto}
   #toast{top:33%}
+  #toast.driving{top:20%;font-size:13px;padding:7px 12px}
+}
+@media(max-height:495px) and (min-width:611px){
+  #toast.driving{top:13%;max-width:46%}
 }
 @media(max-width:610px){
   #compass{display:none}

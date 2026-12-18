@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Scene} from '../vendor/three.module.min.js';
+import {Scene,Group,PerspectiveCamera,Vector3} from '../vendor/three.module.min.js';
 import {geography} from '../geo.js';
 import {world} from '../world.js';
 import {at,dist,PI} from '../geometry.js';
 import {driveStep,canDrive,parking,bayOffset,recoverCar} from '../driving.js';
+import {poseVehicle,cockpitView,drivingPitch} from '../vehicle-view.js';
 
 const g=geography(JSON.parse(readFileSync(new URL('../../boracay.json',import.meta.url))));
 world(new Scene(),g); // Register the same tree and shop collisions as the game.
@@ -65,4 +66,37 @@ const south=car(g.strip(1060,9.1));
 south.h+=PI;
 run(south,10,1);
 assert.ok(south.z>1200,'southbound lane remains clear');
-console.log('Shore Drive, parking, steering, braking, reverse and recovery checks passed');
+
+// Hold the car on the beach slope, then recover onto a flat lane. Both
+// turning through 90 degrees and repeated updates used to corrupt the pose.
+const camera=new PerspectiveCamera();
+const seat=new Vector3(-.442,1.165,.17);
+const driver={...car(start),m:new Group()};
+function checkView(yaw=0){
+  driver.y=g.ground(driver.x,driver.z)+.1;
+  poseVehicle(driver,g.ground);
+  cockpitView(camera,driver,yaw,drivingPitch);
+  const eye=driver.m.worldToLocal(camera.position.clone());
+  assert.ok(eye.distanceTo(seat)<1e-8,'camera must stay at the eye point');
+  const forward=new Vector3(0,0,-1).applyQuaternion(driver.m.quaternion);
+  const {sin,cos}=Math;
+  const expected=new Vector3(sin(driver.h)*cos(driver.pitch),sin(driver.pitch),-cos(driver.h)*cos(driver.pitch));
+  assert.ok(forward.distanceTo(expected)<1e-8,'vehicle must face the current heading and slope');
+  const look=camera.getWorldDirection(new Vector3()).applyQuaternion(driver.m.quaternion.clone().invert());
+  const aim=new Vector3(sin(yaw)*cos(drivingPitch),sin(drivingPitch),-cos(yaw)*cos(drivingPitch));
+  assert.ok(look.distanceTo(aim)<1e-8,'look direction must be relative to the seat');
+}
+for(let frame=0;frame<135;frame++){
+  for(let i=0;i<3;i++)driveStep(g,[driver,...parked],driver,1/90,frame<65?0:-1,1,false,false);
+  checkView();
+}
+assert.ok(driver.blocked>.18&&Math.abs(driver.pitch)>.1,'reproduce a stop on the beach slope');
+for(let i=0;i<300;i++)checkView(i%2 ? .72 : -.8);
+assert.ok(recoverCar(g,[driver,...parked],driver));
+checkView();
+assert.ok(Math.abs(driver.pitch)<.01,'road recovery must clear the previous tilt');
+for(const h of [PI/2,-PI/2,PI,PI+.6,-PI-.1,0]){
+  driver.h=h;
+  for(let i=0;i<5;i++)checkView();
+}
+console.log('Shore Drive, parking, steering, braking, reverse, recovery and cockpit view passed');

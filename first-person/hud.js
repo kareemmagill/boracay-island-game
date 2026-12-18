@@ -149,7 +149,7 @@ export function interfaceFor(g,state,action){
     $('recover').hidden=!car||Math.abs(car.v)>=1||car.blocked<.18;
     $('interact').hidden=!title||p.jet;
     $('action').textContent=title;
-    for(const id of ['interact','gauge'])$(id).classList.toggle('driving',!!car);
+    for(const id of ['interact','gauge','toast'])$(id).classList.toggle('driving',!!car);
     $('jetLabel').textContent=p.jet?'Land':'Jetpack';
     $('gauge').hidden=!p.jet&&!car;
     if(p.jet||car){

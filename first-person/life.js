@@ -1,7 +1,8 @@
 import {parking,bayOffset,inBay,canDrive} from './driving.js';
+import {poseVehicle} from './vehicle-view.js';
 import * as T from './vendor/three.module.min.js';
 import {Batch,PI,TAU,at,rng,clamp,cos,sin,hypot,dist,abs,locate,contact,angle,bearing} from './geometry.js';
-import {carModel,distantCar} from './motor.js';
+import {addCockpit,carModel,distantCar} from './motor.js';
 
 const skin=['#a25631','#d89160','#b8683c','#79432c','#fcc084'];
 const clothes=['#ffc122','#ff5230','#30cec4','#2381ba','#e93157','#1b3952','#f9f7e3'];
@@ -78,9 +79,8 @@ export function population(scene,g,lowResource=false){
     const y=g.ground(a.x,a.z),k=g.roadAt(a.x,a.z);
     const bay=bays.some(o=>dist(a,o)<3.4);
     a.y=y+(bay?.142:k.d<.38?(k.r.c==='drive'?.101:.061):.01);
-    const f=at(a,0,1.42),b=at(a,0,-1.42);
-    a.pitch=clamp(Math.atan2(g.ground(f.x,f.z)-g.ground(b.x,b.z),2.84),-.31,.31);
-    locate(a.m,a,a.y);a.m.rotateX(a.pitch);a.shadow.position.set(a.x,a.y+.031,a.z);
+    poseVehicle(a,g.ground);
+    a.shadow.position.set(a.x,a.y+.031,a.z);
     a.shadow.rotation.set(-PI/2,-a.h,0,'YXZ');
     if(a.detail.userData.wheel)a.detail.userData.wheel.rotation.z=-a.steer*1.7;
   }
@@ -121,6 +121,7 @@ export function population(scene,g,lowResource=false){
       a.m.visible=a===car||distance<160;
       a.shadow.visible=distance<85;
       if(a.m.visible){
+        if(a===car&&!a.detail.userData.wheel)addCockpit(a.detail,a.color);
         a.detail.visible=a===car||distance<(lowResource?32:62);
         a.distant.visible=!a.detail.visible;
         pose(a);
