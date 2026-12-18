@@ -488,12 +488,15 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.64',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.65',d:'18 Dec 2026',notes:[
   ['Sharon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
   ['Level 2: no more drop-your-bags walk: once you are checked in, Mike sends you straight down to the beach for dinner. A yellow beacon always stands over where to go. Swipe the picture to turn the camera while you talk to Mike, and it eases gently back afterwards. Strollers no longer walk through the dinner table, no sunbeds inside the restaurant, and at dinner everyone eats and raises a glass after each round','level2'],
   ['Level 1 opening: a lower camera on the bangka so you can see Sharon and Tox at the bow (swipe to look around), and both of them stand together at the BORACAY letters','level1'],
   ['A loading spinner while a level gets ready. The thumb stick works on foot from the start, together with tap-to-walk. Story cards sit nearer the middle with a ✕ to close them. Road chevrons only appear on straights, only boost you once you are moving, and a boost adds 20% to your speed','level1'],
+  ['Level 1: at the end of the drive, stop by the Nigi Nigi sign and you get off by yourselves and walk on to the gate','level1'],
+  ['Level 1: the Driving tip only shows on your first ride, not after every restart','level1'],
+  ['Level 1: after a restart at a checkpoint, the waiting tricycle is parked on the road pointing the right way (it could be boxed in on the grass behind a wall)','level1'],
   ['Level 1: traffic stuck in front of you pulls over to the side to let you through, and a gentle bump at a junction no longer sets the police on you (only a real crash does)','level1'],
   ['Level 1: drive a tricycle into the sea and you drown and start again at your checkpoint (you used to get stuck in the sunk ride). No police officers stand about on your route any more, and running into someone is a hit and run, never a killing','level1'],
   ['Level 1: the jetty terminal goes see-through when it is between the camera and you, so you can see Sharon and Tox after you pick. On the pick screen the pair stand in the open top half with the cards low down. Traffic no longer rides through the roadworks barriers','level1'],
@@ -13196,13 +13199,15 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   if(this.st==='walk'){if(!this.p0)this.p0=[p.x,p.z];if(Math.hypot(p.x-this.p0[0],p.z-this.p0[1])>4){this.st='toride';this.goal();
     this.card('Get a ride','Tap a tricycle (₱150 to Nigi Nigi) and you walk over and climb on. '+this.C[this.lead==='sharon'?'tox':'sharon'].n+' hops into the sidecar.',1)}}
   if(this.st==='toride'&&car.driving){this.st='drive';this.t=0;this.goal();
-   this.card('Driving',(usedTouch||APP?'Push the thumb stick (bottom left) to steer and go. ':'Use W A S D or the arrow keys to steer and go. ')+'Follow the arrows on the road to Nigi Nigi. '+(usedTouch||APP?'Tap EXIT (bottom right)':'Press E')+' to get off.',1,9)}
+   if(this.seen.drive)this.card(null);else if(this.seen.drive=1)this.card('Driving',(usedTouch||APP?'Push the thumb stick (bottom left) to steer and go. ':'Use W A S D or the arrow keys to steer and go. ')+'Follow the arrows on the road to Nigi Nigi. '+(usedTouch||APP?'Tap EXIT (bottom right)':'Press E')+' to get off.',1,9)}
   /* as soon as you get on a ride, the thumb stick pulses with a STEER HERE tag until you touch it */
   {const inV=car.driving&&car.spawned;if(inV&&this.lastV!==car){this.lastV=car;this.stickHint=true}if(!inV)this.lastV=null;if(typeof MOB!=='undefined'&&MOB.stick)this.stickHint=false;document.body.classList.toggle('stickHint',!!(inV&&this.stickHint&&(usedTouch||APP)))}
   if(this.st==='drive'){
    if(car.driving&&car.spawned&&car.broke){if(!this.brokeAt||this.brokeAt.c!==car)this.brokeAt={c:car,x:car.x,z:car.z};car.x=this.brokeAt.x;car.z=this.brokeAt.z;car.vx=car.vz=0;
     if(this.smokeOn!==car){this.smokeOn=car;this.smokeT=t;this.nBroke=(this.nBroke||0)+1;if(this.nBroke<=2)this.card('Your ride broke down!',(usedTouch||APP?'Tap EXIT':'Press E')+' to get out, then get in another tricycle.',1,8);else toast('Ride broke down: get another tricycle',2)}}   /* the full card only the first two times */
    if(car.driving&&this.DROP&&Math.hypot(car.x-this.DROP.x,car.z-this.DROP.z)<16&&!this.seen.drop){this.seen.drop=1;this.card('You made it!',(usedTouch||APP?'Tap EXIT':'Press E')+', then walk the last bit to the Nigi Nigi gate.',1,8)}
+   /* at the drop-off: stop near the sign and the driver lets you off, then you both walk on to the gate */
+   if(car.driving&&this.DROP&&Math.hypot(car.x-this.DROP.x,car.z-this.DROP.z)<18&&Math.hypot(car.vx,car.vz)<4.5){this.dropT=(this.dropT||0)+dt;if(this.dropT>1){this.dropT=0;try{exitCar()}catch(e){}const H=this.DOOR||this.HOTEL;setTimeout(()=>{try{if(!car.driving&&this.st!=='done')TAPGO.go(H.x,H.z,1.5)}catch(e){}},500);this.card('You made it!','Walk the last bit through the Nigi Nigi gate.',1,5)}}else this.dropT=0;
    if(!car.driving&&this.t>2&&!this.seen.walkOn&&!(this.DROP&&Math.hypot(p.x-this.DROP.x,p.z-this.DROP.z)<40)){this.seen.walkOn=1;this.card('On foot','Tap any car, trike or bike to take it, or walk. Follow the arrows to Nigi Nigi.',1,6)}}
   const H=this.DOOR||this.HOTEL,dx=(car.driving?car.x:p.x)-H.x,dz=(car.driving?car.z:p.z)-H.z;if(this.st!=='walk'&&Math.hypot(dx,dz)<(car.driving?9:5))this.win()},
  /* a little victory fanfare */
@@ -13248,9 +13253,14 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   this.card(this.howDied(cause)+'Back at the jetty port','You start again here. Tap a tricycle to get going.',1,8)},
  howDied(c){return ({electrocuted:'You were electrocuted! ',shot:'You were shot! ',blast:'You were blown up! ',hit:'You were run over! ',drown:'You drowned! ',fall:'You fell! ',beaten:'You were beaten up! '})[c]||(c?'You were badly hurt! ':'')},
  retryCp(cause){const m=this.cp;this.why=cause;this.nRetry=(this.nRetry||0)+1;try{if(car.driving)exitCar()}catch(e){}FIGHT.hp=100;FIGHT.downT=0;try{setHeat(0)}catch(e){}
-  const bx=m.sx+m.ux*3,bz=m.sz+m.uz*3,px=m.sx-m.ux*2,pz=m.sz-m.uz*2;try{if(this.cpV)removeVeh(this.cpV)}catch(e){}
-  try{this.cpV=addVeh(2,vehCi(2,Math.random(),2),bx,bz,Math.atan2(m.ux,m.uz),'parked')}catch(e){}
-  DEMO._put(px,pz,Math.atan2(m.ux,m.uz));player.visible=true;if(this.mate){this.mate.x=px+1;this.mate.z=pz}this.ok=[px,pz];this.st='toride';this.smokeOn=null;this.goal();
+  let bx=m.sx+m.ux*3,bz=m.sz+m.uz*3,px=m.sx-m.ux*2,pz=m.sz-m.uz*2,ux=m.ux,uz=m.uz;
+  /* park the tricycle on the route itself (it could land on grass behind a wall), pointing the way to go, with you at the roadside beside it */
+  try{const P=this.pts;let bi=0,bd=1e9;for(let i=0;i<P.length-1;i++){const d=Math.hypot(P[i][0]-m.sx,P[i][1]-m.sz);if(d<bd){bd=d;bi=i}}
+   let j=bi,acc=0;while(j<P.length-1&&acc<4){acc+=Math.hypot(P[j+1][0]-P[j][0],P[j+1][1]-P[j][1]);j++}const a0=P[bi],a1=P[Math.min(P.length-1,j+1)],L=Math.hypot(a1[0]-a0[0],a1[1]-a0[1])||1;
+   ux=(a1[0]-a0[0])/L;uz=(a1[1]-a0[1])/L;bx=a0[0]+ux*2;bz=a0[1]+uz*2;px=bx-ux*1.5+uz*2.6;pz=bz-uz*1.5-ux*2.6;const o=pushOutB(px,pz,.4);if(o){px+=o[0];pz+=o[1]}}catch(e){}
+  try{if(this.cpV)removeVeh(this.cpV)}catch(e){}
+  try{this.cpV=addVeh(2,vehCi(2,Math.random(),2),bx,bz,Math.atan2(-uz,ux),'parked');this.cpU=[ux,uz]}catch(e){}
+  DEMO._put(px,pz,Math.atan2(ux,uz));player.visible=true;if(this.mate){this.mate.x=px+1;this.mate.z=pz}this.ok=[px,pz];this.st='toride';this.smokeOn=null;this.goal();
   this.card(this.howDied(cause)+'Back at the '+m.k+' km checkpoint','You start again from the last milestone you passed. A tricycle is waiting right here: tap it to carry on.',1,7)},
  fail(why){if(!this.on||this.st==='done')return;this.st='done';this.card(null);setTimeout(()=>{const f=document.getElementById('fate');if(!f)return;const sm=f.querySelector('small');if(sm)sm.innerHTML=(sm.innerHTML||'')+'<br><span class="sBtns"><button id="sAgain">TRY AGAIN</button></span>';
   const b=document.getElementById('sAgain');if(b)b.onclick=e=>{e.stopPropagation();location.search='?level1'}},600)},
