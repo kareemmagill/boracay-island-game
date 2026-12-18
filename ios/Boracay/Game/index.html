@@ -488,12 +488,13 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.65',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.66',d:'18 Dec 2026',notes:[
   ['Sharon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
   ['Level 2: no more drop-your-bags walk: once you are checked in, Mike sends you straight down to the beach for dinner. A yellow beacon always stands over where to go. Swipe the picture to turn the camera while you talk to Mike, and it eases gently back afterwards. Strollers no longer walk through the dinner table, no sunbeds inside the restaurant, and at dinner everyone eats and raises a glass after each round','level2'],
   ['Level 1 opening: a lower camera on the bangka so you can see Sharon and Tox at the bow (swipe to look around), and both of them stand together at the BORACAY letters','level1'],
   ['A loading spinner while a level gets ready. The thumb stick works on foot from the start, together with tap-to-walk. Story cards sit nearer the middle with a ✕ to close them. Road chevrons only appear on straights, only boost you once you are moving, and a boost adds 20% to your speed','level1'],
+  ['Level 1: a traffic jam across your route clears after a few seconds instead of holding you up','level1'],
   ['Level 1: at the end of the drive, stop by the Nigi Nigi sign and you get off by yourselves and walk on to the gate','level1'],
   ['Level 1: the Driving tip only shows on your first ride, not after every restart','level1'],
   ['Level 1: after a restart at a checkpoint, the waiting tricycle is parked on the road pointing the right way (it could be boxed in on the grass behind a wall)','level1'],
@@ -4706,7 +4707,7 @@ const TRAF=(()=>{
   if(typeof ATTRACT!=='undefined'&&ATTRACT.on){CX=pcam.position.x;CZ=pcam.position.z}else if(car.driving){CX=car.x;CZ=car.z}else if(MODE&&MODE.focus){CX=MODE.focus.x;CZ=MODE.focus.z}else{CX=player.position.x;CZ=player.position.z}
   look();const warp=S.cx==null||Math.hypot(CX-S.cx,CZ-S.cz)>40,px=player.position.x,pz=player.position.z;S.cx=CX;S.cz=CZ;
   for(let i=S.list.length-1;i>=0;i--){const v=S.list[i],d=Math.hypot(v.x-CX,v.z-CZ);
-   if(warp?d>(typeof ATTRACT!=='undefined'&&ATTRACT.on?110:S.R1)||Math.hypot(v.x-px,v.z-pz)<8||car.spawned&&Math.hypot(v.x-car.x,v.z-car.z)<8:d>(typeof ATTRACT!=='undefined'&&ATTRACT.on?130:S.RFAR)||(d>S.ROUT||v.wait>40&&d>40)&&!seen(v.x,v.z,VT[v.ti].len/2+1)||v.r&&v.r.closed&&!seen(v.x,v.z,VT[v.ti].len/2+1)||PEACE&&(v.wait>8&&!seen(v.x,v.z,VT[v.ti].len/2+1)||v.wait>18))removeVeh(v)}   /* Level 1: no endless jams */
+   if(warp?d>(typeof ATTRACT!=='undefined'&&ATTRACT.on?110:S.R1)||Math.hypot(v.x-px,v.z-pz)<8||car.spawned&&Math.hypot(v.x-car.x,v.z-car.z)<8:d>(typeof ATTRACT!=='undefined'&&ATTRACT.on?130:S.RFAR)||(d>S.ROUT||v.wait>40&&d>40)&&!seen(v.x,v.z,VT[v.ti].len/2+1)||v.r&&v.r.closed&&!seen(v.x,v.z,VT[v.ti].len/2+1)||PEACE&&(v.wait>8&&!seen(v.x,v.z,VT[v.ti].len/2+1)||v.wait>18||v.wait>6&&!v.story&&car.driving&&typeof STORY!=='undefined'&&STORY.on&&Math.hypot(v.x-car.x,v.z-car.z)<35&&STORY.near(v.x,v.z)<9))removeVeh(v)}   /* Level 1: no endless jams, and a jam on your route clears after a few seconds */
   if(PEACE&&car.driving&&typeof STORY!=='undefined'&&STORY.on){const sp=Math.hypot(car.vx,car.vz),hx=sp>1?car.vx/sp:Math.cos(car.yaw),hz=sp>1?car.vz/sp:-Math.sin(car.yaw);
    for(const v of S.list){if(!(v.wait>1.5)||v.story||(v.pull||0)>3.5)continue;const dx=v.x-car.x,dz=v.z-car.z;if(dx*dx+dz*dz>22*22)continue;const ah=dx*hx+dz*hz,sd=-dx*hz+dz*hx;if(ah<-3||Math.abs(sd)>4.5)continue;const sg=sd>=0?1:-1,m=Math.min(.08,4.5-Math.abs(sd));v.x+=-hz*sg*m;v.z+=hx*sg*m;v.pull=(v.pull||0)+m}}   /* Level 1: traffic stuck in front of you pulls over to let you by */
   if(!S.on)return;/* on the title screen: pack the street the camera is on, so every cut shows traffic */const att=typeof ATTRACT!=='undefined'&&ATTRACT.on,R1=att?110:S.R1;S.tgt=scan(CX,CZ,warp?(att?8:35):S.R0,R1)*(att?2.5:1);let n=0;for(const v of S.list)if((v.x-CX)**2+(v.z-CZ)**2<R1*R1)n++;
