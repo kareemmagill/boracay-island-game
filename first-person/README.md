@@ -6,7 +6,7 @@ Serve the repository root with `python3 -m http.server 3000`, then open [the fir
 
 ## Play
 
-The yellow convertible is yours. You can start a three-stop courier job on foot or in a vehicle. Any transport works for the job. Approach each stop within 11 metres and fly below 6 metres to deliver. Lose any patrol before you deliver. Your wallet and vehicles last for this play session.
+The yellow convertible is yours. Start a courier job on foot or in a vehicle and visit Station 1, Willy’s Rock and Station 2 to earn ₱1,500. You can switch between walking, driving and flying during the job. To deliver, lose any patrol, come within 11 metres of the stop and descend to 6 metres or lower. Your wallet and vehicles last for this play session.
 
 | Action | Keys |
 | --- | --- |
@@ -30,6 +30,8 @@ The yellow convertible is yours. You can start a three-stop courier job on foot 
 
 Hold W or the up arrow to follow the bends on Shore Drive. Steer to take manual control. Hold S or the down arrow to brake and reverse. If blocked, tap **Reposition car** or press F while stopped.
 
+Press **J** or tap the backpack to launch. If you are driving, the game first looks for a clear place to exit. The jetpack lifts you to about 19 metres unless you take over the altitude controls. Release the controls to hover. Boost drains energy and releasing it lets you recharge. Press **J** again for an automatic landing, or once more during descent to hover. If the landing area is blocked, move to clear ground and try again.
+
 On a phone, use the left stick, swipe to look, tap the backpack to fly, and hold the arrows for altitude. The double chevron boosts. The pause menu opens jobs and controls. Tap the radar to open the map.
 
 ## Map
@@ -45,6 +47,8 @@ A coarse pointer, at most 2 GB of reported RAM, or at most two reported CPU core
 The distant terrain uses a precomputed map and heights. As you descend, a second layer supplies real building footprints and roofs. Nearby streets, buildings, trees and water detail fade in over different altitude ranges. Terrain work is spread across frames, with one new nearby tile per frame on a phone after the initial scene. Elevation samples and visible scenery have bounded caches. An ordered pixel pattern fades opaque objects without drawing a full second scene. Some grain is visible during the transition.
 
 ## Tests
+
+See [flight comparisons and cockpit recovery](tests/README.md) for captured frames, measurements and steps to reproduce the fixes.
 
 From `first-person`, run the following checks with Node.js 24.
 
