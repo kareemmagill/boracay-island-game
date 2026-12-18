@@ -470,8 +470,9 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.54',d:'18 Dec 2026',notes:[
-  ['NEW: Level 1 · Intro. Sharon and Tox arrive at Cagban jetty port by bangka at midday, pick who leads, then take a tricycle to Nigi Nigi Nu Noos at Station 2. A tutorial card explains each control when you first need it. No fighting in this level: crash and the police come after you, but reach the hotel and you still win','level1'],
+var BUILD={v:'Beta 1.55',d:'18 Dec 2026',notes:[
+  ['Level 1: a tricycle ride to Nigi Nigi costs ₱150. A badly damaged ride now just breaks down and stops (no fire): get out and take a new one. A vehicle someone is driving now shows GET IN: the driver hops off and lets you hire it, with no Heat','level1'],
+  ['NEW: Level 1 · Intro. Sharon and Tox arrive at Cagban jetty port by bangka at midday, pick who leads, then take a ₱150 tricycle ride to Nigi Nigi Nu Noos at Station 2. A tutorial card explains each control when you first need it. No fighting in this level: crash and the police come after you, but reach the hotel and you still win','level1'],
   ['The title screen now offers LEVEL 1 · INTRO or FREE ROAM',''],
   ['Cagban jetty port is busier: 40 people coming and going, 12 tricycles waiting, a covered walkway, an arch over the pier, a ticket booth and the colourful BORACAY letters by the exit',''],
   ['Nigi Nigi Nu Noos looks like a Balinese-style resort now: a tall thatched roof, timber balconies, a carved gate with its name board and a frangipani garden',''],
@@ -6985,7 +6986,7 @@ function policeJack(v,T){
  if(where!=='island')return false;const S=POLICE;
  if(v.mode==='police'){const P=v.pol;if(P){if(P.crewIn){polCrewOut(v,true);S.hostileT=12;polReport('copassault',v.x,v.z,null)}for(const m of P.lamps)v.mesh.remove(m);const i=S.cars.indexOf(v);if(i>=0)S.cars.splice(i,1);polUnblip(v.blip)}
   S.barNext=v.ti;crime('theft',v.x,v.z);return true}
- if(v.mode==='parked'){if(v.paid)return false;if(CRIME.cash>=500){addCash(-500);v.paid=1;try{SFX.play&&SFX.play('cash')}catch(e){}toast('Rented for ₱500. No Heat',2.2);return false}const ks=v.kidSees&&v.kidSees();crime('theft',v.x,v.z,ks?undefined:{stealth:true});if(ks)toast('The kid jumps up: "Hoy! My bike!" Everyone turns to look',2.6);return false}
+ if(v.mode==='parked'){if(v.paid)return false;const fare=PEACE?150:500;if(CRIME.cash>=fare){addCash(-fare);v.paid=1;try{SFX.play&&SFX.play('cash')}catch(e){}toast(PEACE?'Ride to Nigi Nigi: ₱150':'Rented for ₱500. No Heat',2.2);return false}const ks=v.kidSees&&v.kidSees();crime('theft',v.x,v.z,ks?undefined:{stealth:true});if(ks)toast('The kid jumps up: "Hoy! My bike!" Everyone turns to look',2.6);return false}
  if(v.mode!=='ai'||v.drv==null||v.own)return false;
  crime('carjack',v.x,v.z);
  if(polArmed()||Math.random()<.2||S.owners.length>=2){CRIME.calls.push({kind:'carjack',x:v.x,z:v.z,t:t+8+Math.random()*4});return false}
@@ -7273,6 +7274,7 @@ function dmgHit(o,a,burn){
  if(!o||!(a>0)||o.mode==='wreck'||o===car&&!car.spawned)return;
  if(o.hp==null)o.hp=dmgMax(o);if(o.hp<=0)return;if(PEACE)a*=.35;   /* Level 1: vehicles are three times tougher */
  const was=o.hp/dmgMax(o);o.hp=Math.max(0,o.hp-a);DMG.stats.hits++;
+ if(PEACE&&o.hp/dmgMax(o)<.5){o.hp=dmgMax(o)*.49;o.broke=1;return}   /* Level 1: a badly hit ride breaks down (stops, smokes) but never burns */
  if(o.hp<=0&&o.burnT==null){o.burnT=burn||3.5+Math.random()*1.5;o.es=o.ef=0}
  if(o===car&&car.driving&&was>=.25&&o.hp>0&&o.hp/dmgMax(o)<.25)toast('Engine on fire',1.6);
  if(o!==car&&o.mode==='ai'){o.v=0;if(!(o.stopT>2))o.stopT=2.5+Math.random()*3}
@@ -11549,7 +11551,7 @@ function nearVeh(x,z){let best=null,bd=1e9;
 function enterVeh(v){if(FIGHT.downT>0)return;
  /* Level 1: the driver hops off and lets you hire it for ₱500: no crime, nobody chases you */
  if(PEACE&&v&&v.mode==='ai'&&v.drv!=null&&VEH.indexOf(v)>=0){try{const T=VT[v.ti],side=T.seat[2]>0?1:-1,rx=Math.sin(v.yaw)*side,rz=Math.cos(v.yaw)*side,M=personModel(regLook(v.drv));scene.add(M.g);PEDS.push({M,x:v.x+rx*(T.wid/2+.5),z:v.z+rz*(T.wid/2+.5),hx:rx,hz:rz,t:6})}catch(e){}
-  v.drv=null;v.v=0;if(CRIME.cash>=500){addCash(-500);toast('Hired for ₱500',1.8)}}
+  v.drv=null;v.v=0;if(CRIME.cash>=150){addCash(-150);v.paid=1;toast('Ride to Nigi Nigi: ₱150',1.8)}}
  if(typeof CAMX!=='undefined'){CAMX.dTop=false;if(CAMX.i>=1&&CAMX.i<=3)CAMX.set(0,true)}   /* carFollow: every ride starts in the follow camera */
  if(v.mode==='wreck')return;   // a drowned wreck stays where it sank
  if(v!==car&&VEH.indexOf(v)<0)return;   /* a stale GET IN button: that ride is gone */
@@ -12996,12 +12998,12 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   if(FIGHT.w)try{equip(0)}catch(e){}
   const p=player.position,J=this.J;
   if(this.st==='walk'){if(!this.p0)this.p0=[p.x,p.z];if(Math.hypot(p.x-this.p0[0],p.z-this.p0[1])>4){this.st='toride';this.goal();
-    this.card('Get a ride','Tap a tricycle and you walk over to it and climb on. '+this.C[this.lead==='sharon'?'tox':'sharon'].n+' hops into the sidecar.',1)}}
+    this.card('Get a ride','Tap a tricycle (₱150 to Nigi Nigi) and you walk over to it and climb on. '+this.C[this.lead==='sharon'?'tox':'sharon'].n+' hops into the sidecar.',1)}}
   if(this.st==='toride'&&car.driving){this.st='drive';this.t=0;this.goal();
    this.card('Driving',(usedTouch||APP?'Push the thumb stick (bottom left) to steer and go. ':'Use W A S D or the arrow keys to steer and go. ')+'Follow the arrows on the road to Nigi Nigi. '+(usedTouch||APP?'Tap EXIT (bottom right)':'Press E')+' to get off.',1,9)}
   if(this.st==='drive'){
-   if(car.driving&&car.spawned&&car.hp!=null&&car.hp/dmgMax(car)<.5&&this.smokeOn!==car){this.smokeOn=car;this.smokeT=t;
-    this.card('Your ride is smoking!','Get out before it explodes, then tap any other vehicle to take it. Any car, trike, scooter or bike will do.',1,8)}
+   if(car.driving&&car.spawned&&car.broke){if(!this.brokeAt||this.brokeAt.c!==car)this.brokeAt={c:car,x:car.x,z:car.z};car.x=this.brokeAt.x;car.z=this.brokeAt.z;car.vx=car.vz=0;
+    if(this.smokeOn!==car){this.smokeOn=car;this.smokeT=t;this.card('Your ride broke down!',(usedTouch||APP?'Tap EXIT':'Press E')+' to get out, then get in a new ride. Any car, trike, scooter or bike will do.',1,8)}}
    if(car.driving&&this.DROP&&Math.hypot(car.x-this.DROP.x,car.z-this.DROP.z)<16&&!this.seen.drop){this.seen.drop=1;this.card('You made it!',(usedTouch||APP?'Tap EXIT':'Press E')+', then walk the last bit to the Nigi Nigi gate.',1,8)}
    if(!car.driving&&this.t>2&&!this.seen.walkOn&&!(this.DROP&&Math.hypot(p.x-this.DROP.x,p.z-this.DROP.z)<40)){this.seen.walkOn=1;this.card('On foot','Tap any car, trike or bike to take it, or walk. Follow the arrows to Nigi Nigi.',1,6)}}
   const H=this.DOOR||this.HOTEL,dx=(car.driving?car.x:p.x)-H.x,dz=(car.driving?car.z:p.z)-H.z;if(this.st!=='walk'&&Math.hypot(dx,dz)<(car.driving?9:5))this.win()},
