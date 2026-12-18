@@ -48,12 +48,12 @@ body.story #hud,body.story #crimeHud,body.story #lives,body.story #navStar{displ
 #dlg .dOpts{display:flex;flex-direction:column;gap:6px;margin-top:2px}#dlg .dOpts button{font:800 14px system-ui;text-align:left;padding:8px 10px;border:2px solid #1b1622;border-radius:9px;background:#ffd34d;color:#1b1622!important;box-shadow:2px 2px 0 #1b1622;cursor:pointer}
 #lv2Fade{position:absolute;inset:0;background:#05040a;opacity:0;transition:opacity 1.4s;z-index:55;pointer-events:none}#lv2Fade.on{opacity:1}
 body.story.lv2clock #crimeHud{display:flex!important}body.story.lv2clock #heat{display:none!important}
-#navPanel em,html.app #navPanel em{font:900 24px/1 system-ui!important;padding:6px 14px!important;border-radius:12px!important;bottom:auto!important;top:-26px!important;right:auto!important;left:8px!important;box-shadow:0 0 0 3px #1b1622,3px 3px 0 3px #1b1622!important}#navPanel.mini em{font-size:20px!important;padding:5px 12px!important}#navPanel{min-width:200px;box-sizing:border-box}html.app #navPanel{margin-top:0!important;top:calc(66px + env(safe-area-inset-top))!important}html.app #leftHud{left:50%!important;right:auto!important;top:calc(6px + env(safe-area-inset-top))!important;transform:translateX(-50%)}html.app #toast{top:calc(150px + env(safe-area-inset-top))!important}
+#navPanel em,html.app #navPanel em{font:900 24px/1 system-ui!important;padding:6px 14px!important;border-radius:12px!important;bottom:auto!important;top:-42px!important;right:auto!important;left:8px!important;box-shadow:0 0 0 3px #1b1622,3px 3px 0 3px #1b1622!important}#navPanel.mini em{font-size:20px!important;padding:5px 12px!important}#navPanel{min-width:200px;box-sizing:border-box}html.app #navPanel{margin-top:0!important;top:calc(84px + env(safe-area-inset-top))!important}html.app #leftHud{left:50%!important;right:auto!important;top:calc(6px + env(safe-area-inset-top))!important;transform:translateX(-50%)}html.app #toast{top:calc(150px + env(safe-area-inset-top))!important}
 #xyz{position:absolute;transform:translateX(-50%);z-index:45;font:800 11px/1 ui-monospace,Menlo,monospace;color:#fffaf0;background:rgba(27,22,34,.75);padding:3px 6px;border-radius:6px;white-space:nowrap;pointer-events:none}
 html.tapgo.footstick[data-ctx="foot"] #stk,html.tapgo.footstick[data-ctx="foot"] #stz{display:block!important}
 #nnWel{position:relative;text-align:center;margin:0 auto 10px;pointer-events:none}#nnWel .nnW{font:900 clamp(30px,9vw,64px)/1 system-ui;letter-spacing:2px;background:linear-gradient(90deg,#ff3b6b,#ffd34d,#3bd1ff,#7dff8a,#ff3b6b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #1b1622;filter:drop-shadow(3px 4px 0 #1b1622);animation:nnShine 2.4s linear infinite,nnPop .7s cubic-bezier(.2,1.6,.4,1) both}#nnWel img{display:block;width:min(86vw,460px);margin:8px auto 0;border-radius:10px;box-shadow:0 0 0 4px #ffd34d,0 0 34px 8px rgba(255,211,77,.75);animation:nnSwing 2.6s ease-in-out infinite,nnPop .8s .15s cubic-bezier(.2,1.6,.4,1) both;transform-origin:50% 0}#nnWel .nnConf{position:absolute;inset:-40px -20px auto;height:260px;overflow:hidden}#nnWel .nnConf i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:nnFall linear infinite}@keyframes nnShine{to{background-position:300% 0}}@keyframes nnPop{from{transform:scale(.2) rotate(-8deg);opacity:0}}@keyframes nnSwing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}@keyframes nnFall{to{transform:translateY(280px) rotate(540deg)}}
 #lvlBtn{display:none}#attract #lvlBtn{display:block;position:absolute;left:50%;bottom:calc(9% + 78px);transform:translateX(-50%);margin:0;font:900 22px system-ui;padding:10px 26px;border:3px solid #1b1622;border-radius:12px;background:#5fd38a;color:#1b1622;cursor:pointer;box-shadow:3px 3px 0 #1b1622;white-space:nowrap}
-#storyCard{position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:45;width:min(86%,420px);background:#fff8e8;border:3px solid #1b1622;border-radius:14px;box-shadow:4px 4px 0 #1b1622;padding:12px 14px;font:600 15px system-ui;color:#1b1622;text-align:center;pointer-events:auto}#storyCard{top:30%!important}#storyCard .scX{position:absolute;top:4px;right:8px;font:900 18px/1 system-ui;font-style:normal;color:#1b1622;padding:6px;cursor:pointer;pointer-events:auto}
+#storyCard{position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:45;width:min(86%,420px);background:#fff8e8;border:3px solid #1b1622;border-radius:14px;box-shadow:4px 4px 0 #1b1622;padding:12px 14px;font:600 15px system-ui;color:#1b1622;text-align:center;pointer-events:auto}#storyCard{top:auto!important;bottom:calc(19% + env(safe-area-inset-bottom))!important;padding:8px 30px 8px 12px!important;font-size:13px!important;width:min(80%,380px)!important}#storyCard b{font-size:16px!important}#storyCard button{margin-top:6px!important;padding:4px 14px!important;font-size:13px!important}html.zapBW #c{filter:grayscale(1) contrast(1.15)!important}html #toast,html.app #toast,html.app.tipBoth #toast{top:auto!important;bottom:calc(38% + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;left:50%!important;right:auto!important;width:max-content!important;max-width:calc(100vw - 40px)!important}html #hint,html.app #hint{top:auto!important;bottom:calc(52% + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;left:50%!important;right:auto!important;width:max-content!important;max-width:calc(100vw - 40px)!important}   /* tips, warnings and story cards sit in the lower half, out of the way of play */html.cutscene.cutscene[data-ctx][class] #stk,html.cutscene.cutscene[data-ctx][class] #stz,html.cutscene.cutscene[class] #stk,html.cutscene.cutscene[class] #stz,html.cutscene #stickHint{display:none!important}#storyCard .scX{position:absolute;top:4px;right:8px;font:900 18px/1 system-ui;font-style:normal;color:#1b1622;padding:6px;cursor:pointer;pointer-events:auto}
 #busy{position:absolute;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(27,22,34,.45);pointer-events:none}#busy i{width:54px;height:54px;border-radius:50%;border:7px solid rgba(255,255,255,.25);border-top-color:#ffd34d;animation:bzSpin .8s linear infinite}#busy b{font:900 20px system-ui;color:#fff;text-shadow:2px 2px 0 #1b1622}@keyframes bzSpin{to{transform:rotate(360deg)}}
 #storyCard b{display:block;font:900 20px system-ui;margin-bottom:4px;color:#d8372c}#storyCard span{display:block;line-height:1.35}#storyCard button{margin-top:10px;font:900 15px system-ui;padding:6px 18px;border:3px solid #1b1622;border-radius:10px;background:#ffd34d;cursor:pointer}
 #storyPick{position:absolute;inset:0;z-index:46;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(27,22,34,.55);pointer-events:auto;font:600 14px system-ui;color:#fff}#storyPick h2{font:900 clamp(24px,6vw,40px) system-ui;letter-spacing:2px;text-shadow:3px 3px 0 #1b1622;margin:0 0 14px}#storyPick .row{display:flex;gap:16px}#storyPick button{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff8e8;border:4px solid #1b1622;border-radius:16px;box-shadow:4px 4px 0 #1b1622;padding:12px 16px;cursor:pointer}#storyPick button:active{transform:translate(2px,2px)}#storyPick b{font:900 20px system-ui;color:#1b1622}#storyPick small{margin-top:12px}
@@ -488,12 +488,20 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.61',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.62',d:'18 Dec 2026',notes:[
   ['Sharon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
   ['Level 2: no more drop-your-bags walk: once you are checked in, Mike sends you straight down to the beach for dinner. A yellow beacon always stands over where to go. Swipe the picture to turn the camera while you talk to Mike, and it eases gently back afterwards. Strollers no longer walk through the dinner table, no sunbeds inside the restaurant, and at dinner everyone eats and raises a glass after each round','level2'],
   ['Level 1 opening: a lower camera on the bangka so you can see Sharon and Tox at the bow (swipe to look around), and both of them stand together at the BORACAY letters','level1'],
-  ['A loading spinner while a level gets ready. The thumb stick works on foot from the start, together with tap-to-walk. Story cards sit nearer the middle with a ✕ to close them. Road chevrons only appear on straights and only boost you once you are moving','level1'],
+  ['A loading spinner while a level gets ready. The thumb stick works on foot from the start, together with tap-to-walk. Story cards sit nearer the middle with a ✕ to close them. Road chevrons only appear on straights, only boost you once you are moving, and a boost adds 20% to your speed','level1'],
+  ['A small debug line under the X · Z position shows the level, the step and what (if anything) is holding the controls: send a screenshot of it if you ever get stuck',''],
+  ['Level 1 win: a proper congratulations scene. The camera circles Sharon and Tox at the Nigi Nigi gate with a fanfare and confetti, and the buttons only come up after a few seconds so you cannot skip it by accident','level1'],
+  ['Level 1: every death plays out in slow motion and black and white (shot, blown up, run over...), then you start again at your last checkpoint with a card saying how you died','level1'],
+  ['Level 1: when a police car knocks into you, your ride swerves','level1'],
+  ['Level 1: get electrocuted and you see it in slow motion and black and white, then you start again at your last checkpoint with a card saying you were electrocuted. Chevron boosts add 20% to your speed','level1'],
+  ['The Goal pill sits fully above the directions box now, so it never covers the distance',''],
+  ['Tips, warnings and story cards now come up smaller, low down above the thumb controls, so they never cover where you are playing',''],
+  ['Cut-scenes (the bangka ride in, the BORACAY letters, talking to Mike): no thumb stick; swipe left and right to turn the view and up and down (or the mouse wheel) to zoom in and out','level1'],
   ['The little roof over the Nigi Nigi gate fades away when you stand under it','level2'],
   ['Fixed for good: the see-through effect never cuts away the ground, sand or sea any more (no blue blob)',''],
   ['Level 2: wander off and a big yellow arrow over your head points the way back, with a trail of dots on the ground leading there','level2'],
@@ -3871,7 +3879,7 @@ function wpStep(dt){
  if(showC&&veh){const qa=navAt(rt,o0),qb=navAt(rt,o0+3*csp+6),la=Math.hypot(qa[2],qa[3])||1,lb=Math.hypot(qb[2],qb[3])||1;if((qa[2]*qb[2]+qa[3]*qb[3])/(la*lb)<.96)showC=false}   /* no chevrons on a bend */
  const H=WP.cHold;if(H&&H.rt===rt&&rt.s<H.o0+3*csp+3&&rt.s>H.o0-chevD&&(!showC||Math.abs(o0-H.o0)>1)){o0=H.o0;showC=true}else if(showC)WP.cHold={rt,o0};else WP.cHold=null;
  /* drive over a chevron: a speed boost the way it points */
- if(veh&&showC&&typeof car!=='undefined'&&car.driving){const rel=rt.s-o0;if(rel>-2.5&&rel<3*csp+2.5){const q=navAt(rt,rt.s+2),bl=Math.hypot(q[2],q[3])||1,dx=q[2]/bl,dz=q[3]/bl,v=Math.hypot(car.vx,car.vz),cap=Math.max(v,26);if(v>7&&v<cap-.5&&(car.vx*dx+car.vz*dz)>-1){car.vx+=dx*16*dt;car.vz+=dz*16*dt}if(v>7&&!(WP.bT>now)){WP.bT=now+1500;try{SFX.P.way()}catch(_){}try{toast('⚡ Boost!',.8)}catch(_){}}}}
+ if(veh&&showC&&typeof car!=='undefined'&&car.driving){const rel=rt.s-o0;if(rel>-2.5&&rel<3*csp+2.5){const q=navAt(rt,rt.s+2),bl=Math.hypot(q[2],q[3])||1,dx=q[2]/bl,dz=q[3]/bl,v=Math.hypot(car.vx,car.vz);if(v>7&&!(WP.bT>now))WP.bCap=Math.min(42,v*1.2);const cap=WP.bCap||v;   /* a boost adds 20% to the speed you hit it at */if(v>7&&v<cap-.3&&(car.vx*dx+car.vz*dz)>-1){car.vx+=dx*22*dt;car.vz+=dz*22*dt}if(v>7&&!(WP.bT>now)){WP.bT=now+1500;try{SFX.P.way()}catch(_){}try{toast('⚡ Boost!',.8)}catch(_){}}}}
  for(let i=0;i<C.length;i++){const m=C[i];m.visible=showC;if(!showC)continue;const sp=csp,o=o0+i*sp,q=navAt(rt,o);
   m.position.set(q[0],Math.max(0,heightAt(q[0],q[1]))+(veh?.32:.18),q[1]);m.rotation.y=Math.atan2(-q[2],-q[3]);const ph=(now/1000*2.2-i*.28)%1,pul=1+.18*Math.max(0,Math.sin(ph*Math.PI));m.scale.setScalar((veh?2.1:.7)*pul)}
  /* the ground arrow by you, along the route a few metres ahead (off when the chevrons are up) */
@@ -4015,7 +4023,7 @@ function bust(){
  fate('cop','ARRESTED','Cuffed and driven to '+s[2]);CRIME.emit('busted');return true}
 function die(cause){
  if(CRIME.state||where!=='island')return false;
- if(PEACE&&typeof STORY!=='undefined'&&STORY.on){STORY.retry(cause);return false}
+ if(PEACE&&typeof STORY!=='undefined'&&STORY.on){if(cause==='electrocuted'&&POLES.pz){POLES.pz.retry=1;return false}if(!STORY.dying){STORY.dying={t:0,cause};STORY.lock=true;FIGHT.downT=99;pAnim.walk=false;try{TAPGO.stop()}catch(e){}document.documentElement.classList.add('zapBW');DMG.shake=Math.max(DMG.shake||0,.5)}return false}   /* Level 1: you see yourself go down, in slow motion and black and white, then start again */   /* electrocuted: let the slow-motion scene finish first */
  if(PEACE&&typeof LV2!=='undefined'&&LV2.on){FIGHT.hp=100;return false}   /* Level 1: hurt badly, you start again at the jetty port */
  if(MODE&&MODE.exit)MODE.exit(true);if(car.driving)exitCar();
  CRIME.state='dead';CRIME.stT=0;FIGHT.downT=99;FIGHT.hp=0;pAnim.walk=false;
@@ -6901,6 +6909,7 @@ function polRam(v){if(!car.spawned)return;const P=v.pol,T=VT[v.ti],fx=Math.cos(v
  for(const k of [1,0,-1]){const x=v.x+fx*q*k,z=v.z+fz*q*k,o=capsulePush(x,z,T.wid/2,car.x,car.z,car.yaw,car.P.len,car.P.wid);if(!o)continue;
   const L=Math.hypot(o[0],o[1])||1,nx=o[0]/L,nz=o[1]/L;v.x+=o[0]*.5;v.z+=o[1]*.5;car.x-=o[0]*.5;car.z-=o[1]*.5;
   const vx=fx*P.spd,vz=fz*P.spd,cl=(vx-car.vx)*-nx+(vz-car.vz)*-nz;
+  if(cl>0&&PEACE&&cl>1.2){const hx=Math.sin(car.yaw),hz=Math.cos(car.yaw),sd=Math.sign(hx*nz-hz*nx)||1;car.swv=Math.max(-2.4,Math.min(2.4,(car.swv||0)+sd*(.9+cl*.18)));DMG.shake=Math.max(DMG.shake||0,.25)}   /* Level 1: the police knock you sideways */
   if(cl>0){car.vx+=-nx*cl*.75;car.vz+=-nz*cl*.75;P.spd*=.45;if(cl>3){car.yr=(car.yr||0)+(Math.random()-.5)*cl*.12;CRIME.emit('policeram',v,cl)}}
   break}}
 function stepPolCars(dt,px,pz,heat){
@@ -8703,7 +8712,9 @@ function zapPlayer(){if(POLES.pz)return;if(MODE&&MODE.exit)MODE.exit(true);const
  POLES.pz={t:0,x:p.x,z:p.z,lit:false,dead:false,bz:0,zt:0,sc:[.2,1.4,2.3],ct:0};POLES.cin={w:0,tw:1,x:p.x,y:p.y,z:p.z,a:null,t:0};
  FIGHT.downT=99;pAnim.walk=false;pAnim.pose='zap';POLES.stats.zapped++;
  if(!POLES.ov){const o=POLES.ov=document.createElement('div');o.style.cssText='position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;z-index:3';frame.appendChild(o)}
- poleSfx('zap',p.x,p.z,2);poleSparks(p.x,p.y+1,p.z,20,1.5)}
+ poleSfx('zap',p.x,p.z,2);poleSparks(p.x,p.y+1,p.z,20,1.5);
+ /* Level 1: the whole thing plays in slow motion, in black and white */
+ if(PEACE&&typeof STORY!=='undefined'&&STORY.on){POLES.slow=true;document.documentElement.classList.add('zapBW')}}
 /* the pose (from the 3D player model's update): stiff, arms flung out, shaking */
 function zapPose(body,legs,arms,man){const Z=POLES.pz,k=Z&&Z.lit?.55:1,r=()=>Math.random()-.5;
  man.position.y=(Z&&Z.lit?.04:.14)+Math.random()*.1*k;man.rotation.y+=r()*.3*k;
@@ -8727,9 +8738,10 @@ function playerZapStep(dt){const Z=POLES.pz,p=player.position,R=Math.random;Z.t+
   if((Z.ct-=dt)<=0){Z.ct=.12;dmgSmoke(p.x+dmgRnd(.5),y+(Z.dead?.5:1.9),p.z+dmgRnd(.5),true,.7)}
   if((Z.zt-=dt)<=0&&Z.t<6){Z.zt=.5;poleSfx('burn',p.x,p.z)}}
  if(Z.t>=3.7&&!Z.dead){Z.dead=true;pAnim.pose=undefined;FIGHT.downT=0;if(!die('electrocuted'))FIGHT.downT=3;DMG.shake=Math.max(DMG.shake,.5)}
+ if(Z.retry&&Z.t>=6.2){POLES.endZap();STORY.retry('electrocuted');return}
  if(Z.t>=5&&POLES.cin)POLES.cin.tw=0;
  if(Z.t>=8)POLES.pz=null}
-POLES.endZap=function(){if(this.pz&&pAnim.pose==='zap')pAnim.pose=undefined;if(this.pz&&!this.pz.dead&&FIGHT.downT>50)FIGHT.downT=0;this.pz=null;if(this.cin)this.cin.tw=0;if(this.ov)this.ov.style.opacity='0'};
+POLES.endZap=function(){this.slow=false;document.documentElement.classList.remove('zapBW');if(this.pz&&pAnim.pose==='zap')pAnim.pose=undefined;if(this.pz&&!this.pz.dead&&FIGHT.downT>50)FIGHT.downT=0;this.pz=null;if(this.cin)this.cin.tw=0;if(this.ov)this.ov.style.opacity='0'};
 /* the close camera: blended in over the current view, circling the victim slowly (called just before the frame is drawn) */
 function poleCam(c){const C=POLES.cin;if(!C||C.w<.01||!c.isPerspectiveCamera)return;const w=C.w,tx=C.x,ty=C.y+1.05,tz=C.z,P=c.position;
  const dir=c.getWorldDirection(POLES._a),d0=Math.hypot(tx-P.x,ty-P.y,tz-P.z),ox=P.x+dir.x*d0,oy=P.y+dir.y*d0,oz=P.z+dir.z*d0;
@@ -11435,7 +11447,7 @@ function stepCar(dt){
  car.lastVF=vF;
  // velocity stays in the world frame; the body turns, and the tyres drag the velocity after it
  car.vx=vF*fx+vL*lx;car.vz=vF*fz+vL*lz;
- car.yaw+=car.yr*dt;
+ car.yaw+=car.yr*dt;if(car.swv){car.yaw+=car.swv*dt;car.swv*=Math.exp(-3.2*dt);if(Math.abs(car.swv)<.02)car.swv=0}   /* a knock from a police car: a swerve that dies away */;
  fx=Math.cos(car.yaw);fz=-Math.sin(car.yaw);
  dmgPre(dt);
  {const n=Math.max(1,Math.ceil(Math.hypot(car.vx,car.vz)*dt/0.5));for(let q=0;q<n;q++){car.x+=car.vx*dt/n;car.z+=car.vz*dt/n;if(q<n-1)for(const f of [1.4,-1.4]){const o=pushOut(car.x+fx*f,car.z+fz*f,1.1);if(o){car.x+=o[0];car.z+=o[1];const L=Math.hypot(o[0],o[1])||1,vn=(car.vx*o[0]+car.vz*o[1])/L;if(vn<0){car.vx-=1.3*vn*o[0]/L;car.vz-=1.3*vn*o[1]/L}}}}}
@@ -13161,7 +13173,8 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  crash(x,z){if(!this.on||this.st==='done'||this.st==='boat')return;if(CRIME.heat<1)try{setHeat(1)}catch(e){}
   if(!this.seen.crash){this.seen.crash=1;this.card('Careful!','You hit another vehicle, so the police are after you. Keep going: reach Nigi Nigi and you still win.',1,6)}},
  /* ---- the per-frame step: called from the main loop ---- */
- step(dt){if(!this.on)return;this.t+=dt;try{CASES.step()}catch(e){}try{this.mileStep()}catch(e){}
+ step(dt){if(!this.on)return;this.t+=dt;try{CASES.step()}catch(e){}
+  if(this.dying){const D=this.dying;D.t+=dt;if(car.driving){car.vx*=Math.exp(-1.5*dt);car.vz*=Math.exp(-1.5*dt)}else FIGHT.downT=99;if(D.t>=1.7){this.dying=null;this.lock=false;document.documentElement.classList.remove('zapBW');FIGHT.downT=0;this.retry(D.cause)}return}try{this.mileStep()}catch(e){}
   if(this.st==='boat'){this.boatStep(dt);return}if(this.st==='sign'){this.signStep();return}if(this.st==='pick'||this.st==='done')return;
   try{this.mateStep(dt)}catch(e){console.warn('mate',e)}this.fence();
   if(FIGHT.w)try{equip(0)}catch(e){}
@@ -13178,13 +13191,18 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
    if(car.driving&&this.DROP&&Math.hypot(car.x-this.DROP.x,car.z-this.DROP.z)<16&&!this.seen.drop){this.seen.drop=1;this.card('You made it!',(usedTouch||APP?'Tap EXIT':'Press E')+', then walk the last bit to the Nigi Nigi gate.',1,8)}
    if(!car.driving&&this.t>2&&!this.seen.walkOn&&!(this.DROP&&Math.hypot(p.x-this.DROP.x,p.z-this.DROP.z)<40)){this.seen.walkOn=1;this.card('On foot','Tap any car, trike or bike to take it, or walk. Follow the arrows to Nigi Nigi.',1,6)}}
   const H=this.DOOR||this.HOTEL,dx=(car.driving?car.x:p.x)-H.x,dz=(car.driving?car.z:p.z)-H.z;if(this.st!=='walk'&&Math.hypot(dx,dz)<(car.driving?9:5))this.win()},
+ /* a little victory fanfare */
+ fanfare(){try{const S=SFX;if(!S||!S.on||!S.ctx)return;const c=S.ctx,t0=c.currentTime+.05,g=c.createGain();g.gain.value=.22;g.connect(S.master||c.destination);
+  for(const [f,a,l] of[[523,0,.16],[659,.16,.16],[784,.32,.16],[1047,.48,.5],[784,.98,.16],[1047,1.14,.7]]){const o=c.createOscillator(),e=c.createGain();o.type='square';o.frequency.value=f;o.connect(e);e.connect(g);e.gain.setValueAtTime(.0001,t0+a);e.gain.exponentialRampToValueAtTime(1,t0+a+.02);e.gain.exponentialRampToValueAtTime(.0001,t0+a+l);o.start(t0+a);o.stop(t0+a+l+.05)}}catch(e){}},
  welcome(f){try{let w=document.getElementById('nnWel');if(w)w.remove();w=document.createElement('div');w.id='nnWel';
    const c=document.createElement('canvas');c.width=640;c.height=190;const x=c.getContext('2d');x.fillStyle='#3b2a20';x.fillRect(0,0,640,190);x.strokeStyle='#d8b56a';x.lineWidth=10;x.strokeRect(8,8,624,174);x.fillStyle='#f6e7c2';x.textAlign='center';x.textBaseline='middle';x.font='bold 70px Georgia,serif';x.fillText('Nigi Nigi Nu Noos',320,78);x.font='italic 32px Georgia,serif';x.fillText('Beach Resort · Boracay',320,142);
    let conf='';const CC=['#ff3b6b','#ffd34d','#3bd1ff','#7dff8a','#ff9a3b','#c77dff'];for(let i=0;i<36;i++)conf+=`<i style="left:${(i*37)%100}%;background:${CC[i%6]};animation-delay:${(i%9)*.22}s;animation-duration:${2.2+(i%5)*.35}s"></i>`;
    w.innerHTML=`<div class="nnConf">${conf}</div><div class="nnW">WELCOME TO</div><img alt="Nigi Nigi Nu Noos" src="${c.toDataURL()}">`;f.insertBefore(w,f.firstChild)}catch(e){}},
- win(){try{CASES.clear()}catch(e){}this.st='done';this.card(null);try{wpClear()}catch(e){}const f=document.getElementById('fate');if(f){f.className='win';f.querySelector('b').textContent='MISSION ACCOMPLISHED';this.welcome(f);try{SFX.play&&SFX.play('cash')}catch(e){}
+ win(){try{CASES.clear()}catch(e){}this.st='done';this.card(null);try{wpClear()}catch(e){}const f=document.getElementById('fate');if(f){f.className='win';f.querySelector('b').textContent='MISSION ACCOMPLISHED';this.welcome(f);this.fanfare();this.winT=0;this.lock=true;try{TAPGO.stop()}catch(e){}if(car.driving)try{exitCar()}catch(e){}
   const sm=f.querySelector('small');sm.innerHTML=this.C[this.lead].n+' and '+this.C[this.lead==='sharon'?'tox':'sharon'].n+' checked in at Nigi Nigi Nu Noos.'+(CRIME.heat?' With the police right behind you!':'')+'<br><span class="sBtns"><button id="sNext">NEXT: LEVEL 2</button><button id="sAgain">PLAY AGAIN</button><button id="sFree">FREE ROAM</button></span>';
   const tl=document.getElementById('tally');if(tl)tl.hidden=true;f.hidden=false;
+  /* a proper congratulations moment: the buttons only come up after a few seconds, so a tap that was walking you in can't skip it */
+  {const sb=f.querySelector('.sBtns');if(sb){sb.style.visibility='hidden';sb.style.opacity='0';setTimeout(()=>{sb.style.visibility='';sb.style.transition='opacity .6s';sb.style.opacity='1'},5000)}}
   document.getElementById('sNext').onclick=e=>{e.stopPropagation();location.search='?level2'};document.getElementById('sAgain').onclick=e=>{e.stopPropagation();location.search='?level1'};document.getElementById('sFree').onclick=e=>{e.stopPropagation();this.free()}}},
  /* back to the tricycle terminal at the jetty, ready to get a ride */
  /* Level 1 steering helper: the ride is steered toward a point a little way ahead along the route; your own steering still wins,
@@ -13213,12 +13231,13 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  retry(cause){if(this.cp){this.retryCp(cause);return}this.why=cause;this.nRetry=(this.nRetry||0)+1;try{if(car.driving)exitCar()}catch(e){}FIGHT.hp=100;FIGHT.downT=0;try{setHeat(0)}catch(e){}
   const L=this.lot,J=this.J;let x,z;if(L){x=L.x-Math.sin(L.yaw)*(L.d/2+3);z=L.z-Math.cos(L.yaw)*(L.d/2+3)}else{x=J.land[0]-J.ux*20;z=J.land[1]-J.uz*20}
   DEMO._put(x,z,0);player.visible=true;if(this.mate){this.mate.x=x+1;this.mate.z=z}this.ok=[x,z];this.st='toride';this.smokeOn=null;this.goal();
-  this.card('Back at the jetty port','You got hurt, so you start again here. Tap a tricycle to get going.',1,8)},
+  this.card(this.howDied(cause)+'Back at the jetty port','You start again here. Tap a tricycle to get going.',1,8)},
+ howDied(c){return ({electrocuted:'You were electrocuted! ',shot:'You were shot! ',blast:'You were blown up! ',hit:'You were run over! ',drown:'You drowned! ',fall:'You fell! ',beaten:'You were beaten up! '})[c]||(c?'You were badly hurt! ':'')},
  retryCp(cause){const m=this.cp;this.why=cause;this.nRetry=(this.nRetry||0)+1;try{if(car.driving)exitCar()}catch(e){}FIGHT.hp=100;FIGHT.downT=0;try{setHeat(0)}catch(e){}
   const bx=m.sx+m.ux*3,bz=m.sz+m.uz*3,px=m.sx-m.ux*2,pz=m.sz-m.uz*2;try{if(this.cpV)removeVeh(this.cpV)}catch(e){}
   try{this.cpV=addVeh(2,vehCi(2,Math.random(),2),bx,bz,Math.atan2(m.ux,m.uz),'parked')}catch(e){}
   DEMO._put(px,pz,Math.atan2(m.ux,m.uz));player.visible=true;if(this.mate){this.mate.x=px+1;this.mate.z=pz}this.ok=[px,pz];this.st='toride';this.smokeOn=null;this.goal();
-  this.card('Back at the '+m.k+' km checkpoint','You start again from the last milestone you passed. A tricycle is waiting right here: tap it to carry on.',1,7)},
+  this.card(this.howDied(cause)+'Back at the '+m.k+' km checkpoint','You start again from the last milestone you passed. A tricycle is waiting right here: tap it to carry on.',1,7)},
  fail(why){if(!this.on||this.st==='done')return;this.st='done';this.card(null);setTimeout(()=>{const f=document.getElementById('fate');if(!f)return;const sm=f.querySelector('small');if(sm)sm.innerHTML=(sm.innerHTML||'')+'<br><span class="sBtns"><button id="sAgain">TRY AGAIN</button></span>';
   const b=document.getElementById('sAgain');if(b)b.onclick=e=>{e.stopPropagation();location.search='?level1'}},600)},
  free(){try{navGraph('veh').blockCh=null}catch(e){}const f=document.getElementById('fate');if(f)f.hidden=true;this.on=false;PEACE=false;this.lock=false;document.body.classList.remove('story','stickHint');
@@ -13231,17 +13250,19 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  btn(txt,id,f){const b=document.createElement('button');b.id=id;b.className='storyBtn';b.textContent=txt;b.onclick=e=>{e.stopPropagation();f()};(document.getElementById('frame')||document.body).appendChild(b);return b},
  kill(id){const e=document.getElementById(id);if(e)e.remove()},
  /* the cutscene cameras: behind the bangka, then a look at the BORACAY letters */
- cam(dt){ORB.on=!!(this.on&&(this.st==='boat'||this.st==='sign'||this.st==='pick')||typeof LV2!=='undefined'&&LV2.on&&LV2.talkOn&&LV2.st!=='sunset');if(!ORB.on&&!ORB.d)ORB.a*=Math.max(0,1-dt*3);if(!this.on)return;
+ cam(dt){ORB.on=!!(this.on&&(this.st==='boat'||this.st==='sign'||this.st==='pick'||this.st==='done'&&this.winT!=null)||typeof LV2!=='undefined'&&LV2.on&&LV2.talkOn&&LV2.st!=='sunset');if(!ORB.on&&!ORB.d){ORB.a*=Math.max(0,1-dt*3);ORB.z+=(1-ORB.z)*Math.min(1,dt*3)}document.documentElement.classList.toggle('cutscene',ORB.on);if(!this.on)return;
   /* the bangka: low and close, so you can see the two of them at the bow; swipe to look around */
-  if(this.st==='boat'&&this.bm){const m=this.bm,c=Math.cos(this.byaw),s=-Math.sin(this.byaw),a=ORB.a,ox=-c*4.5-s*7.5,oz=-s*4.5+c*7.5,ca=Math.cos(a),sa=Math.sin(a),bx=m.position.x+c*2.6,bz=m.position.z+s*2.6;pcam.position.set(bx+ox*ca-oz*sa,1.9,bz+ox*sa+oz*ca);pcam.lookAt(bx,3.3,bz)}
+  if(this.st==='boat'&&this.bm){const m=this.bm,c=Math.cos(this.byaw),s=-Math.sin(this.byaw),a=ORB.a,ox=(-c*4.5-s*7.5)*ORB.z,oz=(-s*4.5+c*7.5)*ORB.z,ca=Math.cos(a),sa=Math.sin(a),bx=m.position.x+c*2.6,bz=m.position.z+s*2.6;pcam.position.set(bx+ox*ca-oz*sa,1.4+ORB.z*.5+Math.max(0,ORB.z-1)*3,bz+ox*sa+oz*ca);pcam.lookAt(bx,2.2+Math.min(1,ORB.z)*1.1,bz)}
   /* at the BORACAY letters: the two of them face the camera with the sign behind; swipe to look around */
-  else if((this.st==='sign'||this.st==='pick')&&this.sign){const S=this.sign,p=this.duoP||player.position,tx=S.x-p.x,tz=S.z-p.z,tl=Math.hypot(tx,tz)||1,ux=tx/tl,uz=tz/tl,a=ORB.a,ox=-ux*6.2-uz*1.2,oz=-uz*6.2+ux*1.2,ca=Math.cos(a),sa=Math.sin(a),gy=Math.max(0,heightAt(p.x,p.z));
+  else if(this.st==='done'&&this.winT!=null){this.winT+=dt;const p=player.position,a=this.winT*.35+ORB.a,r=6.5*ORB.z,gy=Math.max(0,heightAt(p.x,p.z));pcam.position.set(p.x+Math.sin(a)*r,gy+2.6,p.z+Math.cos(a)*r);pcam.lookAt(p.x,gy+1.2,p.z)}   /* the win: the camera circles the two of them at the gate */
+  else if((this.st==='sign'||this.st==='pick')&&this.sign){const S=this.sign,p=this.duoP||player.position,tx=S.x-p.x,tz=S.z-p.z,tl=Math.hypot(tx,tz)||1,ux=tx/tl,uz=tz/tl,a=ORB.a,ox=(-ux*6.2-uz*1.2)*ORB.z,oz=(-uz*6.2+ux*1.2)*ORB.z,ca=Math.cos(a),sa=Math.sin(a),gy=Math.max(0,heightAt(p.x,p.z));
    pcam.position.set(p.x+ox*ca-oz*sa,gy+1.9,p.z+ox*sa+oz*ca);pcam.lookAt(p.x+ux*2,gy+1.4,p.z+uz*2)}}};
 /* ORB: swipe a finger (or drag the mouse) across the picture to turn the camera in the cut-scenes and conversations */
-var ORB={a:0,on:false,d:null,
+var ORB={a:0,z:1,on:false,d:null,
  init(){const cv=document.getElementById('c');if(!cv||this.ok)return;this.ok=1;
-  addEventListener('pointerdown',e=>{if(!this.on||e.target!==cv)return;this.d={id:e.pointerId,x:e.clientX,a0:this.a}},true);
-  addEventListener('pointermove',e=>{if(this.d&&e.pointerId===this.d.id)this.a=this.d.a0-(e.clientX-this.d.x)*.012},true);
+  addEventListener('pointerdown',e=>{if(!this.on||e.target!==cv)return;this.d={id:e.pointerId,x:e.clientX,y:e.clientY,a0:this.a,z0:this.z}},true);
+  addEventListener('pointermove',e=>{if(this.d&&e.pointerId===this.d.id){this.a=this.d.a0-(e.clientX-this.d.x)*.012;this.z=Math.max(.45,Math.min(2.6,this.d.z0*Math.exp((e.clientY-this.d.y)*.006)))}},true);   /* left/right turns, up/down zooms */
+  addEventListener('wheel',e=>{if(this.on)this.z=Math.max(.45,Math.min(2.6,this.z*(e.deltaY>0?1.1:1/1.1)))},true);
   addEventListener('pointerup',e=>{if(this.d&&e.pointerId===this.d.id)this.d=null},true);addEventListener('pointercancel',()=>{this.d=null},true)}};
 setTimeout(()=>{try{ORB.init()}catch(e){}},0);
 /* CASES: wheeled suitcases pulled along behind the couple */
@@ -13395,7 +13416,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   await D.line('mike',`Right, bed, you two. Tomorrow we hit White Beach. Lekker slaap!`);
   await D.line(L,`Night, Mike. Thanks for everything!`);D.close();
   this.standUp();this.talk(false);this.st='bed';this.goTo(door);STORY.card('Bedtime','Walk back to your room to get some sleep.',1,8);
-  await this.until(()=>this.near(door,2.2));this.talk(true);this.goTo(null);this.sleep()},
+  await this.until(()=>this.near(door,4));this.talk(true);this.goTo(null);this.sleep()},
  /* no sunbeds and no strollers inside the restaurant or between its tables */
  clearSpot(){const R=this.R;if(!R)return;const C=this.L2W(0,3),cx=C[0],cz=C[1],r=11;
   if(typeof LOUNGE!=='undefined')for(const w of LOUNGE.list){if(!w.xs||!w.g.visible)continue;if(w.xs.some(x=>x!=null&&Math.hypot(w.x+w.ux*x-cx,w.z+w.uz*x-cz)<r+1)){w.g.visible=false;w.xs=w.xs.map(()=>null)}}
@@ -13457,7 +13478,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
    else{const k=Math.min(1,this.t/6),B0=STORY.BEACH||{x:R.P[0]-70,z:R.P[1]},bx=B0.x+9,gy=Math.max(0,heightAt(bx,B0.z));pcam.position.set(bx,gy+2.4+k*1.2,B0.z+6-k*12);pcam.lookAt(B0.x-200,gy+1-k*3,B0.z)}}   /* a cut to the beach, looking west into the sunset over White Beach */
   /* talking with Mike on foot: a side-on shot of everyone, swipe to walk the camera round */
   else if(this.talkOn&&this.mike&&this.st!=='done'){const p=player.position,m=this.mike,cx=(p.x+m.x)/2,cz=(p.z+m.z)/2,dx=p.x-m.x,dz=p.z-m.z,a0=Math.atan2(dz,-dx),a=a0+ORB.a,gy=Math.max(0,heightAt(cx,cz));
-   pcam.position.set(cx+Math.sin(a)*7,gy+2.4,cz+Math.cos(a)*7);pcam.lookAt(cx,gy+1.3,cz)}
+   pcam.position.set(cx+Math.sin(a)*7*ORB.z,gy+2.4*ORB.z,cz+Math.cos(a)*7*ORB.z);pcam.lookAt(cx,gy+1.3,cz)}
   /* after a talk, ease gently back to the follow camera instead of jumping */
   if((this.talkOn||this.st==='dinner'||this.st==='sunset')){(this.cP||(this.cP=new THREE.Vector3())).copy(pcam.position);(this.cQ||(this.cQ=new THREE.Quaternion())).copy(pcam.quaternion)}
   else if(this.blend>0&&this.cP){this.blend=Math.max(0,this.blend-dt);const k0=1-this.blend/1.8,k=k0*k0*(3-2*k0);pcam.position.lerpVectors(this.cP,pcam.position.clone(),k);const q=this.cQ.clone().slerp(pcam.quaternion,k);pcam.quaternion.copy(q)}
@@ -13479,7 +13500,10 @@ var HONK={list:[],t:0,seen:0,
 /* where am I: a small X / Z readout under the mini-map, so a screenshot says exactly where on the island it was taken */
 setInterval(()=>{try{const m=document.getElementById('mmap');if(!m||!ISL.ready)return;let e=document.getElementById('xyz');if(!e){e=document.createElement('div');e.id='xyz';(m.parentElement||document.body).appendChild(e)}
  const r=m.getBoundingClientRect(),pr=(e.offsetParent||document.body).getBoundingClientRect(),vis=r.width>0&&getComputedStyle(m).display!=='none';e.style.display=vis?'block':'none';if(!vis)return;
- const [x,z]=mapSelf();e.textContent='X '+Math.round(x)+' · Z '+Math.round(z);e.style.left=(r.left-pr.left+r.width/2)+'px';e.style.top=(r.bottom-pr.top+5)+'px';
+ const [x,z]=mapSelf();let dg='';try{const W=typeof window!=='undefined'?window:{},L=(typeof STORY!=='undefined'&&STORY.on)?'L1 '+STORY.st:(typeof LV2!=='undefined'&&LV2.on)?'L2 '+LV2.st:'free';
+  dg=L+' lk'+(typeof STORY!=='undefined'&&STORY.lock?1:0)+' dn'+(FIGHT.downT>0?Math.round(FIGHT.downT):0)+' '+(MOB.ctx||'-')+' st'+(MOB.stick?1:0)+' p'+(pad.x||pad.y?1:0)+' v'+(player.visible?1:0)+(car.driving?' car':'')+(MODE?' '+MODE.name:'')+(CRIME.state?' '+CRIME.state:'')+(typeof SVC!=='undefined'&&SVC.hold?' hold':'')+(typeof TAPGO!=='undefined'&&TAPGO.g?' tap':'')+(typeof DLG!=='undefined'&&DLG.el?' dlg':'')}catch(_){}
+ /* a small debug line under the position: which level and step, and what is holding the controls */
+ e.innerHTML='X '+Math.round(x)+' · Z '+Math.round(z)+(dg?'<br><small style="font:700 9px/1.3 ui-monospace,Menlo,monospace;opacity:.85">'+dg+'</small>':'');e.style.textAlign='center';e.style.left=(r.left-pr.left+r.width/2)+'px';e.style.top=(r.bottom-pr.top+5)+'px';
  /* the speed sits right under the X / Z readout */const sp=document.getElementById('speed');if(sp&&!sp.hidden){const er=e.getBoundingClientRect(),sr=(sp.offsetParent||document.body).getBoundingClientRect(),st=sp.style;st.setProperty('left',(er.left+er.width/2-sr.left)+'px','important');st.setProperty('top',(er.bottom-sr.top+4)+'px','important');st.setProperty('right','auto','important');st.setProperty('bottom','auto','important');st.setProperty('transform','translateX(-50%)','important')}}catch(_){}},200);
 /* zoom right out and the follow camera tips over into a straight-down view, handy in narrow alleys */
 var TOPV={k:0,ZMAX:3.4,
@@ -15037,7 +15061,7 @@ const clock=new THREE.Clock();let t=0,bob=0;
 function loop(){
  if(typeof SVC!=='undefined'&&SVC.hold){clock.getDelta();requestAnimationFrame(loop);return}   /* a hotel / hospital / pharmacy card or the check-in fade is up: paused */
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
- const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0);t+=dt;
+ const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0)*(typeof POLES!=='undefined'&&POLES.slow||typeof STORY!=='undefined'&&STORY.dying?.35:1);t+=dt;
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
  if(MV.lock&&!pad.x&&!pad.y)MV.lock=false;
   /* the stick's frame: caught when you push it, so walking back toward the camera keeps going that way while the camera swings right round behind you;
