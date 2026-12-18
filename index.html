@@ -488,12 +488,14 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.63',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.64',d:'18 Dec 2026',notes:[
   ['Sharon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
   ['Level 2: no more drop-your-bags walk: once you are checked in, Mike sends you straight down to the beach for dinner. A yellow beacon always stands over where to go. Swipe the picture to turn the camera while you talk to Mike, and it eases gently back afterwards. Strollers no longer walk through the dinner table, no sunbeds inside the restaurant, and at dinner everyone eats and raises a glass after each round','level2'],
   ['Level 1 opening: a lower camera on the bangka so you can see Sharon and Tox at the bow (swipe to look around), and both of them stand together at the BORACAY letters','level1'],
   ['A loading spinner while a level gets ready. The thumb stick works on foot from the start, together with tap-to-walk. Story cards sit nearer the middle with a ✕ to close them. Road chevrons only appear on straights, only boost you once you are moving, and a boost adds 20% to your speed','level1'],
+  ['Level 1: traffic stuck in front of you pulls over to the side to let you through, and a gentle bump at a junction no longer sets the police on you (only a real crash does)','level1'],
+  ['Level 1: drive a tricycle into the sea and you drown and start again at your checkpoint (you used to get stuck in the sunk ride). No police officers stand about on your route any more, and running into someone is a hit and run, never a killing','level1'],
   ['Level 1: the jetty terminal goes see-through when it is between the camera and you, so you can see Sharon and Tox after you pick. On the pick screen the pair stand in the open top half with the cards low down. Traffic no longer rides through the roadworks barriers','level1'],
   ['A small debug line under the X · Z position shows the level, the step and what (if anything) is holding the controls: send a screenshot of it if you ever get stuck',''],
   ['Level 1 win: a proper congratulations scene. The camera circles Sharon and Tox at the Nigi Nigi gate with a fanfare and confetti, and the buttons only come up after a few seconds so you cannot skip it by accident','level1'],
@@ -3998,7 +4000,8 @@ function crime0(kind,x,z,o){
  return true}
 function grabHeat(k){CRIME.swapT=t+20;const h=CRIME.heat;raiseHeat(k||'theft');if(CRIME.heat<=h)setHeat(Math.min(5,h+1))}
 function raiseHeat(kind){
- if(CRIME.graceT>t)return;   // a fresh life: nothing from the last one gets reported
+ if(CRIME.graceT>t)return;
+ if(PEACE&&typeof STORY!=='undefined'&&STORY.on){kind={copmurder:'copassault',murder:'hitrun',assault:'hitrun',copassault:'hitrun'}[kind]||kind;if(CRIME.heat>=2&&kind!=='explosion')return}   /* Level 1: nobody actually dies, and the chase never gets past 2 */   // a fresh life: nothing from the last one gets reported
  const C=CRIMES[kind],was=CRIME.heat;CRIME.solo=0;CRIME.pts+=C.pts;let lvl=0;for(let i=1;i<=5;i++)if(CRIME.pts>=HEAT_PTS[i])lvl=i;
  CRIME.heat=Math.min(5,Math.max(was,C.lvl,lvl));CRIME.pts=Math.max(CRIME.pts,HEAT_PTS[CRIME.heat]);
  const s=selfXZ();CRIME.seenT=0;CRIME.last={x:s[0],z:s[1]};
@@ -4701,6 +4704,8 @@ const TRAF=(()=>{
   look();const warp=S.cx==null||Math.hypot(CX-S.cx,CZ-S.cz)>40,px=player.position.x,pz=player.position.z;S.cx=CX;S.cz=CZ;
   for(let i=S.list.length-1;i>=0;i--){const v=S.list[i],d=Math.hypot(v.x-CX,v.z-CZ);
    if(warp?d>(typeof ATTRACT!=='undefined'&&ATTRACT.on?110:S.R1)||Math.hypot(v.x-px,v.z-pz)<8||car.spawned&&Math.hypot(v.x-car.x,v.z-car.z)<8:d>(typeof ATTRACT!=='undefined'&&ATTRACT.on?130:S.RFAR)||(d>S.ROUT||v.wait>40&&d>40)&&!seen(v.x,v.z,VT[v.ti].len/2+1)||v.r&&v.r.closed&&!seen(v.x,v.z,VT[v.ti].len/2+1)||PEACE&&(v.wait>8&&!seen(v.x,v.z,VT[v.ti].len/2+1)||v.wait>18))removeVeh(v)}   /* Level 1: no endless jams */
+  if(PEACE&&car.driving&&typeof STORY!=='undefined'&&STORY.on){const sp=Math.hypot(car.vx,car.vz),hx=sp>1?car.vx/sp:Math.cos(car.yaw),hz=sp>1?car.vz/sp:-Math.sin(car.yaw);
+   for(const v of S.list){if(!(v.wait>1.5)||v.story||(v.pull||0)>3.5)continue;const dx=v.x-car.x,dz=v.z-car.z;if(dx*dx+dz*dz>22*22)continue;const ah=dx*hx+dz*hz,sd=-dx*hz+dz*hx;if(ah<-3||Math.abs(sd)>4.5)continue;const sg=sd>=0?1:-1,m=Math.min(.08,4.5-Math.abs(sd));v.x+=-hz*sg*m;v.z+=hx*sg*m;v.pull=(v.pull||0)+m}}   /* Level 1: traffic stuck in front of you pulls over to let you by */
   if(!S.on)return;/* on the title screen: pack the street the camera is on, so every cut shows traffic */const att=typeof ATTRACT!=='undefined'&&ATTRACT.on,R1=att?110:S.R1;S.tgt=scan(CX,CZ,warp?(att?8:35):S.R0,R1)*(att?2.5:1);let n=0;for(const v of S.list)if((v.x-CX)**2+(v.z-CZ)**2<R1*R1)n++;
   const want=Math.min(Math.round(S.tgt)-n,S.CAP-S.list.length,warp?99:2);for(let k=0,tr=0;k<want&&tr<(warp?900:24);tr++)if(spawn(warp))k++}
  // the next turn (a side road now and then) or what to do at the end of the road, decided 40 m ahead; null = turn round
@@ -5158,6 +5163,7 @@ function seaCar(dt){
  seaSplash(car.x+fx*T.len*.4,car.z+fz*T.len*.4,18,2.5);
  const drv=car.driving;car.driving=false;car.spawned=false;car.root.visible=false;car.vx=car.vz=0;SEA.cd=0;
  if(drv)MODE=seaSunkMode(v);
+ if(drv&&typeof STORY!=='undefined'&&STORY.on)setTimeout(()=>{try{if(MODE&&MODE.name==='sunk')MODE.exit(true);die('drown')}catch(e){}},1600);   /* Level 1: a ride in the sea is a drowning, back to your checkpoint (it used to leave you stuck) */
  return true}
 function seaSunkMode(v){const T=VT[v.ti];return {name:'sunk',v,focus:new THREE.Vector3(v.x,.05,v.z),yaw:v.yaw,camD:10.5,camH:3.4,speed:null,hint:'',
  step(){this.focus.set(v.x,.05,v.z);this.yaw=v.yaw;player.position.set(v.x,0,v.z);this.hint=usedTouch||APP?'Engine flooded: tap GET OUT':'Engine flooded: press E to get out'},
@@ -7184,6 +7190,7 @@ function polBeats(px,pz,dt){const S=POLICE;
    if(d>190&&b.cops.every(c=>c.cs==='beat')){for(const c of b.cops)dropCop(c);b.cops=[];b.mat=false;polGhostBlip(b,true)}}
   else{
    if(b.back>t)continue;if(b.back&&!b.blip){polGhostBlip(b,true)}
+   if(typeof STORY!=='undefined'&&STORY.on&&STORY.pts&&STORY.near(b.x,b.z)<60)continue;   /* Level 1: no officers on the beat along your route */
    if(d<150&&!CRIME.state){polGhostBlip(b,false);b.mat=true;
     for(let k=0;k<b.n;k++){const c=addCop(b.x+k*.7,b.z+k*.5,'beat',{beat:b,sec:b.kind==='security',vk:b.kind==='security'?2:b.vest?1:0});if(c)b.cops.push(c)}continue}
    // the marker walks the loop: about 1.3 m/s, with the odd stop
@@ -7429,7 +7436,7 @@ function dmgCarVeh(){
   if(!bo)continue;
   const L=Math.sqrt(bd)||1,nx=bo[0]/L,nz=bo[1]/L,fixed=!!v.wk,m2=fixed?1e3:DMG_M[v.ti]*(v.mode==='wreck'?1.5:1);
   dmgVel(v);const ox=DMG.tvx,oz=DMG.tvz,rvn=(car.vx-ox)*nx+(car.vz-oz)*nz;let wa=m2/(m1+m2);
-  if(rvn<0){if(PEACE&&-rvn>3&&car.driving)STORY.crash(v.x,v.z);const J=-1.2*rvn/(1/m1+1/m2);car.vx+=J/m1*nx;car.vz+=J/m1*nz;
+  if(rvn<0){if(PEACE&&-rvn>5.5&&car.driving)STORY.crash(v.x,v.z);   /* Level 1: a gentle bump at a junction is not a crash */const J=-1.2*rvn/(1/m1+1/m2);car.vx+=J/m1*nx;car.vz+=J/m1*nz;
    if(!fixed){const cx=car.x+fx*q*bk-nx*rc-v.x,cz=car.z+fz*q*bk-nz*rc-v.z,I=m2*(T.len*T.len+T.wid*T.wid)/12;
     dmgSetVel(v,ox-J/m2*nx,oz-J/m2*nz,Math.max(-3,Math.min(3,(cz*(-J*nx)-cx*(-J*nz))/I*.6)))}
    const f=dmgF(-rvn);if(f>0){dmgHit(car,f*2*m2/(m1+m2)*(fixed?.5:1));if(!fixed)dmgHit(v,f*2*m1/(m1+m2));
@@ -13161,7 +13168,8 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
    let cross=false;for(let i=1;i<r.pts.length&&!cross;i++){const a=r.pts[i-1],c=r.pts[i];for(const b of BP){const bx=Math.cos(b[2])*4.2,bz=-Math.sin(b[2])*4.2,p0x=b[0]-bx,p0z=b[1]-bz,p1x=b[0]+bx,p1z=b[1]+bz,o=(ax,az,bx2,bz2,cx,cz)=>Math.sign((bx2-ax)*(cz-az)-(bz2-az)*(cx-ax));
     if(o(a[0],a[1],c[0],c[1],p0x,p0z)!==o(a[0],a[1],c[0],c[1],p1x,p1z)&&o(p0x,p0z,p1x,p1z,a[0],a[1])!==o(p0x,p0z,p1x,p1z,c[0],c[1])){cross=true;break}}}   /* the route runs right through a barrier */
    if(cross||hit&&on<r.pts.length*.85){r.closed=1;this.closedR.push(r)}}
-   for(const v of TRAF.list.slice())if(v.r&&v.r.closed)removeVeh(v)}catch(e){console.warn('closeR',e)}},
+   for(const v of TRAF.list.slice())if(v.r&&v.r.closed)removeVeh(v)}catch(e){console.warn('closeR',e)}
+  try{for(const b of POLICE.beats)if(this.near(b.x,b.z)<60&&b.cops&&b.cops.length){for(const c of b.cops)dropCop(c);b.cops=[];b.mat=false}}catch(e){}},
  /* roadworks behind each barrier: a dug trench, a spoil heap and cones; an excavator at every third, a flooded hole at every fourth */
  works(g,k){const W=this.WM||(this.WM={hole:toon({color:'#3b2a20'}),dirt:toon({color:'#8a5a34'}),cone:toon({color:'#f2742c'}),yel:toon({color:'#f2b821'}),dk:toon({color:'#2a2830'}),wat:new THREE.MeshBasicMaterial({color:'#5f8fa8',transparent:true,opacity:.82})});for(const k of['hole','wat']){W[k].polygonOffset=true;W[k].polygonOffsetFactor=-4;W[k].polygonOffsetUnits=-8}
   const add=(geo,m,x,y,z,ry,rz)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;if(rz)o.rotation.z=rz;o.castShadow=true;g.add(o);return o};
