@@ -48,9 +48,10 @@ body.story #hud,body.story #crimeHud,body.story #lives,body.story #navStar{displ
 #dlg .dOpts{display:flex;flex-direction:column;gap:6px;margin-top:2px}#dlg .dOpts button{font:800 14px system-ui;text-align:left;padding:8px 10px;border:2px solid #1b1622;border-radius:9px;background:#ffd34d;color:#1b1622!important;box-shadow:2px 2px 0 #1b1622;cursor:pointer}
 #lv2Fade{position:absolute;inset:0;background:#05040a;opacity:0;transition:opacity 1.4s;z-index:55;pointer-events:none}#lv2Fade.on{opacity:1}
 body.story.lv2clock #crimeHud{display:flex!important}body.story.lv2clock #heat{display:none!important}
-#navPanel em,html.app #navPanel em{font:900 24px/1 system-ui!important;padding:6px 14px!important;border-radius:12px!important;bottom:-24px!important;box-shadow:0 0 0 3px #1b1622,3px 3px 0 3px #1b1622!important}#navPanel.mini em{font-size:20px!important;padding:5px 12px!important}#navPanel{min-width:200px;box-sizing:border-box}html.app #navPanel{margin-bottom:14px}
+#navPanel em,html.app #navPanel em{font:900 24px/1 system-ui!important;padding:6px 14px!important;border-radius:12px!important;bottom:auto!important;top:-26px!important;right:auto!important;left:8px!important;box-shadow:0 0 0 3px #1b1622,3px 3px 0 3px #1b1622!important}#navPanel.mini em{font-size:20px!important;padding:5px 12px!important}#navPanel{min-width:200px;box-sizing:border-box}html.app #navPanel{margin-top:0!important;top:calc(66px + env(safe-area-inset-top))!important}html.app #leftHud{left:50%!important;right:auto!important;top:calc(6px + env(safe-area-inset-top))!important;transform:translateX(-50%)}html.app #toast{top:calc(150px + env(safe-area-inset-top))!important}
 #xyz{position:absolute;transform:translateX(-50%);z-index:45;font:800 11px/1 ui-monospace,Menlo,monospace;color:#fffaf0;background:rgba(27,22,34,.75);padding:3px 6px;border-radius:6px;white-space:nowrap;pointer-events:none}
 html.tapgo.footstick[data-ctx="foot"] #stk,html.tapgo.footstick[data-ctx="foot"] #stz{display:block!important}
+#nnWel{position:relative;text-align:center;margin:0 auto 10px;pointer-events:none}#nnWel .nnW{font:900 clamp(30px,9vw,64px)/1 system-ui;letter-spacing:2px;background:linear-gradient(90deg,#ff3b6b,#ffd34d,#3bd1ff,#7dff8a,#ff3b6b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #1b1622;filter:drop-shadow(3px 4px 0 #1b1622);animation:nnShine 2.4s linear infinite,nnPop .7s cubic-bezier(.2,1.6,.4,1) both}#nnWel img{display:block;width:min(86vw,460px);margin:8px auto 0;border-radius:10px;box-shadow:0 0 0 4px #ffd34d,0 0 34px 8px rgba(255,211,77,.75);animation:nnSwing 2.6s ease-in-out infinite,nnPop .8s .15s cubic-bezier(.2,1.6,.4,1) both;transform-origin:50% 0}#nnWel .nnConf{position:absolute;inset:-40px -20px auto;height:260px;overflow:hidden}#nnWel .nnConf i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:nnFall linear infinite}@keyframes nnShine{to{background-position:300% 0}}@keyframes nnPop{from{transform:scale(.2) rotate(-8deg);opacity:0}}@keyframes nnSwing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}@keyframes nnFall{to{transform:translateY(280px) rotate(540deg)}}
 #lvlBtn{display:none}#attract #lvlBtn{display:block;position:absolute;left:50%;bottom:calc(9% + 78px);transform:translateX(-50%);margin:0;font:900 22px system-ui;padding:10px 26px;border:3px solid #1b1622;border-radius:12px;background:#5fd38a;color:#1b1622;cursor:pointer;box-shadow:3px 3px 0 #1b1622;white-space:nowrap}
 #storyCard{position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:45;width:min(86%,420px);background:#fff8e8;border:3px solid #1b1622;border-radius:14px;box-shadow:4px 4px 0 #1b1622;padding:12px 14px;font:600 15px system-ui;color:#1b1622;text-align:center;pointer-events:auto}#storyCard b{display:block;font:900 20px system-ui;margin-bottom:4px;color:#d8372c}#storyCard span{display:block;line-height:1.35}#storyCard button{margin-top:10px;font:900 15px system-ui;padding:6px 18px;border:3px solid #1b1622;border-radius:10px;background:#ffd34d;cursor:pointer}
 #storyPick{position:absolute;inset:0;z-index:46;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(27,22,34,.55);pointer-events:auto;font:600 14px system-ui;color:#fff}#storyPick h2{font:900 clamp(24px,6vw,40px) system-ui;letter-spacing:2px;text-shadow:3px 3px 0 #1b1622;margin:0 0 14px}#storyPick .row{display:flex;gap:16px}#storyPick button{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff8e8;border:4px solid #1b1622;border-radius:16px;box-shadow:4px 4px 0 #1b1622;padding:12px 16px;cursor:pointer}#storyPick button:active{transform:translate(2px,2px)}#storyPick b{font:900 20px system-ui;color:#1b1622}#storyPick small{margin-top:12px}
@@ -485,7 +486,17 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.59',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.60',d:'18 Dec 2026',notes:[
+  ['Level 2: wander off and a big yellow arrow over your head points the way back, with a trail of dots on the ground leading there','level2'],
+  ['Level 1 win: a big flashy WELCOME TO Nigi Nigi Nu Noos with the resort sign and confetti','level1'],
+  ['Level 2: Mike now sits waiting at the dinner table instead of vanishing. The restaurant is on the beachfront, with umbrella tables out on the sand and a big Nigi Nigi sign facing the beach. The graffiti hoarding near Nigi Nigi has moved elsewhere','level2'],
+  ['The top-down view no longer cuts a blue see-through hole in the middle of the screen',''],
+  ['Level 1: on foot you are no longer pushed back (That way is closed) when the arrows take you along footpaths and alleys away from the road','level1'],
+  ['Level 1: the sat-nav never sends you down a road closed for roadworks any more. Pinch out even a little and the camera tips over to an almost top-down view','level1'],
+  ['A much louder, two-blast air horn for HONK',''],
+  ['The wallet now sits top centre and the directions box sits right under it, higher up, to free up the screen',''],
+  ['Fixed: the thumb stick on foot now actually walks you (tap-to-walk still works too)','level1'],
+  ['The speed now shows under the mini-map, just below the X · Z position, and the Goal distance sits on top of the directions box','level1'],
   ['The loading screen picture now sits in the middle of the screen',''],
   ['The Goal distance on the directions box is much bigger and easier to read','level1'],
   ['Zoom right out (pinch) and the camera tips over to look straight down, handy in narrow alleys. After your first ride the thumb stick stays on screen on foot too, so you can tap to walk or use the stick. Level 1 shows a card about both','level1'],
@@ -3653,7 +3664,7 @@ function navAstar(G,s,g){const {X,Z,CH,CA,gS,st,dn,prV,prC,prD}=G,N=X.length,gen
  let best=Infinity,bn=-1,bside=0;if(S.id===T.id){best=Math.abs(S.p-T.p);bn=-3}
  while(HF.length){const f=HF[0],u=pop();if(dn[u]===gen)continue;dn[u]=gen;if(f>=best)break;const gu=gS[u];
   if(u===tA&&gu+eA<best){best=gu+eA;bn=u;bside=0}if(u===tB&&gu+eB<best){best=gu+eB;bn=u;bside=1}
-  for(const e of CA[u]){const v=e.to,nd=gu+e.w;if(st[v]!==gen||nd<gS[v]){st[v]=gen;gS[v]=nd;prV[v]=u;prC[v]=e.ch;prD[v]=e.d;push(nd+h(v),v)}}}
+  for(const e of CA[u]){if(G.blockCh&&G.blockCh.has(e.ch))continue;const v=e.to,nd=gu+e.w;if(st[v]!==gen||nd<gS[v]){st[v]=gen;gS[v]=nd;prV[v]=u;prC[v]=e.ch;prD[v]=e.d;push(nd+h(v),v)}}}
  if(bn===-1)return null;const out=[];
  if(bn===-3){const n=S.ch.n;if(T.p>=S.p)for(let k=S.i+1;k<=T.i;k++)out.push(n[k]);else for(let k=S.i;k>T.i;k--)out.push(n[k]);return out}
  /* back from the goal side to the start side */
@@ -3666,7 +3677,8 @@ function navAstar(G,s,g){const {X,Z,CH,CA,gS,st,dn,prV,prC,prD}=G,N=X.length,gen
 function navRoute(px,pz){const g=WP.goal,mode=navMode(),t0=performance.now();WP.mode=mode;
  const line=()=>{const rt={pts:[[px,pz,-1],[g.x,g.z,-1]],line:true};navCum(rt);rt.turns=[];return rt};
  if(mode==='line'||!MAP.D)return line();
- const G=navGraph(mode),s=navSnap(G,px,pz),e=navSnap(G,g.x,g.z);if(!s||!e)return line();
+ /* Level 1 on foot: follow the roads too, so the arrows never lead through a roadworks closure */
+ const G=navGraph(mode==='foot'&&PEACE&&typeof STORY!=='undefined'&&STORY.on?'veh':mode),s=navSnap(G,px,pz),e=navSnap(G,g.x,g.z);if(!s||!e)return line();
  const ns=navAstar(G,s,e);if(!ns)return line();
  const P=[[px,pz,-1]],add=(x,z,id)=>{const q=P[P.length-1];if(Math.hypot(q[0]-x,q[1]-z)>.3){P.push([x,z,id]);return}if(id>=0&&q[2]<0)P[P.length-1]=[x,z,id]};
  add(s.x,s.z,-1);for(const id of ns)add(G.X[id],G.Z[id],id);add(e.x,e.z,-1);add(g.x,g.z,-1);
@@ -8004,7 +8016,7 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
   v.set(tx,ty-.5,tz).project(pcam);const W=R.domElement.width,H=R.domElement.height,rW=car.driving?9:7;
   const rp=rW*H/(2*Math.tan(pcam.fov*Math.PI/360)*Math.max(1,depth));
   const flyIn=typeof INTRO!=='undefined'&&INTRO.t>=0&&INTRO.t<INTRO.dur;if(flyIn)S.cutAmt=0;
-  S.cutAmt+=((camMode==='chase'&&!flyIn?1:0)-S.cutAmt)*Math.min(1,dt*4);
+  S.cutAmt+=((camMode==='chase'&&!flyIn&&!(typeof TOPV!=='undefined'&&TOPV.k>.4)?1:0)-S.cutAmt)*Math.min(1,dt*4);   /* no see-through hole in the top-down view */
   const under=S.roofAt(tx,tz)>ty+.6;S.under+=((under?1:0)-(S.under||0))*Math.min(1,dt*5);
   c.P.value.set((v.x+1)/2*W,(v.y+1)/2*H,Math.max(22,rp*(1.25+1.6*(S.under||0))),S.cutAmt);
   c.Y.value.set(depth-(car.driving?2.6:1.1),ty-(car.driving?1.3:1.5)+.35);
@@ -12531,7 +12543,7 @@ var HOARD={built:false,err:0,tipI:0,
   this.extra=[];const want=LOWQ?6:9;for(let k=0;k<160&&this.extra.length<want;k++){const f=.04+((k*.6180339)%1)*.92,[x,z,tx,tz]=NPPL.at(NPPL.plen*f),l=Math.hypot(tx,tz)||1;
    const ns=(sd)=>{for(let d=5;d<140;d+=5)if(islandElev(x-tz/l*sd*d,z+tx/l*sd*d)<0)return d;return 999},land=ns(1)<ns(-1)?-1:1;
    for(const dd of [30,45,60]){const sd=land,qx=x-tz/l*sd*dd,qz=z+tx/l*sd*dd;if(islandElev(qx,qz)<.15){C.elev++;continue}const w=RCX.front(qx,qz);if(!w){C.nofront++;continue}if(w.hit>30){C.far++;continue}{const L2=10;let bad=false;for(const u of [-1,0,1]){const bx=w.x+w.nz*u*L2-w.nx*8,bz=w.z-w.nx*u*L2-w.nz*8;if(seaDepth(bx,bz)>0||islandElev(bx,bz)<.15)bad=true}const toSea=(sx)=>{for(let d=5;d<160;d+=5)if(islandElev(w.x+w.nx*d*sx,w.z+w.nz*d*sx)<0)return d;return 999};const sea=toSea(1)<=toSea(-1);if(bad||!sea){C.short++;continue}}
-    if(keep.some(q=>Math.hypot(q[0]-w.x,q[1]-w.z)<(q[2]?55:36))){C.keep++;continue}if(named(w.x,w.z)||((ISL.tillQ||[]).some(t=>Math.hypot(t[0]-w.x,t[2]-w.z)<16))){C.named++;continue}const L=Math.round(12+this.rng(k+7)()*12),g=RCX.grp(w.x,w.z,w.nx,w.nz);this.wall(g,L,this.extra.length+1);
+    if(keep.some(q=>Math.hypot(q[0]-w.x,q[1]-w.z)<(q[2]?55:36))||Math.hypot(w.x+284,w.z-1713)<110){C.keep++;continue}   /* none near Nigi Nigi */if(named(w.x,w.z)||((ISL.tillQ||[]).some(t=>Math.hypot(t[0]-w.x,t[2]-w.z)<16))){C.named++;continue}const L=Math.round(12+this.rng(k+7)()*12),g=RCX.grp(w.x,w.z,w.nx,w.nz);this.wall(g,L,this.extra.length+1);
     keep.push([w.x,w.z,1]);this.extra.push({x:w.x,z:w.z,nx:w.nx,nz:w.nz,L});break}}},
  /* lost and found: clothes a kid ran off with and half the cash of a wallet lifted from the sand get handed in at the desks */
  lq:{clothes:null,cash:0},
@@ -12769,7 +12781,8 @@ var TAPGO={c:null,g:null,v:new THREE.Vector3(),
  /* a red cross where your finger fired */
  cross(cx,cy){const e=document.createElement('div');e.className='tapx';e.style.left=cx+'px';e.style.top=cy+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),650)},
  /* a stick still held as you step out of a ride: let it go, the stick is hidden on foot */
- unstick(){if(MOB.stick&&(MOB.ctx==='foot'||MOB.ctx==='swim')){MOB.stick=null;MOB.rim=false;pad.x=pad.y=0;const b=document.getElementById('stk'),k=document.getElementById('knob');if(b)b.classList.remove('on','sprint');if(k)k.style.transform=''}},
+ unstick(){if(document.documentElement.classList.contains('footstick')&&MOB.ctx==='foot'){if(MOB.stick&&this.g)this.stop();return}   /* the stick walks too once it is on screen: a push on it cancels a tap-walk */
+  if(MOB.stick&&(MOB.ctx==='foot'||MOB.ctx==='swim')){MOB.stick=null;MOB.rim=false;pad.x=pad.y=0;const b=document.getElementById('stk'),k=document.getElementById('knob');if(b)b.classList.remove('on','sprint');if(k)k.style.transform=''}},
  tipStep(dt){if(this.tip||!STARTED||MOB.ctx!=='foot'||(typeof ATTRACT!=='undefined'&&ATTRACT.on)||(typeof INTRO!=='undefined'&&INTRO.t>=0&&INTRO.t<INTRO.dur))return;
   if((this.tipT=(this.tipT||0)+dt)>4){this.tip=1;if(!PEACE)toast('Tap anywhere to walk there. Tap someone right beside you to punch them. Drag a finger to turn the view',5)}},
  pos(c){if(c.kind==='w'&&ISL.crowd){const w=crowdWalker(c.i);c.x=w.x;c.z=w.z;c.dx=w.dx;c.dz=w.dz}if(c.a){c.x=c.a.x;c.z=c.a.z}return c},
@@ -13094,8 +13107,9 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  route(){const J=this.J,G=navGraph('veh');let ax=0,az0=0,n=0;for(const v of J.trikes){ax+=v.x;az0+=v.z;n++}if(!n){ax=J.land[0]-J.ux*25;az0=J.land[1]-J.uz*25;n=1}
   const s=navSnap(G,ax/n,az0/n),e=navSnap(G,this.HOTEL.x,this.HOTEL.z);if(!s||!e)return;this.DROP={x:e.x,z:e.z};
   const ns=navAstar(G,s,e)||[];const pts=[[J.land[0],J.land[1]],[s.x,s.z]];for(const id of ns)pts.push([G.X[id],G.Z[id]]);pts.push([e.x,e.z],[this.HOTEL.x,this.HOTEL.z]);this.pts=pts;
-  const on=new Set(ns);const done=new Set(),bars=[];
+  const on=new Set(ns);const done=new Set(),bars=[];const own=new Set();try{const N=G.X.length;for(let i=1;i<ns.length;i++){const a=Math.min(ns[i-1],ns[i]),b=Math.max(ns[i-1],ns[i]),sg=G.seg.get(a*N+b);if(sg)own.add(sg[0])}}catch(e){}G.blockCh=new Set();
   for(let i=0;i<ns.length;i++){const id=ns[i];for(const ed of G.A[id]){if(on.has(ed.to))continue;const k=Math.min(id,ed.to)+'_'+Math.max(id,ed.to);if(done.has(k))continue;done.add(k);
+    try{const N=G.X.length,a=Math.min(id,ed.to),b=Math.max(id,ed.to),sg=G.seg.get(a*N+b);if(sg&&!own.has(sg[0]))G.blockCh.add(sg[0])}catch(e){}   /* the sat-nav never routes down a closed road */
     const dx=G.X[ed.to]-G.X[id],dz=G.Z[ed.to]-G.Z[id],L=Math.hypot(dx,dz)||1,f=Math.min(6,L*.6);bars.push([G.X[id]+dx/L*f,G.Z[id]+dz/L*f,Math.atan2(dx,dz)])}}
   this.bars=[];this.closedR=[];const M1=toon({color:'#f2742c'}),M2=toon({color:'#f4f1ea'});
   for(const [x,z,a] of bars){if(Math.hypot(x-J.land[0],z-J.land[1])<30)continue;{let rd=1e9;const P=this.pts;for(let i=1;i<P.length;i++){const ax=P[i-1][0],az=P[i-1][1],ex=P[i][0]-ax,ez=P[i][1]-az,l2=ex*ex+ez*ez||1;let u=((x-ax)*ex+(z-az)*ez)/l2;u=u<0?0:u>1?1:u;rd=Math.min(rd,Math.hypot(ax+ex*u-x,az+ez*u-z))}if(rd<4.5)continue}   /* never across the route itself */const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);g.rotation.y=a;
@@ -13118,7 +13132,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  near(x,z){const P=this.pts;if(!P)return 0;let best=1e9;for(let i=1;i<P.length;i++){const ax=P[i-1][0],az=P[i-1][1],bx=P[i][0]-ax,bz=P[i][1]-az,L=bx*bx+bz*bz||1,t=Math.max(0,Math.min(1,((x-ax)*bx+(z-az)*bz)/L)),d=Math.hypot(x-ax-bx*t,z-az-bz*t);if(d<best)best=d}
   const J=this.J;return Math.min(best,Math.hypot(x-J.land[0],z-J.land[1])-40)},
  fence(){const drv=car.driving,x=drv?car.x:player.position.x,z=drv?car.z:player.position.z,d=this.near(x,z);
-  if(d<34){this.ok=[x,z];return}if(!this.ok)return;
+  if(d<(drv?34:130)){this.ok=[x,z];return}if(!this.ok)return;   /* on foot you can take the footpaths, well away from the road */
   if(drv){car.x=this.ok[0];car.z=this.ok[1];car.vx*=-.3;car.vz*=-.3}else{player.position.x=this.ok[0];player.position.z=this.ok[1];try{TAPGO.stop()}catch(e){}}
   if(t-(this.fT||0)>3){this.fT=t;toast('That way is closed: follow the arrows to Nigi Nigi',2.2)}},
  goal(){try{WP.goal={x:this.DOOR?this.DOOR.x:this.HOTEL.x,z:this.DOOR?this.DOOR.z:this.HOTEL.z};const [px,pz]=mapSelf();WP.rt=navRoute(px,pz);WP.offT=0;WP.reT=performance.now();WP.lastTurn=null;wpSync()}catch(e){console.warn('story goal',e)}},
@@ -13142,7 +13156,11 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
    if(car.driving&&this.DROP&&Math.hypot(car.x-this.DROP.x,car.z-this.DROP.z)<16&&!this.seen.drop){this.seen.drop=1;this.card('You made it!',(usedTouch||APP?'Tap EXIT':'Press E')+', then walk the last bit to the Nigi Nigi gate.',1,8)}
    if(!car.driving&&this.t>2&&!this.seen.walkOn&&!(this.DROP&&Math.hypot(p.x-this.DROP.x,p.z-this.DROP.z)<40)){this.seen.walkOn=1;this.card('On foot','Tap any car, trike or bike to take it, or walk. Follow the arrows to Nigi Nigi.',1,6)}}
   const H=this.DOOR||this.HOTEL,dx=(car.driving?car.x:p.x)-H.x,dz=(car.driving?car.z:p.z)-H.z;if(this.st!=='walk'&&Math.hypot(dx,dz)<(car.driving?9:5))this.win()},
- win(){this.st='done';this.card(null);try{wpClear()}catch(e){}const f=document.getElementById('fate');if(f){f.className='win';f.querySelector('b').textContent='MISSION ACCOMPLISHED';
+ welcome(f){try{let w=document.getElementById('nnWel');if(w)w.remove();w=document.createElement('div');w.id='nnWel';
+   const c=document.createElement('canvas');c.width=640;c.height=190;const x=c.getContext('2d');x.fillStyle='#3b2a20';x.fillRect(0,0,640,190);x.strokeStyle='#d8b56a';x.lineWidth=10;x.strokeRect(8,8,624,174);x.fillStyle='#f6e7c2';x.textAlign='center';x.textBaseline='middle';x.font='bold 70px Georgia,serif';x.fillText('Nigi Nigi Nu Noos',320,78);x.font='italic 32px Georgia,serif';x.fillText('Beach Resort · Boracay',320,142);
+   let conf='';const CC=['#ff3b6b','#ffd34d','#3bd1ff','#7dff8a','#ff9a3b','#c77dff'];for(let i=0;i<36;i++)conf+=`<i style="left:${(i*37)%100}%;background:${CC[i%6]};animation-delay:${(i%9)*.22}s;animation-duration:${2.2+(i%5)*.35}s"></i>`;
+   w.innerHTML=`<div class="nnConf">${conf}</div><div class="nnW">WELCOME TO</div><img alt="Nigi Nigi Nu Noos" src="${c.toDataURL()}">`;f.insertBefore(w,f.firstChild)}catch(e){}},
+ win(){this.st='done';this.card(null);try{wpClear()}catch(e){}const f=document.getElementById('fate');if(f){f.className='win';f.querySelector('b').textContent='MISSION ACCOMPLISHED';this.welcome(f);try{SFX.play&&SFX.play('cash')}catch(e){}
   const sm=f.querySelector('small');sm.innerHTML=this.C[this.lead].n+' and '+this.C[this.lead==='sharon'?'tox':'sharon'].n+' checked in at Nigi Nigi Nu Noos.'+(CRIME.heat?' With the police right behind you!':'')+'<br><span class="sBtns"><button id="sNext">NEXT: LEVEL 2</button><button id="sAgain">PLAY AGAIN</button><button id="sFree">FREE ROAM</button></span>';
   const tl=document.getElementById('tally');if(tl)tl.hidden=true;f.hidden=false;
   document.getElementById('sNext').onclick=e=>{e.stopPropagation();location.search='?level2'};document.getElementById('sAgain').onclick=e=>{e.stopPropagation();location.search='?level1'};document.getElementById('sFree').onclick=e=>{e.stopPropagation();this.free()}}},
@@ -13181,7 +13199,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   this.card('Back at the '+m.k+' km checkpoint','You start again from the last milestone you passed. A tricycle is waiting right here: tap it to carry on.',1,7)},
  fail(why){if(!this.on||this.st==='done')return;this.st='done';this.card(null);setTimeout(()=>{const f=document.getElementById('fate');if(!f)return;const sm=f.querySelector('small');if(sm)sm.innerHTML=(sm.innerHTML||'')+'<br><span class="sBtns"><button id="sAgain">TRY AGAIN</button></span>';
   const b=document.getElementById('sAgain');if(b)b.onclick=e=>{e.stopPropagation();location.search='?level1'}},600)},
- free(){const f=document.getElementById('fate');if(f)f.hidden=true;this.on=false;PEACE=false;this.lock=false;document.body.classList.remove('story','stickHint');
+ free(){try{navGraph('veh').blockCh=null}catch(e){}const f=document.getElementById('fate');if(f)f.hidden=true;this.on=false;PEACE=false;this.lock=false;document.body.classList.remove('story','stickHint');
   for(const g of this.bars||[])scene.remove(g);for(const r of this.closedR||[])r.closed=0;this.pts=null;if(this.mate){if(this.mate.ride&&this.mate.ride!==1&&this.mate.rideOn)this.mate.rideOn.remove(this.mate.ride);scene.remove(this.mate.R.mesh)}this.mate=null;toast('Free roam: the whole island is open',2.5)},
  /* ---- HUD: a tutorial card (title, text, OK) and a corner button ---- */
  card(h,txt,ok,sec){let c=document.getElementById('storyCard');if(!h){if(c)c.remove();return}
@@ -13231,7 +13249,9 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   let sx=0,sz=0;for(let a=0;a<16;a++){const ang=a/16*Math.PI*2,dx=Math.cos(ang),dz=Math.sin(ang);for(let d=10;d<600;d+=10)if(islandElev(H.cx+dx*d,H.cz+dz*d)<0){sx+=dx/d;sz+=dz/d;break}}
   let sl=Math.hypot(sx,sz)||1;sx/=sl;sz/=sl;this.sea=[sx,sz];
   const RW=11,RD=8,ok=(x,z,fx,fz)=>{const rx=-fz,rz=fx;for(let i=-RW/2;i<=RW/2;i+=1.5)for(let j=-RD/2;j<=RD/2;j+=1.5){const qx=x+rx*i+fx*j,qz=z+rz*i+fz*j;if(islandElev(qx,qz)<.3||pushOutB(qx,qz,.3)||roadTop(qx,qz)>-99||vehPush(qx,qz,.8))return false}return true};
-  let P=null;for(const da of[0,.5,-.5,1,-1,1.5,-1.5,2.2,-2.2,Math.PI])for(let d=9;d<=24&&!P;d+=3){const a=Math.atan2(sz,sx)+da,x=H.cx+Math.cos(a)*d,z=H.cz+Math.sin(a)*d;if(ok(x,z,sx,sz))P=[x,z]}
+  let P=null;{let dw=0;for(let d=6;d<75;d++)if(islandElev(H.cx+sx*d,H.cz+sz*d)<.3){dw=d;break}   /* on the beachfront first: just back from the water */
+   if(dw>15)for(const da of[0,.2,-.2,.4,-.4])for(let d=dw-6;d>=Math.max(9,dw-18)&&!P;d-=1.5){const a=Math.atan2(sz,sx)+da,x=H.cx+Math.cos(a)*d,z=H.cz+Math.sin(a)*d;if(ok(x,z,sx,sz))P=[x,z]}}
+  for(const da of[0,.5,-.5,1,-1,1.5,-1.5,2.2,-2.2,Math.PI])for(let d=9;d<=24&&!P;d+=3){const a=Math.atan2(sz,sx)+da,x=H.cx+Math.cos(a)*d,z=H.cz+Math.sin(a)*d;if(ok(x,z,sx,sz))P=[x,z]}
   if(!P){const q=this.W(H.W/2+7,0);P=q}
   const fx=sx,fz=sz,rx=-fz,rz=fx,y=heightAt(P[0],P[1]),g=new THREE.Group(),Mt=c=>toon({color:c}),yaw=Math.atan2(fx,fz);g.position.set(P[0],y,P[1]);g.rotation.y=yaw;
   const bx=(w,h,d,c,x,yy,z)=>{const m=new THREE.Mesh(B(w,h,d),Mt(c));m.position.set(x,yy,z);m.castShadow=m.receiveShadow=true;g.add(m);return m};
@@ -13253,6 +13273,12 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   const T=[0,1.6];table(T[0],T[1]);for(const q of[[-1.05,T[1]],[1.05,T[1]],[0,T[1]-.85]])chair(q[0],q[1]);
   for(const [x,z] of[[-3.4,-.6],[3.4,-.6],[3.4,2.2]]){table(x,z);chair(x-1.05,z);chair(x+1.05,z)}
   scene.add(g);this.R={g,P,y,fx,fz,rx:-rx,rz:-rz,yaw};
+  /* beach tables with umbrellas out on the sand in front, and a big Nigi Nigi sign facing the beach */
+  try{const sand=(x,z)=>{const w=this.L2W(x,z);return islandElev(w[0],w[1])>.05};
+   for(const [x,z,c] of[[-3.6,RD/2+2.4,'#e8372c'],[0,RD/2+2.8,'#2f8fd8'],[3.6,RD/2+2.4,'#f2c230'],[-1.8,RD/2+5.2,'#2fa86a'],[1.8,RD/2+5.2,'#e8372c']]){if(!sand(x,z))continue;
+    table(x,z);chair(x-1.05,z);chair(x+1.05,z);bx(.06,2.3,.06,'#ddd',x,1.15,z);const u=new THREE.Mesh(new THREE.ConeGeometry(1.25,.55,8),Mt(c));u.position.set(x,2.45,z);u.castShadow=true;g.add(u)}
+   const sx2=-RW/2-.6,sz2=RD/2+3.4;if(sand(sx2,sz2)){const nt=STORY.tex(512,160,(c,w,h)=>{c.fillStyle='#3b2a20';c.fillRect(0,0,w,h);c.strokeStyle='#d8b56a';c.lineWidth=8;c.strokeRect(7,7,w-14,h-14);c.fillStyle='#f6e7c2';c.textAlign='center';c.textBaseline='middle';c.font='bold 58px Georgia,serif';c.fillText('Nigi Nigi Nu Noos',w/2,62);c.font='italic 30px Georgia,serif';c.fillText('Beach Resort · Restaurant & Bar',w/2,118)});
+    for(const q of[-1.3,1.3])bx(.18,3.2,.18,'#5a3a24',sx2+q,1.6,sz2);const sg=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1),new THREE.MeshBasicMaterial({map:nt,side:THREE.DoubleSide}));sg.position.set(sx2,2.7,sz2+.1);g.add(sg)}}catch(e){console.warn('lv2 beach',e)}
   /* a few guests already eating */
   this.guests=[];for(const [x,z,s,k] of[[-3.4,-.6,-1,3],[-3.4,-.6,1,8],[3.4,-.6,-1,5],[3.4,2.2,1,11]])this.seat(LOOKS[k%LOOKS.length],x+s*1.05,z,x,z,this.guests);
   return true},
@@ -13328,7 +13354,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   await D.line(L,`Night, Mike. Thanks for everything!`);D.close();
   this.standUp();this.talk(false);this.st='bed';this.goTo(door);STORY.card('Bedtime','Walk back to your room to get some sleep.',1,8);
   await this.until(()=>this.near(door,2.2));this.talk(true);this.goTo(null);this.sleep()},
- sitDown(){const R=this.R,C=STORY.C;this.seated=[];player.visible=false;this.mate.R.mesh.visible=false;this.mike.R.mesh.visible=false;
+ sitDown(){const R=this.R,C=STORY.C;for(const g of this.mikeSeat||[])scene.remove(g);this.mikeSeat=[];this.seated=[];player.visible=false;this.mate.R.mesh.visible=false;this.mike.R.mesh.visible=false;
   this.seat(C[this.lead].look,-1.05,1.6,0,1.6,this.seated);this.seat(C[this.mk].look,1.05,1.6,0,1.6,this.seated);this.seat(this.MIKE,0,.75,0,1.6,this.seated)},
  standUp(){for(const g of this.seated||[])scene.remove(g);this.seated=[];const s=this.L2W(-1.2,2.8),m=this.L2W(1,3);DEMO._put(s[0],s[1],0);player.visible=true;Object.assign(this.mate,{x:m[0],z:m[1]});this.mate.R.mesh.visible=true;
   const mk=this.L2W(0,.75);Object.assign(this.mike,{x:mk[0],z:mk[1]});this.mike.R.mesh.visible=true;this.mikeTo=null},
@@ -13348,11 +13374,19 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
  step(dt){if(!this.on)return;this.t+=dt;if(this.wait&&this.wait.f()){const w=this.wait;this.wait=null;w.r()}
   if(FIGHT.w)try{equip(0)}catch(e){}
   if(this.st!=='done'&&this.st!=='pick'&&this.st!=='dinner'&&this.st!=='sunset'){try{STORY.mateStep(dt)}catch(e){}}
-  if(this.mike&&this.mike.R.mesh.visible){const P=this.mike,p=player.position;if(this.mikeTo&&this.st!=='meet'){if(this.walkP(P,this.mikeTo[0],this.mikeTo[1],dt,1.5)<.3){P.R.mesh.visible=false}}else{P.hd=Math.atan2(p.x-P.x,p.z-P.z);sbPose(P,false,true);if(P.R.pose)P.R.pose()}}
+  if(this.mike&&this.mike.R.mesh.visible){const P=this.mike,p=player.position;if(this.mikeTo&&this.st!=='meet'){if(this.walkP(P,this.mikeTo[0],this.mikeTo[1],dt,1.5)<.3){P.R.mesh.visible=false;if(!this.mikeSeat){this.mikeSeat=[];this.seat(this.MIKE,0,.75,0,1.6,this.mikeSeat)}}   /* Mike sits at the table and waits for you */}else{P.hd=Math.atan2(p.x-P.x,p.z-P.z);sbPose(P,false,true);if(P.R.pose)P.R.pose()}}
   /* the target arrow bobs over where to go */
   if(this.mark){const T=this.target;this.mark.visible=!!T;if(T)this.mark.position.set(T.x,heightAt(T.x,T.z)+2.4+Math.sin(this.t*3)*.25,T.z)}
+  /* lost? a big arrow over your head points the way, and a trail of dots on the ground leads there */
+  try{const T=this.target||(this.st!=='done'&&STORY.HG?{x:STORY.HG.cx,z:STORY.HG.cz}:null),q=player.position,dd=T?Math.hypot(T.x-q.x,T.z-q.z):0,show=!!T&&dd>10&&player.visible&&!STORY.lock;
+   if(!this.wayA){const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:'#ffd34d',depthTest:false}),k=new THREE.MeshBasicMaterial({color:'#1b1622',depthTest:false});
+    const h=new THREE.Mesh(new THREE.ConeGeometry(.55,1,4),m);h.rotation.x=Math.PI/2;h.position.z=.55;const st=new THREE.Mesh(B(.36,.12,1),m);st.position.z=-.3;const o=new THREE.Mesh(new THREE.ConeGeometry(.66,1.15,4),k);o.rotation.x=Math.PI/2;o.position.z=.55;o.scale.set(1,1,1);o.renderOrder=998;h.renderOrder=st.renderOrder=999;g.add(o,h,st);scene.add(g);this.wayA=g;
+    this.wayD=[];for(let i=0;i<10;i++){const d=new THREE.Mesh(new THREE.CircleGeometry(.28,10),m);d.rotation.x=-Math.PI/2;d.renderOrder=997;scene.add(d);this.wayD.push(d)}}
+   this.wayA.visible=show;for(const d of this.wayD)d.visible=false;
+   if(show){const ux=(T.x-q.x)/dd,uz=(T.z-q.z)/dd;this.wayA.position.set(q.x,q.y+3.1+Math.sin(this.t*4)*.15,q.z);this.wayA.rotation.y=Math.atan2(ux,uz);
+    const n=Math.min(this.wayD.length,Math.floor((dd-3)/3));for(let i=0;i<n;i++){const s2=3+i*3+((this.t*2)%3),x=q.x+ux*s2,z=q.z+uz*s2,d=this.wayD[i];d.position.set(x,heightAt(x,z)+.08,z);d.visible=true;d.scale.setScalar(1-i*.06)}}}catch(e){}
   /* stay near the resort tonight */
-  const H=STORY.HG,p=player.position;if(H&&this.st!=='done'){const d=Math.hypot(p.x-H.cx,p.z-H.cz);if(d>55){const k=55/d;p.x=H.cx+(p.x-H.cx)*k;p.z=H.cz+(p.z-H.cz)*k;try{TAPGO.stop()}catch(e){}if(!(this.fT>this.t)){this.fT=this.t+4;toast("Mike's waiting for you at Nigi Nigi",2)}}}
+  const H=STORY.HG,p=player.position;if(H&&this.st!=='done'){const d=Math.hypot(p.x-H.cx,p.z-H.cz);if(d>85){const k=85/d;p.x=H.cx+(p.x-H.cx)*k;p.z=H.cz+(p.z-H.cz)*k;try{TAPGO.stop()}catch(e){}if(!(this.fT>this.t)){this.fT=this.t+4;toast("Mike's waiting for you at Nigi Nigi: follow the yellow arrow",2)}}}
   /* a few beers: a wobbly walk */
   if(this.beers>=3&&player.visible&&!STORY.lock){const k=(this.beers-2)*.35*dt,hd=pAnim.head||0,s=Math.sin(this.t*2.1);const nx=p.x+Math.cos(hd)*s*k,nz=p.z-Math.sin(hd)*s*k;if(!pushOutB(nx,nz,.3)){p.x=nx;p.z=nz}}
   if(this.clockRun)try{TOD.t+=dt*TOD.LEN[TOD.ph]/40}catch(e){}},
@@ -13368,19 +13402,24 @@ var HONK={list:[],t:0,seen:0,
  ahead(R){if(typeof car==='undefined'||!car.driving||typeof TRAF==='undefined')return [];const h=Math.hypot(car.vx,car.vz),fx=h>1?car.vx/h:Math.sin(car.yaw||0),fz=h>1?car.vz/h:Math.cos(car.yaw||0),out=[];
   for(const v of TRAF.list){const dx=v.x-car.x,dz=v.z-car.z,f=dx*fx+dz*fz,s=dx*fz-dz*fx;if(f>-2&&f<R&&Math.abs(s)<7)out.push({v,s,fx,fz})}return out},
  near(){const now=performance.now();if(this.ahead(32).length)this.seen=now;return now-this.seen<2500},
- go(){if(performance.now()-this.t<350)return;this.t=performance.now();try{SFX.P.horn()}catch(e){}
+ blast(){try{const S=SFX;if(!S||!S.on||!S.ctx)return;const c=S.ctx,t0=c.currentTime,g=c.createGain(),lp=c.createBiquadFilter(),dst=S.master||c.destination;lp.type='lowpass';lp.frequency.value=2400;g.connect(lp);lp.connect(dst);
+  /* a proper two-tone air horn: two blasts, detuned saw waves, loud */
+  for(const [st,len] of[[0,.22],[.3,.55]]){const a=t0+st;g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(.55,a+.02);g.gain.setValueAtTime(.55,a+len-.05);g.gain.exponentialRampToValueAtTime(.0001,a+len);
+   for(const f of[311,392,466,311*1.006,392*.994]){const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(g);o.start(a);o.stop(a+len+.02)}}}catch(e){try{SFX.P.horn()}catch(_){}}},
+ go(){if(performance.now()-this.t<350)return;this.t=performance.now();this.blast();
   for(const q of this.ahead(45)){const v=q.v;let sd=q.s>=0?1:-1;if(Math.abs(q.s)<.5)sd=Math.random()<.5?1:-1;const r=v.r;if(!r||!r.pts||!r.cum)continue;let i=1;const n=r.cum.length-1;while(i<n&&r.cum[i]<v.s)i++;const L=r.cum[i]-r.cum[i-1]||1,TX=(r.pts[i][0]-r.pts[i-1][0])/L,TZ=(r.pts[i][1]-r.pts[i-1][1])/L,nx=-TZ,nz=TX,dd=v.dir||1;
    const side=((v.x-car.x)*nx+(v.z-car.z)*nz)>=0?1:-1,T=VT[v.ti],edge=Math.max(.5,(r.hw||3)-T.wid/2-.1);v.hkq=side*edge*dd;v.hk=4;v.v=Math.min(v.v||0,4);this.list.push({v,t:4})}},
  step(dt){this.list=this.list.filter(o=>(o.t-=dt)>0)}};
 /* where am I: a small X / Z readout under the mini-map, so a screenshot says exactly where on the island it was taken */
 setInterval(()=>{try{const m=document.getElementById('mmap');if(!m||!ISL.ready)return;let e=document.getElementById('xyz');if(!e){e=document.createElement('div');e.id='xyz';(m.parentElement||document.body).appendChild(e)}
  const r=m.getBoundingClientRect(),pr=(e.offsetParent||document.body).getBoundingClientRect(),vis=r.width>0&&getComputedStyle(m).display!=='none';e.style.display=vis?'block':'none';if(!vis)return;
- const [x,z]=mapSelf();e.textContent='X '+Math.round(x)+' · Z '+Math.round(z);e.style.left=(r.left-pr.left+r.width/2)+'px';e.style.top=(r.bottom-pr.top+5)+'px'}catch(_){}},300);
+ const [x,z]=mapSelf();e.textContent='X '+Math.round(x)+' · Z '+Math.round(z);e.style.left=(r.left-pr.left+r.width/2)+'px';e.style.top=(r.bottom-pr.top+5)+'px';
+ /* the speed sits right under the X / Z readout */const sp=document.getElementById('speed');if(sp&&!sp.hidden){const er=e.getBoundingClientRect(),sr=(sp.offsetParent||document.body).getBoundingClientRect(),st=sp.style;st.setProperty('left',(er.left+er.width/2-sr.left)+'px','important');st.setProperty('top',(er.bottom-sr.top+4)+'px','important');st.setProperty('right','auto','important');st.setProperty('bottom','auto','important');st.setProperty('transform','translateX(-50%)','important')}}catch(_){}},200);
 /* zoom right out and the follow camera tips over into a straight-down view, handy in narrow alleys */
 var TOPV={k:0,ZMAX:3.4,
  cam(dt,tx,ty,tz){if(typeof chase==='undefined'||camMode!=='chase'||where!=='island'||MODE&&MODE.name!=='horse'||(typeof ATTRACT!=='undefined'&&ATTRACT.on))return void(this.k=0);
-  const want=Math.max(0,Math.min(1,(chase.zoom-2)/1.1));this.k+=(want-this.k)*Math.min(1,dt*4);const k=this.k*this.k*(3-2*this.k);if(k<.01)return;
-  const p=pcam.position,dx=p.x-tx,dz=p.z-tz,dh=Math.hypot(dx,dz)||1,H=10+chase.zoom*7,back=Math.max(.6,(1-k)*dh);
+  const want=Math.max(0,Math.min(1,(chase.zoom-1.15)/.9));this.k+=(want-this.k)*Math.min(1,dt*4);const k=this.k*this.k*(3-2*this.k);if(k<.01)return;
+  const p=pcam.position,dx=p.x-tx,dz=p.z-tz,dh=Math.hypot(dx,dz)||1,H=8+chase.zoom*8,back=Math.max(H*.18,(1-k)*dh);
   const gx=tx+dx/dh*back,gz=tz+dz/dh*back,gy=ty+H;p.set(p.x+(gx-p.x)*k,p.y+(gy-p.y)*k,p.z+(gz-p.z)*k);pcam.lookAt(tx,ty,tz)}};
 var BMK={sp:[],tex:null,T:0,L:[],
  sprite(i){if(this.sp[i])return this.sp[i];if(!this.tex){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
