@@ -488,12 +488,14 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.66',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.67',d:'18 Dec 2026',notes:[
   ['Sharon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
   ['Level 2: no more drop-your-bags walk: once you are checked in, Mike sends you straight down to the beach for dinner. A yellow beacon always stands over where to go. Swipe the picture to turn the camera while you talk to Mike, and it eases gently back afterwards. Strollers no longer walk through the dinner table, no sunbeds inside the restaurant, and at dinner everyone eats and raises a glass after each round','level2'],
   ['Level 1 opening: a lower camera on the bangka so you can see Sharon and Tox at the bow (swipe to look around), and both of them stand together at the BORACAY letters','level1'],
   ['A loading spinner while a level gets ready. The thumb stick works on foot from the start, together with tap-to-walk. Story cards sit nearer the middle with a ✕ to close them. Road chevrons only appear on straights, only boost you once you are moving, and a boost adds 20% to your speed','level1'],
+  ['Level 1: rides are twice as tough again, so a crash at the new speed doesn\'t break them down','level1'],
+  ['Level 1: tricycles, e-trikes and motorbikes go about 45% faster, so the ride to Nigi Nigi takes a few minutes','level1'],
   ['Level 1: a traffic jam across your route clears after a few seconds instead of holding you up','level1'],
   ['Level 1: at the end of the drive, stop by the Nigi Nigi sign and you get off by yourselves and walk on to the gate','level1'],
   ['Level 1: the Driving tip only shows on your first ride, not after every restart','level1'],
@@ -7369,7 +7371,7 @@ function dmgParts(dt){
 // ---- hits
 function dmgHit(o,a,burn){
  if(!o||!(a>0)||o.mode==='wreck'||o===car&&!car.spawned)return;
- if(o.hp==null)o.hp=dmgMax(o);if(o.hp<=0)return;if(PEACE&&typeof STORY!=='undefined'&&STORY.on){a*=.1;if(a<4)return}   /* Level 1: rides are ten times tougher and shrug off bumps */
+ if(o.hp==null)o.hp=dmgMax(o);if(o.hp<=0)return;if(PEACE&&typeof STORY!=='undefined'&&STORY.on){a*=.05;if(a<4)return}   /* Level 1: rides are twenty times tougher (they go faster now) and shrug off bumps */
  const was=o.hp/dmgMax(o);o.hp=Math.max(0,o.hp-a);DMG.stats.hits++;
  if(PEACE&&o.hp/dmgMax(o)<.25){o.hp=dmgMax(o)*.24;o.broke=1;return}   /* Level 1: a badly hit ride breaks down (stops, smokes) but never burns */
  if(o.hp<=0&&o.burnT==null){o.burnT=burn||3.5+Math.random()*1.5;o.es=o.ef=0}
@@ -10392,7 +10394,7 @@ const SHOPS={list:[],ready:false,bank:+(localStorage.getItem('boracay.bank')||0)
  driveAct(){return this.driveAt()&&!this.menu?'TUNE':''},
  driveUse(){if(this.menu){this.closeMenu();return true}const o=this.driveAt();if(!o)return false;this.openMenu();return true},
  applyUp(){const base=VT[car.type].P,u=car.up;if(!u||!(u.h||u.e)){car.P=base}else{const h=u.h?1:0,e=u.e?1:0;
-   car.P=Object.assign({},base,{grip:base.grip*(1+.38*h),steer:base.steer*(1+.22*h),brk:base.brk*(1+.15*h),acc:base.acc*(1+.45*e),top:base.top*(1+.22*e)})}
+   car.P=Object.assign({},base,{grip:base.grip*(1+.38*h),steer:base.steer*(1+.22*h),brk:base.brk*(1+.15*h),acc:base.acc*(1+.45*e),top:base.top*(1+.22*e)})}car.P=l1P(car.P);
   const b=document.getElementById('tuneHud');if(b){const on=car.driving&&u&&(u.h||u.e);b.style.display=on?'':'none';if(on)b.textContent='TUNED'+(u.h?' · GRIP':'')+(u.e?' · ENGINE':'')}},
  openMenu(){const fr=document.getElementById('frame');if(!fr)return;const m=document.createElement('div');this.menu=m;
   m.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;background:#1b1622ee;border:3px solid #ffd34d;border-radius:10px;padding:12px 14px;color:#fffaf0;font:700 14px system-ui;min-width:240px;text-align:center';
@@ -11593,7 +11595,8 @@ function carGeo(ti,ci){const T=VT[ti],k=ti+'|'+(ci%T.cols.length);let G=_cgeo.ge
  const wg=new THREE.CylinderGeometry(T.wr,T.wr,T.ww,12);
  G={body,bodyE:new THREE.EdgesGeometry(body,35),drv:mergeGroup(seatedGroup(PLAYER_LOOK,[T.seat[0],T.seat[1]-T.rideH,T.seat[2]],T.ride).g),
   wg,wE:new THREE.EdgesGeometry(wg,30),hg:new THREE.CylinderGeometry(T.wr*.5,T.wr*.5,T.ww+.02,8)};_cgeo.set(k,G);return G}
-function setCarType(ti,ci){const T=VT[ti];car.type=ti;car.ci=ci;car.P=T.P;
+function l1P(P){return typeof PEACE!=='undefined'&&PEACE&&typeof STORY!=='undefined'&&STORY.on?Object.assign({},P,{acc:P.acc*1.5,top:P.top*1.45,grip:P.grip*1.25,steer:P.steer*1.08,brk:P.brk*1.3}):P}   /* Level 1: tuk-tuks and bikes go faster, so the run fits in about 8 minutes */
+function setCarType(ti,ci){const T=VT[ti];car.type=ti;car.ci=ci;car.P=T.P;car.P=l1P(car.P);
  // models come ready-built from carGeo (one per type and colour, kept), so swapping cars builds nothing and frees nothing
  for(const w of car.wheels)car.root.remove(w);car.wheels=[];while(car.body.children.length)car.body.remove(car.body.children[0]);
  const G=carGeo(ti,ci);
@@ -13153,6 +13156,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  /* the lead's right hand reaches for the partner's (after the player model has been posed this frame) */
  hands(){if(!(this.on||typeof LV2!=='undefined'&&LV2.on)||!this.mate||car.driving||!this.hold||!PL3D.cur||!PL3D.cur.arms)return;const A=PL3D.cur.arms[0];A.rotation.z=-.42;A.rotation.x*=.3;if(PL3D.cur.rig&&PL3D.cur.rig.pose)PL3D.cur.rig.pose()},
  /* ---- the route: from the tricycle queue to the road outside the resort; every side road off it gets a barrier ---- */
+
  route(){const J=this.J,G=navGraph('veh');let ax=0,az0=0,n=0;for(const v of J.trikes){ax+=v.x;az0+=v.z;n++}if(!n){ax=J.land[0]-J.ux*25;az0=J.land[1]-J.uz*25;n=1}
   const s=navSnap(G,ax/n,az0/n),e=navSnap(G,this.HOTEL.x,this.HOTEL.z);if(!s||!e)return;this.DROP={x:e.x,z:e.z};
   const ns=navAstar(G,s,e)||[];const pts=[[J.land[0],J.land[1]],[s.x,s.z]];for(const id of ns)pts.push([G.X[id],G.Z[id]]);pts.push([e.x,e.z],[this.HOTEL.x,this.HOTEL.z]);this.pts=pts;
