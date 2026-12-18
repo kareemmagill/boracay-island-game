@@ -1,0 +1,40 @@
+BORACAY • ISLAND RUN
+First-person browser edition
+
+Island data
+The original boracay.json comes from Kareem Magill's Boracay Island Game,
+revision 46150914980205b16bd5b11488b004d40f6df82a.
+https://github.com/kareemmagill/boracay-island-game
+https://raw.githubusercontent.com/kareemmagill/boracay-island-game/46150914980205b16bd5b11488b004d40f6df82a/boracay.json
+
+Map data © OpenStreetMap contributors, Open Database License 1.0
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Places from Overture Maps, CDLA-Permissive-2.0
+https://overturemaps.org/
+https://cdla.dev/permissive-2-0/
+
+Elevation from AWS Open Data Terrain Tiles
+https://registry.opendata.aws/terrain-tiles/
+
+The scene is a stylized interpretation of the data. Heights are compressed.
+Shore Drive, the stalls, vehicles, people and events are fictional.
+The Street View link uses a Google Maps URL. The game does not bundle Google imagery.
+No Google Maps API key is required. Panoramas depend on local coverage.
+
+Sky
+Kloofendal 48d Partly Cloudy (Pure Sky), Greg Zaal and Jarod Guest
+Poly Haven, CC0. Exported from the 2K HDR for WebGL.
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+https://polyhaven.com/license
+
+Graphics
+three.js r180, © three.js authors, MIT. See vendor/three-LICENSE.txt.
+https://threejs.org/
+
+Fonts
+Barlow and Barlow Condensed, © The Barlow Project Authors, SIL OFL 1.1
+Latin WOFF2 files from Fontsource. See vendor/barlow-LICENSE.txt
+and vendor/barlow-condensed-LICENSE.txt.
+https://github.com/jpt/barlow

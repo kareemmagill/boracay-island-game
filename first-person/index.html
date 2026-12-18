@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#102131">
+<title>Boracay • Island Run</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" aria-label="First-person Boracay Island game"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/></symbol>
+ <symbol id="sound" viewBox="0 0 24 24"><path d="M11 4L5 9H2v6h3l6 5zM15 8q4 4 0 8M18 5q7 7 0 14"/></symbol>
+ <symbol id="mute" viewBox="0 0 24 24"><path d="M11 4L5 9H2v6h3l6 5zM16 9l6 6m0-6l-6 6"/></symbol>
+ <symbol id="star" viewBox="0 0 24 24"><path d="m12 1.6 3.12 6.73 7.48.86-5.55 5.14 1.54 7.6L12 18l-6.59 3.93 1.54-7.6L1.4 9.19l7.48-.86z"/></symbol>
+ <symbol id="car" viewBox="0 0 24 24"><path d="m4 11 2-6h12l2 6 2 2v5H2v-5zM2 10l2 1h16l2-1M5 15h2m10 0h2M5 18v2m14-2v2"/></symbol>
+ <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="2.8"/></symbol>
+ <symbol id="heart" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 22 3 13C-4 5 6-2 12 6c6-8 16-1 9 7z"/></symbol>
+ <symbol id="bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M14 1 4 14h7l-1 9 10-14h-7z"/></symbol>
+ <symbol id="jet" viewBox="0 0 24 24"><path d="M4 16V8l3-4 3 4v8zm10 0V8l3-4 3 4v8zM7 18v3m10-3v3M10 10h4m-4 4h4M11 5V2h2v3"/></symbol>
+ <symbol id="external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6L9 15m1-10H5v14h14v-5"/></symbol>
+</defs></svg>
+<div id="hud" hidden>
+  <div class="brand">
+    <svg viewBox="0 0 82 74" class="logo" aria-hidden="true">
+      <defs>
+        <linearGradient id="beach" x2="0" y2="1"><stop stop-color="#fff29a"/><stop offset=".4" stop-color="#ffbf38"/><stop offset=".85" stop-color="#ff6546"/><stop offset="1" stop-color="#ff4081"/></linearGradient>
+        <clipPath id="stripes"><path d="M0 0h80v34H0zm0 35h80v5H0zm0 7h80v4H0zm0 6h80v4H0zm0 7h80v3H0zm0 6h80v3H0z"/></clipPath>
+        <path id="palm" d="M1 42Q11 19 3 2L0 11l-1-4-4 12Q-8 9-1 1l-8 8 1-5-11 12Q-16 1-2-1L-13 0l3-2-14 2Q-13-9 0-4l-8-8 4 2-8-7Q1-17 3-5q10-14 22-5L14-8l3-3-11 8q14-3 17 10L10 0l3 5-8-5q8 11 4 19L5 8q6 16 3 34z"/>
+      </defs>
+      <circle fill="url(#beach)" cx="43" cy="37" r="32" clip-path="url(#stripes)"/>
+      <g fill="#0b2133"><use href="#palm" transform="translate(28 24) rotate(12)"/><use href="#palm" transform="translate(49 37) rotate(27) scale(.57)"/><path d="M1 66q19-13 63-4z"/></g>
+      <path fill="#5ff5d5" d="m7 70 45-5-8 4 29-2-49 7 10-5z"/>
+    </svg>
+    <div>BORACAY<small>ISLAND RUN</small></div>
+  </div>
+  <canvas id="compass" width="700" height="106"></canvas>
+  <div id="status">
+    <div class="bank"><b id="cash"></b><span id="stars"></span></div>
+    <button data-action="n" class="circle" id="soundButton" aria-label="Toggle sound"><svg><use href="#sound"/></svg></button>
+    <button data-action="escape" class="circle" aria-label="Pause"><svg><use href="#pause"/></svg></button>
+  </div>
+  <div id="job" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <div id="reticle"></div>
+  <div id="target" hidden></div>
+  <button data-action="m" id="location" title="Open island map">
+    <div class="radar"><canvas id="map" width="416" height="416"></canvas></div>
+    <div class="vitals">
+      <svg><use href="#heart"/></svg><span><i id="life"></i></span><svg><use href="#bolt"/></svg><span><i id="stamina"></i></span>
+    </div>
+    <div class="place"><small id="area"></small><strong id="district"></strong></div>
+  </button>
+  <button id="recover" data-action="f" hidden><kbd>F</kbd> Reposition car</button>
+  <button id="interact" data-action="e" hidden><kbd>E</kbd><span id="action"></span></button>
+  <aside id="shortcuts">
+    <button data-action="j"><span id="jetLabel">Jetpack</span> <kbd>J</kbd></button>
+    <button data-action="m">Map <kbd>M</kbd></button>
+    <button data-action="h">Controls <kbd>H</kbd></button>
+  </aside>
+  <div id="gauge" hidden></div>
+  <div id="touch">
+    <div id="stick"><i></i></div>
+    <button class="circle" data-action="j"><svg><use href="#jet"/></svg></button>
+    <button class="circle" data-hold="space" id="up">↑</button>
+    <button class="circle" data-hold="control" id="down">↓</button>
+    <button class="circle" data-hold="shift">»</button>
+  </div>
+</div>
+<div id="panel" hidden>
+ <section>
+   <header>
+     <div><small>BORACAY &nbsp; / &nbsp; ISLAND RUN</small><h1 id="heading"></h1></div>
+     <button class="circle" data-action="resume" aria-label="Resume"><svg><use href="#close"/></svg></button>
+   </header>
+   <div id="content"></div>
+   <footer><button class="primary" data-action="resume">Resume</button><button data-action="m">Island map</button><button data-action="h">Controls</button><button data-action="r">Reset</button></footer>
+ </section>
+</div>
+<div id="loader"><div>BORACAY<small>LOADING ISLAND</small></div></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
