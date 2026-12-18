@@ -62,12 +62,17 @@ export function geography(data){
     return h>1.25?1.25+(h-1.25)*.33:h;
   }
   // Heights agree with the triangular ground mesh, including on steep streets.
-  const cells=new Map(), step=2.5;
+  // A fixed 256 × 256 window reuses slots as the jetpack crosses the island.
+  // Check the full grid key before every hit, including negative coordinates.
+  const step=2.5, cells=new Float64Array(65536), tags=new Int32Array(65536);
+  tags.fill(-2147483648);
   function node(i,j){
-    const key=i*10000+j;
-    let value=cells.get(key);
-    if(value===undefined){value=raw(i*step,j*step);cells.set(key,value)}
-    return value;
+    const slot=((i&255)<<8)|(j&255),key=i*10000+j;
+    if(tags[slot]!==key){
+      cells[slot]=raw(i*step,j*step);
+      tags[slot]=key;
+    }
+    return cells[slot];
   }
   function ground(x,z){
     const i=Math.floor(x/step),j=Math.floor(z/step),a=x/step-i,b=z/step-j;

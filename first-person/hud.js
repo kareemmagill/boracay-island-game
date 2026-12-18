@@ -53,14 +53,20 @@ function drawMap(c,g,state,full=false){
   }
   const rds=full||radius>600?g.roads:new Set();
   if(rds!==g.roads)g.roadGrid.near(p.x,p.z,radius+17,r=>rds.add(r));
-  for(let pass=0;pass<2;pass++){
-    for(const r of rds){
-      const main=r.c==='drive'||r.w>=6;
-      if(full&&r.w<2.4)continue;
-      c.strokeStyle=pass?(main?'#fff8e0':r.w<3?'#9aaeb5':'#e0e3d5'):'#24323f';
-      c.lineWidth=(full?(main?2.65:1.2):(main?10:r.w<3?3.2:5.4))*(pass?1:1.55)/k;
-      c.beginPath();c.moveTo(r.a.x,r.a.z);c.lineTo(r.b.x,r.b.z);c.stroke();
-    }
+  // Batch strokes by road width instead of drawing thousands of tiny paths.
+  const roads=[new Path2D(),new Path2D(),new Path2D()];
+  for(const r of rds){
+    if(full&&r.w<2.4)continue;
+    const line=roads[r.c==='drive'||r.w>=6?2:r.w<3?0:1];
+    line.moveTo(r.a.x,r.a.z);line.lineTo(r.b.x,r.b.z);
+  }
+  const widths=full?[1.2,1.2,2.65]:[3.2,5.4,10];
+  for(const outline of [true,false]){
+    roads.forEach((line,i)=>{
+      c.strokeStyle=outline?'#24323f':['#9aaeb5','#e0e3d5','#fff8e0'][i];
+      c.lineWidth=widths[i]*(outline?1.55:1)/k;
+      c.stroke(line);
+    });
   }
   c.restore();
   function toScreen(o,edge=false){
@@ -133,7 +139,7 @@ export function interfaceFor(g,state,action){
         <p>Based on <a href="https://github.com/kareemmagill/boracay-island-game" target="_blank" rel="noopener">Boracay Island Game</a> · <a href="../index.html">Classic mode</a> · <a href="./credits.txt" target="_blank">Credits</a></p>`;
     }
   }
-  let cache='',lastMap=-1,stars=-1;
+  let cache='',lastMap=-1,stars=-1,gauge='',heading='',cash=-1;
   function draw(){
     const {p,car,near,job,heat,goal,t}=state;
     if(t>state.toastEnd)$('toast').hidden=true;
@@ -147,19 +153,21 @@ export function interfaceFor(g,state,action){
     $('jetLabel').textContent=p.jet?'Land':'Jetpack';
     $('gauge').hidden=!p.jet&&!car;
     if(p.jet||car){
-      $('gauge').innerHTML=p.jet?`<small>JETPACK &nbsp; / &nbsp; ${p.land?'LANDING':p.rising?'CLIMB':p.fall?'DESCENT':'HOVER'}</small>${Math.round(p.alt)}<span>M</span>`:
+      const label=p.jet?`<small>JETPACK &nbsp; / &nbsp; ${p.land?'LANDING':p.rising?'CLIMB':p.fall?'DESCENT':'HOVER'}</small>${Math.round(p.alt)}<span>M</span>`:
         `<small>${car.name} &nbsp; / &nbsp; ${car.v<-.1?'R':'D'}</small>${Math.round(abs(car.v)*3.6)}<span>KM/H</span>`;
+      if(gauge!==label){gauge=label;$('gauge').innerHTML=label}
     }
     if(stars!==heat){
       $('stars').innerHTML=Array.from({length:5},(_,i)=>'<svg class="'+(i<heat?'active':'')+'"><use href="#star"/></svg>').join('');stars=heat;
     }
-    $('cash').textContent='₱'+state.money.toLocaleString('en-US');
+    if(cash!==state.money){cash=state.money;$('cash').textContent='₱'+cash.toLocaleString('en-US')}
     const place=g.area(p);
     $('district').textContent=place[0];$('area').textContent=place[1];
     const hash=[Math.round(p.x),Math.round(p.z),Math.round(p.h*200),Math.round(p.alt),goal?.x,heat].join();
-    if(hash!==cache||heat&&t-lastMap>.2){
+    if(heading!==hash){heading=hash;compass(p,goal)}
+    if((hash!==cache&&t-lastMap>=(state.lowResource ? .09 : .045))||heat&&t-lastMap>.2){
       cache=hash;lastMap=t;
-      drawMap($('map').getContext('2d'),g,state);compass(p,goal);
+      drawMap($('map').getContext('2d'),g,state);
     }
     $('job').hidden=!goal;$('target').hidden=true;
     if(goal){

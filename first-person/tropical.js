@@ -3,11 +3,11 @@ import {Batch,rng,cos,sin,PI,TAU,at,locate,sign,contact,matte} from './geometry.
 
 const bark=['#895037','#724331','#a56c43','#b68252','#94593e'];
 const leaf=['#24764d','#2c9649','#58b537','#91c641','#187446','#488d2b','#437832'];
-export function palm(seed,full=true){
+export function palm(seed,full=true,shore=false){
   const rand=rng(seed),b=new Batch();
   const tip=8+rand()*2;
   let last=[0,0,0];
-  const n=full?26:5;
+  const n=full?26:shore?7:5;
   for(let j=1;j<=n;j++){
     const p=j/n,q=(j-1)/n,mid=[1.5*p**1.45,p*tip,.33*sin(p*PI)];
     const r=.145+.06*(1-q)+.17*Math.exp(-q*18);
@@ -15,7 +15,7 @@ export function palm(seed,full=true){
     last=mid;
   }
   const [x,y,z]=last;
-  const count=full?20:10;
+  const count=full?20:shore?14:10;
   for(let j=0;j<count;j++){
     const a=j*2.4+rand()*.23,c=cos(a),s=sin(a),k=j/count;
     const length=(2.9+2.2*sin(k*PI))*(.83+.29*rand()),rise=3.9-k*3.25;
@@ -24,7 +24,7 @@ export function palm(seed,full=true){
       const r=length*t*(.54+.55*Math.min(1,k*3));
       return [x+c*r-s*lateral,y+t*rise-3.1*t*t+1.1*sin(PI*t)-drop,z+s*r+c*lateral,.62+t*.6];
     }
-    const seg=full?14:4;
+    const seg=full?14:shore?6:4;
     for(let i=0;i<seg;i++){
       const t=i/seg,u=(i+1)/seg;
       const p=point(t),q=point(u);
@@ -35,7 +35,7 @@ export function palm(seed,full=true){
         const e=point(u+(full?.053:.075),r,.5*Math.abs(r)+rand()*.14);
         const light=(.84+rand()*.32)*(side===1?.87:1);
         b.quad(p,v,e,q,color,light);
-        if(full&&i>1&&i<seg-2){
+        if((full||shore)&&i>1&&i<seg-2){
           b.tri(p,v,point(t+.095,l*1.29,.3+rand()*.2),color,.98);
         }
       }

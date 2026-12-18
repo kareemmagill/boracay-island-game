@@ -18,6 +18,8 @@ https://cdla.dev/permissive-2-0/
 Elevation from AWS Open Data Terrain Tiles
 https://registry.opendata.aws/terrain-tiles/
 
+The included WebP island textures and elevation.js derive from boracay.json.
+The source includes the generation script in tools/bake-terrain.mjs.
 The scene is a stylized interpretation of the data. Heights are compressed.
 Shore Drive, the stalls, vehicles, people and events are fictional.
 The Street View link uses a Google Maps URL. The game does not bundle Google imagery.

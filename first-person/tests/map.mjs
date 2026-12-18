@@ -18,4 +18,10 @@ for(let z=-100;z<2350;z+=5){
   assert.ok(dist(a,b)<12,'Shore Drive must be continuous at '+z);
   assert.ok(g.ground(a.x,a.z)>.3,'Shore Drive underwater at '+z);
 }
+// Crossing a 640 m cache boundary must never substitute a distant elevation.
+const beforeWrap=g.ground(-527.05,1170.85);
+for(const shift of [-1280,-640,640,1280]){
+  g.ground(-527.05+shift,1170.85+shift);
+  assert.equal(g.ground(-527.05,1170.85),beforeWrap);
+}
 console.log('Map conversion, fast travel and shoreline checks passed');

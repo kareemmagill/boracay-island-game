@@ -1,4 +1,5 @@
 import {driveStep,clearOfCars,recoverCar} from './driving.js';
+import {phoneProfile,pixelRatio,resolutionGovernor,flightView} from './quality.js';
 import {createRenderer} from './software.js';
 import * as T from './vendor/three.module.min.js';
 import {at,PI,TAU,cos,sin,hypot,abs,dist,angle,bearing,clamp,locate} from './geometry.js';
@@ -12,7 +13,11 @@ import {audio} from './audio.js';
 
 const canvas=$('game');
 const scene=new T.Scene();
-const renderer=createRenderer(canvas);
+const touch=matchMedia('(pointer:coarse)').matches;
+const limited=phoneProfile(touch,navigator.deviceMemory,navigator.hardwareConcurrency);
+const renderer=createRenderer(canvas,limited);
+const lowResource=limited||!!renderer.software;
+const resolution=resolutionGovernor(lowResource);
 const camera=new T.PerspectiveCamera(62,innerWidth/innerHeight,.045,3200);
 scene.add(camera);
 const controls=jetControls(camera);
@@ -20,24 +25,23 @@ const [data]=await Promise.all([
   fetch('../boracay.json').then(r=>r.json()),document.fonts.ready
 ]);
 const geo=geography(data);
-const atmosphereStep=atmosphere(scene,renderer,geo);
-const terrain=world(scene,geo,renderer.software);
-const vehicles=population(scene,geo);
+const atmosphereStep=atmosphere(scene,renderer,geo,lowResource);
+const terrain=world(scene,geo,renderer.software,lowResource);
+const vehicles=population(scene,geo,lowResource);
 const sfx=audio();
-const touch=matchMedia('(pointer:coarse)').matches;
 const keys=new Set();
 const p={...vehicles.home,y:1.25,alt:0,pitch:-.056,vy:0,jet:false,land:false,vx:0,vz:0};
-const state={p,t:0,keys,vehicles,car:null,near:vehicles.hero,job:null,goal:null,money:2500,heat:0,hp:100,energy:100,muted:false,panel:null};
+const state={p,lowResource,t:0,keys,vehicles,car:null,near:vehicles.hero,job:null,goal:null,money:2500,heat:0,hp:100,energy:100,muted:false,panel:null};
 const ui=interfaceFor(geo,state,action);
 const joy={x:0,z:0};
 let hitCooldown=0,lastCrime=0,walk=0,lookTimer=0,yaw=0,drag=null,stick=null,force=true;
 const ground=(o)=>Math.max(-1.35,geo.ground(o.x,o.z));
 const held=k=>keys.has(k)?1:0;
 const pointer=()=>document.pointerLockElement===canvas;
-function resize(scale=1){
+function resize(){
   const w=innerWidth,h=innerHeight;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,1920/Math.max(w,h))*scale);
-  renderer.setSize(w,h,false);
+  const ratio=pixelRatio(w,h,devicePixelRatio,lowResource,resolution.scale);
+  renderer.setDrawingBufferSize(w,h,ratio);
   camera.aspect=w/h;
   camera.fov=clamp(Math.atan(.63/Math.min(1.1,camera.aspect*.74))*360/PI,60,99);
   camera.updateProjectionMatrix();force=true;
@@ -240,6 +244,10 @@ function fly(dt,x,z,boost){
   const up=held('space'),down=held('control')||held('q');
   if(up||down){p.auto=0;if(up)p.land=false}
   if(p.auto&&p.alt>=p.auto)p.auto=0;
+  if(p.land&&p.alt<25&&lookTimer<state.t){
+    const level=clamp(1-p.alt/25);
+    p.pitch+=(clamp(p.pitch,-.38,.4)-p.pitch)*(1-Math.exp(-dt*6*level));
+  }
   if(p.alt>32&&up&&lookTimer<state.t){
     const view=-.47-clamp(p.alt/2200)*.92;
     if(p.pitch>view)p.pitch+=(view-p.pitch)*dt*1.3;
@@ -315,12 +323,11 @@ function cameraStep(){
   }
   camera.rotation.set(pitch,-p.h,state.car?-.022*state.car.steer*state.car.v/20:0,'YXZ');
   controls(p,state.t,held("shift"));
-  const aerial=p.alt>32;
-  scene.fog.density=aerial?Math.max(.000089,.004*Math.exp(-.057*(p.alt-32))):Math.max(.004,.006-p.alt*.000063);
-  const far=aerial?15000:3200,near=aerial?Math.max(.102,Math.floor(p.y/200)*.24):.042;
+  const {fog,far,near}=flightView(p.alt,p.y);
+  scene.fog.density=fog;
   if(camera.far!==far||near!==camera.near){camera.far=far;camera.near=near;camera.updateProjectionMatrix()}
 }
-let previous=performance.now(),scale=1,idle=0;
+let previous=performance.now();
 function frame(now){
   const elapsed=(now-previous)/1000;previous=now;
   if(!state.panel){
@@ -331,10 +338,7 @@ function frame(now){
     cameraStep();
     atmosphereStep(camera.position,state.t,force);
     sfx.update(state);ui.draw();
-    const moving=keys.size||abs(joy.x)+abs(joy.z)||drag||abs(p.vy)>1||state.car&&abs(state.car.v)>1;
-    if(moving)idle=0;else idle+=dt;
-    if(elapsed>.07&&moving&&scale===1){scale=.71;resize(scale)}
-    else if(idle>.47&&scale<1){scale=1;resize()}
+    if(resolution.sample(elapsed))resize();
     renderer.render(scene,camera);
     force=false;
   }

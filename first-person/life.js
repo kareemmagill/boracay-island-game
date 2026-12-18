@@ -1,7 +1,7 @@
 import {parking,bayOffset,inBay,canDrive} from './driving.js';
 import * as T from './vendor/three.module.min.js';
 import {Batch,PI,TAU,at,rng,clamp,cos,sin,hypot,dist,abs,locate,contact,angle,bearing} from './geometry.js';
-import {carModel} from './motor.js';
+import {carModel,distantCar} from './motor.js';
 
 const skin=['#a25631','#d89160','#b8683c','#79432c','#fcc084'];
 const clothes=['#ffc122','#ff5230','#30cec4','#2381ba','#e93157','#1b3952','#f9f7e3'];
@@ -30,9 +30,16 @@ function walker(id){
     l.position.set(s*.094,.855,0);a.position.set(s*.252,1.354,0);
     person.add(l,a);limbs.push(l,a);
   }
-  person.userData.limbs=limbs;return person;
+  const simple=new Batch();
+  simple.box(0,1.15,0,.43,.61,.24,shirt);
+  simple.box(0,1.59,0,.24,.28,.26,t);
+  simple.box(0,.46,0,.26,.85,.17,shorts);
+  const distant=simple.mesh(undefined,false);
+  person.userData={limbs,distant,parts:person.children.slice()};
+  person.add(distant);
+  return person;
 }
-export function population(scene,g){
+export function population(scene,g,lowResource=false){
   const random=rng(297),people=[];
   for(let i=0;i<32;i++){
     const m=walker(i);scene.add(m);
@@ -41,9 +48,12 @@ export function population(scene,g){
   }
   const cars=[],police=[];
   const create=(o,type,color,name,owned=false)=>{
-    const m=carModel(color,type!=='traffic',type==='police');scene.add(m);
+    const m=new T.Group(),detail=carModel(color,type!=='traffic',type==='police');
+    const distant=type==='police' ? null : distantCar(color);
+    m.add(detail);if(distant)m.add(distant);
+    scene.add(m);
     const shadow=contact(scene,o,1.371,3.3,6.21);
-    const a={...o,type,color,name,owned,m,shadow,v:0,steer:0,snooze:0};
+    const a={...o,type,color,name,owned,m,detail,distant,shadow,v:0,steer:0,snooze:0};
     (type==='police'?police:cars).push(a);
     return a;
   };
@@ -63,28 +73,35 @@ export function population(scene,g){
     Object.assign(a,g.strip(a.route,a.dir===1?9.1:12.9));
     if(a.dir===1)a.h+=PI;
   }
+  const bays=parking.map(z=>g.strip(z,bayOffset));
   function pose(a){
     const y=g.ground(a.x,a.z),k=g.roadAt(a.x,a.z);
-    const bay=parking.some(z=>dist(a,g.strip(z,bayOffset))<3.4);
+    const bay=bays.some(o=>dist(a,o)<3.4);
     a.y=y+(bay?.142:k.d<.38?(k.r.c==='drive'?.101:.061):.01);
     const f=at(a,0,1.42),b=at(a,0,-1.42);
     a.pitch=clamp(Math.atan2(g.ground(f.x,f.z)-g.ground(b.x,b.z),2.84),-.31,.31);
     locate(a.m,a,a.y);a.m.rotateX(a.pitch);a.shadow.position.set(a.x,a.y+.031,a.z);
     a.shadow.rotation.set(-PI/2,-a.h,0,'YXZ');
-    if(a.m.userData.wheel)a.m.userData.wheel.rotation.z=-a.steer*1.7;
+    if(a.detail.userData.wheel)a.detail.userData.wheel.rotation.z=-a.steer*1.7;
   }
   function tick(dt,t,p,car,heat){
+    const nearBeach=abs(g.lateral(p.x,p.z))<135;
     for(const a of people){
       if(abs(a.z-p.z)>136)a.z=p.z-Math.sign(a.z-p.z)*(85+random()*49);
       a.z+=a.d*dt*a.v;
-      a.m.visible=a.z>-130&&a.z<2350&&abs(g.lateral(p.x,p.z))<135&&p.alt<61;
+      a.m.visible=a.z>-130&&a.z<2350&&nearBeach&&p.alt<105;
       if(!a.m.visible)continue;
       const side=a.side>15&&inBay(a.z)?18.32:a.side;
       const o=g.strip(a.z,side+.23*cos(t*.7+a.k)),k=sin(t*4.65+a.k);
       a.x=o.x;a.zWorld=o.z;
+      const distance=hypot(o.x-p.x,o.z-p.z,p.alt);
+      if(distance>105){a.m.visible=false;continue}
+      const {limbs,parts,distant}=a.m.userData;
+      distant.visible=distance>(lowResource?24:50);
+      for(const part of parts)part.visible=!distant.visible;
       if(a.d>0)o.h+=PI;
       locate(a.m,o,g.ground(o.x,o.z)+.07+abs(k)*.046);
-      a.m.userData.limbs.forEach((m,i)=>m.rotation.x=k*(i===0||i===3?.46:-.46));
+      if(!distant.visible)limbs.forEach((m,i)=>m.rotation.x=k*(i===0||i===3?.46:-.46));
     }
     for(const a of cars){
       if(a.type==='traffic'){
@@ -100,8 +117,14 @@ export function population(scene,g){
           a.v=8;a.route=next;a.dir=dir;Object.assign(a,o);
         }else a.v=0;
       }
-      a.m.visible=a.shadow.visible=(a===car||dist(a,p)<157)&&p.alt<63;
-      if(a.m.visible)pose(a);
+      const distance=hypot(a.x-p.x,a.z-p.z,p.alt);
+      a.m.visible=a===car||distance<160;
+      a.shadow.visible=distance<85;
+      if(a.m.visible){
+        a.detail.visible=a===car||distance<(lowResource?32:62);
+        a.distant.visible=!a.detail.visible;
+        pose(a);
+      }
     }
     for(const [i,a] of police.entries()){
       if(i>=heat||p.alt>48){a.m.visible=a.shadow.visible=false;continue}

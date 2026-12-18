@@ -145,3 +145,19 @@ export function carModel(color='#ffad03',detail=true,police=false){
   }
   root.add(b.mesh(),body.mesh(paint));return root;
 }
+
+// Preserve the convertible's silhouette, cockpit and stripes at a distance.
+// A single draw replaces the dashboard, wheels, sign and glass during flyovers.
+export function distantCar(color){
+  const b=new Batch();
+  b.box(0,.55,0,2.03,.68,4.51,color,1.91,4.34);
+  b.box(0,.9,.2,1.7,.16,1.77,dark);
+  b.box(0,1.14,-.52,1.73,.49,.07,'#567784',1.56,.08,0,.31);
+  for(const side of [-1,1]){
+    b.box(side*.17,.898,-1.44,.245,.02,1.45,dark);
+    b.box(side*.17,.898,1.65,.245,.02,1.09,dark);
+    b.box(side*.68,.65,2.24,.43,.16,.04,'#ec3025');
+    for(const z of [-1.46,1.48])b.box(side*.91,.36,z,.28,.7,.71,tire);
+  }
+  return b.mesh(undefined,false);
+}

@@ -1,57 +1,108 @@
 import * as T from './vendor/three.module.min.js';
-import {Batch,rng,canvasTex,TAU,PI,cos,sin,clamp,locate,at} from './geometry.js';
+import {Batch,PI,cos,sin,matte,clamp} from './geometry.js';
+import {heights} from './vendor/elevation.js';
 
-// Ground albedo for the flight view. The coordinates coincide with the DEM mesh.
-// Bake roads and contact shadows once so they still read from a long way up.
-export function islandSurface(g,geom){
-  const palette={wood:'#36844d',scrub:'#60a44c',resid:'#c1bc8c',comm:'#dac6a6',golf:'#86bc49',grass:'#80b548',pitch:'#8dbe55',wetland:'#376d55',rock:'#d4b098',beach:'#fff1c7',water:'#2894a4',pool:'#20c9d9'};
-  const map=canvasTex(3072,3584,(c,w,h)=>{
-    const rand=rng(71923);
-    c.setTransform(w/7500,0,0,h/8850,w*.5,4050*h/8850);
-    c.fillStyle='#78a756';c.fillRect(-3750,-4050,7500,8850);
-    const path=p=>{
-      c.beginPath();c.moveTo(p[0],p[1]);
-      for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);
-      c.closePath();
-    };
-    c.lineCap=c.lineJoin='round';
-    for(const k in palette)for(const a of g.areas)if(k===a.k){
-      path(a.p);c.fillStyle=palette[k];c.fill();
-    }
-    for(const ring of g.coast){
-      c.beginPath();for(const [x,y] of ring)c.lineTo(x,-y);
-      c.strokeStyle='#f4dfad';c.lineWidth=31;c.stroke();
-    }
-    for(let j=0;j<97000;j++){
-      const x=rand()*5400-2870,z=rand()*7100-3100,r=1+rand()*7.4;
-      if(g.ground(x,z)<2.1)continue;
-      c.fillStyle=['#32744299','#245f3f77','#2459318a','#2f794bae','#82bb5644'][j%5];
-      c.beginPath();c.arc(x,z,r,0,TAU);c.fill();
-    }
-    c.save();c.translate(4,-4);c.fillStyle='#21303c80';
-    for(const b of g.buildings){path(b.p);c.fill()}
-    c.restore();
-    for(let i=0;i<2;i++)for(const r of g.roads){
-      const main=r.w>5;
-      c.lineWidth=r.w+(i?0:main?4.8:1.9);
-      c.strokeStyle=i?(main?'#777e81':'#cebda6'):'#f7e7c6';
-      c.beginPath();c.moveTo(r.a.x,r.a.z);c.lineTo(r.b.x,r.b.z);c.stroke();
-    }
-    for(let z=-100;z<2350;z+=9){
-      for(const dx of [5,17,25,30]){
-        const p=g.strip(z,dx);
-        c.fillStyle=['#3e803c','#386a35','#699939'][Math.floor(rand()*3)];
-        c.beginPath();c.arc(p.x,p.z,3+rand()*1.7,0,TAU);c.fill();
-      }
-    }
-  });
-  const a=geom.attributes.position,uv=new Float32Array(a.count*2);
-  for(let i=0;i<a.count;i++){
-    uv[2*i]=.5+a.getX(i)/7500;
-    uv[2*i+1]=1-(a.getZ(i)+4050)/8850;
+export const roofPalette=['#c04d37','#bec9ca','#e67d47','#439696','#a93727','#efe2d7','#a35b3e'];
+
+// The terrain is baked from the same DEM as the street mesh. Decode only
+// vertices near land. No canvas painting or GIS resampling at flight time.
+export function islandSurface(g,software,low){
+  const packed=atob(heights),grid=new Uint8Array(501*601);
+  for(let i=0,k=0;i<packed.length;i++){
+    const value=packed.charCodeAt(i);
+    if(value===255)k+=packed.charCodeAt(++i);
+    else grid[k++]=value;
   }
-  geom.setAttribute('uv',new T.BufferAttribute(uv,2));
-  return new T.Mesh(geom,new T.MeshLambertMaterial({map,vertexColors:true,side:T.DoubleSide}));
+  const stride=low?2:1;
+  const pos=[],uv=[],faces=[],index=new Uint32Array(grid.length);
+  const shore=new Float32Array(grid.length);
+  // The western beachfront is a short, nearly straight segment per grid
+  // row. Clip its triangles at the actual coast instead of letting 30 m
+  // triangles interpolate arbitrarily far out into the sea.
+  for(let j=0;j<=600;j+=stride){
+    const z=j*15-4200;
+    if(z< -130||z>2380)continue;
+    const edge=g.edge(z);
+    for(let i=0;i<=500;i+=stride){
+      const u=i*15-3750-edge;
+      if(u>100)break;
+      if(u> -170)shore[j*501+i]=u;
+    }
+  }
+  function push(x,y,z){
+    pos.push(x,y,z);uv.push(.5+x/7500,1-(z+4200)/9000);
+    return pos.length/3-1;
+  }
+  function vertex(k){
+    if(index[k])return index[k]-1;
+    const i=k%501,j=Math.floor(k/501);
+    const y=grid[k] ? grid[k]/6-1 : -1.2;
+    const id=push(i*15-3750,y,j*15-4200);
+    index[k]=id+1;
+    return id;
+  }
+  function coastTriangle(a,b,c){
+    const poly=[];
+    let prev=c;
+    for(const k of [a,b,c]){
+      const u=shore[prev],v=shore[k];
+      if((u<0)!==(v<0)){
+        const f=u/(u-v),i=prev%501,j=Math.floor(prev/501);
+        poly.push(push((i+f*(k%501-i))*15-3750,.01,(j+f*(Math.floor(k/501)-j))*15-4200));
+      }
+      if(v>=0)poly.push(vertex(k));
+      prev=k;
+    }
+    for(let i=2;i<poly.length;i++)faces.push(poly[0],poly[i-1],poly[i]);
+  }
+  for(let j=0;j<600;j+=stride)for(let i=0;i<500;i+=stride){
+    const a=j*501+i,b=a+stride,c=a+501*stride,d=c+stride;
+    if(!(grid[a]|grid[b]|grid[c]|grid[d]))continue;
+    if(shore[a]<0||shore[b]<0||shore[c]<0||shore[d]<0){
+      coastTriangle(a,c,b);coastTriangle(b,c,d);
+    }else faces.push(vertex(a),vertex(c),vertex(b),vertex(b),vertex(c),vertex(d));
+  }
+  const geom=new T.BufferGeometry();
+  geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geom.setIndex(faces);
+  geom.computeVertexNormals();
+  const colors=new Float32Array(pos.length);
+  const sand=new T.Color('#ffe7b6'),grass=new T.Color('#95b961'),forest=new T.Color('#488f50');
+  for(let k=0;k<pos.length;k+=3){
+    const y=pos[k+1];
+    (y<1.3?sand:y<7?grass:forest).toArray(colors,k);
+  }
+  geom.setAttribute('color',new T.BufferAttribute(colors,3));
+  // The CPU rasterizer reads flat unindexed triangles and vertex colours.
+  if(software)return new T.Mesh(geom.toNonIndexed(),matte);
+
+  geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  const blend={value:0},covered={value:0};
+  let ready=false;
+  const map=new T.TextureLoader().load(low?'./vendor/boracay-low.webp':'./vendor/boracay.webp',()=>{ready=true});
+  map.colorSpace=T.SRGBColorSpace;
+  map.anisotropy=low?1:4;
+  const material=new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true});
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.atlasBlend=blend;
+    shader.uniforms.covered=covered;
+    // Draw land colours while fetching or decoding the atlas. Never expose
+    // the default black texture or draw coarse hills through a finished road.
+    shader.fragmentShader='uniform float atlasBlend,covered;\n'+shader.fragmentShader
+      .replace('#include <map_fragment>',`
+        vec2 local=(vMapUv-vec2(.5,1.-4200./9000.))*vec2(7500.,-9000.)-cameraPosition.xz;
+        if(dot(local,local)<covered)discard;
+        diffuseColor.rgb*=mix(vColor.rgb,texture2D(map,vMapUv).rgb,atlasBlend);
+      `)
+      .replace('#include <color_fragment>','');
+  };
+  const surface=new T.Mesh(geom,material);
+  surface.userData.atlasBlend=blend;
+  surface.userData.update=(dt,radius)=>{
+    if(ready)blend.value=Math.min(1,blend.value+dt*3.5);
+    covered.value=radius*radius;
+  };
+  return surface;
 }
 
 // Both hand controls are true camera-space geometry. Keep the horizon unobstructed.
@@ -80,7 +131,7 @@ export function jetControls(camera){
   return (p,t,boost)=>{
     controls.visible=p.jet;
     if(!p.jet)return;
-    controls.scale.setScalar(Math.max(1,Math.floor(p.y/200)*1.56));
+    controls.scale.setScalar(Math.max(1,p.y*.0078));
     const v=Math.tan(camera.fov*PI/360);
     for(let i=0;i<2;i++){
       const m=sticks[i],s=i?1:-1;

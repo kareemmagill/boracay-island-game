@@ -2,8 +2,8 @@
 // Draw opaque triangles into a small depth buffer with flat lighting.
 import * as T from './vendor/three.module.min.js';
 
-export function createRenderer(canvas){
-  const options={antialias:true,powerPreference:'high-performance',alpha:false};
+export function createRenderer(canvas,limited=false){
+  const options={antialias:!limited,powerPreference:limited?'low-power':'high-performance',alpha:false};
   const context=canvas.getContext('webgl2',options);
   if(context)return new T.WebGLRenderer({canvas,context,...options});
   return software(canvas);
@@ -16,12 +16,15 @@ function software(canvas){
   let w,h,image,pixels,depth,focal,near,range;
   const linear=x=>gamma[Math.min(1024,Math.max(0,x*1024|0))];
   const rgb=(r,g,b)=>0xff000000|b<<16|g<<8|r;
-  function resize(width,height){
-    const k=Math.min(1,Math.sqrt(390000/(width*height)));
+  function resize(width,height,ratio){
+    const k=Math.min(ratio,Math.sqrt(245000/(width*height)));
     w=canvas.width=Math.round(width*k);h=canvas.height=Math.round(height*k);
     image=ctx.createImageData(w,h);pixels=new Uint32Array(image.data.buffer);
     depth=new Float32Array(w*h);
   }
+  // Ordered coverage for the same depth-writing level transitions as WebGL.
+  const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  let coverage=16;
   // Interpolate reciprocal distance, including across the car bonnet and road.
   function triangle(a,b,c,color){
     let tmp;
@@ -40,7 +43,7 @@ function software(canvas){
       const x0=Math.max(0,Math.ceil(Math.min(l,r))),x1=Math.min(w,Math.ceil(Math.max(l,r)));
       let q=a.q+(y-a.y)*dz+(x0-l)*dq;
       for(let i=y*w+x0,end=y*w+x1;i<end;i++,q+=dq){
-        if(q>depth[i]){depth[i]=q;pixels[i]=color}
+        if(q>depth[i]&&(coverage===16||bayer[(y&3)*4+((i-y*w)&3)]<coverage)){depth[i]=q;pixels[i]=color}
       }
     }
   }
@@ -62,6 +65,8 @@ function software(canvas){
     for(let i=2;i<n;i++)triangle(clipped[0],clipped[i-1],clipped[i],color);
   }
   function mesh(m,camera){
+    coverage=Math.round(m.material.opacity*16);
+    if(!coverage)return;
     const g=m.geometry,p=g.attributes.position.array,c=g.attributes.color.array;
     const normal=g.attributes.normal.array;
     const skyLine=m.material.fog===false;
@@ -116,5 +121,5 @@ function software(canvas){
     });
     ctx.putImageData(image,0,0);
   }
-  return {shadowMap:{},setPixelRatio(){},setSize:resize,render,software:true};
+  return {shadowMap:{},setDrawingBufferSize:resize,render,software:true};
 }

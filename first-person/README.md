@@ -38,6 +38,47 @@ The input GIS file is unmodified. East and south are positive X and Z in metres.
 
 Terrain and shore heights are adjusted for play. Shore Drive is a fictional lane that follows White Beach. Inland roads, land-use areas, place names and footprints are drawn from the data. The near view streams tiles, while flight uses a coarser island model. Detail changes with altitude and structures can differ from real buildings. See [credits](credits.txt) for sources and licenses.
 
+## Rendering on phones
+
+A coarse pointer, at most 2 GB of reported RAM, or at most two reported CPU cores selects the lighter profile. The software renderer also uses this profile. It caps the 3D buffer at 370,000 pixels, disables dynamic shadow maps and uses simpler vegetation, buildings, water and distant vehicles. It reduces resolution in small steps if frame times stay high and restores it after several fast intervals. The HUD keeps its own resolution.
+
+The distant terrain uses a precomputed map and heights. As you descend, a second layer supplies real building footprints and roofs. Nearby streets, buildings, trees and water detail fade in over different altitude ranges. Terrain work is spread across frames, with one new nearby tile per frame on a phone after the initial scene. Elevation samples and visible scenery have bounded caches. An ordered pixel pattern fades opaque objects without drawing a full second scene. Some grain is visible during the transition.
+
 ## Tests
 
-From the `first-person` directory, run `node tests/map.mjs` and `node tests/driving.mjs` with Node.js 22 or newer. The tests use the bundled GIS data and the game's collision geometry.
+From `first-person`, run the following checks with Node.js 24.
+
+```sh
+node tests/map.mjs
+node tests/driving.mjs
+node tests/lod.mjs
+node tests/quality.mjs
+```
+
+### Low-resource phone simulator
+
+Use Python 3.10+ with Playwright and Chromium. The simulator uses installed Chromium if available. Supply `--chromium /path/to/chromium` to override it. Without a system Chromium, install the browser with `python3 -m playwright install chromium`. The game and all data load directly from the source folder. No web server is needed.
+
+```sh
+python3 -m pip install playwright
+python3 tests/mobile.py --out mobile-run
+python3 tests/mobile.py --renderer software --quick --out software-check
+python3 tests/mobile.py --desktop --quick --out desktop-check
+```
+
+The default run emulates a 740 × 360 touch viewport at pixel ratio 2. Chromium runs with 4× CPU throttling and a 256 MB V8 old-space limit. Four cores and 2 GB of RAM are reported to the game. These two values are browser hints. Chromium does not enforce a total system memory or core limit. The test uses the host graphics implementation. It cannot predict thermal throttling, total memory usage, battery life or frame rate on a specific handset.
+
+The test injects a deterministic camera track into an in-memory copy of the game loop. It climbs to 210 m, moves to a second stretch of White Beach and samples every metre of descent from 90.5 to 18.5 m before approaching the ground. Each sample advances the game clock by 1/30 second, independent of the host frame rate. A quick run skips intermediate heights. Use `--cpu 6` to increase the CPU slowdown.
+
+Each output directory contains JPEG captures and `results.json`. Times are in milliseconds. `update` includes game logic, terrain work, camera and HUD before the draw. `submit` also includes the renderer call. `synchronized` also includes copying pixels from the canvas for comparison. None of these times alone measures real handset FPS. `change` is the mean absolute RGB difference as a percentage of full range in the central crop of successive frames. Camera motion and texture detail affect this metric. Compare it at the same altitude and inspect the matching frames.
+
+With a previous first-person source directory and its adjacent `boracay.json`, compare full WebGL runs using the same settings.
+
+```sh
+python3 tests/mobile.py --game /path/to/previous/first-person --out previous-run
+python3 tests/compare.py previous-run mobile-run comparison.html
+```
+
+### Optional asset and offline builds
+
+The game ships with map assets. To regenerate them after GIS changes, install `@napi-rs/canvas@0.1.100` and run `node tools/bake-terrain.mjs`. For a single-file HTML build, install `esbuild@0.28.2` and run `node tools/standalone.mjs ../Boracay-Island-Run.html`.
