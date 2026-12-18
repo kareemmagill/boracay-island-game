@@ -6,6 +6,8 @@ A retro open-world island game that runs in your browser. Drive, ride, sail, fly
 
 No install, no account. It works on desktop and on phones (landscape is best).
 
+**First-person mode** — [Boracay • Island Run](first-person/README.md) adds jetpack flight, cockpit driving and courier jobs. Serve the repository root and open `/first-person/` to play.
+
 ![White Beach](screenshots/white-beach.jpg)
 
 ## What you can do

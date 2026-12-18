@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boracay · Mobile flight test</title>
+<style>
+:root{color-scheme:dark;--mint:#68f1c8;--orange:#ffb55c;--text:#eef6fa;--dim:#a1bcca;--line:#284553}
+*{box-sizing:border-box}
+body{margin:0;background:#081724;color:var(--text);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1080px,94%);margin:3vh auto;padding-bottom:30px}
+header,figcaption,.controls,.toolbar,.ends,.buttons{display:flex;align-items:center;gap:12px;justify-content:space-between}
+small{color:var(--mint);font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:clamp(24px,5vw,40px);line-height:1.15;letter-spacing:-.04em;margin:4px 0 8px}
+p{color:var(--dim);margin:6px 0 16px}
+#height{font-size:clamp(25px,5vw,44px);font-weight:750;white-space:nowrap;letter-spacing:-.04em}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+figure{margin:0;min-width:0}
+figcaption{margin-bottom:6px;font-weight:700;gap:4px}
+figcaption span{font-size:13px;font-weight:500;color:var(--dim)}
+img{display:block;width:100%;aspect-ratio:480/234;border-radius:10px;background:#143346}
+.before{color:var(--orange)}.after{color:var(--mint)}
+.controls{margin:16px 0 20px;gap:14px}
+.track{flex:1;min-width:0}
+input{width:100%;cursor:ew-resize;margin:0;accent-color:var(--mint)}
+.ends{font-size:12px;color:var(--dim)}
+button,select{border:1px solid var(--line);border-radius:8px;background:#10293b;color:var(--text);font:inherit;font-weight:650;font-size:14px;cursor:pointer;padding:9px 14px}
+button:hover,select:hover{border-color:var(--mint)}
+#play{background:var(--mint);color:#071f29;min-width:92px}
+section{border-top:1px solid var(--line);padding:15px 0}
+.toolbar{margin-bottom:10px;font-weight:700;font-size:17px}
+.chart{display:flex;gap:14px;align-items:stretch}
+#axis{display:flex;flex-direction:column;justify-content:space-between;text-align:right;min-width:56px;font-size:12px;color:var(--dim)}
+svg{display:block;background:#0d2232;flex:1;min-width:0;height:116px;cursor:crosshair}
+path,line{stroke-width:2;fill:none;vector-effect:non-scaling-stroke}
+#marker{stroke:white;stroke-width:1;stroke-dasharray:5 4}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0 0}
+.stats div{border-left:2px solid var(--line);padding-left:14px}
+.stats strong{display:block;font-size:clamp(17px,2.5vw,25px);letter-spacing:-.02em;white-space:nowrap}
+.stats b{color:var(--dim);font-size:13px}
+summary{cursor:pointer;color:var(--dim)}
+details{font-size:14px}
+@media(max-width:680px){
+  body{font-size:14px}.views{grid-template-columns:1fr;gap:8px}img{max-height:25vh;object-fit:contain}
+  .controls{gap:9px;flex-wrap:wrap}.track{flex-basis:60%}button,select{padding:8px;font-size:13px}
+  .buttons{display:none}.stats{grid-template-columns:1fr}.stats div{display:flex;align-items:center;justify-content:space-between}
+  .toolbar{font-size:15px}.chart{gap:8px}.toolbar select{max-width:52%}
+}
+</style>
+<main>
+<header><div><small>Boracay &nbsp; / &nbsp; Island Run</small><h1>Jetpack descent</h1></div><output id="height"></output></header>
+<p id="profile"></p>
+<div class="views">
+  <figure><figcaption class="before">Before <span id="v0"></span></figcaption><img id="f0" alt="Previous island renderer"></figure>
+  <figure><figcaption class="after">Optimized <span id="v1"></span></figcaption><img id="f1" alt="Optimized island renderer"></figure>
+</div>
+<div class="controls">
+  <button id="play">▷ Play</button>
+  <div class="track"><input id="range" type="range" aria-label="Descent frame" min="0" value="0" step="1">
+  <div class="ends"><span>90.5 m</span><span>18.5 m</span></div></div>
+  <div class="buttons"><button id="jump">Cross 62 m</button><button id="jump2">Cross 32 m</button></div>
+</div>
+<section>
+<div class="toolbar">Descent profile
+<select aria-label="Plot metric" id="metric"><option value="triangles">Triangles drawn</option><option value="update">Scene update time</option><option value="change">Image change</option><option value="calls">Draw calls</option></select>
+</div>
+<div class="chart"><div id="axis"><span id="max"></span><span>0</span></div>
+<svg viewBox="0 0 720 120" preserveAspectRatio="none" id="graph" role="img" aria-label="Previous and optimized render workloads at the same heights">
+<path d="M0 30H720M0 60H720M0 90H720" stroke="#203a4c" style="stroke-width:1"/>
+<path id="s0" stroke="var(--orange)"/><path id="s1" stroke="var(--mint)"/>
+<line id="marker" y1="0" y2="120"/></svg></div>
+<div class="stats" id="stats"></div>
+</section>
+<details><summary>How to read this test</summary>
+<p>Drag the slider or use the arrow keys to step through one metre at a time. Both views show the same route and camera angle over White Beach. Playback is slowed to eight samples per second. It shows the sequence of images, independent of rendering speed.</p>
+<p>Each run starts at the beach, climbs to 210 m, then moves to another part of the island before descending. The graph shows the 73 samples from 90.5 to 18.5 m. Scene update time covers game logic, terrain preparation, camera and HUD before drawing. Image change measures mean absolute RGB difference in the centre of adjacent frames as a percentage of the channel range. Natural camera motion and textures also affect it.</p>
+<p id="notes"></p></details>
+</main>
+<script>
+const runs=/* RUNS */;
+const $=id=>document.getElementById(id),frames=runs[0].frames,profile=runs[0].profile;
+const range=$('range'),metric=$('metric'),n=frames.length-1;
+range.max=n;
+$('profile').textContent=profile.width+' × '+profile.height+' viewport   ·   '+profile.dpr+'× pixel ratio   ·   '+profile.cpu+'× CPU slowdown   ·   Chromium WebGL';
+$('notes').textContent='This Chromium simulation uses a '+profile.heap+' MB V8 old-space limit, reports '+profile.cores+' cores and '+profile.memory+' GB of device memory, and uses host graphics. It cannot predict frame rate, temperature or battery use on a particular phone.';
+const format=(key,v)=>v==null?'—':key==='triangles'?(v/1000).toFixed(1)+'k':key==='update'?v.toFixed(1)+' ms':key==='change'?v.toFixed(2)+'%':v.toLocaleString();
+for(const [title,key,kind] of [['Peak triangles','triangles','max'],['Slowest update','update','max'],['95th percentile update','update','p95']]){
+  const cell=document.createElement('div'),num=i=>format(key,runs[i].summary[key][kind]);
+  cell.innerHTML='<b>'+title+'</b><strong><span class="before">'+num(0)+'</span> → <span class="after">'+num(1)+'</span></strong>';
+  $('stats').append(cell);
+}
+function show(i){
+  range.value=i;
+  $('height').textContent=frames[i].alt+' m';
+  for(const a of ['x1','x2'])$('marker').setAttribute(a,720*i/n);
+  runs.forEach(({frames},j)=>{
+    $('f'+j).src=frames[i].src;
+    $('v'+j).textContent=format(metric.value,frames[i][metric.value]);
+  });
+}
+function plot(){
+  const k=metric.value,top=Math.max(...runs.map(r=>r.summary[k].max));
+  $('max').textContent=format(k,top);
+  runs.forEach(({frames},j)=>$('s'+j).setAttribute('d',frames.map((f,i)=>(i?'L':'M')+i*720/n+' '+(118-116*f[k]/top)).join('')));
+  show(+range.value);
+}
+let timer;
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▷ Play'}
+function play(end=n){
+  if(+range.value>=end)show(0);
+  $('play').textContent='Ⅱ Pause';
+  timer=setInterval(()=>{show(+range.value+1);if(+range.value>=end)stop()},125);
+}
+$('play').onclick=()=>timer?stop():play();
+range.oninput=()=>{stop();show(+range.value)};
+for(const [id,alt] of [['jump',62],['jump2',32]]){
+  $(id).onclick=()=>{stop();const middle=frames.findIndex(f=>f.alt<alt);show(middle-8);play(middle+8)};
+}
+$('graph').onclick=e=>{
+  const rect=$('graph').getBoundingClientRect();
+  stop();show(Math.round(n*(e.clientX-rect.left)/rect.width));
+};
+metric.onchange=plot;
+range.value=frames.findIndex(f=>f.alt===62.5);plot();
+</script>
+</html>
