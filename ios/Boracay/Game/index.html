@@ -22,7 +22,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-acti
 #tag{top:12px;left:auto;right:12px;transform:rotate(-2deg);font-size:12px;padding:4px 10px}
 #hint{top:14px;transform:translateX(-50%) rotate(1.5deg);transition:opacity .2s}
 #load{position:absolute;inset:0;background:#2b1a4a;z-index:6}#loadC{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:cover}
-#loadPoster{position:absolute;left:50%;top:3%;width:auto;height:auto;max-height:72%;transform:translateX(-50%);max-width:92%;object-fit:contain;   /* the frame hugs the picture on narrow phones */
+#loadPoster{position:absolute;left:50%;top:46%;width:auto;height:auto;max-height:68%;transform:translate(-50%,-50%);max-width:92%;object-fit:contain;   /* the frame hugs the picture on narrow phones */
 border:3px solid #1b1028;box-shadow:0 6px 24px rgba(0,0,0,.6)}
 #loadUI{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:min(84%,460px);text-align:center;color:#fffaf0;font:800 14px system-ui;text-shadow:2px 2px 0 #1b1622}
 #loadBar{height:10px;border:2px solid #fffaf0;background:#1b1622;margin:6px 0;box-shadow:2px 2px 0 #1b1622}#loadBar s{display:block;height:100%;width:3%;background:#ffd34d;transition:width .2s}
@@ -485,7 +485,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.58',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.59',d:'18 Dec 2026',notes:[
+  ['The loading screen picture now sits in the middle of the screen',''],
   ['The Goal distance on the directions box is much bigger and easier to read','level1'],
   ['Zoom right out (pinch) and the camera tips over to look straight down, handy in narrow alleys. After your first ride the thumb stick stays on screen on foot too, so you can tap to walk or use the stick. Level 1 shows a card about both','level1'],
   ['A small X · Z position now shows under the mini-map, so a screenshot shows exactly where on the island you are',''],
