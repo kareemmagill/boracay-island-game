@@ -47,6 +47,7 @@ body.story #hud,body.story #crimeHud,body.story #lives,body.story #navStar{displ
 #dlg .dMouth{position:absolute;left:39%;top:60%;width:22%;height:3%;background:#3a1610;border-radius:50%;opacity:0;transition:height .05s}#dlg .dMouth.o{opacity:.92;height:8%}
 #dlg.dBig{flex-direction:column;align-items:center;bottom:3%}#dlg.dBig .dPf{flex:none;width:min(64vw,320px);height:min(64vw,320px);border-radius:14px}#dlg.dBig .dBody{width:100%;font-size:17px}#dlg.dBig .dBody b{font-size:17px}#dlg .dSil .dMouth{left:42%;top:44%;width:16%}
 #dlg .dBody{flex:1;min-width:0;font:600 15px/1.35 system-ui;color:#1b1622}#dlg .dBody b{display:block;color:#c8322b;font:900 15px system-ui;margin-bottom:2px}#dlg .dBody p{margin:0;min-height:2.6em}#dlg .dBody em{float:right;font-style:normal;color:#c8322b;animation:sbPulse2 1s infinite}
+#dlg .dBody em.dNext{display:inline-block;float:right;margin-top:6px;background:#ffd34d;color:#1b1622;font:900 15px system-ui;padding:7px 14px;border:3px solid #1b1622;border-radius:10px;box-shadow:3px 3px 0 #1b1622;cursor:pointer}
 #dlg .dOpts{display:flex;flex-direction:column;gap:6px;margin-top:2px}#dlg .dOpts button{font:800 14px system-ui;text-align:left;padding:8px 10px;border:2px solid #1b1622;border-radius:9px;background:#ffd34d;color:#1b1622!important;box-shadow:2px 2px 0 #1b1622;cursor:pointer}
 #lv2Fade{position:absolute;inset:0;background:#05040a;opacity:0;transition:opacity 1.4s;z-index:55;pointer-events:none}#lv2Fade.on{opacity:1}
 body.story.lv2clock #crimeHud{display:flex!important}body.story.lv2clock #heat{display:none!important}
@@ -59,7 +60,7 @@ html.tapgo.footstick[data-ctx="foot"] #stk,html.tapgo.footstick[data-ctx="foot"]
 #busy{position:absolute;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(27,22,34,.45);pointer-events:none}#busy i{width:54px;height:54px;border-radius:50%;border:7px solid rgba(255,255,255,.25);border-top-color:#ffd34d;animation:bzSpin .8s linear infinite}#busy b{font:900 20px system-ui;color:#fff;text-shadow:2px 2px 0 #1b1622}@keyframes bzSpin{to{transform:rotate(360deg)}}
 #storyCard b{display:block;font:900 20px system-ui;margin-bottom:4px;color:#d8372c}#storyCard span{display:block;line-height:1.35}#storyCard button{margin-top:10px;font:900 15px system-ui;padding:6px 18px;border:3px solid #1b1622;border-radius:10px;background:#ffd34d;cursor:pointer}
 #storyPick{position:absolute;inset:0;z-index:46;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:calc(8vh + env(safe-area-inset-bottom));box-sizing:border-box;background:linear-gradient(transparent 45%,rgba(27,22,34,.7));pointer-events:auto;font:600 14px system-ui;color:#fff}#storyPick h2{font:900 clamp(24px,6vw,40px) system-ui;letter-spacing:2px;text-shadow:3px 3px 0 #1b1622;margin:0 0 14px}#storyPick .row{display:flex;gap:16px}#storyPick button{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff8e8;border:4px solid #1b1622;border-radius:16px;box-shadow:4px 4px 0 #1b1622;padding:12px 16px;cursor:pointer}#storyPick button:active{transform:translate(2px,2px)}#storyPick b{font:900 20px system-ui;color:#1b1622}#storyPick small{margin-top:12px}
-#fate.l1w{padding-top:calc(3vh + env(safe-area-inset-top));overflow-y:auto}#fate.l1w #nnWel{margin-bottom:2px}#fate.l1w #nnWel .nnW{font-size:clamp(22px,6vw,44px)}#fate.l1w #nnWel img{width:min(62vw,340px)}#fate.l1w b{font-size:min(38px,8vh)}#fate.l1w .duoF img{width:44px;height:44px}
+#fate.l1w{padding-top:calc(3vh + env(safe-area-inset-top));overflow-y:auto}#fate.l1w .sBtns{position:sticky;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(27,22,34,.75) 35%);width:100%;flex-wrap:wrap}#fate.l1w #nnWel{margin-bottom:2px}#fate.l1w #nnWel .nnW{font-size:clamp(22px,6vw,44px)}#fate.l1w #nnWel img{width:min(62vw,340px)}#fate.l1w b{font-size:min(38px,8vh)}#fate.l1w .duoF img{width:44px;height:44px}
 #l1t{display:block;margin-top:6px;font:800 16px system-ui}#l1t i{color:#ffd34d;font-style:normal}#l1b{display:block;margin-top:4px}#l1b .l1h{display:block;font:900 12px system-ui;letter-spacing:1px;color:#ffd34d;margin-top:4px}#l1b .l1r{display:block;font:700 13px system-ui}#l1b .l1r em{font-style:normal;color:#ffd34d}#l1f{display:flex;gap:6px;justify-content:center;margin-top:4px;pointer-events:auto}#l1f input{width:9em;font:800 15px system-ui;padding:6px 8px;border:3px solid #1b1622;border-radius:8px;text-transform:uppercase}#l1f button{font:900 13px system-ui;padding:6px 10px;border:3px solid #1b1622;border-radius:8px;background:#ffd34d;box-shadow:2px 2px 0 #1b1622}
 .duoF{display:flex;justify-content:center;gap:8px;margin:2px 0 6px}.duoF img{width:58px;height:58px;border:3px solid #1b1622;border-radius:10px;box-shadow:2px 2px 0 #1b1622;object-fit:cover}
 #storyPick .duo2{display:flex;gap:12px;width:min(94vw,560px)}#storyPick .duo2 button{flex:1;position:relative;padding:0;overflow:hidden;gap:0;background:#1b1622}#storyPick .duo2 img{display:block;width:100%;aspect-ratio:894/1166;object-fit:cover}#storyPick .duo2 button{display:flex;flex-direction:column;align-items:center}#storyPick .duo2 b{order:-1;position:static;margin:7px auto;background:#fff8e8;border:3px solid #1b1622;border-radius:10px;padding:4px 14px;box-shadow:3px 3px 0 #1b1622}
@@ -491,17 +492,20 @@ html.tapgo[data-ctx="foot"] #stk,html.tapgo[data-ctx="swim"] #stk,html.tapgo[dat
 let LOW_W=640, LOW_H=360, ASPECT=16/9;
 var LOWQ=matchMedia('(pointer:coarse)').matches||innerHeight<520||innerWidth<640;
 /* LIGHT mode: smaller textures and shadows (about a quarter of the graphics memory) for budget Android phones, and for any phone whose graphics crashed last time */
-var LITE=(()=>{try{if(/[?&]full\b/.test(location.search)){localStorage.removeItem('boracay.lite');return false}if(/[?&]lite\b/.test(location.search)||localStorage.getItem('boracay.lite')==='1')return true}catch(_){}return /Android/i.test(navigator.userAgent)&&(navigator.deviceMemory||8)<=4})();/* phones and small windows: lighter graphics */
+var LITE=(()=>{try{if(/[?&]full\b/.test(location.search)){localStorage.removeItem('boracay.lite');return 0}const q=location.search.match(/[?&]lite(\d)?\b/),v=+(localStorage.getItem('boracay.lite')||0);if(q)return Math.max(v,+(q[1]||1));if(v)return Math.min(2,v)}catch(_){}return /Android/i.test(navigator.userAgent)&&(navigator.deviceMemory||8)<=4?1:0})();
+/* phones run at 30 frames a second: half the graphics work, so they stay cooler and the battery lasts (?fps60 for full speed) */
+var FPSCAP=(matchMedia('(pointer:coarse)').matches&&!/[?&]fps60\b/.test(location.search))?1000/30:0;/* phones and small windows: lighter graphics */
 const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.search);/* on-screen controls everywhere, so a mouse alone can play; ?keys gives the old keyboard page */
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.73',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.74',d:'18 Dec 2026',notes:[
   ['Shannon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
   ['Level 2: no more drop-your-bags walk: once you are checked in, Mike sends you straight down to the beach for dinner. A yellow beacon always stands over where to go. Swipe the picture to turn the camera while you talk to Mike, and it eases gently back afterwards. Strollers no longer walk through the dinner table, no sunbeds inside the restaurant, and at dinner everyone eats and raises a glass after each round','level2'],
   ['Level 1 opening: a lower camera on the bangka so you can see Shannon and Tox at the bow (swipe to look around), and both of them stand together at the BORACAY letters','level1'],
   ['A loading spinner while a level gets ready. The thumb stick works on foot from the start, together with tap-to-walk. Story cards sit nearer the middle with a ✕ to close them. Road chevrons only appear on straights, only boost you once you are moving, and a boost adds 20% to your speed','level1'],
+  ['Level 1: a flowing line of yellow arrows at the jetty leads you to the nearest tricycle, with a bouncing arrow over it. Mike\'s welcome has a big NEXT button (or tap anywhere), and the Mission Accomplished buttons stay on screen. Phones run at 30 frames a second so they stay cooler, and phones whose graphics still crash in Light mode drop to Extra-light','level1'],
   ['Shannon\'s name is now spelled right everywhere, and the names sit on top of the select-screen pictures','story'],
   ['Light mode for budget Android phones: smaller textures and shadows so the island draws instead of a white screen. If a phone\'s graphics run out of memory the game switches to Light mode and reloads by itself. Add ?lite to the address to force it, ?full to turn it off','level1'],
   ['Level 1 is timed: the clock runs next to the goal distance from picking a character to the Nigi Nigi gate. Mission Accomplished shows your time and your best, and you can put your name on a shared FASTEST ON THE ISLAND board','level1'],
@@ -787,16 +791,19 @@ try{newsRender()}catch(e){console.warn('news',e)}
 const loadEl=document.getElementById('load'),loadMsg=document.getElementById('loadMsg'),loadBarEl=document.querySelector('#loadBar s'),placeEl=document.getElementById('place'),cv=document.getElementById('c'), frame=document.getElementById('frame'), tag=document.getElementById('tag'), hint=document.getElementById('hint'), speedEl=document.getElementById('speed');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:false});
 /* the phone's graphics memory ran out (Chrome drops the 3D and the page goes white): switch to Light mode and reload, once */
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();console.error('webgl context lost');let was=false;try{was=localStorage.getItem('boracay.lite')==='1';localStorage.setItem('boracay.lite','1')}catch(_){}
- const box=document.createElement('div');box.id='loadFail';box.innerHTML=(was?'<b>Graphics trouble</b><p>Your phone\'s graphics stopped, even in Light mode. Close other browser tabs and apps, then tap TRY AGAIN.</p><button>TRY AGAIN</button>':'<b>Switching to Light mode</b><p>Your phone ran out of graphics memory. Reloading with lighter graphics…</p>');(document.getElementById('frame')||document.body).appendChild(box);
+function gpuName(){try{const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)}catch(_){return '?'}}
+var GPU_NAME='';
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();console.error('webgl context lost');const was=LITE;try{if(was<2)localStorage.setItem('boracay.lite',String(was+1))}catch(_){}
+ const info=' · '+(GPU_NAME||'?')+' · light '+was+' · '+(typeof STORY!=='undefined'&&STORY.on?'L1 '+STORY.st:'')+' · '+(navigator.deviceMemory||'?')+' GB';
+ const box=document.createElement('div');box.id='loadFail';box.innerHTML=(was>=2?'<b>Graphics trouble</b><p>Your phone\'s graphics stopped, even in Extra-light mode. Close other browser tabs and apps, then tap TRY AGAIN. If it keeps happening, send a screenshot of this box.</p><button>TRY AGAIN</button><small>'+info.replace(/[<>&]/g,'')+'</small>':'<b>Switching to '+(was?'Extra-light':'Light')+' mode</b><p>Your phone ran out of graphics memory. Reloading with lighter graphics…</p><small>'+info.replace(/[<>&]/g,'')+'</small>');(document.getElementById('frame')||document.body).appendChild(box);
  const b=box.querySelector('button');if(b)b.onclick=()=>location.reload();else setTimeout(()=>location.reload(),1800)},false);
-R.setPixelRatio(1); R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFShadowMap;
+R.setPixelRatio(1); R.shadowMap.enabled=LITE<2;try{GPU_NAME=gpuName()}catch(_){} R.shadowMap.type=THREE.PCFShadowMap;
 let pixel=false;   // full resolution by default; P brings the retro pixel filter back
 var FRW=640,FRH=360;   /* the frame's size, kept by size(): reading clientWidth every frame forces a layout */
 function size(){
  const w=frame.clientWidth||640,h=frame.clientHeight||360;FRW=w;FRH=h;const k=Math.max(w,h)/400;   // 400 px across: chunky pixels
  ASPECT=w/h;LOW_W=Math.round(w/k);LOW_H=Math.round(h/k);
- if(pixel)R.setSize(LOW_W,LOW_H,false);else{const dp=Math.min(LOWQ?1:1.5,devicePixelRatio||1,LOWQ?9:Math.max(1,2400/w));R.setSize(Math.round(w*dp),Math.round(h*dp),false)}   /* phones draw at 1 pixel per screen point to keep the frame rate */
+ if(pixel)R.setSize(LOW_W,LOW_H,false);else{const dp=LITE>1?.75:Math.min(LOWQ?1:1.5,devicePixelRatio||1,LOWQ?9:Math.max(1,2400/w));R.setSize(Math.round(w*dp),Math.round(h*dp),false)}   /* phones draw at 1 pixel per screen point to keep the frame rate */
  tag.textContent=pixel?`Pixel filter · ${LOW_W} × ${LOW_H}`:'No filter · full resolution';
  if(typeof setView==='function'&&camReady){setView(VIEW);pcam.aspect=ASPECT;pcam.fov=Math.min(88,Math.max(60,2*Math.atan(Math.tan(.524)/ASPECT*.8)*180/Math.PI));pcam.updateProjectionMatrix()}
 }
@@ -1111,7 +1118,7 @@ function buildIsland(D){
  const H=(x,y)=>islandH(x,-y);           // display height at data coordinates
 
  // ground texture: sea depth and land colours, then beaches, woods, pools and the coastline
- const TMAX=Math.min(LITE?2048:4096,R.capabilities.maxTextureSize),TW=Math.min(3072,Math.floor(TMAX*SX/SY),Math.floor(Math.sqrt(16e6*SX/SY))),TH=Math.round(TW*SY/SX),cvs=document.createElement('canvas');cvs.width=TW;cvs.height=TH;
+ const TMAX=Math.min(LITE>1?1024:LITE?2048:4096,R.capabilities.maxTextureSize),TW=Math.min(3072,Math.floor(TMAX*SX/SY),Math.floor(Math.sqrt(16e6*SX/SY))),TH=Math.round(TW*SY/SX),cvs=document.createElement('canvas');cvs.width=TW;cvs.height=TH;
  const g=cvs.getContext('2d'),img=g.createImageData(TW,TH),px=img.data;
  const stops=[[-30,[22,72,122]],[-12,[28,112,160]],[-4,[42,165,192]],[-1.2,[92,206,206]],[-0.3,[152,226,212]],[0.4,[243,227,189]],[0.8,[243,227,189]],[1.15,[140,192,99]],[50,[140,192,99]],[130,[140,192,99]]];
  const LUT=new Uint8Array(1601*3);
@@ -2495,7 +2502,7 @@ function bakeCells(cols,rows,CWp,CHp,setup){
 }
 // bakePaged(n items, per columns each, rows, cell w, cell h, setup(globalCol,row)) -> {tex:[...], canvas, canvases, per: columns per page}
 function bakePaged(n,per,rows,CWp,CHp,setup){
- const MW=Math.min(LITE?2048:4096,R.capabilities.maxTextureSize),np=Math.ceil(n*per*CWp/MW),pm=Math.ceil(n/np),o={tex:[],canvases:[],per:pm*per};
+ const MW=Math.min(LITE>1?1024:LITE?2048:4096,R.capabilities.maxTextureSize),np=Math.ceil(n*per*CWp/MW),pm=Math.ceil(n/np),o={tex:[],canvases:[],per:pm*per};
  for(let p=0;p*pm<n;p++){const k=Math.min(pm,n-p*pm),b=bakeCells(k*per,rows,CWp,CHp,(c,r)=>setup(p*pm*per+c,r));
   // after its upload the GPU holds the sheet: drop the canvas so the page does not keep a second copy in memory
   b.tex.onUpdate=t=>{const c=t.image;t.image={width:c.width,height:c.height};c.width=c.height=1;t.onUpdate=null};o.tex.push(b.tex)}
@@ -10333,14 +10340,14 @@ var QUAL={lv:0,acc:0,n:0,t:0,slow:0,fast:0,base:null,hist:[],
  set(l){l=Math.max(0,Math.min(3,l));if(l===this.lv)return;this.lv=l;const B=this.base;
   if(typeof P3D!=='undefined'){P3D.budget=Math.round(B.p3d*[1,.7,.5,.4][l]);P3D.R=B.p3dR*[1,.8,.65,.55][l]}
   if(typeof TREES3D!=='undefined'){TREES3D.nearR=B.near*[1,.75,.55,.45][l];TREES3D.shR=B.sh*[1,.7,.45,.3][l];TREES3D.refresh&&TREES3D.refresh(true)}
-  if(!(typeof NIGHT!=='undefined'&&NIGHT.on))sun.castShadow=l<3;   /* level 3: no sun shadows at all */
+  if(!(typeof NIGHT!=='undefined'&&NIGHT.on))sun.castShadow=l<3&&LITE<2;   /* level 3: no sun shadows at all */
   {const m=(LITE?512:LOWQ?1024:2048)>>(l>=3?1:0);if(sun.shadow.mapSize.x!==m){sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}this.hist.push([Math.round(performance.now()/1000),l])},
  step(dt){if(!this.base){if(typeof P3D==='undefined'||typeof TREES3D==='undefined'||!TREES3D.nearR)return;this.base={p3d:P3D.budget,p3dR:P3D.R,near:TREES3D.nearR,sh:TREES3D.shR};
-   try{const v=+localStorage.getItem('boracay.qual');if(LITE)this.set(Math.max(2,Math.min(3,v)));else if(v>0)this.set(Math.min(1,v))}catch(_){}}
+   try{const v=+localStorage.getItem('boracay.qual');if(LITE)this.set(LITE>1?3:Math.max(2,Math.min(3,v)));else if(v>0)this.set(Math.min(1,v))}catch(_){}}
   if(document.hidden||CRIME.state||(typeof WHEEL!=='undefined'&&WHEEL.open)||(typeof INTRO!=='undefined'&&INTRO.t>=0&&INTRO.t<INTRO.dur))return;
   this.acc+=dt;this.n++;if((this.t+=dt)<2)return;const ms=this.acc/this.n*1000;this.acc=this.n=this.t=0;
-  if(ms>24){if(++this.slow>=2){this.slow=0;this.fast=0;this.drops=this.drops||{};this.drops[this.lv]=(this.drops[this.lv]||0)+1;this.set(this.lv+1)}}else this.slow=0;
-  if(ms<18.5&&this.lv>0&&!((this.drops||{})[this.lv-1]>=2)){if(++this.fast>=10){this.fast=0;this.set(this.lv-1)}}else this.fast=0;   // 20 s of smooth 60 fps: try one level better
+  if(ms>(FPSCAP?42:24)){if(++this.slow>=2){this.slow=0;this.fast=0;this.drops=this.drops||{};this.drops[this.lv]=(this.drops[this.lv]||0)+1;this.set(this.lv+1)}}else this.slow=0;
+  if(ms<(FPSCAP?36:18.5)&&this.lv>0&&!((this.drops||{})[this.lv-1]>=2)){if(++this.fast>=10){this.fast=0;this.set(this.lv-1)}}else this.fast=0;   // 20 s of smooth 60 fps: try one level better
   try{localStorage.setItem('boracay.qual',this.lv)}catch(_){}}};
 CRIME.on('crime',(k,x,z)=>{if(/gunfire|shooting|explosion|murder|copmurder/.test(k)&&TRAF.scare)TRAF.scare(x,z,k==='explosion'?70:45)});
 if(typeof DMG!=='undefined'&&DMG.on)DMG.on('boom',(x,z)=>TRAF.scare&&TRAF.scare(x,z,70));
@@ -13229,8 +13236,9 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{this.mateStep(dt)}catch(e){console.warn('mate',e)}this.fence();
   if(FIGHT.w)try{equip(0)}catch(e){}
   const p=player.position,J=this.J;
-  if(this.st==='walk'){if(!this.p0)this.p0=[p.x,p.z];if(Math.hypot(p.x-this.p0[0],p.z-this.p0[1])>4){this.st='toride';this.goal();
-    this.card('Get a ride','Tap a tricycle (₱150 to Nigi Nigi) and you walk over and climb on. '+this.C[this.lead==='sharon'?'tox':'sharon'].n+' hops into the sidecar.',1)}}
+  try{this.rideLine(dt,(this.st==='walk'||this.st==='toride')&&!car.driving)}catch(e){console.warn('ride line',e)}
+  if(this.st==='walk'){if(!this.p0)this.p0=[p.x,p.z];if(Math.hypot(p.x-this.p0[0],p.z-this.p0[1])>4){this.st='toride';
+    this.card('Get a ride','Follow the yellow arrows to a tricycle and tap it (₱150 to Nigi Nigi): you walk over and climb on. '+this.C[this.lead==='sharon'?'tox':'sharon'].n+' hops into the sidecar.',1)}}
   if(this.st==='toride'&&car.driving){this.st='drive';this.t=0;this.goal();
    if(this.seen.drive)this.card(null);else if(this.seen.drive=1)this.card('Driving',(usedTouch||APP?'Push the thumb stick (bottom left) to steer and go. ':'Use W A S D or the arrow keys to steer and go. ')+'Follow the arrows on the road to Nigi Nigi. '+(usedTouch||APP?'Tap EXIT (bottom right)':'Press E')+' to get off.',1,9)}
   /* as soon as you get on a ride, the thumb stick pulses with a STEER HERE tag until you touch it */
@@ -13258,6 +13266,23 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
    await DLG.line('mike','Right, let\'s get you checked in. Two names... one room... and done. Your bags are already in your room.');
    await DLG.line('mike','Now go freshen up, and let\'s grab a beer at sunset. Lekker!')}catch(e){}
    try{DLG.big=false;DLG.close()}catch(e){}this.win2()})()},
+ /* the jetty: a flowing line of yellow arrows on the ground from you to the nearest waiting tricycle or motorbike, and a bouncing arrow over it, until you're on a ride */
+ rideLine(dt,on){let L=this.rl;
+  if(!on){if(L){L.mesh.visible=L.cone.visible=false}return}
+  if(typeof WP!=='undefined'&&WP.goal)wpClear();
+  if(!L){const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.fillStyle='#ffd34d';x.strokeStyle='#1b1622';x.lineWidth=5;x.lineJoin='round';x.beginPath();x.moveTo(8,46);x.lineTo(32,18);x.lineTo(56,46);x.lineTo(44,46);x.lineTo(32,32);x.lineTo(20,46);x.closePath();x.stroke();x.fill();
+   const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+   const mesh=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,side:THREE.DoubleSide}));mesh.renderOrder=5;mesh.frustumCulled=false;scene.add(mesh);
+   const cone=new THREE.Mesh(new THREE.ConeGeometry(.55,1.1,4),new THREE.MeshBasicMaterial({color:'#ffd34d'}));cone.rotation.x=Math.PI;scene.add(cone);
+   L=this.rl={mesh,cone,tex,t:0,v:null,k:0}}
+  L.t+=dt;L.tex.offset.y-=dt*1.6;const p=player.position;
+  if((L.k-=dt)<=0){L.k=.25;let best=null,bd=1e9;const live=new Set(VEH);for(const v of[...(this.J.trikes||[]),...(this.bikes||[])]){if(!v||!live.has(v)||v.mode!=='parked')continue;const d=Math.hypot(v.x-p.x,v.z-p.z);if(d<bd){bd=d;best=v}}L.v=best;
+   if(best){const dx=best.x-p.x,dz=best.z-p.z,len=Math.max(.01,Math.hypot(dx,dz)-1.6),ux=dx/(Math.hypot(dx,dz)||1),uz=dz/(Math.hypot(dx,dz)||1),nx=-uz*.8,nz=ux*.8,N=Math.max(2,Math.ceil(len/1.2)),pos=[],uv=[],idx=[];
+    const ty=(()=>{try{return heightAt(best.x,best.z)}catch(_){return p.y}})();
+    for(let i=0;i<=N;i++){const f=i/N,x=p.x+ux*(.8+len*f*(1-.8/Math.max(len,.8))),z=p.z+uz*(.8+len*f*(1-.8/Math.max(len,.8)));let gy=p.y+(ty-p.y)*f;try{gy=Math.max(gy,heightAt(x,z))}catch(_){}gy+=.09;
+     pos.push(x+nx,gy,z+nz,x-nx,gy,z-nz);const v=f*len/1.2;uv.push(0,v,1,v);if(i<N){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
+    const g=L.mesh.geometry;g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeBoundingSphere()}}
+  const v=L.v;L.mesh.visible=L.cone.visible=!!v;if(v){let y=p.y;try{y=heightAt(v.x,v.z)}catch(_){}L.cone.position.set(v.x,y+2.6+Math.sin(L.t*5)*.3,v.z);L.cone.rotation.y+=dt*2}},
  runFmt(t){t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')},
  l1best(){try{return +(localStorage.getItem('boracay.l1best')||0)}catch(e){return 0}},
  /* your time, your best on this phone, and the island's fastest five */
@@ -13367,7 +13392,9 @@ var DLG={el:null,typing:null,next:null,voice:{},
  face(k){if(k==='mike')return '<div class="dPf"><img src="'+MIKE_IMG+'" alt="Mike"><i class="dMouth"></i></div>';
   if(k==='system')return '';if(k==='sharon'||k==='tox')return '<div class="dPf"><img src="'+(k==='sharon'?SHARON_IMG:TOX_IMG)+'" alt="'+k+'"><i class="dMouth" style="'+(k==='sharon'?'left:45%;top:64%;width:17%':'left:38%;top:60%;width:22%')+'"></i></div>';const fem=k==='sharon'||k==='vend';return '<div class="dPf dSil" style="background:'+(k==='cop'?'#9fb3d9':k==='vend'?'#f6e0a8':fem?'#f7c7d2':'#bfe0f5')+'"><svg viewBox="0 0 120 130"><path d="M20 128 C20 96 40 86 60 86 C80 86 100 96 100 128 Z" fill="#fff8e8" stroke="#1b1622" stroke-width="5"/><ellipse cx="60" cy="52" rx="24" ry="29" fill="#fff8e8" stroke="#1b1622" stroke-width="5"/>'+
    (fem?'<path d="M34 50 C30 20 90 20 86 50 C92 72 96 92 86 104 M34 50 C28 72 24 92 34 104" fill="none" stroke="#1b1622" stroke-width="5" stroke-linecap="round"/>':'<path d="M36 44 C36 22 84 22 84 44 C76 36 50 34 36 44 Z" fill="#1b1622"/>')+'</svg><i class="dMouth"></i></div>'},
- open(){if(this.el)return this.el;const d=document.createElement('div');d.id='dlg';const stop=e=>e.stopPropagation();for(const ev of['pointerdown','pointerup','touchstart','touchend','mousedown'])d.addEventListener(ev,stop);
+ /* while a line waits, a tap anywhere on the screen moves it on (not just on the box) */
+ any(e){if(!this.el||e.target.closest&&(e.target.closest('#dlg')||e.target.closest('button')))return;if(this.typing){this.typing();return}if(this.next){const f=this.next;this.next=null;f()}},
+ open(){if(this.el)return this.el;if(!this._any){this._any=1;document.addEventListener('click',e=>this.any(e),true)}const d=document.createElement('div');d.id='dlg';const stop=e=>e.stopPropagation();for(const ev of['pointerdown','pointerup','touchstart','touchend','mousedown'])d.addEventListener(ev,stop);
   d.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('button'))return;if(this.typing){this.typing();return}if(this.next){const f=this.next;this.next=null;f()}});
   (document.getElementById('frame')||document.body).appendChild(d);this.el=d;return d},
  close(){if(this.el)this.el.remove();this.el=null;this.typing=this.next=null},
@@ -13375,7 +13402,7 @@ var DLG={el:null,typing:null,next:null,voice:{},
   g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.05,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+.07);o.connect(g);g.connect(S.master||c.destination);o.start(t0);o.stop(t0+.08)}catch(e){}},
  /* one line: resolves when the player taps after the text has finished typing */
  line(k,txt){const d=this.open(),W=this.who[k]||{n:k};
-  d.classList.toggle('dBig',!!this.big);d.innerHTML=this.face(k)+'<div class="dBody"><b>'+W.n+'</b><p></p><em>▼</em></div>';const p=d.querySelector('p'),m=d.querySelector('.dMouth'),em=d.querySelector('em');em.style.visibility='hidden';
+  d.classList.toggle('dBig',!!this.big);d.innerHTML=this.face(k)+'<div class="dBody"><b>'+W.n+'</b><p></p><em class="dNext">NEXT ▶</em></div>';const p=d.querySelector('p'),m=d.querySelector('.dMouth'),em=d.querySelector('em');em.style.visibility='hidden';
   return new Promise(res=>{let i=0;const iv=setInterval(()=>{i++;p.textContent=txt.slice(0,i);if(m)m.classList.toggle('o',i%4<2&&/[a-z]/i.test(txt[i-1]||''));if(i%3===1&&/\S/.test(txt[i-1]||''))this.blip(k);if(i>=txt.length)done()},30);
    const done=()=>{clearInterval(iv);p.textContent=txt;if(m)m.classList.remove('o');this.typing=null;em.style.visibility='visible';this.next=res};this.typing=done})},
  /* answer buttons under the last line: resolves with the index picked */
@@ -15210,6 +15237,7 @@ CLOTHES.wear('speedos');
 CRIME.on('respawn',()=>{if(CLOTHES.piles.some(p=>p.cash>0||p.clothes))setTimeout(()=>toast('Whatever you left on the beach is gone',2.6),3500);CLOTHES.clear()});
 const clock=new THREE.Clock();let t=0,bob=0;
 function loop(){
+ if(FPSCAP&&!document.hidden){const n=performance.now();if(n-(loop.last||0)<FPSCAP-3){requestAnimationFrame(loop);return}loop.last=n}
  if(typeof SVC!=='undefined'&&SVC.hold){clock.getDelta();requestAnimationFrame(loop);return}   /* a hotel / hospital / pharmacy card or the check-in fade is up: paused */
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0)*(typeof POLES!=='undefined'&&POLES.slow||typeof STORY!=='undefined'&&STORY.dying?.35:1);t+=dt;
