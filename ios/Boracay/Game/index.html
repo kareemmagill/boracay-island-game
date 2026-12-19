@@ -43,7 +43,8 @@ body.story #hud,body.story #crimeHud,body.story #lives,body.story #navStar{displ
 #lvl2Btn{display:none}#attract #lvl2Btn{display:block;position:absolute;left:50%;bottom:calc(9% + 140px);transform:translateX(-50%);margin:0;font:900 22px system-ui;padding:10px 26px;border:3px solid #1b1622;border-radius:12px;background:#6cc6ec;color:#1b1622;cursor:pointer;box-shadow:3px 3px 0 #1b1622;white-space:nowrap}
 #dlg{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:60;width:min(94%,560px);display:flex;gap:10px;align-items:flex-start;background:#fff8e8;border:3px solid #1b1622;border-radius:14px;box-shadow:4px 4px 0 #1b1622;padding:10px;box-sizing:border-box;cursor:pointer;pointer-events:auto}
 #dlg .dPf{position:relative;flex:0 0 84px;height:84px;border:3px solid #1b1622;border-radius:10px;overflow:hidden;background:#f2a65a}#dlg .dPf img{width:100%;height:100%;object-fit:cover;display:block}#dlg .dSil svg{width:100%;height:100%}
-#dlg .dMouth{position:absolute;left:39%;top:60%;width:22%;height:3%;background:#3a1610;border-radius:50%;opacity:0;transition:height .05s}#dlg .dMouth.o{opacity:.92;height:8%}#dlg .dSil .dMouth{left:42%;top:44%;width:16%}
+#dlg .dMouth{position:absolute;left:39%;top:60%;width:22%;height:3%;background:#3a1610;border-radius:50%;opacity:0;transition:height .05s}#dlg .dMouth.o{opacity:.92;height:8%}
+#dlg.dBig{flex-direction:column;align-items:center;bottom:3%}#dlg.dBig .dPf{flex:none;width:min(64vw,320px);height:min(64vw,320px);border-radius:14px}#dlg.dBig .dBody{width:100%;font-size:17px}#dlg.dBig .dBody b{font-size:17px}#dlg .dSil .dMouth{left:42%;top:44%;width:16%}
 #dlg .dBody{flex:1;min-width:0;font:600 15px/1.35 system-ui;color:#1b1622}#dlg .dBody b{display:block;color:#c8322b;font:900 15px system-ui;margin-bottom:2px}#dlg .dBody p{margin:0;min-height:2.6em}#dlg .dBody em{float:right;font-style:normal;color:#c8322b;animation:sbPulse2 1s infinite}
 #dlg .dOpts{display:flex;flex-direction:column;gap:6px;margin-top:2px}#dlg .dOpts button{font:800 14px system-ui;text-align:left;padding:8px 10px;border:2px solid #1b1622;border-radius:9px;background:#ffd34d;color:#1b1622!important;box-shadow:2px 2px 0 #1b1622;cursor:pointer}
 #lv2Fade{position:absolute;inset:0;background:#05040a;opacity:0;transition:opacity 1.4s;z-index:55;pointer-events:none}#lv2Fade.on{opacity:1}
@@ -488,12 +489,13 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.67',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.68',d:'18 Dec 2026',notes:[
   ['Sharon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
   ['Level 2: no more drop-your-bags walk: once you are checked in, Mike sends you straight down to the beach for dinner. A yellow beacon always stands over where to go. Swipe the picture to turn the camera while you talk to Mike, and it eases gently back afterwards. Strollers no longer walk through the dinner table, no sunbeds inside the restaurant, and at dinner everyone eats and raises a glass after each round','level2'],
   ['Level 1 opening: a lower camera on the bangka so you can see Sharon and Tox at the bow (swipe to look around), and both of them stand together at the BORACAY letters','level1'],
   ['A loading spinner while a level gets ready. The thumb stick works on foot from the start, together with tap-to-walk. Story cards sit nearer the middle with a ✕ to close them. Road chevrons only appear on straights, only boost you once you are moving, and a boost adds 20% to your speed','level1'],
+  ['Level 1: at the Nigi Nigi gate Mike comes up in a big picture, welcomes you to Boracay, checks you in and asks you for a beer at sunset, then Level 1 is complete','level1'],
   ['Level 1: rides are twice as tough again, so a crash at the new speed doesn\'t break them down','level1'],
   ['Level 1: tricycles, e-trikes and motorbikes go about 45% faster, so the ride to Nigi Nigi takes a few minutes','level1'],
   ['Level 1: a traffic jam across your route clears after a few seconds instead of holding you up','level1'],
@@ -13222,7 +13224,15 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
    const c=document.createElement('canvas');c.width=640;c.height=190;const x=c.getContext('2d');x.fillStyle='#3b2a20';x.fillRect(0,0,640,190);x.strokeStyle='#d8b56a';x.lineWidth=10;x.strokeRect(8,8,624,174);x.fillStyle='#f6e7c2';x.textAlign='center';x.textBaseline='middle';x.font='bold 70px Georgia,serif';x.fillText('Nigi Nigi Nu Noos',320,78);x.font='italic 32px Georgia,serif';x.fillText('Beach Resort · Boracay',320,142);
    let conf='';const CC=['#ff3b6b','#ffd34d','#3bd1ff','#7dff8a','#ff9a3b','#c77dff'];for(let i=0;i<36;i++)conf+=`<i style="left:${(i*37)%100}%;background:${CC[i%6]};animation-delay:${(i%9)*.22}s;animation-duration:${2.2+(i%5)*.35}s"></i>`;
    w.innerHTML=`<div class="nnConf">${conf}</div><div class="nnW">WELCOME TO</div><img alt="Nigi Nigi Nu Noos" src="${c.toDataURL()}">`;f.insertBefore(w,f.firstChild)}catch(e){}},
- win(){try{CASES.clear()}catch(e){}this.st='done';this.card(null);try{wpClear()}catch(e){}const f=document.getElementById('fate');if(f){f.className='win';f.querySelector('b').textContent='MISSION ACCOMPLISHED';this.welcome(f);this.fanfare();this.winT=0;this.lock=true;try{TAPGO.stop()}catch(e){}if(car.driving)try{exitCar()}catch(e){}
+ /* arriving at the gate: Mike welcomes them and checks them in (big portrait), then the congratulations scene */
+ win(){if(this.st==='done'||this.mikeT)return;try{CASES.clear()}catch(e){}this.st='done';this.mikeT=1;this.card(null);this.lock=true;try{wpClear()}catch(e){}try{TAPGO.stop()}catch(e){}if(car.driving)try{exitCar()}catch(e){}
+  const pick=this.lead||'sharon';(async()=>{try{if(typeof DLG==='undefined')throw 0;DLG.big=true;
+   await DLG.line('mike','Howzit! You made it! I\'m Mike. I look after everybody here at Nigi Nigi Nu Noos.');
+   await DLG.line('mike','Welcome, my brother from another mother! And welcome to Boracay!');
+   await DLG.line('mike','Right, let\'s get you checked in. Two names... one room... and done. Your bags are already in your room.');
+   await DLG.line('mike','Now go freshen up, and let\'s grab a beer at sunset. Lekker!')}catch(e){}
+   try{DLG.big=false;DLG.close()}catch(e){}this.win2()})()},
+ win2(){try{CASES.clear()}catch(e){}this.st='done';this.card(null);try{wpClear()}catch(e){}const f=document.getElementById('fate');if(f){f.className='win';f.querySelector('b').textContent='MISSION ACCOMPLISHED';this.welcome(f);this.fanfare();this.winT=0;this.lock=true;try{TAPGO.stop()}catch(e){}if(car.driving)try{exitCar()}catch(e){}
   const sm=f.querySelector('small');sm.innerHTML=this.C[this.lead].n+' and '+this.C[this.lead==='sharon'?'tox':'sharon'].n+' checked in at Nigi Nigi Nu Noos.'+(CRIME.heat?' With the police right behind you!':'')+'<br><span class="sBtns"><button id="sNext">NEXT: LEVEL 2</button><button id="sAgain">PLAY AGAIN</button><button id="sFree">FREE ROAM</button></span>';
   const tl=document.getElementById('tally');if(tl)tl.hidden=true;f.hidden=false;
   /* a proper congratulations moment: the buttons only come up after a few seconds, so a tap that was walking you in can't skip it */
@@ -13326,11 +13336,11 @@ var DLG={el:null,typing:null,next:null,voice:{},
   g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.05,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+.07);o.connect(g);g.connect(S.master||c.destination);o.start(t0);o.stop(t0+.08)}catch(e){}},
  /* one line: resolves when the player taps after the text has finished typing */
  line(k,txt){const d=this.open(),W=this.who[k]||{n:k};
-  d.innerHTML=this.face(k)+'<div class="dBody"><b>'+W.n+'</b><p></p><em>▼</em></div>';const p=d.querySelector('p'),m=d.querySelector('.dMouth'),em=d.querySelector('em');em.style.visibility='hidden';
+  d.classList.toggle('dBig',!!this.big);d.innerHTML=this.face(k)+'<div class="dBody"><b>'+W.n+'</b><p></p><em>▼</em></div>';const p=d.querySelector('p'),m=d.querySelector('.dMouth'),em=d.querySelector('em');em.style.visibility='hidden';
   return new Promise(res=>{let i=0;const iv=setInterval(()=>{i++;p.textContent=txt.slice(0,i);if(m)m.classList.toggle('o',i%4<2&&/[a-z]/i.test(txt[i-1]||''));if(i%3===1&&/\S/.test(txt[i-1]||''))this.blip(k);if(i>=txt.length)done()},30);
    const done=()=>{clearInterval(iv);p.textContent=txt;if(m)m.classList.remove('o');this.typing=null;em.style.visibility='visible';this.next=res};this.typing=done})},
  /* answer buttons under the last line: resolves with the index picked */
- ask(k,opts){const d=this.open();d.innerHTML=this.face(k)+'<div class="dBody"><b>'+((this.who[k]||{}).n||'')+'</b><div class="dOpts"></div></div>';const o=d.querySelector('.dOpts');
+ ask(k,opts){const d=this.open();d.classList.toggle('dBig',!!this.big);d.innerHTML=this.face(k)+'<div class="dBody"><b>'+((this.who[k]||{}).n||'')+'</b><div class="dOpts"></div></div>';const o=d.querySelector('.dOpts');
   return new Promise(res=>{opts.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();this.blip(k);res(i)};o.appendChild(b)})})}};
 
 /* ================= LEVEL 2 · DAY 1: CHECK-IN AT NIGI NIGI =================
