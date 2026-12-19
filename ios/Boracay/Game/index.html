@@ -21,7 +21,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-acti
 .tag{position:absolute;left:50%;transform:translateX(-50%) rotate(-2deg);background:#fffaf0;color:#2a2236;font-weight:700;font-size:14px;padding:6px 14px;border:2px solid #2a2236;box-shadow:3px 3px 0 rgba(0,0,0,.2);pointer-events:none;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
 #tag{top:12px;left:auto;right:12px;transform:rotate(-2deg);font-size:12px;padding:4px 10px}
 #hint{top:14px;transform:translateX(-50%) rotate(1.5deg);transition:opacity .2s}
-#load{position:absolute;inset:0;background:#2b1a4a;z-index:6}#loadC{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:cover}
+#load{position:absolute;inset:0;background:#2b1a4a;z-index:6}
+#loadFail{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,360px);background:#fff8e8;color:#1b1622;border:4px solid #1b1622;border-radius:14px;box-shadow:5px 5px 0 #1b1622;padding:16px;text-align:center;font:600 15px system-ui;z-index:9}#loadFail b{display:block;font:900 20px system-ui;color:#c0283a;margin-bottom:6px}#loadFail button{margin-top:10px;font:900 17px system-ui;padding:10px 22px;border:3px solid #1b1622;border-radius:10px;background:#ffd34d;box-shadow:3px 3px 0 #1b1622}#loadFail small{display:block;margin-top:10px;font:500 11px ui-monospace,monospace;color:#6a5a7a;word-break:break-word}#loadC{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:cover}
 #loadPoster{position:absolute;left:50%;top:46%;width:auto;height:auto;max-height:68%;transform:translate(-50%,-50%);max-width:92%;object-fit:contain;   /* the frame hugs the picture on narrow phones */
 border:3px solid #1b1028;box-shadow:0 6px 24px rgba(0,0,0,.6)}
 #loadUI{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:min(84%,460px);text-align:center;color:#fffaf0;font:800 14px system-ui;text-shadow:2px 2px 0 #1b1622}
@@ -488,17 +489,20 @@ html.tapgo[data-ctx="foot"] #stk,html.tapgo[data-ctx="swim"] #stk,html.tapgo[dat
 <script>
 {
 let LOW_W=640, LOW_H=360, ASPECT=16/9;
-var LOWQ=matchMedia('(pointer:coarse)').matches||innerHeight<520||innerWidth<640;/* phones and small windows: lighter graphics */
+var LOWQ=matchMedia('(pointer:coarse)').matches||innerHeight<520||innerWidth<640;
+/* LIGHT mode: smaller textures and shadows (about a quarter of the graphics memory) for budget Android phones, and for any phone whose graphics crashed last time */
+var LITE=(()=>{try{if(/[?&]full\b/.test(location.search)){localStorage.removeItem('boracay.lite');return false}if(/[?&]lite\b/.test(location.search)||localStorage.getItem('boracay.lite')==='1')return true}catch(_){}return /Android/i.test(navigator.userAgent)&&(navigator.deviceMemory||8)<=4})();/* phones and small windows: lighter graphics */
 const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.search);/* on-screen controls everywhere, so a mouse alone can play; ?keys gives the old keyboard page */
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.71',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.72',d:'18 Dec 2026',notes:[
   ['Sharon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
   ['Level 2: no more drop-your-bags walk: once you are checked in, Mike sends you straight down to the beach for dinner. A yellow beacon always stands over where to go. Swipe the picture to turn the camera while you talk to Mike, and it eases gently back afterwards. Strollers no longer walk through the dinner table, no sunbeds inside the restaurant, and at dinner everyone eats and raises a glass after each round','level2'],
   ['Level 1 opening: a lower camera on the bangka so you can see Sharon and Tox at the bow (swipe to look around), and both of them stand together at the BORACAY letters','level1'],
   ['A loading spinner while a level gets ready. The thumb stick works on foot from the start, together with tap-to-walk. Story cards sit nearer the middle with a ✕ to close them. Road chevrons only appear on straights, only boost you once you are moving, and a boost adds 20% to your speed','level1'],
+  ['Light mode for budget Android phones: smaller textures and shadows so the island draws instead of a white screen. If a phone\'s graphics run out of memory the game switches to Light mode and reloads by itself. Add ?lite to the address to force it, ?full to turn it off','level1'],
   ['Level 1 is timed: the clock runs next to the goal distance from picking a character to the Nigi Nigi gate. Mission Accomplished shows your time and your best, and you can put your name on a shared FASTEST ON THE ISLAND board','level1'],
   ['Level 1: Sharon and Tox now look like their portraits: Tox has long hair down both sides, a goatee and moustache, a tribal tattoo sleeve, a necklace and a spotted brown tricorn; Sharon has curly blonde hair, a red bandana and a black top. Their faces are on the arrival card and the Mission Accomplished screen','level1'],
   ['Character select now shows Sharon and Tox\'s own portraits as two cards: tap who you play. Their faces show in every conversation, and the 3D models match it: Tox has long hair and a brown tricorn, Sharon a red bandana','story'],
@@ -777,10 +781,14 @@ function startReady(){if(/[?&]level1\b/.test(location.search)){startGame('level1
 function startGame(demo){if(STARTED)return;STARTED=true;const L=document.getElementById('load');if(L)L.remove();const bz=document.createElement('div');bz.id='busy';bz.innerHTML='<i></i><b>Loading…</b>';(document.getElementById('frame')||document.body).appendChild(bz);
  /* paint the spinner first, then set the level up; it stays until a few frames have drawn (the shaders compile on the first) */
  setTimeout(()=>{try{ATTRACT.end();INTRO.t=/[?&]nostart\b/.test(location.search)?0:INTRO.dur;if(demo&&DEMO[demo])DEMO[demo]()}finally{let n=0;const f=()=>{if(++n<6)requestAnimationFrame(f);else bz.remove()};requestAnimationFrame(f)}},60)}
-var STARTED=false;try{document.documentElement.classList.add('footstick')}catch(e){}   /* the thumb stick walks you on foot from the start, as well as tap-to-walk */
+var STARTED=false,LOADSTEP='get',ISLAND_FAIL=0;try{document.documentElement.classList.add('footstick')}catch(e){}   /* the thumb stick walks you on foot from the start, as well as tap-to-walk */
 try{newsRender()}catch(e){console.warn('news',e)}
 const loadEl=document.getElementById('load'),loadMsg=document.getElementById('loadMsg'),loadBarEl=document.querySelector('#loadBar s'),placeEl=document.getElementById('place'),cv=document.getElementById('c'), frame=document.getElementById('frame'), tag=document.getElementById('tag'), hint=document.getElementById('hint'), speedEl=document.getElementById('speed');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:false});
+/* the phone's graphics memory ran out (Chrome drops the 3D and the page goes white): switch to Light mode and reload, once */
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();console.error('webgl context lost');let was=false;try{was=localStorage.getItem('boracay.lite')==='1';localStorage.setItem('boracay.lite','1')}catch(_){}
+ const box=document.createElement('div');box.id='loadFail';box.innerHTML=(was?'<b>Graphics trouble</b><p>Your phone\'s graphics stopped, even in Light mode. Close other browser tabs and apps, then tap TRY AGAIN.</p><button>TRY AGAIN</button>':'<b>Switching to Light mode</b><p>Your phone ran out of graphics memory. Reloading with lighter graphics…</p>');(document.getElementById('frame')||document.body).appendChild(box);
+ const b=box.querySelector('button');if(b)b.onclick=()=>location.reload();else setTimeout(()=>location.reload(),1800)},false);
 R.setPixelRatio(1); R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFShadowMap;
 let pixel=false;   // full resolution by default; P brings the retro pixel filter back
 var FRW=640,FRH=360;   /* the frame's size, kept by size(): reading clientWidth every frame forces a layout */
@@ -797,7 +805,7 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color('#dff4f3');   // horizon haze: the fog and the sky dome's lowest band
 scene.add(new THREE.AmbientLight('#7d70c4',0.62));
 const sun=new THREE.DirectionalLight('#fff1dc',0.75);
-sun.castShadow=true; sun.shadow.mapSize.set(LOWQ?1024:2048,LOWQ?1024:2048);
+sun.castShadow=true; sun.shadow.mapSize.set(LITE?512:LOWQ?1024:2048,LITE?512:LOWQ?1024:2048);
 Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:140});
 sun.shadow.bias=-0.0001;sun.shadow.normalBias=0.12; scene.add(sun,sun.target);
 
@@ -840,13 +848,18 @@ function shapeCoast(D,zz,GW,GH,SX,SY){
   zz[i]=Math.round(10*(h>0?Math.min(h,0.5+d*0.11):Math.max(h,-0.4-d*0.045)));
  }
 }
-async function loadIsland(){
- const r=await fetch('boracay.json');if(!r.ok)throw new Error('HTTP '+r.status);
- const rd=r.body.getReader(),tot=+r.headers.get('content-length')||16e6;let got=0;const chunks=[];
+/* the island download, tried 3 times: a weak phone signal can drop it half way */
+async function islandBytes(){let err;for(let t=0;t<3;t++){try{
+ if(t){loadMsg.textContent='Weak connection: trying again ('+(t+1)+' of 3)…';await new Promise(r=>setTimeout(r,1500*t))}
+ const r=await fetch('boracay.json',t?{cache:'reload'}:{});if(!r.ok)throw new Error('download failed (HTTP '+r.status+')');
+ const rd=r.body.getReader(),tot=+r.headers.get('content-length')||2.3e6;let got=0;const chunks=[];
  for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;loadMsg.textContent='Loading Boracay… '+(got/1048576).toFixed(1)+' MB';loadBarEl.style.width=Math.min(85,got/tot*85).toFixed(1)+'%'}
  const all=new Uint8Array(got);let o=0;for(const c of chunks){all.set(c,o);o+=c.length}
+ return JSON.parse(new TextDecoder().decode(all))}catch(e){err=e;console.warn('island try '+(t+1),e)}}throw err}
+async function loadIsland(){
+ const D=await islandBytes();LOADSTEP='build';
  loadMsg.textContent='Building the island…';loadBarEl.style.width='92%';await new Promise(r=>setTimeout(r,40));
- buildIsland(JSON.parse(new TextDecoder().decode(all)));
+ buildIsland(D);
 }
 
 // walking space: any wall within 2.2 m of another building is pulled back so every gap is at least 2.2 m wide
@@ -1097,7 +1110,7 @@ function buildIsland(D){
  const H=(x,y)=>islandH(x,-y);           // display height at data coordinates
 
  // ground texture: sea depth and land colours, then beaches, woods, pools and the coastline
- const TMAX=Math.min(4096,R.capabilities.maxTextureSize),TW=Math.min(3072,Math.floor(TMAX*SX/SY),Math.floor(Math.sqrt(16e6*SX/SY))),TH=Math.round(TW*SY/SX),cvs=document.createElement('canvas');cvs.width=TW;cvs.height=TH;
+ const TMAX=Math.min(LITE?2048:4096,R.capabilities.maxTextureSize),TW=Math.min(3072,Math.floor(TMAX*SX/SY),Math.floor(Math.sqrt(16e6*SX/SY))),TH=Math.round(TW*SY/SX),cvs=document.createElement('canvas');cvs.width=TW;cvs.height=TH;
  const g=cvs.getContext('2d'),img=g.createImageData(TW,TH),px=img.data;
  const stops=[[-30,[22,72,122]],[-12,[28,112,160]],[-4,[42,165,192]],[-1.2,[92,206,206]],[-0.3,[152,226,212]],[0.4,[243,227,189]],[0.8,[243,227,189]],[1.15,[140,192,99]],[50,[140,192,99]],[130,[140,192,99]]];
  const LUT=new Uint8Array(1601*3);
@@ -2481,7 +2494,7 @@ function bakeCells(cols,rows,CWp,CHp,setup){
 }
 // bakePaged(n items, per columns each, rows, cell w, cell h, setup(globalCol,row)) -> {tex:[...], canvas, canvases, per: columns per page}
 function bakePaged(n,per,rows,CWp,CHp,setup){
- const MW=Math.min(4096,R.capabilities.maxTextureSize),np=Math.ceil(n*per*CWp/MW),pm=Math.ceil(n/np),o={tex:[],canvases:[],per:pm*per};
+ const MW=Math.min(LITE?2048:4096,R.capabilities.maxTextureSize),np=Math.ceil(n*per*CWp/MW),pm=Math.ceil(n/np),o={tex:[],canvases:[],per:pm*per};
  for(let p=0;p*pm<n;p++){const k=Math.min(pm,n-p*pm),b=bakeCells(k*per,rows,CWp,CHp,(c,r)=>setup(p*pm*per+c,r));
   // after its upload the GPU holds the sheet: drop the canvas so the page does not keep a second copy in memory
   b.tex.onUpdate=t=>{const c=t.image;t.image={width:c.width,height:c.height};c.width=c.height=1;t.onUpdate=null};o.tex.push(b.tex)}
@@ -10320,9 +10333,9 @@ var QUAL={lv:0,acc:0,n:0,t:0,slow:0,fast:0,base:null,hist:[],
   if(typeof P3D!=='undefined'){P3D.budget=Math.round(B.p3d*[1,.7,.5,.4][l]);P3D.R=B.p3dR*[1,.8,.65,.55][l]}
   if(typeof TREES3D!=='undefined'){TREES3D.nearR=B.near*[1,.75,.55,.45][l];TREES3D.shR=B.sh*[1,.7,.45,.3][l];TREES3D.refresh&&TREES3D.refresh(true)}
   if(!(typeof NIGHT!=='undefined'&&NIGHT.on))sun.castShadow=l<3;   /* level 3: no sun shadows at all */
-  {const m=(LOWQ?1024:2048)>>(l>=3?1:0);if(sun.shadow.mapSize.x!==m){sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}this.hist.push([Math.round(performance.now()/1000),l])},
+  {const m=(LITE?512:LOWQ?1024:2048)>>(l>=3?1:0);if(sun.shadow.mapSize.x!==m){sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}this.hist.push([Math.round(performance.now()/1000),l])},
  step(dt){if(!this.base){if(typeof P3D==='undefined'||typeof TREES3D==='undefined'||!TREES3D.nearR)return;this.base={p3d:P3D.budget,p3dR:P3D.R,near:TREES3D.nearR,sh:TREES3D.shR};
-   try{const v=+localStorage.getItem('boracay.qual');if(v>0)this.set(Math.min(1,v))}catch(_){}}
+   try{const v=+localStorage.getItem('boracay.qual');if(LITE)this.set(Math.max(2,Math.min(3,v)));else if(v>0)this.set(Math.min(1,v))}catch(_){}}
   if(document.hidden||CRIME.state||(typeof WHEEL!=='undefined'&&WHEEL.open)||(typeof INTRO!=='undefined'&&INTRO.t>=0&&INTRO.t<INTRO.dur))return;
   this.acc+=dt;this.n++;if((this.t+=dt)<2)return;const ms=this.acc/this.n*1000;this.acc=this.n=this.t=0;
   if(ms>24){if(++this.slow>=2){this.slow=0;this.fast=0;this.drops=this.drops||{};this.drops[this.lv]=(this.drops[this.lv]||0)+1;this.set(this.lv+1)}}else this.slow=0;
@@ -15582,7 +15595,9 @@ function ridePose(body,legs,arms,man){const r=pAnim.rd||{};
  arms[0].rotation.set(-kick*.6*p,0,-(1.05*c+.15)-(r.wob||0)*Math.sin(t*25)*.4);arms[1].rotation.set(kick*.6*p,0,(1.05*c+.15)+(r.wob||0)*Math.sin(t*25+1)*.4);
 }
 
-loadIsland().catch(e=>{loadMsg.textContent='Could not load the island: '+e.message+'. Showing the test track.';if(!FIGHT.tracer){initFight();buildWheel();equip(0)}goTrack();setTimeout(()=>loadEl.remove(),4000)});
+loadIsland().catch(e=>{console.error('island',e);ISLAND_FAIL=1;const mem=LOADSTEP==='build'||/memory|allocation|RangeError/i.test(String(e&&(e.name+e.message)));
+ const box=document.createElement('div');box.id='loadFail';box.innerHTML='<b>The island didn\'t load</b><p>'+(mem?'Your phone ran out of memory building Boracay. Close some other browser tabs and apps, then tap TRY AGAIN.':'The download dropped out. Check your Wi-Fi or mobile data, then tap TRY AGAIN.')+'</p><button>TRY AGAIN</button><small>'+String(e&&e.message||e).replace(/[<>&]/g,'').slice(0,160)+'</small>';
+ box.querySelector('button').onclick=()=>location.reload();(loadEl||document.body).appendChild(box)});
 }
 </script>
 </body>
