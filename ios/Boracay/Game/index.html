@@ -566,7 +566,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.95',d:'21 Dec 2026',notes:[
+var BUILD={v:'Beta 1.96',d:'21 Dec 2026',notes:[
+  ['Test copies (not the website): a 🐞 HOLD button. Hold it for a second to report a bug: it sends a screenshot, where you are, what is on screen and the last 90 seconds of play, so Claude can see exactly what happened','level3'],
   ['NEW Level 3 · Bail: your partner is in the cells and bail is ₱30,000. Mike teaches you the gangster way: bank your money (pocket cash gets stolen or confiscated), pat beach dogs into a pack, pick pockets, buy a pistol from Nonoy and hold up a restaurant. Then pay the bail, bribe the desk officer, or break your partner out round the back','level3'],
   ['Level 2 fixes: the yellow marker no longer comes back over the sunbed after Tox (or Shannon) is arrested, and Mike stops the rounds at dinner after five','level2'],
   ['Play stats also count how many tries each level takes to finish, and how long people spend in free roam','level1'],
@@ -14226,6 +14227,72 @@ Object.assign(LV2.CALL,{morning3:'I am at the Nigi Nigi gate, boet. Follow the m
  heat3:'Lose the police first: run, change clothes at a clothes shop, or lie on a sunbed.',raise3:'Rob tills and wallets and bank it. Or go to the police station on Main Road and see what they say.',station3:'The police station is by the yellow marker. Lose any police first.',
  break3:'The cell window is round the back, by the marker.',run3:'Run back to Nigi Nigi with your partner.',home3:'Back to Nigi Nigi: follow the marker.'});
 DLG.who.nonoy={n:'Nonoy',f:[160,210],w:'sawtooth'};
+/* BUG REPORTS (Kareem, 21 Dec): a 🐞 BUG button on every copy except the live website (and the iPhone app). Pressing it
+   freezes the moment: a screenshot, the whole game state, and the last 90 seconds of play (where you went, what was said,
+   cards, toasts, errors). It is sent to the website's game-bug function so Claude can read it and load that same moment
+   with BUGREP.load(report.snap). If sending fails it is kept on the device and can be copied or shared instead. */
+var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
+ show(){const h=location.hostname;return /[?&]bugs\b/.test(location.search)||!(/(^|\.)freedom-kitesurfing\.com$/.test(h)||location.protocol==='app:')},
+ init(){if(this.on)return;this.on=true;const self=this;
+  addEventListener('error',e=>self.ev('error',(e.message||'')+' @'+(e.lineno||'')));addEventListener('unhandledrejection',e=>self.ev('error','promise: '+String(e.reason&&e.reason.message||e.reason)));
+  const ce=console.error.bind(console),cw=console.warn.bind(console);console.error=function(){try{self.ev('error',[...arguments].map(String).join(' ').slice(0,200))}catch(e){}return ce.apply(null,arguments)};
+  console.warn=function(){try{self.ev('warn',[...arguments].map(String).join(' ').slice(0,200))}catch(e){}return cw.apply(null,arguments)};
+  try{const t0=toast;toast=function(m,s){try{self.ev('toast',String(m))}catch(e){}return t0.apply(this,arguments)}}catch(e){}
+  try{const l0=DLG.line.bind(DLG);DLG.line=function(k,txt){try{self.ev('say',((DLG.who[k]&&DLG.who[k].n)||k)+': '+txt)}catch(e){}return l0(k,txt)};const a0=DLG.ask.bind(DLG);DLG.ask=function(k,opts){try{self.ev('ask',opts.join(' | '))}catch(e){}return a0(k,opts).then(i=>{try{self.ev('chose',opts[i])}catch(e){}return i})}}catch(e){}
+  try{const c0=STORY.card.bind(STORY);STORY.card=function(h,txt){try{if(h)self.ev('card',h+': '+txt)}catch(e){}return c0.apply(STORY,arguments)}}catch(e){}
+  setInterval(()=>{try{self.sample()}catch(e){}},1000);(function f(){self.frames++;requestAnimationFrame(f)})();
+  if(this.show())this.btn()},
+ ev(k,txt){this.log.push({t:Math.round(performance.now()/100)/10,k,m:String(txt).slice(0,300)});if(this.log.length>260)this.log.splice(0,this.log.length-260);if(k==='error')this.errs.push(String(txt).slice(0,300))},
+ lvl(){if(typeof STORY!=='undefined'&&STORY.on)return 'L1 '+STORY.st;if(typeof LV2!=='undefined'&&LV2.on)return 'L'+(LV2.d3?3:2)+' '+LV2.st;return 'free'},
+ sample(){this.fps=this.frames;this.frames=0;const p=player.position,s=this.lvl();if(s!==this.last){this.ev('step',s);this.last=s}
+  this.log.push({t:Math.round(performance.now()/100)/10,k:'at',x:Math.round(p.x*10)/10,z:Math.round(p.z*10)/10,s,fps:this.fps,cash:CRIME.cash,heat:CRIME.heat,
+   m:(car.driving?'car ':'')+(typeof MODE!=='undefined'&&MODE?MODE.name+' ':'')+(typeof STORY!=='undefined'&&STORY.lock?'lock ':'')+(FIGHT.downT>0?'down ':'')});
+  const cut=performance.now()/1000-90;while(this.log.length&&this.log[0].t<cut)this.log.shift()},
+ /* everything about this moment */
+ snap(){const p=player.position,L=typeof LV2!=='undefined'?LV2:{},S=typeof STORY!=='undefined'?STORY:{},q=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&e.offsetParent!==null?e.innerText.slice(0,600):null};
+  const o={v:BUILD.v,at:new Date().toISOString(),url:location.href,ua:navigator.userAgent,scr:[innerWidth,innerHeight,devicePixelRatio],fps:this.fps,touch:!!(usedTouch||APP),
+   level:this.lvl(),lead:L.lead||S.lead||null,where,x:p.x,z:p.z,y:p.y,head:typeof pAnim!=='undefined'?pAnim.head:0,cam:{az:MV.az,zoom:chase.zoom,mode:camMode},
+   tod:{ph:TOD.ph,t:TOD.t,clock:TOD.clock()},cash:CRIME.cash,bank:Math.round((typeof SHOPS!=='undefined'&&SHOPS.bank)||0),heat:CRIME.heat,crime:CRIME.state||null,hp:FIGHT.hp,down:FIGHT.downT,weapon:FIGHT.w,
+   mode:typeof MODE!=='undefined'&&MODE?MODE.name:null,car:car.driving?{type:car.type,x:car.x,z:car.z}:null,dogs:(()=>{try{return PET.pets().length}catch(e){return 0}})(),
+   lock:!!S.lock,story:S.on?{st:S.st}:null,lv2:L.on?{st:L.st,lvl:L.lvl||2,d2:!!L.d2,d3:!!L.d3,target:L.target||null,talkTo:L.talkTo?[L.talkTo.x,L.talkTo.z]:null,mate:L.mate&&L.mate.R?[L.mate.x,L.mate.z,L.mate.R.mesh.visible]:null,arrest:!!L.arrest,wait:!!L.wait,raised:L.raised?L.raised():null}:null,
+   dlg:q('dlg'),card:q('storyCard'),toast:(()=>{const e=document.getElementById('toast');return e&&+getComputedStyle(e).opacity>.1?e.textContent:null})(),fate:q('fate'),
+   buttons:[...document.querySelectorAll('button')].filter(b=>b.offsetParent!==null&&b.id!=='bugBtn').map(b=>b.textContent.trim()).filter(Boolean).slice(0,20),
+   errors:this.errs.slice(-10),log:this.log.slice()};
+  return o},
+ /* foolproof: hold it down for a full second (it fills up) to report; a tap or a brush past only says so. Nothing is sent until SEND */
+ btn(){const b=document.createElement('button');b.id='bugBtn';b.textContent='🐞 HOLD';
+  b.style.cssText='position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 92px);z-index:60;font:900 11px system-ui;padding:5px 8px;border:2px solid #1b1622;border-radius:10px;background:#fff;color:#1b1622;box-shadow:2px 2px 0 #1b1622;opacity:.8;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none';
+  let t0=0,raf=0,snap=null;const HOLD=1000,paint=k=>{b.style.background=k>0?'linear-gradient(90deg,#ff5a5a '+Math.round(k*100)+'%,#fff '+Math.round(k*100)+'%)':'#fff'},
+   stop=e=>{e.stopPropagation();e.preventDefault&&e.cancelable&&e.preventDefault()},
+   end=done=>{cancelAnimationFrame(raf);const held=t0&&performance.now()-t0;t0=0;paint(0);if(!done&&held>0&&held<HOLD)try{toast('Hold the 🐞 button for a second to report a bug',1.6)}catch(e){}},
+   tick=()=>{if(!t0)return;const k=(performance.now()-t0)/HOLD;paint(Math.min(1,k));if(k>=1){end(true);this.press(snap);return}raf=requestAnimationFrame(tick)};
+  b.addEventListener('pointerdown',e=>{stop(e);snap=this.snap();t0=performance.now();try{b.setPointerCapture(e.pointerId)}catch(_){}raf=requestAnimationFrame(tick)});
+  b.addEventListener('pointerup',e=>{stop(e);end(false)});b.addEventListener('pointercancel',()=>end(true));b.addEventListener('pointerleave',()=>end(true));
+  for(const ev of['touchstart','touchend','mousedown','mouseup','click','contextmenu'])b.addEventListener(ev,stop);
+  (document.getElementById('frame')||document.body).appendChild(b)},
+ /* the canvas is only readable right after it is drawn, so the frame loop calls shot() when want is set */
+ shot(cv){this.want=0;try{const w=480,h=Math.round(w*cv.height/cv.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(cv,0,0,w,h);this.shotURL=c.toDataURL('image/jpeg',.6)}catch(e){this.shotURL=null}
+  if(this.pend){const f=this.pend;this.pend=null;f()}},
+ press(s0){if(document.getElementById('bugBox'))return;const s=s0||this.snap();this.want=1;this.pend=()=>this.box(s);setTimeout(()=>{if(this.pend){const f=this.pend;this.pend=null;f()}},600)},
+ box(s){const d=document.createElement('div');d.id='bugBox';
+  d.style.cssText='position:absolute;inset:0;z-index:70;background:#1b1622cc;display:flex;align-items:center;justify-content:center;font:600 14px system-ui;color:#1b1622';
+  d.innerHTML='<div style="background:#fff8e7;color:#1b1622;border:3px solid #1b1622;border-radius:14px;padding:12px;width:min(88vw,360px);max-height:88vh;overflow:auto;box-sizing:border-box;box-shadow:4px 4px 0 #1b1622"><b style="font:900 18px system-ui;color:#e8372c">🐞 Report a bug</b>'+
+   (this.shotURL?'<img src="'+this.shotURL+'" style="display:block;width:100%;max-height:28vh;object-fit:cover;margin:8px 0;border-radius:8px;border:2px solid #1b1622">':'')+
+   '<div style="font-size:12px;margin-bottom:6px">'+s.v+' · '+s.level+' · '+s.tod.clock+'</div><textarea id="bugNote" rows="3" placeholder="What went wrong? (optional)" style="width:100%;box-sizing:border-box;font:16px system-ui;border:2px solid #1b1622;border-radius:8px;padding:6px;background:#fff;color:#1b1622;color-scheme:light"></textarea>'+
+   '<div style="display:flex;gap:8px;margin-top:8px"><button id="bugSend" style="flex:1;font:900 15px system-ui;padding:9px;border:2px solid #1b1622;border-radius:10px;background:#ffd34d;color:#1b1622">SEND</button><button id="bugX" style="font:800 14px system-ui;padding:9px 12px;border:2px solid #1b1622;border-radius:10px;background:#fff;color:#1b1622">Cancel</button></div><div id="bugMsg" style="font-size:12px;margin-top:6px"></div></div>';
+  const stop=e=>e.stopPropagation();for(const ev of['pointerdown','pointerup','touchstart','touchend','mousedown','click','keydown'])d.addEventListener(ev,stop);
+  (document.getElementById('frame')||document.body).appendChild(d);
+  d.querySelector('#bugX').onclick=()=>d.remove();
+  d.querySelector('#bugSend').onclick=()=>{const note=d.querySelector('#bugNote').value.trim(),rep={game:'boracay',v:s.v,pid:NET.pid,src:NET.src,note,snap:s,shot:this.shotURL};this.send(rep,d)}},
+ send(rep,d){const m=d.querySelector('#bugMsg'),btn=d.querySelector('#bugSend');btn.disabled=true;m.textContent='Sending…';
+  const keep=()=>{try{const L=JSON.parse(localStorage.getItem('boracay.bugs')||'[]');L.push(Object.assign({},rep,{shot:null}));while(L.length>5)L.shift();localStorage.setItem('boracay.bugs',JSON.stringify(L))}catch(e){}};
+  fetch(NET.base+'game-bug',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(rep)}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{
+    m.textContent='Sent! Report #'+(j.id||'?')+'. Tell Claude the number.';btn.textContent='DONE';btn.disabled=false;btn.onclick=()=>d.remove();this.ev('bug','sent #'+(j.id||'?'))}).catch(err=>{keep();
+    m.innerHTML='Could not send ('+err+'). Saved on this device. <button id="bugCopy" style="font:800 12px system-ui;border:2px solid #1b1622;border-radius:8px;padding:3px 8px;background:#fff">Copy report</button>';btn.textContent='CLOSE';btn.disabled=false;btn.onclick=()=>d.remove();
+    d.querySelector('#bugCopy').onclick=()=>{const txt=JSON.stringify(Object.assign({},rep,{shot:null}));(navigator.share?navigator.share({title:'Boracay bug '+rep.v,text:txt}):navigator.clipboard.writeText(txt)).then(()=>m.insertAdjacentText('beforeend',' · copied'),()=>{})}})},
+ /* Claude: put the game back where the report was made (position, time of day, cash, Heat, camera). The story step itself is reached with a test script */
+ load(s){try{DEMO._put(s.x,s.z,s.head||0)}catch(e){}try{TOD.go(s.tod.ph,true);TOD.t=s.tod.t}catch(e){}try{addCash(s.cash-CRIME.cash)}catch(e){}try{setHeat(s.heat|0)}catch(e){}try{MV.az=s.cam.az;chase.zoom=s.cam.zoom}catch(e){}return 'loaded '+s.level+' @'+Math.round(s.x)+','+Math.round(s.z)}};
+setTimeout(()=>{try{BUGREP.init()}catch(e){console.warn('bugrep',e)}},0);
 /* HONK: sound the horn and the traffic just ahead pulls over out of your way */
 var HONK={list:[],t:0,seen:0,
  ahead(R){if(typeof car==='undefined'||!car.driving||typeof TRAF==='undefined')return [];const h=Math.hypot(car.vx,car.vz),fx=h>1?car.vx/h:Math.sin(car.yaw||0),fz=h>1?car.vz/h:Math.cos(car.yaw||0),out=[];
@@ -15889,7 +15956,7 @@ function loop(){
   CAMX.place(dt,tx,ty,tz,behind);   // camera presets (V): see CAMX
   introCam(dt,tx,ty,tz);try{TOPV.cam(dt,tx,ty,tz)}catch(e){}try{ATTRACT.cam(dt)}catch(e){console.warn('attract',e);ATTRACT.end()}try{STORY.cam(dt)}catch(e){}try{LV2.cam(dt)}catch(e){}PRAG.cam(pcam);
   {const sx=tx-Math.sin(az)*40,sz=tz-Math.cos(az)*40;sun.position.set(sx-120,200,sz+72);sun.target.position.set(sx,ty,sz)}
-  updateSprite();try{STORY.hands()}catch(e){}updateSky();drawMap(dt);drawBars();drawCrimeHud(dt);if(typeof poleCam==='function')poleCam(pcam);if(typeof SNIPE!=='undefined')SNIPE.cam();PROPCULL.refresh(pcam);R.render(scene,pcam);drawFlare();requestAnimationFrame(loop);return;
+  updateSprite();try{STORY.hands()}catch(e){}updateSky();drawMap(dt);drawBars();drawCrimeHud(dt);if(typeof poleCam==='function')poleCam(pcam);if(typeof SNIPE!=='undefined')SNIPE.cam();PROPCULL.refresh(pcam);R.render(scene,pcam);if(BUGREP.want)BUGREP.shot(R.domElement);drawFlare();requestAnimationFrame(loop);return;
  }
  const ox=Math.sin(az)*Math.cos(EL),oy=Math.sin(EL),oz=Math.cos(az)*Math.cos(EL);
  const ux=rz*oy,uy=-rz*ox+rx*oz,uz=-rx*oy;
@@ -15901,7 +15968,7 @@ function loop(){
  }
  cam.position.set(fx+ox*DIST,fy+oy*DIST,fz+oz*DIST);dmgShake(cam);cam.lookAt(fx,fy,fz);
  sun.position.set(focus.x-120,200,focus.z+72);sun.target.position.set(focus.x,focus.y,focus.z);
- updateSprite();try{STORY.hands()}catch(e){}updateSky();drawMap(dt);drawBars();drawCrimeHud(dt);if(typeof poleCam==='function')poleCam(cam);PROPCULL.refresh(cam);R.render(scene,cam);
+ updateSprite();try{STORY.hands()}catch(e){}updateSky();drawMap(dt);drawBars();drawCrimeHud(dt);if(typeof poleCam==='function')poleCam(cam);PROPCULL.refresh(cam);R.render(scene,cam);if(BUGREP.want)BUGREP.shot(R.domElement);
  requestAnimationFrame(loop);
 }
 size();setView(48);loop();
