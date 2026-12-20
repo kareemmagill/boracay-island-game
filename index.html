@@ -60,6 +60,26 @@ html.tapgo.footstick[data-ctx="foot"] #stk,html.tapgo.footstick[data-ctx="foot"]
 #busy{position:absolute;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(27,22,34,.45);pointer-events:none}#busy i{width:54px;height:54px;border-radius:50%;border:7px solid rgba(255,255,255,.25);border-top-color:#ffd34d;animation:bzSpin .8s linear infinite}#busy b{font:900 20px system-ui;color:#fff;text-shadow:2px 2px 0 #1b1622}@keyframes bzSpin{to{transform:rotate(360deg)}}
 #storyCard b{display:block;font:900 20px system-ui;margin-bottom:4px;color:#d8372c}#storyCard span{display:block;line-height:1.35}#storyCard button{margin-top:10px;font:900 15px system-ui;padding:6px 18px;border:3px solid #1b1622;border-radius:10px;background:#ffd34d;cursor:pointer}
 #storyPick{position:absolute;inset:0;z-index:46;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:calc(8vh + env(safe-area-inset-bottom));box-sizing:border-box;background:linear-gradient(transparent 45%,rgba(27,22,34,.7));pointer-events:auto;font:600 14px system-ui;color:#fff}#storyPick h2{font:900 clamp(24px,6vw,40px) system-ui;letter-spacing:2px;text-shadow:3px 3px 0 #1b1622;margin:0 0 14px}#storyPick .row{display:flex;gap:16px}#storyPick button{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff8e8;border:4px solid #1b1622;border-radius:16px;box-shadow:4px 4px 0 #1b1622;padding:12px 16px;cursor:pointer}#storyPick button:active{transform:translate(2px,2px)}#storyPick b{font:900 20px system-ui;color:#1b1622}#storyPick small{margin-top:12px}
+#storyCard.scTop .duoF.big img{width:76px;height:76px}#storyCard .tutLine{display:block;margin-top:6px;color:#c8322b;font:900 15px system-ui;font-style:normal}
+#storyCard .tutOk{position:relative;display:block;margin:10px auto 2px;width:64px;height:64px}#storyCard .tick{width:64px;height:64px;border:4px solid #1b1622;border-radius:14px;background:#ffd34d;box-shadow:3px 3px 0 #1b1622;font:900 34px system-ui;color:#1b1622;cursor:pointer}
+#storyCard .tf{position:absolute;left:34px;top:30px;width:40px;height:54px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 80'%3E%3Cpath d='M22 76 C14 60 8 52 12 46 C16 41 22 46 24 50 L24 14 C24 6 36 6 36 14 L36 38 C44 36 52 40 50 50 L46 76 Z' fill='%23e8372c' stroke='%231b1622' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/contain;animation:hTap 1s ease-in-out infinite}
+#tutH{position:absolute;left:0;right:0;top:34%;z-index:44;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px}
+#tutH .tz{position:relative;width:220px;height:110px}#tutH svg{width:52px;height:70px}
+#tutH .fs{position:absolute;left:84px;top:10px;animation:tSw 1.8s ease-in-out infinite}#tutH .al,#tutH .ar{position:absolute;top:30px;font:900 34px system-ui;color:#fff;text-shadow:0 2px 0 #1b1622;font-style:normal}#tutH .al{left:6px}#tutH .ar{right:6px}
+@keyframes tSw{0%,100%{transform:translateX(-60px)}50%{transform:translateX(60px)}}
+#tutH .p1,#tutH .p2{position:absolute}#tutH .p1{left:0;top:0;transform:rotate(-40deg);animation:tP1 1.6s ease-in-out infinite}#tutH .p2{right:0;bottom:-20px;transform:rotate(140deg);animation:tP2 1.6s ease-in-out infinite}
+@keyframes tP1{0%,100%{transform:translate(0,0) rotate(-40deg)}50%{transform:translate(64px,26px) rotate(-40deg)}}@keyframes tP2{0%,100%{transform:translate(0,0) rotate(140deg)}50%{transform:translate(-64px,-26px) rotate(140deg)}}
+#tutH .tb{display:flex;align-items:center;gap:10px;background:rgba(27,22,34,.78);padding:8px 14px;border-radius:14px}#tutH .tb span{font:900 15px system-ui;color:#fff}
+#tutH .box{width:30px;height:30px;border:3px solid #fff;border-radius:7px;display:flex;align-items:center;justify-content:center;font:900 22px system-ui;color:#fff;transition:background .2s}
+#tutH.ok .box{background:#2fb34a;border-color:#2fb34a}#tutH.ok .box::after{content:'✔'}#tutH.ok .tz{opacity:.35}
+#gHint{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:44;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+#gHint span{font:900 15px system-ui;color:#fff;background:rgba(27,22,34,.72);padding:5px 12px;border-radius:999px;white-space:nowrap}
+#gHint .ht{position:relative;width:60px;height:80px}#gHint .ht svg{width:60px;height:80px;animation:hTap 1s ease-in-out infinite;transform-origin:50% 100%}
+#gHint .rip{position:absolute;left:30px;top:6px;width:34px;height:34px;margin:-17px;border:4px solid #e8372c;border-radius:50%;animation:hRip 1s ease-out infinite}
+@keyframes hTap{0%,100%{transform:translateY(-14px)}45%{transform:translateY(0) scale(.94)}}@keyframes hRip{0%,40%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.5)}}
+#gHint .hp{position:relative;width:150px;height:90px}#gHint .hp svg{position:absolute;top:4px;width:50px;height:68px}#gHint .hp .f1{left:50px;transform:rotate(-35deg);animation:hP1 1.6s ease-in-out infinite}#gHint .hp .f2{left:50px;transform:rotate(35deg) scaleX(-1);animation:hP2 1.6s ease-in-out infinite}
+#gHint .hp .ar{position:absolute;left:0;right:0;bottom:-6px;text-align:center;font:900 22px system-ui;color:#fff;text-shadow:0 2px 0 #1b1622;font-style:normal}
+@keyframes hP1{0%,100%{transform:translateX(-4px) rotate(-35deg)}50%{transform:translateX(-46px) rotate(-35deg)}}@keyframes hP2{0%,100%{transform:translateX(4px) rotate(35deg) scaleX(-1)}50%{transform:translateX(46px) rotate(35deg) scaleX(-1)}}
 /* the arrival card sits up top, left of the minimap, so the bangka stays in view */
 #storyCard.scTop{top:calc(44px + env(safe-area-inset-top))!important;bottom:auto!important;left:2%!important;transform:none!important;width:calc(96% - 132px)!important;max-width:380px}#storyCard.scTop .duoF img{width:38px;height:38px}
 #fate.l1w{padding-top:calc(3vh + env(safe-area-inset-top));overflow-y:auto}#fate.l1w .sBtns{position:sticky;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(27,22,34,.75) 35%);width:100%;flex-wrap:wrap}#fate.l1w #nnWel{margin-bottom:2px}#fate.l1w #nnWel .nnW{font-size:clamp(22px,6vw,44px)}#fate.l1w #nnWel img{width:min(62vw,340px)}#fate.l1w b{font-size:min(38px,8vh)}#fate.l1w .duoF img{width:44px;height:44px}
@@ -475,7 +495,7 @@ html.tapgo[data-ctx="foot"] #stk,html.tapgo[data-ctx="swim"] #stk,html.tapgo[dat
  <span><kbd>M</kbd> island map: pauses the game · zoom, tap to set your goal</span>
  <span><kbd>Tab</kbd> or right mouse: armed / unarmed, click or <kbd>F</kbd> attack</span>
  <span><kbd>C</kbd> camera: follow / top-down when driving, map on foot</span> <span><kbd>V</kbd> camera presets</span> <span><kbd>L</kbd> high scores</span>
- <span>On a phone it opens full screen (best held sideways): put a thumb down anywhere in the lower left to get a stick for walking and steering; the buttons on the right change with what you are doing (attack, get in, take a kite or boat, sprint and weapons on foot; gas, brake, handbrake and exit in a car; throttle in a boat; jump on a kite); drag the rest of the screen to look around, pinch to zoom, twist with two fingers to turn</span>
+ <span>On a phone it opens full screen (best held sideways): put a thumb down anywhere in the lower left to get a stick for walking and steering; the buttons on the right change with what you are doing (attack, get in, take a kite or boat, sprint and weapons on foot; gas, brake, handbrake and exit in a car; throttle in a boat; jump on a kite); drag the rest of the screen to look around, pinch to zoom</span>
 </div>
 <div class="keys btns">
  <button id="enter" type="button">Get in / out</button>
@@ -501,12 +521,13 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.75',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.76',d:'18 Dec 2026',notes:[
   ['Shannon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
   ['Level 2: no more drop-your-bags walk: once you are checked in, Mike sends you straight down to the beach for dinner. A yellow beacon always stands over where to go. Swipe the picture to turn the camera while you talk to Mike, and it eases gently back afterwards. Strollers no longer walk through the dinner table, no sunbeds inside the restaurant, and at dinner everyone eats and raises a glass after each round','level2'],
   ['Level 1 opening: a lower camera on the bangka so you can see Shannon and Tox at the bow (swipe to look around), and both of them stand together at the BORACAY letters','level1'],
   ['A loading spinner while a level gets ready. The thumb stick works on foot from the start, together with tap-to-walk. Story cards sit nearer the middle with a ✕ to close them. Road chevrons only appear on straights, only boost you once you are moving, and a boost adds 20% to your speed','level1'],
+  ['Level 1: the bangka ride teaches the camera. Tick the card, swipe left and right to look around, then pinch to zoom all the way; each box turns green with a tick and then the bangka comes in. Shannon and Tox stand at the bow of an open bangka with outriggers and seated passengers. The tricycle you ride has no roof and leans hard in fast corners, a yellow cone shows a free ride when you are on foot, and cars you crash into take real damage','level1'],
   ['Level 1: the Arriving at Boracay card sits at the top of the screen so you can see Shannon and Tox on the bangka','level1'],
   ['Level 1: a flowing line of yellow arrows at the jetty leads you to the nearest tricycle, with a bouncing arrow over it. Mike\'s welcome has a big NEXT button (or tap anywhere), and the Mission Accomplished buttons stay on screen. Phones run at 30 frames a second so they stay cooler, and phones whose graphics still crash in Light mode drop to Extra-light','level1'],
   ['Shannon\'s name is now spelled right everywhere, and the names sit on top of the select-screen pictures','story'],
@@ -7405,9 +7426,9 @@ function dmgParts(dt){
 // ---- hits
 function dmgHit(o,a,burn){
  if(!o||!(a>0)||o.mode==='wreck'||o===car&&!car.spawned)return;
- if(o.hp==null)o.hp=dmgMax(o);if(o.hp<=0)return;if(PEACE&&typeof STORY!=='undefined'&&STORY.on){a*=.05;if(a<4)return}   /* Level 1: rides are twenty times tougher (they go faster now) and shrug off bumps */
+ if(o.hp==null)o.hp=dmgMax(o);if(o.hp<=0)return;const L1me=PEACE&&o===car&&typeof STORY!=='undefined'&&STORY.on;if(L1me){a*=.05;if(a<4)return}else if(PEACE&&typeof STORY!=='undefined'&&STORY.on)a*=1.6;   /* Level 1: your ride is twenty times tougher; the cars you hit take a real beating, and can burn */   /* Level 1: rides are twenty times tougher (they go faster now) and shrug off bumps */
  const was=o.hp/dmgMax(o);o.hp=Math.max(0,o.hp-a);DMG.stats.hits++;
- if(PEACE&&o.hp/dmgMax(o)<.25){o.hp=dmgMax(o)*.24;o.broke=1;return}   /* Level 1: a badly hit ride breaks down (stops, smokes) but never burns */
+ if(PEACE&&(o===car||!(typeof STORY!=='undefined'&&STORY.on))&&o.hp/dmgMax(o)<.25){o.hp=dmgMax(o)*.24;o.broke=1;return}   /* Level 1: a badly hit ride breaks down (stops, smokes) but never burns */
  if(o.hp<=0&&o.burnT==null){o.burnT=burn||3.5+Math.random()*1.5;o.es=o.ef=0}
  if(o===car&&car.driving&&was>=.25&&o.hp>0&&o.hp/dmgMax(o)<.25)toast('Engine on fire',1.6);
  if(o!==car&&o.mode==='ai'){o.v=0;if(!(o.stopT>2))o.stopT=2.5+Math.random()*3}
@@ -11230,7 +11251,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{if(COMBAT.aim&&COMBAT.aim.id===e.pointerId){const g=COMBAT.ground(e.clientX,e.clientY);if(g){COMBAT.aim.x=g.x;COMBAT.aim.z=g.z}return}const p=ptrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
  if(gest&&ptrs.size>=2){const f=twoFinger();if(camMode==='chase')chase.zoom=Math.max(.45,Math.min(3.4,gest.z0*gest.d0/f.d));else setView(gest.v0*gest.d0/f.d);
-  let da=f.ang-gest.lastA;da=Math.atan2(Math.sin(da),Math.cos(da));gest.lastA=f.ang;gest.turn+=da;if(camMode==='chase')chase.off=gest.off0-gest.turn;else{tAz=gest.az0+gest.turn;az=tAz}}
+  /* pinch only zooms: twisting the fingers no longer turns the camera */}
  else if(look){const dx=(e.clientX-look.x0)*0.009;if(camMode==='chase')chase.off=look.off0-dx;else{tAz=look.az0-dx;az=tAz}}
  else if(touch){touch.x=(e.clientX-touch.x0)/50;touch.y=(e.clientY-touch.y0)/50}});
 const end=e=>{if(COMBAT.aim&&COMBAT.aim.id===e.pointerId){COMBAT.aim=null;return}const p=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);
@@ -11384,7 +11405,7 @@ function toggleCar(){
 }
 function exitCar(){
  car.driving=false;
- if(!window.__fsTip){window.__fsTip=1;document.documentElement.classList.add('footstick');if(PEACE&&typeof STORY!=='undefined'&&STORY.on&&!STORY.zoomTip){STORY.zoomTip=1;setTimeout(()=>{try{STORY.card('Walking and zooming','Tap where to go, or use the thumb stick (bottom left). Pinch with two fingers to zoom in and out. Zoom right out and the camera looks straight down, handy in narrow alleys.',1,10)}catch(e){}},900)}}
+ if(!window.__fsTip){window.__fsTip=1;document.documentElement.classList.add('footstick');if(PEACE&&typeof STORY!=='undefined'&&STORY.on&&!STORY.zoomTip){STORY.zoomTip=1;setTimeout(()=>{try{STORY.hint('pinch','Pinch to zoom',7)}catch(e){}},900)}}
  const lx=Math.sin(car.yaw),lz=Math.cos(car.yaw);
  let x=car.x-lx*2.2,z=car.z-lz*2.2;if(seaPB(x,z)){x=car.x+lx*2.2;z=car.z+lz*2.2}   // deep water is fine: he wades or swims
  player.position.set(x,0,z);player.visible=true;seaLand();   // standing, wading or swimming, by the depth there
@@ -11464,7 +11485,7 @@ function stepCar(dt){
   car.vy=Math.min(9,car.vy+(Fy-G)*h);car.y+=car.vy*h;
   car.pv+=(Tp*1.0-car.pv*(gnd?3:1.5))*h; car.rv+=(Tr*2.2-car.rv*(gnd?3:0.4))*h;
   if(!gnd){car.pv-=car.pitch*9*h;car.rv-=car.roll*9*h}
-  car.pitch=Math.max(-0.5,Math.min(0.5,car.pitch+car.pv*h));car.roll=Math.max(-0.4,Math.min(0.4,car.roll+car.rv*h));
+  car.pitch=Math.max(-0.5,Math.min(0.5,car.pitch+car.pv*h));car.roll=Math.max(car.trike?-.34:-0.4,Math.min(car.trike?.34:0.4,car.roll+car.rv*h));
   const floor=heightAt(car.x,car.z)+car.P.wr*.88;if(car.y<floor){car.y=floor;if(car.vy<0)car.vy=0}
  }
  // planar driving
@@ -11490,7 +11511,7 @@ function stepCar(dt){
   vL-=Math.sign(vL)*lat;
   const accel=(vF-car.lastVF)/dt;
   car.pv+=Math.max(-40,Math.min(40,accel))*0.55*dt;                // squat on throttle, dive on brakes
-  if(!car.P.bike)car.rv-=car.yr*vF*0.5*dt;            // lean out of corners
+  if(!car.P.bike)car.rv-=car.yr*vF*(car.trike?1.5:.5)*dt;            // lean out of corners (a tricycle lurches hard, up on two wheels, but never goes over)
   if(car.driving&&!I.hand)try{ROADAS.step(dt,I,vF,vL)}catch(e){}   /* roadassist: keep it on the road, damp fishtails */
   if(ROADAS.dl)vL=ROADAS.dl,ROADAS.dl=0;
  }else car.yr*=1-0.5*dt;
@@ -11633,11 +11654,17 @@ function carGeo(ti,ci){const T=VT[ti],k=ti+'|'+(ci%T.cols.length);let G=_cgeo.ge
  G={body,bodyE:new THREE.EdgesGeometry(body,35),drv:mergeGroup(seatedGroup(PLAYER_LOOK,[T.seat[0],T.seat[1]-T.rideH,T.seat[2]],T.ride).g),
   wg,wE:new THREE.EdgesGeometry(wg,30),hg:new THREE.CylinderGeometry(T.wr*.5,T.wr*.5,T.ww+.02,8)};_cgeo.set(k,G);return G}
 function l1P(P){return typeof PEACE!=='undefined'&&PEACE&&typeof STORY!=='undefined'&&STORY.on?Object.assign({},P,{acc:P.acc*1.5,top:P.top*1.45,grip:P.grip*1.25,steer:P.steer*1.08,brk:P.brk*1.3}):P}   /* Level 1: tuk-tuks and bikes go faster, so the run fits in about 8 minutes */
-function setCarType(ti,ci){const T=VT[ti];car.type=ti;car.ci=ci;car.P=T.P;car.P=l1P(car.P);
+/* the tricycle you ride has its roof taken off, so you can see Shannon and Tox sitting in it */
+function cutTop(geo,y){const a=geo.attributes.position.array,keep=[];const at={};for(const k in geo.attributes)at[k]={src:geo.attributes[k],out:[]};
+ const n=geo.index?geo.index.count:a.length/3,ix=i=>geo.index?geo.index.array[i]:i,step=geo.isLine?2:3;
+ for(let t=0;t<n;t+=step){let hi=true;for(let j=0;j<step;j++)if(a[ix(t+j)*3+1]<=y){hi=false;break}if(hi)continue;for(let j=0;j<step;j++){const v=ix(t+j);for(const k in at){const S=at[k].src,sz=S.itemSize;for(let q=0;q<sz;q++)at[k].out.push(S.array[v*sz+q])}}}
+ const g=new THREE.BufferGeometry();for(const k in at)g.setAttribute(k,new THREE.Float32BufferAttribute(at[k].out,at[k].src.itemSize));return g}
+const TRIKE_CUT={1:1.2,2:1.25};
+function setCarType(ti,ci){const T=VT[ti];car.type=ti;car.ci=ci;car.P=T.P;car.P=l1P(car.P);car.trike=!!TRIKE_CUT[ti];
  // models come ready-built from carGeo (one per type and colour, kept), so swapping cars builds nothing and frees nothing
  for(const w of car.wheels)car.root.remove(w);car.wheels=[];while(car.body.children.length)car.body.remove(car.body.children[0]);
- const G=carGeo(ti,ci);
- const m=new THREE.Mesh(G.body,kitMat);m.castShadow=true;m.add(new THREE.LineSegments(G.bodyE,lineMat));car.body.add(m);
+ const G=carGeo(ti,ci);if(TRIKE_CUT[ti]&&!G.bodyOpen){try{G.bodyOpen=cutTop(G.body,TRIKE_CUT[ti]);const e=G.bodyE;e.isLine=true;G.bodyEOpen=cutTop(e,TRIKE_CUT[ti]);delete e.isLine}catch(err){console.warn('open top',err)}}
+ const m=new THREE.Mesh(G.bodyOpen||G.body,kitMat);m.castShadow=true;m.add(new THREE.LineSegments(G.bodyEOpen||G.bodyE,lineMat));car.body.add(m);
  const d=new THREE.Mesh(G.drv,kitMat);d.castShadow=true;car.body.add(d);car.driver=d;
  for(const [f,s] of T.wh){const w=new THREE.Group(),t=new THREE.Mesh(G.wg,CARMAT.dark),h=new THREE.Mesh(G.hg,CARMAT.chrome);t.rotation.x=h.rotation.x=Math.PI/2;t.castShadow=true;t.add(new THREE.LineSegments(G.wE,lineMat));w.add(t,h);w.userData={f,s,spin:0};car.root.add(w);car.wheels.push(w)}
 }
@@ -13138,19 +13165,50 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   this.boat()},
  /* the bangka ride in: the camera sits behind the boat as it comes alongside the pier */
  boat(){const J=this.J,F=J.ferries[0];this.st='boat';this.t=0;this.lock=true;player.visible=false;
-  const m=F?F.m.clone():new THREE.Mesh(B(10,1,2),toon({color:'#f4efe4'}));scene.add(m);this.bm=m;
+  const m=this.bangka();scene.add(m);this.bm=m;
   /* in from the open sea, coming alongside the berth at the pier's outer end */const sd=J.side||1;this.B1=[J.dock[0]+J.nx*sd*5,J.dock[1]+J.nz*sd*5];this.B0=[this.B1[0]+J.ux*150+J.nx*sd*40,this.B1[1]+J.uz*150+J.nz*sd*40];this.byaw=Math.atan2(-(this.B1[1]-this.B0[1]),this.B1[0]-this.B0[0]);
-  /* Shannon and Tox stand at the bow */
-  this.bp=[];for(const k of['sharon','tox']){const M=personModel(this.C[k].look);M.g.scale.setScalar(1);m.add(M.g);M.g.position.set(k==='sharon'?2.2:3,.9,k==='sharon'?-.35:.35);M.g.rotation.y=Math.PI/2;this.bp.push(M.g)}
-  if(F&&m.scale.x!==1)for(const q of this.bp)q.scale.setScalar(1/m.scale.x);
+  /* Shannon and Tox stand at the bow, taking it all in; the other day-trippers sit on the benches facing forward */
+  this.bp=[];const sit=(look,x,z)=>{const M=personModel(look);m.add(M.g);M.g.position.set(x,BK.seat-.9,z);M.g.rotation.y=Math.PI/2;M.legs[0].rotation.x=M.legs[1].rotation.x=-1.35;M.arms[0].rotation.x=M.arms[1].rotation.x=-.35;this.bp.push(M.g);return M},BK=m.userData;
+  for(const [k,z] of[['sharon',-.38],['tox',.38]]){const M=personModel(this.C[k].look);m.add(M.g);M.g.position.set(BK.rows[0]+1.05,.66,z);M.g.rotation.y=Math.PI/2;this.bp.push(M.g)}
+  let n=0;for(let r=0;r<BK.rows.length;r++)for(const z of[-.42,.42]){if((r*7+(z>0?3:0))%5===0)continue;try{sit(LOOKS[(n*5+r*3)%LOOKS.length],BK.rows[r],z)}catch(e){}n++}
   this.skipB=this.btn('SKIP ▸','storySkip',()=>this.land());
-  this.card('Arriving at Boracay','<span class="duoF"><img src="'+TOX_IMG+'" alt="Tox"><img src="'+SHARON_IMG+'" alt="Shannon"></span>'+'Shannon and Tox ride the bangka across from Caticlan to Cagban jetty port.',0,0,'scTop')},
- boatStep(dt){const J=this.J,m=this.bm,T=14,k=Math.min(1,this.t/T),e=1-Math.pow(1-k,2.2);
+  this.tut=0;try{ORB.swept=0;ORB.zLo=ORB.zHi=ORB.z=1}catch(e){}
+  this.card('Arriving at Boracay','<span class="duoF big"><img src="'+TOX_IMG+'" alt="Tox"><img src="'+SHARON_IMG+'" alt="Shannon"></span>'+'Shannon and Tox ride the bangka across from Caticlan to Cagban jetty port.<em class="tutLine">Let\'s look around: swipe and pinch</em><span class="tutOk"><button class="tick" aria-label="OK">✔</button><i class="tf"></i></span>',0,0,'scTop tutCard');
+  const c=document.getElementById('storyCard'),go=e=>{if(e)e.stopPropagation();if(this.tut)return;this.tut=1;this.card(null);this.lesson('swipe')};if(c){const b=c.querySelector('.tick');if(b)b.onclick=go;const x=c.querySelector('.scX');if(x)x.addEventListener('pointerdown',go)}},
+ /* the bangka lessons: a finger swiping left and right (turn the view), then two fingers pinching from the corners (zoom).
+    Each has a box that turns green with a tick when you've done it; the bangka waits offshore until both are done */
+ lesson(k){let h=document.getElementById('tutH');if(h)h.remove();if(!k)return;h=document.createElement('div');h.id='tutH';h.className='t'+k;
+  const tip='<svg viewBox="0 0 60 80"><path d="M22 76 C14 60 8 52 12 46 C16 41 22 46 24 50 L24 14 C24 6 36 6 36 14 L36 38 C44 36 52 40 50 50 L46 76 Z" fill="#e8372c" stroke="#1b1622" stroke-width="4" stroke-linejoin="round"/></svg>';
+  h.innerHTML=(k==='swipe'?'<div class="tz"><i class="al">◀</i><div class="fs">'+tip+'</div><i class="ar">▶</i></div>':'<div class="tz"><div class="p1">'+tip+'</div><div class="p2">'+tip+'</div></div>')+'<div class="tb"><b class="box"></b><span>'+(k==='swipe'?'Swipe left and right to look around':'Pinch with two fingers to zoom all the way')+'</span></div>';
+  (document.getElementById('frame')||document.body).appendChild(h);this.lessonK=k},
+ lessonStep(dt){if(!this.tut||this.tut>=3)return;const k=this.lessonK,done=k==='swipe'?ORB.swept>1.6:(ORB.zLo<=.5||ORB.zHi>=2.5);
+  if(done&&!this.lessonOk){this.lessonOk=1;const h=document.getElementById('tutH');if(h)h.classList.add('ok');try{SFX.P.way()}catch(e){}
+   setTimeout(()=>{this.lessonOk=0;if(this.st!=='boat')return;if(k==='swipe'){this.tut=2;this.lesson('pinch')}else{this.tut=3;this.lesson(null);toast('Here we go: Boracay!',2)}},900)}},
+ /* a Boracay passenger bangka, open to the sky: a slim painted hull swept up at both ends, bamboo outriggers on curved
+    crossbeams, plank benches, an inboard engine at the stern and a little flag */
+ bangka(){const g=new THREE.Group(),L=7.2,N=24,pos=[],col=[],idx=[],C=(h)=>h>.78?[.12,.36,.72]:h<.32?[.72,.16,.14]:[.96,.95,.92];
+  const st=[];for(let i=0;i<=N;i++){const x=-L+2*L*i/N,u=Math.abs(x)/L,w=1.05*Math.sqrt(Math.max(.002,1-Math.pow(u,3.2))),top=1.08+.95*Math.pow(u,3.5)*(x>0?1:.7),bot=.02+.5*Math.pow(u,2.2);st.push([x,w,top,bot])}
+  for(const [x,w,top,bot] of st)for(const [zz,yy] of[[w,top],[w*.97,(top+bot)/2+.18],[w*.55,bot+.05],[0,bot],[-w*.55,bot+.05],[-w*.97,(top+bot)/2+.18],[-w,top]]){pos.push(x,yy,zz);col.push(...C(yy))}
+  for(let i=0;i<N;i++)for(let j=0;j<6;j++){const a=i*7+j,b=a+7;idx.push(a,b,a+1,a+1,b,b+1)}
+  const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));hg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));hg.setIndex(idx);hg.computeVertexNormals();
+  const hull=new THREE.Mesh(hg,toon({color:'#ffffff',vertexColors:true,side:THREE.DoubleSide}));g.add(hull);
+  const bx=(w,h,d,c,x,y,z,ry,rz)=>{const o=new THREE.Mesh(B(w,h,d),toon({color:c}));o.position.set(x,y,z);if(ry)o.rotation.y=ry;if(rz)o.rotation.z=rz;g.add(o);return o};
+  bx(2*L*.86,.05,1.7,'#a87a4a',0,.62,0);   /* the floor boards */
+  bx(2*L*.9,.08,.08,'#1f5fb8',0,1.1,1.03);bx(2*L*.9,.08,.08,'#1f5fb8',0,1.1,-1.03);   /* gunwales */
+  const rows=[];for(let x=3.6;x>-4.6;x-=1.15)rows.push(x);for(const x of rows){bx(.32,.06,1.9,'#c79a62',x,.98,0);bx(.08,.36,.08,'#8a6038',x,.79,.7);bx(.08,.36,.08,'#8a6038',x,.79,-.7)}
+  /* bamboo outriggers (katig) on three curved crossbeams (tarik) */
+  for(const sd of[-1,1]){const k=new THREE.Mesh(CY(.11,.11,11.5,8),toon({color:'#d9c27a'}));k.rotation.z=Math.PI/2;k.position.set(-.3,.28,sd*3.3);g.add(k);
+   for(const x of[-3.4,.4,3.6]){bx(.12,.12,1.35,'#6a4a2a',x,1.22,sd*1.6);const o=bx(.12,.12,1.25,'#6a4a2a',x,.82,sd*2.75);o.rotation.x=sd*.62}}
+  for(const x of[-3.4,.4,3.6])bx(.12,.12,1.9,'#6a4a2a',x,1.24,0);
+  bx(.9,.55,.9,'#3a3d44',-5.6,.95,0);bx(.1,.5,.1,'#2a2a30',-5.9,1.45,.25);   /* engine and exhaust */
+  bx(.05,1.4,.05,'#e8e2d0',6.4,2.2,0);bx(.5,.3,.02,'#e8372c',6.65,2.75,0);   /* bow pole and flag */
+  g.userData={seat:1.02,rows};return g},
+ boatStep(dt){const J=this.J,m=this.bm,T=14;if((this.tut||0)<3){this.t=Math.min(this.t,T*.62);try{this.lessonStep(dt)}catch(e){}}const k=Math.min(1,this.t/T),e=1-Math.pow(1-k,2.2);
   const x=this.B0[0]+(this.B1[0]-this.B0[0])*e,z=this.B0[1]+(this.B1[1]-this.B0[1])*e;m.position.set(x,-.15+seaWave(x,z)*.6,z);m.rotation.set(0,this.byaw,Math.sin(this.t*1.1)*.02);
   if(k<.97&&Math.random()<dt*6)try{seaFx(SEA_FX.disc,x-Math.cos(this.byaw)*7,.06,z+Math.sin(this.byaw)*7,0,0,0,.6,.5,3)}catch(e){}
   if(this.t>=T+1.2)this.land()},
  /* dropped off on the shore: the camera turns to the BORACAY letters, then you choose who leads */
- land(){if(this.st!=='boat')return;this.st='sign';this.t=0;if(this.bm){scene.remove(this.bm);this.bm=null}this.kill('storySkip');this.card(null);
+ land(){if(this.st!=='boat')return;try{this.lesson(null)}catch(e){}this.tut=3;this.st='sign';this.t=0;if(this.bm){scene.remove(this.bm);this.bm=null}this.kill('storySkip');this.card(null);
   const J=this.J,S=this.sign,fx=Math.sin(S.yaw),fz=Math.cos(S.yaw),p=[S.x+fx*11,S.z+fz*11];DEMO._put(p[0],p[1],Math.atan2(-fx,-fz));player.visible=false;
   /* Shannon (blonde, long hair) and Tox (tricorn hat) side by side, facing the camera with the BORACAY letters behind */
   try{this.duoP={x:p[0],z:p[1]};this.duo=[];const ux=-fx,uz=-fz,px=-uz,pz=ux;let i=0;for(const k of['sharon','tox']){const M=personModel(this.C[k].look),sd=i++?.55:-.55,x=p[0]+px*sd,z=p[1]+pz*sd;M.g.position.set(x,Math.max(0,heightAt(x,z)),z);M.g.rotation.y=Math.atan2(fx,fz);M.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noCut=1}});scene.add(M.g);this.duo.push(M.g)}}catch(e){console.warn('duo',e)}
@@ -13166,7 +13224,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  pick(k){this.runT=0;this.runOn=true;this.runL=performance.now();for(const g of this.duo||[])scene.remove(g);this.duo=null;this.duoP=null;player.visible=true;this.lead=k;try{localStorage.setItem('boracay.lead',k)}catch(e){}const mk=k==='sharon'?'tox':'sharon';try{PL3D.look=Object.assign({},this.C[k].pl);PL3D.rebuild?PL3D.rebuild():(()=>{for(const q in PL3D.v){const v=PL3D.v[q];player.remove(v.g);v.rig.mesh.geometry.dispose()}PL3D.v={};PL3D.cur=null;PL3D.ok=null})()}catch(e){console.warn('story look',e)}
   this.mate=sbPerson(this.C[mk].look,null);const p=player.position;Object.assign(this.mate,{x:p.x+1.2,z:p.z+1,st:'walk',hd:0,mk});this.mate.R.mesh.visible=true;try{CASES.couple(this.mate)}catch(e){}
   this.lock=false;this.st='walk';this.t=0;
-  this.card('Tap to move','Tap anywhere on the ground and '+this.C[k].n+' walks there, finding a way round walls. '+this.C[mk].n+' follows you.',1)},
+  this.hint('tap','Tap to move')},
  /* ---- the companion: walks a step behind, rides along in the sidecar or on the back ---- */
  OKV:[1,2],BIKE:[],   /* Level 1 rides: tricycles and e-trikes only */
  /* on a motorbike the partner follows on a second bike along the lead's own track, 7 m back; it never takes damage */
@@ -13239,9 +13297,9 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{this.mateStep(dt)}catch(e){console.warn('mate',e)}this.fence();
   if(FIGHT.w)try{equip(0)}catch(e){}
   const p=player.position,J=this.J;
-  try{this.rideLine(dt,(this.st==='walk'||this.st==='toride')&&!car.driving)}catch(e){console.warn('ride line',e)}
+  try{this.rideLine(dt,(this.st==='walk'||this.st==='toride'||this.st==='drive')&&!car.driving&&!this.lock,this.st==='drive')}catch(e){console.warn('ride line',e)}
   if(this.st==='walk'){if(!this.p0)this.p0=[p.x,p.z];if(Math.hypot(p.x-this.p0[0],p.z-this.p0[1])>4){this.st='toride';
-    this.card('Get a ride','Follow the yellow arrows to a tricycle and tap it (₱150 to Nigi Nigi): you walk over and climb on. '+this.C[this.lead==='sharon'?'tox':'sharon'].n+' hops into the sidecar.',1)}}
+    this.hint('tap','Follow the arrows · tap a tricycle',7)}}
   if(this.st==='toride'&&car.driving){this.st='drive';this.t=0;this.goal();
    if(this.seen.drive)this.card(null);else if(this.seen.drive=1)this.card('Driving',(usedTouch||APP?'Push the thumb stick (bottom left) to steer and go. ':'Use W A S D or the arrow keys to steer and go. ')+'Follow the arrows on the road to Nigi Nigi. '+(usedTouch||APP?'Tap EXIT (bottom right)':'Press E')+' to get off.',1,9)}
   /* as soon as you get on a ride, the thumb stick pulses with a STEER HERE tag until you touch it */
@@ -13270,22 +13328,27 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
    await DLG.line('mike','Now go freshen up, and let\'s grab a beer at sunset. Lekker!')}catch(e){}
    try{DLG.big=false;DLG.close()}catch(e){}this.win2()})()},
  /* the jetty: a flowing line of yellow arrows on the ground from you to the nearest waiting tricycle or motorbike, and a bouncing arrow over it, until you're on a ride */
- rideLine(dt,on){let L=this.rl;
+ rideLine(dt,on,coneOnly){let L=this.rl;
   if(!on){if(L){L.mesh.visible=L.cone.visible=false}return}
-  if(typeof WP!=='undefined'&&WP.goal)wpClear();
+  if(!coneOnly&&typeof WP!=='undefined'&&WP.goal)wpClear();
   if(!L){const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.fillStyle='#ffd34d';x.strokeStyle='#1b1622';x.lineWidth=5;x.lineJoin='round';x.beginPath();x.moveTo(8,46);x.lineTo(32,18);x.lineTo(56,46);x.lineTo(44,46);x.lineTo(32,32);x.lineTo(20,46);x.closePath();x.stroke();x.fill();
    const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
    const mesh=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,side:THREE.DoubleSide}));mesh.renderOrder=5;mesh.frustumCulled=false;scene.add(mesh);
    const cone=new THREE.Mesh(new THREE.ConeGeometry(.55,1.1,4),new THREE.MeshBasicMaterial({color:'#ffd34d'}));cone.rotation.x=Math.PI;scene.add(cone);
    L=this.rl={mesh,cone,tex,t:0,v:null,k:0}}
   L.t+=dt;L.tex.offset.y-=dt*1.6;const p=player.position;
-  if((L.k-=dt)<=0){L.k=.25;let best=null,bd=1e9;const live=new Set(VEH);for(const v of[...(this.J.trikes||[]),...(this.bikes||[])]){if(!v||!live.has(v)||v.mode!=='parked')continue;const d=Math.hypot(v.x-p.x,v.z-p.z);if(d<bd){bd=d;best=v}}L.v=best;
+  if((L.k-=dt)<=0){L.k=.25;let best=null,bd=1e9;const live=new Set(VEH);for(const v of coneOnly?VEH.filter(v=>v.mode==='parked'&&[1,2,5,6].includes(v.ti)&&!v.broke&&Math.abs(v.x-p.x)<70&&Math.abs(v.z-p.z)<70):[...(this.J.trikes||[]),...(this.bikes||[]),...(this.queue||[])]){if(!v||!live.has(v)||v.mode!=='parked')continue;const d=Math.hypot(v.x-p.x,v.z-p.z);if(d<bd){bd=d;best=v}}L.v=best;
    if(best){const dx=best.x-p.x,dz=best.z-p.z,len=Math.max(.01,Math.hypot(dx,dz)-1.6),ux=dx/(Math.hypot(dx,dz)||1),uz=dz/(Math.hypot(dx,dz)||1),nx=-uz*.8,nz=ux*.8,N=Math.max(2,Math.ceil(len/1.2)),pos=[],uv=[],idx=[];
     const ty=(()=>{try{return heightAt(best.x,best.z)}catch(_){return p.y}})();
     for(let i=0;i<=N;i++){const f=i/N,x=p.x+ux*(.8+len*f*(1-.8/Math.max(len,.8))),z=p.z+uz*(.8+len*f*(1-.8/Math.max(len,.8)));let gy=p.y+(ty-p.y)*f;try{gy=Math.max(gy,heightAt(x,z))}catch(_){}gy+=.09;
      pos.push(x+nx,gy,z+nz,x-nx,gy,z-nz);const v=f*len/1.2;uv.push(0,v,1,v);if(i<N){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
     const g=L.mesh.geometry;g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeBoundingSphere()}}
-  const v=L.v;L.mesh.visible=L.cone.visible=!!v;if(v){let y=p.y;try{y=heightAt(v.x,v.z)}catch(_){}L.cone.position.set(v.x,y+2.6+Math.sin(L.t*5)*.3,v.z);L.cone.rotation.y+=dt*2}},
+  const v=L.v;L.mesh.visible=!!v&&!coneOnly;L.cone.visible=!!v;if(v){let y=p.y;try{y=heightAt(v.x,v.z)}catch(_){}L.cone.position.set(v.x,y+2.6+Math.sin(L.t*5)*.3,v.z);L.cone.rotation.y+=dt*2}},
+ /* minimalist hints: a bouncing red thumb (tap) or two red fingertips pinching, with a short label; gone at the first touch */
+ hint(kind,txt,sec){let h=document.getElementById('gHint');if(h)h.remove();if(!kind)return;h=document.createElement('div');h.id='gHint';h.className='h'+kind;
+  const tip=(c)=>'<svg viewBox="0 0 60 80" class="'+c+'"><path d="M22 76 C14 60 8 52 12 46 C16 41 22 46 24 50 L24 14 C24 6 36 6 36 14 L36 38 C44 36 52 40 50 50 L46 76 Z" fill="#e8372c" stroke="#1b1622" stroke-width="4" stroke-linejoin="round"/></svg>';
+  h.innerHTML=(kind==='pinch'?'<div class="hp">'+tip('f1')+tip('f2')+'<i class="ar">⟷</i></div>':'<div class="ht"><i class="rip"></i>'+tip('f0')+'</div>')+'<span>'+txt+'</span>';
+  (document.getElementById('frame')||document.body).appendChild(h);const kill=()=>{h.remove();removeEventListener('pointerdown',kill,true)};addEventListener('pointerdown',kill,true);clearTimeout(this.hT);this.hT=setTimeout(kill,(sec||8)*1000)},
  runFmt(t){t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')},
  l1best(){try{return +(localStorage.getItem('boracay.l1best')||0)}catch(e){return 0}},
  /* your time, your best on this phone, and the island's fastest five */
@@ -13363,14 +13426,18 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   else if(this.st==='done'&&this.winT!=null){this.winT+=dt;const p=player.position,a=this.winT*.35+ORB.a,r=6.5*ORB.z,gy=Math.max(0,heightAt(p.x,p.z));pcam.position.set(p.x+Math.sin(a)*r,gy+2.6,p.z+Math.cos(a)*r);pcam.lookAt(p.x,gy+1.2,p.z)}   /* the win: the camera circles the two of them at the gate */
   else if((this.st==='sign'||this.st==='pick')&&this.sign){const S=this.sign,p=this.duoP||player.position,tx=S.x-p.x,tz=S.z-p.z,tl=Math.hypot(tx,tz)||1,ux=tx/tl,uz=tz/tl,a=ORB.a,ox=(-ux*6.2-uz*1.2)*ORB.z,oz=(-uz*6.2+ux*1.2)*ORB.z,ca=Math.cos(a),sa=Math.sin(a),gy=Math.max(0,heightAt(p.x,p.z));
    if(this.st==='pick'&&!this.pickA&&this.pickA!==0){let best=0;for(const da of[0,.5,-.5,1,-1,1.5,-1.5,2,-2,2.6,-2.6,3.14]){const c2=Math.cos(da),s2=Math.sin(da),cx=p.x+ox*c2-oz*s2,cz=p.z+ox*s2+oz*c2;if(CAMX.roofAt(cx,cz)<gy+1.5&&CAMX.roofAt((cx+p.x)/2,(cz+p.z)/2)<gy+1.5){best=da;break}}this.pickA=best;ORB.a=best}   /* swing round until the camera is out in the open */
-   const pk=this.st==='pick';pcam.position.set(p.x+ox*ca-oz*sa,gy+(pk?2.3:1.9),p.z+ox*sa+oz*ca);pcam.lookAt(p.x+ux*2,gy+(pk?.1:1.4),p.z+uz*2)}}};   /* picking: the pair stand in the top half, the cards sit low */
+   const pk=this.st==='pick';pcam.position.set(p.x+ox*ca-oz*sa,gy+(pk?1.15:1.9),p.z+ox*sa+oz*ca);pcam.lookAt(p.x+ux*2,gy+(pk?-.15-.9*Math.max(0,Math.min(1,(1/ASPECT-1.3)/.9)):1.4),p.z+uz*2)}}};   /* picking: the pair stand in the top half, the cards sit low */
 /* ORB: swipe a finger (or drag the mouse) across the picture to turn the camera in the cut-scenes and conversations */
 var ORB={a:0,z:1,on:false,d:null,
  init(){const cv=document.getElementById('c');if(!cv||this.ok)return;this.ok=1;
-  addEventListener('pointerdown',e=>{if(!this.on||e.target!==cv)return;this.d={id:e.pointerId,x:e.clientX,y:e.clientY,a0:this.a,z0:this.z}},true);
-  addEventListener('pointermove',e=>{if(this.d&&e.pointerId===this.d.id){this.a=this.d.a0-(e.clientX-this.d.x)*.012;this.z=Math.max(.45,Math.min(2.6,this.d.z0*Math.exp((e.clientY-this.d.y)*.006)))}},true);   /* left/right turns, up/down zooms */
-  addEventListener('wheel',e=>{if(this.on)this.z=Math.max(.45,Math.min(2.6,this.z*(e.deltaY>0?1.1:1/1.1)))},true);
-  addEventListener('pointerup',e=>{if(this.d&&e.pointerId===this.d.id)this.d=null},true);addEventListener('pointercancel',()=>{this.d=null},true)}};
+  /* one finger swipes left/right to turn; two fingers pinch to zoom (zoom only, no turning). swept and zLo/zHi tell the bangka lesson how far you went */
+  this.P=new Map();this.swept=0;this.zLo=1;this.zHi=1;const two=()=>{const [a,b]=[...this.P.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1},setZ=z=>{this.z=Math.max(.45,Math.min(2.6,z));this.zLo=Math.min(this.zLo,this.z);this.zHi=Math.max(this.zHi,this.z)};
+  addEventListener('pointerdown',e=>{if(!this.on||e.target!==cv)return;this.P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(this.P.size===2){this.d=null;this.pz={d0:two(),z0:this.z}}else if(this.P.size===1)this.d={id:e.pointerId,x:e.clientX,y:e.clientY,a0:this.a,z0:this.z}},true);
+  addEventListener('pointermove',e=>{const q=this.P.get(e.pointerId);if(q){q.x=e.clientX;q.y=e.clientY}
+   if(this.pz&&this.P.size>=2){setZ(this.pz.z0*this.pz.d0/two());return}
+   if(this.d&&e.pointerId===this.d.id){const na=this.d.a0-(e.clientX-this.d.x)*.012;this.swept+=Math.abs(na-this.a);this.a=na}},true);
+  addEventListener('wheel',e=>{if(this.on)setZ(this.z*(e.deltaY>0?1.1:1/1.1))},true);
+  const up=e=>{this.P.delete(e.pointerId);if(this.P.size<2)this.pz=null;if(this.d&&e.pointerId===this.d.id)this.d=null};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true)}};
 setTimeout(()=>{try{ORB.init()}catch(e){}},0);
 /* CASES: wheeled suitcases pulled along behind the couple */
 var CASES={l:[],
