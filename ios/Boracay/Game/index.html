@@ -20,7 +20,7 @@ h1{font-size:clamp(26px,5vw,40px);line-height:1.05;margin:4px 0 14px;letter-spac
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
 .tag{position:absolute;left:50%;transform:translateX(-50%) rotate(-2deg);background:#fffaf0;color:#2a2236;font-weight:700;font-size:14px;padding:6px 14px;border:2px solid #2a2236;box-shadow:3px 3px 0 rgba(0,0,0,.2);pointer-events:none;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
 #tag{top:12px;left:auto;right:12px;transform:rotate(-2deg);font-size:12px;padding:4px 10px}
-#hint{top:14px;transform:translateX(-50%) rotate(1.5deg);transition:opacity .2s}
+#hint{top:14px;transform:translateX(-50%) rotate(1.5deg);transition:opacity .6s}
 #load{position:absolute;inset:0;background:#2b1a4a;z-index:6}
 #loadFail{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,360px);background:#fff8e8;color:#1b1622;border:4px solid #1b1622;border-radius:14px;box-shadow:5px 5px 0 #1b1622;padding:16px;text-align:center;font:600 15px system-ui;z-index:9}#loadFail b{display:block;font:900 20px system-ui;color:#c0283a;margin-bottom:6px}#loadFail button{margin-top:10px;font:900 17px system-ui;padding:10px 22px;border:3px solid #1b1622;border-radius:10px;background:#ffd34d;box-shadow:3px 3px 0 #1b1622}#loadFail small{display:block;margin-top:10px;font:500 11px ui-monospace,monospace;color:#6a5a7a;word-break:break-word}#loadC{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;object-fit:cover}
 #loadPoster{position:absolute;left:50%;top:46%;width:auto;height:auto;max-height:68%;transform:translate(-50%,-50%);max-width:92%;object-fit:contain;   /* the frame hugs the picture on narrow phones */
@@ -39,7 +39,8 @@ border:3px solid #1b1028;box-shadow:0 6px 24px rgba(0,0,0,.6)}
 #attract{position:absolute;inset:0;z-index:7;pointer-events:none}#attract>*{pointer-events:auto}
 @keyframes stkHint{0%,100%{box-shadow:0 0 0 0 rgba(255,211,77,.95)}50%{box-shadow:0 0 0 18px rgba(255,211,77,0)}}
 body.stickHint #stk{animation:stkHint 1.1s ease-out infinite;border-color:#ffd34d!important}
-body.stickHint #stk::after{content:'';position:absolute;left:50%;top:50%;width:54px;height:72px;margin:-14px 0 0 -22px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 80'%3E%3Cpath d='M22 76 C14 60 8 52 12 46 C16 41 22 46 24 50 L24 14 C24 6 36 6 36 14 L36 38 C44 36 52 40 50 50 L46 76 Z' fill='%23e8372c' stroke='%231b1622' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/contain;animation:stkThumb 1s ease-in-out infinite;z-index:3}@keyframes stkThumb{0%,100%{transform:translate(0,0)}50%{transform:translate(-6px,-26px)}}
+body.stickHint #stk::after{content:'';position:absolute;left:50%;top:50%;width:54px;height:72px;margin:-14px 0 0 -22px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 80'%3E%3Cpath d='M22 76 C14 60 8 52 12 46 C16 41 22 46 24 50 L24 14 C24 6 36 6 36 14 L36 38 C44 36 52 40 50 50 L46 76 Z' fill='%23e8372c' stroke='%231b1622' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/contain;animation:stkThumb 1s ease-in-out infinite;z-index:3}
+body.fastHint #tRun::after{content:'';position:absolute;left:50%;top:50%;width:54px;height:72px;margin:-14px 0 0 -22px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 80'%3E%3Cpath d='M22 76 C14 60 8 52 12 46 C16 41 22 46 24 50 L24 14 C24 6 36 6 36 14 L36 38 C44 36 52 40 50 50 L46 76 Z' fill='%23e8372c' stroke='%231b1622' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/contain;animation:stkThumb 1s ease-in-out infinite;z-index:3}body.fastHint #tRun{position:relative;overflow:visible!important}@keyframes stkThumb{0%,100%{transform:translate(0,0)}50%{transform:translate(-6px,-26px)}}
 body.story #hud,body.story #crimeHud,body.story #lives,body.story #navStar{display:none!important}   /* Level 1: only the wallet shows */
 #lvl2Btn{display:none}#attract #lvl2Btn{display:block;position:absolute;left:50%;bottom:calc(9% + 140px);transform:translateX(-50%);margin:0;font:900 22px system-ui;padding:10px 26px;border:3px solid #1b1622;border-radius:12px;background:#6cc6ec;color:#1b1622;cursor:pointer;box-shadow:3px 3px 0 #1b1622;white-space:nowrap}
 #dlg{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:60;width:min(94%,560px);display:flex;gap:10px;align-items:flex-start;background:#fff8e8;border:3px solid #1b1622;border-radius:14px;box-shadow:4px 4px 0 #1b1622;padding:10px;box-sizing:border-box;cursor:pointer;pointer-events:auto}
@@ -558,12 +559,15 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.82',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.83',d:'18 Dec 2026',notes:[
   ['Shannon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
   ['Level 2: no more drop-your-bags walk: once you are checked in, Mike sends you straight down to the beach for dinner. A yellow beacon always stands over where to go. Swipe the picture to turn the camera while you talk to Mike, and it eases gently back afterwards. Strollers no longer walk through the dinner table, no sunbeds inside the restaurant, and at dinner everyone eats and raises a glass after each round','level2'],
   ['Level 1 opening: a lower camera on the bangka so you can see Shannon and Tox at the bow (swipe to look around), and both of them stand together at the BORACAY letters','level1'],
   ['A loading spinner while a level gets ready. The thumb stick works on foot from the start, together with tap-to-walk. Story cards sit nearer the middle with a ✕ to close them. Road chevrons only appear on straights, only boost you once you are moving, and a boost adds 20% to your speed','level1'],
+  ['Level 2: no more invisible wall on the beach in the evening, and no sunbeds on the Nigi Nigi dinner deck. After the swim Shannon is in her pink bikini. Your partner jumps in the kayak with you and paddles with a second paddle. The water-sports guy only talks when you are right next to him and his line fades out as you walk off','level2'],
+  ['Level 2: swimming, your partner swims right beside you, and a red finger shows the SWIM FAST button, which now really is twice as fast','level2'],
+  ['Level 2 beach seller: each hat, bandana, pair of shorts or necklace is for one of you; buy another and it goes on the other one. Shannon keeps her long hair under her hat, and whoever you play now really changes into what you buy','level2'],
   ['Level 2: Shannon and Tox keep their hats on when they strip off for a swim, so they are no longer bald on the boat, the sunbeds and Day 2. On a PC the mouse wheel zooms the view wherever your pointer is. No more New route pop-ups','level1'],
   ['New loading screen poster','level1'],
   ['Hospital, pharmacy and hotel names now sit on a board on the roof, with the emblem in a box on a post by the road. Nothing turns with the camera or pokes through walls any more','level1'],
@@ -8217,7 +8221,7 @@ const PL3D={ok:null,v:{},cur:null,
   const LK=PL3D.look||{shirt:'#2fa39a',pants:'#c8b07a',hat:'#e3c27a',band:'#c8322b',brim:'#d8b56a',print:'#f6d34a'},mat=c=>toon({color:c}),SKIN=LK.skin||(typeof TAN!=='undefined'?TAN.col():'#c98b5e'),SHIRT=LK.bare?SKIN:LK.shirt,KHAKI=LK.pants;
   const box=(w,h,d,c,x,y,z,parent)=>{const m=new THREE.Mesh(B(w,h,d),mat(c));m.position.set(x,y,z);parent.add(m);return m};
   const make=wk=>{const man=new THREE.Group(),body=new THREE.Group();man.add(body);
-   box(.4,.13,.23,KHAKI,0,.93,0,body);box(.42,.52,.24,SHIRT,0,1.2,0,body);
+   box(.4,.13,.23,KHAKI,0,.93,0,body);box(.42,.52,.24,SHIRT,0,1.2,0,body);if(LK.bikini)box(.43,.1,.25,LK.bikini,0,1.31,0,body);   /* a bikini top over bare skin */
    if(!LK.bare)for(const [x,y] of [[-.12,1.32],[.1,1.12],[-.05,1.02],[.13,1.38],[-.15,1.1]]){box(.07,.07,.01,LK.print,x,y,.125,body);box(.07,.07,.01,LK.print,-x,y+.04,-.125,body)}
    if(!LK.bare)box(.16,.06,.01,'#f4efe4',0,1.43,.125,body);box(.12,.08,.12,SKIN,0,1.49,0,body);box(.26,.28,.26,SKIN,0,1.66,0,body);box(.05,.06,.05,SKIN,0,1.63,.15,body);
    if(!LK.noshades)box(.25,.06,.03,'#15131a',0,1.69,.135,body);box(.27,.13,.05,LK.hair||'#3b2a20',0,1.71,-.12,body);if(LK.long)box(.29,.38,.06,LK.hair||'#3b2a20',0,1.5,-.14,body);if(LK.long)for(const sx of[-.15,.15]){box(.05,LK.curly?.34:.3,.2,LK.hair||'#3b2a20',sx,1.55,-.03,body);if(LK.curly)box(.07,.07,.07,LK.hair,sx*1.08,1.4,.02,body)}   /* long hair falls down both sides of the face (Shannon's curls, Tox's long hair) */
@@ -9711,7 +9715,7 @@ var LOUNGE={list:[],tries:0,built:false,FR:[.08,.1,.13,.15,.18,.21,.25,.28,.31,.
     if(typeof POLICE!=='undefined'&&POLICE.cops)for(const c of POLICE.cops)if(Math.hypot(c.x-L.x,c.z-L.z)>6){c.sees=false;c.sT=.25}
    FIGHT.hurtT=0;if(FIGHT.hp<100)FIGHT.hp=Math.min(100,FIGHT.hp+5*dt);
     if(CRIME.heat>0&&!CRIME.seen){L.cool+=dt;if(L.cool>=3){L.cool=0;CRIME.seenT=0;setHeat(CRIME.heat-1);toast(CRIME.heat?'Lying low on the sunbed · Heat down':'Lying low on the sunbed · Heat lost',2.2)}}else L.cool=0}}
-  for(const r of this.list){const d=Math.hypot(p.x-r.x,p.z-r.z);r.g.visible=d<300||drv&&Math.hypot(car.x-r.x,car.z-r.z)<300;
+  for(const r of this.list){const d=Math.hypot(p.x-r.x,p.z-r.z);if(r.off){r.g.visible=false;continue}r.g.visible=d<300||drv&&Math.hypot(car.x-r.x,car.z-r.z)<300;
    /* walkers step round the loungers (the gaps between them are too tight to walk through) */
    if(!drv&&!this.lie&&d<r.hw+3){const lx=(p.x-r.x)*r.ux+(p.z-r.z)*r.uz,lz=(p.x-r.x)*r.fx+(p.z-r.z)*r.fz;
     if(Math.abs(lx)<r.hw&&lz>-1.15&&lz<1.05){const dz=lz<0?-1.15-lz:1.05-lz,dx=(lx<0?-r.hw:r.hw)-lx;
@@ -12413,10 +12417,15 @@ function wcStep(dt){const S=this.S;if(!S){MODE=null;return}const I=driveInput(),
  if(bk&&S.m.userData.prop)S.m.userData.prop.rotation.z+=dt*S.v*6;
  player.position.set(S.x-fx*(bk?.5:-.05),(bk?.78:-.42)+bob,S.z-fz*(bk?.5:-.05));player.visible=true;pAnim.head=Math.atan2(fx,fz);pAnim.walk=false;pAnim.pose=bk?'wbike':'boat';pAnim.pedal=moving?S.ph:pAnim.pedal||0;SEA.sw=false;
  if(!bk&&S.pd){/* the double paddle swings from side to side */const sw=moving?Math.sin(S.ph):0;S.pd.position.set(0,.95+Math.abs(sw)*-.15,.15);S.pd.rotation.set(0,0,sw*.55)}
+ /* story partner: sits in the back seat and paddles too, out of step with you */
+ if(!bk){const ST=typeof STORY!=='undefined'?STORY:null,mt=ST&&ST.mate,on=mt&&(ST.on||typeof LV2!=='undefined'&&LV2.on);
+  if(on&&!S.mm){try{const lk=(typeof LV2!=='undefined'&&LV2.on&&LV2.out&&LV2.out[mt.mk]&&LV2.out[mt.mk].lk)||ST.C[mt.mk].look,M=personModel(lk);M.g.position.set(0,-.33,-1.05);M.legs[0].rotation.x=M.legs[1].rotation.x=-1.45;M.arms[0].rotation.x=M.arms[1].rotation.x=-1.2;S.m.add(M.g);
+    const pd2=WCRAFT.paddle(S.kind==='ikayak'?'#2f6fe0':null);S.m.add(pd2);S.mm={M,pd:pd2};mt.R.mesh.visible=false;ST.mateKayak=1}catch(e){console.warn('kayak mate',e);S.mm=1}}
+  if(S.mm&&S.mm.pd){const sw2=moving?Math.sin(S.ph+Math.PI):0;S.mm.pd.position.set(0,.88+Math.abs(sw2)*-.15,-.9);S.mm.pd.rotation.set(0,0,sw2*.55);const a=sw2*.5;S.mm.M.arms[0].rotation.x=-1.2+a;S.mm.M.arms[1].rotation.x=-1.2-a}}
  this.focus.set(S.x,.3,S.z);this.yaw=S.yaw;this.speed=Math.abs(S.v);
  this.hint=Math.abs(S.v)<.3?(tc?'Stick up: '+(bk?'pedal':'paddle')+' · left/right: turn · GET OUT to step off':'W '+(bk?'pedal':'paddle')+' · A/D turn · S back · Shift harder · E to step off'):'';
  if(!bk&&moving&&Math.abs(Math.sin(S.ph))>.97&&!S.spl){S.spl=1;try{SFX.P.splash&&SFX.P.splash(S.x,S.z,.35)}catch(e){}}else if(Math.abs(Math.sin(S.ph))<.8)S.spl=0}
-function wcExit(force){const S=this.S;MODE=null;if(!S)return;const o=S.o;o.m=S.m;S.m.position.set(o.x,Math.max(0,heightAt(o.x,o.z))+(S.kind==='bike'?0:.02),o.z);S.m.rotation.set(0,Math.atan2(o.nx,o.nz)+(o.rot||0),0);
+function wcExit(force){const S=this.S;MODE=null;if(!S)return;if(S.mm&&S.mm!==1){S.m.remove(S.mm.M.g);S.m.remove(S.mm.pd);S.mm=null;try{const ST=STORY;ST.mateKayak=0;if(ST.mate){const p=player.position;ST.mate.x=p.x+1.2;ST.mate.z=p.z+.8;ST.mate.R.mesh.visible=true}}catch(e){}}const o=S.o;o.m=S.m;S.m.position.set(o.x,Math.max(0,heightAt(o.x,o.z))+(S.kind==='bike'?0:.02),o.z);S.m.rotation.set(0,Math.atan2(o.nx,o.nz)+(o.rot||0),0);
  if(S.pd&&S.pr){S.pd.rotation.copy(S.pr.r);S.pd.position.copy(S.pr.p)}pAnim.pose=undefined;
  const dep=seaDepth(S.x,S.z);player.position.set(S.x,0,S.z);player.visible=true;if(!force&&typeof chase!=='undefined')chase.walkBehind=pAnim.head+Math.PI;
  if(dep>1.2&&!force){if(typeof CLOTHES!=='undefined'){CLOTHES.dry=null;CLOTHES.wasSw=true}SEA.sw=true;pAnim.pose='swim';player.position.y=.05;toast('You hop off into the water. The '+(S.kind==='bike'?'water bike':'kayak')+' goes back to the beach',2.6)}
@@ -13323,7 +13332,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   let need=7,i=tr.length-1,x=car.x,z=car.z,yw=car.yaw;for(;i>0;i--){const a=tr[i],b=tr[i-1],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>=need){const k=need/d;x=a[0]+(b[0]-a[0])*k;z=a[1]+(b[1]-a[1])*k;yw=Math.atan2(-(a[1]-b[1]),a[0]-b[0]);need=0;break}need-=d}
   if(need>0){x=tr[0][0];z=tr[0][1];if(tr.length>1)yw=Math.atan2(-(tr[1][1]-tr[0][1]),tr[1][0]-tr[0][0])}
   const m=this.fb.m;m.position.set(x,Math.max(islandH(x,z),.2),z);m.rotation.set(0,yw,0);P.x=x;P.z=z;return true},
- mateStep(dt){const P=this.mate;if(!P)return;const near=true;
+ mateStep(dt){const P=this.mate;if(!P)return;const near=true;if(this.mateKayak&&MODE)return;
   if(this.bike(dt))return;
   if(car.driving){if(!P.ride){P.R.mesh.visible=false;try{const T=VT[car.type],pp=T.pass&&T.pass[0],sd=T.seat||[0,.9,0],seat=pp||[sd[0]-.5,sd[1]+.03,sd[2]];const sgp=seatedGroup(this.C[P.mk].look,seat,!!T.ride);P.ride=sgp.g||sgp;car.body.add(P.ride);P.rideOn=car.body}catch(e){console.warn('mate ride',e);P.ride=1}}return}
   if(!P.ride&&!P.R.mesh.visible){P.R.mesh.visible=true;const s=Math.sin(car.yaw),c=Math.cos(car.yaw);P.x=car.x+s*1.8;P.z=car.z+c*1.8}
@@ -13333,7 +13342,13 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   const lp=this.lp||[p.x,p.z],vx=(p.x-lp[0])/Math.max(dt,1e-3),vz=(p.z-lp[1])/Math.max(dt,1e-3);this.lp=[p.x,p.z];const lv=Math.min(9,Math.hypot(vx,vz));
   if(d>25){P.x=tx;P.z=tz}else{const k=Math.min(1,dt*(d>3?2:5));let nx=P.x+(lv<9?vx*dt:0)+dx*k,nz=P.z+(lv<9?vz*dt:0)+dz*k;const o=pushOutB(nx,nz,.25);if(o){nx+=o[0];nz+=o[1]}P.x=nx;P.z=nz}
   const walking=lv>.3||d>.6;P.hd=d>1.5?Math.atan2(dx,dz):hd;if(walking)P.ph+=dt*Math.max(lv,1.2)*2.6;
-  this.hold=d<1;const M=P.M;M.arms[1].rotation.z=this.hold?.42:0;sbPose(P,walking,near);if(this.hold)M.arms[1].rotation.x*=.3;P.R.pose()},
+  const M=P.M,swim=typeof SEA!=='undefined'&&SEA.sw&&seaDepth(P.x,P.z)>.9;
+  if(swim){/* in the sea: side by side with the lead, a metre and a half to the right, doing the crawl */
+   const sh=SEA.sh||hd,sx=p.x-Math.cos(sh)*1.5,sz=p.z+Math.sin(sh)*1.5;P.x+=(sx-P.x)*Math.min(1,dt*3);P.z+=(sz-P.z)*Math.min(1,dt*3);P.hd=sh;P.ph+=dt*(1.5+(SEA.sv||0)*1.6);this.hold=false;
+   M.g.position.set(P.x,-.62+Math.sin(P.ph*2)*.04,P.z);M.g.rotation.set(0,sh,0);M.body.rotation.x=1.32;M.body.position.y=.55;
+   const a=P.ph*2.2;M.arms[0].rotation.set(-Math.PI+Math.sin(a)*2.4,0,0);M.arms[1].rotation.set(-Math.PI-Math.sin(a)*2.4,0,0);M.legs[0].rotation.x=Math.sin(a*2)*.35;M.legs[1].rotation.x=-Math.sin(a*2)*.35;P.R.pose();return}
+  if(M.body.rotation.x){M.body.rotation.x=0;M.body.position.y=0}
+  this.hold=d<1;M.arms[1].rotation.z=this.hold?.42:0;sbPose(P,walking,near);if(this.hold)M.arms[1].rotation.x*=.3;P.R.pose()},
  /* the lead's right hand reaches for the partner's (after the player model has been posed this frame) */
  hands(){if(!(this.on||typeof LV2!=='undefined'&&LV2.on)||!this.mate||car.driving||!this.hold||!PL3D.cur||!PL3D.cur.arms)return;const A=PL3D.cur.arms[0];A.rotation.z=-.42;A.rotation.x*=.3;if(PL3D.cur.rig&&PL3D.cur.rig.pose)PL3D.cur.rig.pose()},
  /* ---- the route: from the tricycle queue to the road outside the resort; every side road off it gets a barrier ---- */
@@ -13676,7 +13691,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   await this.evening()},
  /* no sunbeds and no strollers inside the restaurant or between its tables */
  clearSpot(){const R=this.R;if(!R)return;const C=this.L2W(0,3),cx=C[0],cz=C[1],r=11;
-  if(typeof LOUNGE!=='undefined')for(const w of LOUNGE.list){if(!w.xs||!w.g.visible)continue;if(w.xs.some(x=>x!=null&&Math.hypot(w.x+w.ux*x-cx,w.z+w.uz*x-cz)<r+1)){w.g.visible=false;w.xs=w.xs.map(()=>null)}}
+  if(typeof LOUNGE!=='undefined')for(const w of LOUNGE.list){if(!w.xs)continue;if(Math.hypot(w.x-cx,w.z-cz)<r+6||w.xs.some(x=>x!=null&&Math.hypot(w.x+w.ux*x-cx,w.z+w.uz*x-cz)<r+4)){w.off=1;w.g.visible=false;w.xs=w.xs.map(()=>null)}}   /* off for good: the frame loop must not show them again */
   const K=ISL.crowd;if(K){const P=K.wAttr.array,A=K.lie.C.array;let ch=0,cl=0;for(let i=0;i<K.walkers.length;i++){if(P[i*4+3]===0)continue;const a=K.walkers[i][0],b=K.walkers[i][1],ex=b[0]-a[0],ez=b[2]-a[2],l2=ex*ex+ez*ez||1;let u=((cx-a[0])*ex+(cz-a[2])*ez)/l2;u=u<0?0:u>1?1:u;if(Math.hypot(a[0]+ex*u-cx,a[2]+ez*u-cz)<r){P[i*4+3]=0;ch=1}}
    for(let i=0;i<A.length/3;i++){if(A[i*3+1]<-500)continue;if(Math.hypot(A[i*3]-cx,A[i*3+2]-cz)<r){A[i*3+1]=-1000;cl=1}}if(ch)K.wAttr.needsUpdate=true;if(cl)K.lie.C.needsUpdate=true}},
  sitDown(){const R=this.R,C=STORY.C;for(const g of this.mikeSeat||[])scene.remove(g);this.mikeSeat=[];this.seated=[];player.visible=false;this.mate.R.mesh.visible=false;this.mike.R.mesh.visible=false;
@@ -13690,8 +13705,8 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
     from a seller, skinny-dip (clothes in a pile on the sand: the swimming lesson), rent a paraw for a sunset sail, then a sunbed,
     where they fall asleep, and a Bulabog Bully in a blue bandana takes every peso (and the clothes pile) */
  BULLY:{skin:'#8a5a3a',top:'#1f4fa8',topKind:'tank',bottom:'#2b2b33',bottomKind:'shorts',hair:'#15110f',hat:'bandana',hatC:'#1f5fd0'},
- wear(k,pl,lk){this.out=this.out||{};const o=this.out[k]||(this.out[k]={pl:Object.assign({},k===this.lead?PL3D.look:STORY.lk(k,true)),lk:Object.assign({},STORY.lk(k))});Object.assign(o.pl,pl||{});Object.assign(o.lk,lk||{});
-  try{if(k===this.lead){PL3D.look=Object.assign({},o.pl);if(PL3D.rebuild)PL3D.rebuild()}else{const m=this.mate;scene.remove(m.R.mesh);const n=sbPerson(o.lk,null);Object.assign(n,{x:m.x,z:m.z,st:m.st,hd:m.hd,mk:m.mk});n.R.mesh.visible=true;this.mate=STORY.mate=n}}catch(e){console.warn('wear',e)}},
+ wear(k,pl,lk){this.out=this.out||{};const o=this.out[k]||(this.out[k]={pl:Object.assign({},STORY.lk(k,true)),lk:Object.assign({},STORY.lk(k))});Object.assign(o.pl,pl||{});Object.assign(o.lk,lk||{});
+  try{if(k===this.lead){PL3D.look=Object.assign({},o.pl);for(const q in PL3D.v){const v=PL3D.v[q];player.remove(v.g);v.rig.mesh.geometry.dispose()}PL3D.v={};PL3D.cur=null;PL3D.ok=null}else{const m=this.mate;scene.remove(m.R.mesh);const n=sbPerson(o.lk,null);Object.assign(n,{x:m.x,z:m.z,st:m.st,hd:m.hd,mk:m.mk});n.R.mesh.visible=true;this.mate=STORY.mate=n}}catch(e){console.warn('wear',e)}},
  both(f){for(const k of['sharon','tox'])f(k)},
  zzMake(x,y,z){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.font='900 52px system-ui';g.textAlign='center';g.textBaseline='middle';g.lineWidth=7;g.strokeStyle='#1b1622';g.strokeText('Z',32,34);g.fillStyle='#fff';g.fillText('Z',32,34);
   const tx=new THREE.CanvasTexture(c),L=[];for(let i=0;i<3;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));sp.renderOrder=998;scene.add(sp);L.push({sp,x,y,z,k:i/3})}return L},
@@ -13709,12 +13724,17 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   STORY.card('Beach sellers','A few beers in and everything sways! A seller is out on the sand. Go and see what she has.',1,8);this.goTo(vp);
   await this.until(()=>this.near(vp,3));this.talk(true);this.goTo(null);STORY.card(null);
   await D.line('vend',`Hello ma'am, hello sir! Hats, bandanas, beach clothes! Very cheap, very nice!`);
-  const IT=[[`Two straw hats · ₱600`,600,()=>this.both(k=>this.wear(k,{nohat:0,tricorn:null,bandana:null,hat:'#e7cf8a',band:'#c0392b',brim:'#e7cf8a'},{hat:'straw',hatC:'#e7cf8a'})),`Very nice! Now the sun can't get you.`],
-   [`Two green bandanas · ₱300`,300,()=>this.both(k=>this.wear(k,{bandana:'#2fae5e',nohat:1,tricorn:null},{hat:'bandana',hatC:'#2fae5e'})),`Green is lucky! Not blue. Never blue here, hmm.`],
-   [`Beach shorts for both · ₱900`,900,()=>this.both(k=>{const c=k==='sharon'?'#f2832c':'#1f8fa8';this.wear(k,{pants:c},{bottom:c,bottomKind:'shorts'})}),`So handsome! The ladies will look, sir.`],
-   [`Two shell necklaces · ₱250`,250,()=>{},`For good luck! Shells from Puka Beach.`]],got={};this.cred=0;
-  for(;;){const left=IT.filter((it,i)=>!got[i]),a=await D.ask(L,left.map(it=>it[0]).concat([this.cred?`That's all, thank you!`:`No thanks, we're fine.`]));if(a>=left.length)break;
-   const it=left[a];got[IT.indexOf(it)]=1;this.pay(it[1]);this.cred++;it[2]();await D.line('vend',it[3]);toast('Beach cred '+'★'.repeat(this.cred),1.6)}
+  /* one of each thing at a time: the first goes on whoever is buying, the next of the same kind on the other one */
+  const hairOn=k=>STORY.C[k].pl.long?{long:1,curly:STORY.C[k].pl.curly||0,hair:STORY.C[k].pl.hair}:{};   /* Shannon keeps her long blonde hair under any hat */
+  const HAT={straw:k=>this.wear(k,Object.assign({nohat:0,tricorn:null,bandana:null,hat:'#e7cf8a',band:'#c0392b',brim:'#e7cf8a'},hairOn(k)),{hat:'straw',hatC:'#e7cf8a'}),
+   band:k=>this.wear(k,Object.assign({bandana:'#2fae5e',nohat:1,tricorn:null},hairOn(k)),{hat:'bandana',hatC:'#2fae5e'})};
+  const who={hat:0,shorts:0,neck:0},next=c=>{const k=who[c]%2===0?L:M;who[c]++;return k},nm=k=>STORY.C[k].n;
+  const IT=[{c:'hat',t:k=>`A straw hat for ${nm(k)} · ₱300`,p:300,f:k=>HAT.straw(k),v:`Very nice! Now the sun can't get you.`},
+   {c:'hat',t:k=>`A green bandana for ${nm(k)} · ₱150`,p:150,f:k=>HAT.band(k),v:`Green is lucky! Not blue. Never blue here, hmm.`},
+   {c:'shorts',t:k=>`Beach shorts for ${nm(k)} · ₱450`,p:450,f:k=>{const c=k==='sharon'?'#f2832c':'#1f8fa8';this.wear(k,{pants:c},{bottom:c,bottomKind:'shorts'})},v:k=>k==='sharon'?`So pretty, ma'am!`:`So handsome! The ladies will look, sir.`},
+   {c:'neck',t:k=>`A shell necklace for ${nm(k)} · ₱125`,p:125,f:()=>{},v:`For good luck! Shells from Puka Beach.`}];this.cred=0;let bought=0;
+  for(;;){const left=IT.filter(it=>who[it.c]<(it.c==='hat'?4:2)),ks=left.map(it=>who[it.c]%2===0?L:M),a=await D.ask(L,left.map((it,i)=>it.t(ks[i])).concat([bought?`That's all, thank you!`:`No thanks, we're fine.`]));if(a>=left.length)break;
+   const it=left[a],k=next(it.c);this.pay(it.p);bought++;if(this.cred<5)this.cred++;it.f(k);await D.line('vend',typeof it.v==='function'?it.v(k):it.v);toast('Beach cred '+'★'.repeat(this.cred),1.6)}
   await D.line('vend',`Salamat! Enjoy the sunset!`);D.close();this.talk(false);this.talkTo=null;this.npcTo(vend,[vp[0]+6,vp[1]-30],1.2);
   /* 2. skinny dipping: the clothes go in a pile, in they go (the swimming lesson) */
   this.setT(2,16.6);const pile=this.land(sx+2.5,bz+8,1),buoy=[sx-17,bz+8];this.st='swim';
@@ -13725,7 +13745,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
    const o=this.out||{},sc=k=>(o[k]&&o[k].lk&&o[k].lk.bottom)||STORY.lk(k).bottom;
    bx(.7,.12,.5,STORY.lk(L).top||'#1c1a20',0,.06,0,.3);bx(.6,.1,.45,sc(L),.1,.17,.05,-.4);bx(.65,.12,.5,sc(M),-.6,.06,.3,.9);bx(.5,.1,.4,'#e8e2d4',-.5,.17,.25,.2);
    bx(.3,.08,.2,'#5a3a24',.5,.04,-.4,.6);bx(.3,.08,.2,'#5a3a24',.7,.04,-.3,1.1);g.position.set(pile[0],y,pile[1]);scene.add(g);this.pileG=g;this.props.push(g)}
-  this.both(k=>this.wear(k,k==='tox'?{bare:1,pants:'#f4f4f4'}:{shirt:'#e0457a',pants:'#e0457a'},   /* hats stay on */
+  this.both(k=>this.wear(k,k==='tox'?{bare:1,pants:'#f4f4f4'}:{bare:1,bikini:'#e0457a',pants:'#e0457a'},   /* hats stay on */
     k==='tox'?{topKind:'none',bottom:'#f4f4f4',bottomKind:'trunks'}:{top:'#e0457a',topKind:'bikini',bottom:'#e0457a',bottomKind:'trunks'}));
   await D.line('system',`They leave their clothes in a pile on the sand and run into the sea in their underwear.`);D.close();this.talk(false);
   {const bm=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),toon({color:'#ff7a1a'}));bm.position.set(buoy[0],.15,buoy[1]);scene.add(bm);this.buoyM=bm;this.props.push(bm)}
@@ -13858,7 +13878,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
  step(dt){if(!this.on)return;this.t+=dt;if(this.wait&&this.wait.f()){const w=this.wait;this.wait=null;w.r()}
   if(FIGHT.w)try{equip(0)}catch(e){}
   if(this.st!=='done'&&this.st!=='pick'&&this.st!=='dinner'&&this.st!=='sunset'&&this.st!=='ride'&&!this.arrest){try{STORY.mateStep(dt)}catch(e){}}
-  try{this.npcStep(dt)}catch(e){}if(this.zz)try{this.zzStep(dt)}catch(e){}if(this.st==='ride')try{this.rideStep(dt)}catch(e){}
+  try{this.npcStep(dt)}catch(e){}if(this.zz)try{this.zzStep(dt);try{const fh=this.st==='swim'&&SEA.sw&&!this.fastDone;if(fh&&MOB.sprint)this.fastDone=1;document.body.classList.toggle('fastHint',fh&&!MOB.sprint)}catch(e){}}catch(e){}if(this.st==='ride')try{this.rideStep(dt)}catch(e){}
   if(this.mike&&this.mike.R.mesh.visible){const P=this.mike,p=player.position;if(this.mikeTo&&this.st!=='meet'){if(this.walkP(P,this.mikeTo[0],this.mikeTo[1],dt,1.5)<.3){P.R.mesh.visible=false;if(!this.mikeSeat){this.mikeSeat=[];this.seat(this.MIKE,0,.75,0,1.6,this.mikeSeat)}}   /* Mike sits at the table and waits for you */}else{P.hd=Math.atan2(p.x-P.x,p.z-P.z);sbPose(P,false,true);if(P.R.pose)P.R.pose()}}
   try{CASES.step()}catch(e){}
   /* the little roof over the Nigi Nigi gate fades while you are near it, so the camera can see you */
@@ -13884,7 +13904,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
    if(show){const ux=(T.x-q.x)/dd,uz=(T.z-q.z)/dd;this.wayA.position.set(q.x,q.y+3.1+Math.sin(this.t*4)*.15,q.z);this.wayA.rotation.y=Math.atan2(ux,uz);
     const n=Math.min(this.wayD.length,Math.floor((dd-3)/3));for(let i=0;i<n;i++){const s2=3+i*3+((this.t*2)%3),x=q.x+ux*s2,z=q.z+uz*s2,d=this.wayD[i];d.position.set(x,heightAt(x,z)+.08,z);d.visible=true;d.scale.setScalar(1-i*.06)}}}catch(e){}
   /* stay near the resort tonight */
-  const H=STORY.HG,p=player.position;if(H&&this.st!=='done'&&!this.d2){const d=Math.hypot(p.x-H.cx,p.z-H.cz);if(d>85){const k=85/d;p.x=H.cx+(p.x-H.cx)*k;p.z=H.cz+(p.z-H.cz)*k;if(!(this.fT>this.t)){this.fT=this.t+4;toast("Mike's waiting for you at Nigi Nigi: follow the yellow arrow",2)}}}
+  const H=STORY.HG,p=player.position;if(H&&this.st!=='done'&&!this.d2&&!['shop','swim','sail','sunbed','asleep'].includes(this.st)){const d=Math.hypot(p.x-H.cx,p.z-H.cz);if(d>85){const k=85/d;p.x=H.cx+(p.x-H.cx)*k;p.z=H.cz+(p.z-H.cz)*k;if(!(this.fT>this.t)){this.fT=this.t+4;toast("Mike's waiting for you at Nigi Nigi: follow the yellow arrow",2)}}}
   /* a few beers: a wobbly walk */
   if(this.beers>=3&&player.visible&&!STORY.lock){const k=(this.beers-2)*.35*dt,hd=pAnim.head||0,s=Math.sin(this.t*2.1);const nx=p.x+Math.cos(hd)*s*k,nz=p.z-Math.sin(hd)*s*k;if(!pushOutB(nx,nz,.3)){p.x=nx;p.z=nz}}
   if(this.clockRun)try{TOD.t+=dt*TOD.LEN[TOD.ph]/40}catch(e){}},
@@ -14649,7 +14669,7 @@ var LADY={built:false,err:0,list:[],sel:0,lastT:-9,
    for(const a of P.arms){const sl=new THREE.Mesh(B(.115,.36,.125),toon({color:'#26262c'}));sl.position.set(0,-.36,0);a.add(sl);for(let i=0;i<3;i++){const st=new THREE.Mesh(B(.12,.025,.13),toon({color:'#d8d8d8'}));st.position.set(0,-.24-i*.1,0);a.add(st)}}
    const strap=new THREE.Mesh(B(.05,.62,.25),toon({color:'#3a2a22'}));strap.position.set(0,1.22,0);strap.rotation.z=.75;P.body.add(strap);const bag=new THREE.Mesh(B(.2,.18,.08),toon({color:'#5a4232'}));bag.position.set(.2,.98,.06);P.body.add(bag);
    P.g.position.set(x,Math.max(0,heightAt(x,z)),z);scene.add(P.g);this.list.push({P,hx:x,hz:z,x,z,call:0,clip:0,rate:[1,.96,1.04,.98,1.02][this.list.length%5]})}
-  HINTS.unshift(()=>{const T=this.near(3);if(!T)return '';const o=this.O[this.sel];return '"Water activities, sir?" '+o[0]+' ₱'+o[1].toLocaleString()+(o[3]?', Status +'+o[3]:'')+'. '+(APP||usedTouch?'Tap':'Press E:')+' TOURS for the next offer, double-tap to book'});
+  HINTS.unshift(()=>{const T=this.near(2.2);if(!T)return '';const o=this.O[this.sel];return '"Water activities, sir?" '+o[0]+' ₱'+o[1].toLocaleString()+(o[3]?', Status +'+o[3]:'')+'. '+(APP||usedTouch?'Tap':'Press E:')+' TOURS for the next offer, double-tap to book'});
   USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>this.near(3)?'TOURS':'');return this.built=true},
  can(){return !car.driving&&!MODE&&!CRIME.state&&where==='island'&&!(CRIME.heat>0)&&!(typeof NIGHT!=='undefined'&&NIGHT.on)},
  near(r){if(!this.can())return null;const p=player.position;return this.list.find(T=>Math.hypot(p.x-T.x,p.z-T.z)<r)||null},
@@ -15504,7 +15524,7 @@ function loop(){
   const wd=((typeof PONT!=='undefined'&&PONT.on(p.x,p.z))||(typeof ROCKW!=='undefined'&&ROCKW.on))?0:seaDepth(p.x,p.z),sw=wd>(SEA.sw?1.0:1.2);if(!SEA.sw)SEA.sh=pAnim.head;SEA.sw=sw;
   let dx=0,dz=0,mv=m>0.1;
   if(mv){const ang=Math.atan2(my,mx);dx=Math.cos(ang)*rx+Math.sin(ang)*fwx;dz=Math.cos(ang)*rz+Math.sin(ang)*fwz}
-  if(sw){if(mv){const da=wrapA(Math.atan2(dx,dz)-SEA.sh);SEA.sh=wrapA(SEA.sh+Math.max(-3.2*dt,Math.min(3.2*dt,da)));SEA.sv+=((K.shift?3.2:2.2)*m*(.35+.65*Math.max(0,Math.cos(da)))-SEA.sv)*Math.min(1,dt*2.2)}else SEA.sv*=1-Math.min(1,dt*1.1);
+  if(sw){if(mv){const da=wrapA(Math.atan2(dx,dz)-SEA.sh);SEA.sh=wrapA(SEA.sh+Math.max(-3.2*dt,Math.min(3.2*dt,da)));SEA.sv+=((K.shift?4.4:2.2)*m*(.35+.65*Math.max(0,Math.cos(da)))-SEA.sv)*Math.min(1,dt*2.2)}else SEA.sv*=1-Math.min(1,dt*1.1);
    dx=Math.sin(SEA.sh)*SEA.sv*dt;dz=Math.cos(SEA.sh)*SEA.sv*dt;mv=SEA.sv>.03}
   else if(mv){const sp=(K.shift?7:4.5)*m*dt*(typeof ARMS!=='undefined'&&ARMS.spdK?ARMS.spdK():1)*(wd>.15?1-.62*Math.min(1,(wd-.15)/1.05):1);dx*=sp;dz*=sp;SEA.sv=Math.min(2.2,sp/dt)}else SEA.sv=0;
   if(mv&&!sw&&typeof ROCKW!=='undefined'&&ROCKW.move(p,dx,dz)){bob+=dt*11;pAnim.head=Math.atan2(dx,dz)}
