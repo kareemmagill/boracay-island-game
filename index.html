@@ -566,13 +566,14 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.87',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.88',d:'18 Dec 2026',notes:[
   ['Shannon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
   ['Level 2: no more drop-your-bags walk: once you are checked in, Mike sends you straight down to the beach for dinner. A yellow beacon always stands over where to go. Swipe the picture to turn the camera while you talk to Mike, and it eases gently back afterwards. Strollers no longer walk through the dinner table, no sunbeds inside the restaurant, and at dinner everyone eats and raises a glass after each round','level2'],
   ['Level 1 opening: a lower camera on the bangka so you can see Shannon and Tox at the bow (swipe to look around), and both of them stand together at the BORACAY letters','level1'],
   ['A loading spinner while a level gets ready. The thumb stick works on foot from the start, together with tap-to-walk. Story cards sit nearer the middle with a ✕ to close them. Road chevrons only appear on straights, only boost you once you are moving, and a boost adds 20% to your speed','level1'],
   ['Level 1 finish screen: you can now scroll it with your finger, nothing is cut off at the top, and a bouncing SCROLL DOWN button shows when LESSONS LEARNED runs past the bottom','level1'],
+  ['Kiosks and lamp posts can be knocked over too: lamp posts topple, kiosks get shoved and tip on their side','level2'],
   ['Beach tables, umbrellas, bean bags, benches and plant pots go flying when anything hits them: your horse, a bike or skateboard, your car, or any car or truck in traffic. They tumble, land on their side, and are put back later when nobody is looking','level2'],
   ['Level 2: stuck on a step for about a minute? Mike phones you, tells you what to do and can get you there','level2'],
   ['Two on a horse: your partner climbs up behind you. The horse barges straight through tables, umbrellas and stalls in its way','level2'],
@@ -1635,12 +1636,12 @@ var KNOCK={items:[],grid:new Map(),fly:[],MAX:40,_o:new THREE.Object3D(),
  hide(it,on){const S=this.src(it),o=it.i*16;if(on){it.m=S.slice(o,o+16);for(let j=0;j<12;j++)S[o+j]=0;S[o+15]=1}else if(it.m){for(let j=0;j<16;j++)S[o+j]=it.m[j]}
   if(!it.im.userData.pc){it.im.instanceMatrix.needsUpdate=true}else{try{PROPCULL.lx=1e9}catch(e){}}
   /* its collision circles off (or back on) */
-  if(on){it.cs=[];try{const C=ISL.circ,L=C.get(Math.floor(it.x/32)*100000+Math.floor(it.z/32))||[];for(const c of L)if(c[2]>-1&&c[2]<=1.05&&Math.hypot(c[0]-it.x,c[1]-it.z)<it.r+.7){it.cs.push([c,c[2]]);c[2]=-99}}catch(e){}}
+  if(on){it.cs=[];try{const C=ISL.circ,L=C.get(Math.floor(it.x/32)*100000+Math.floor(it.z/32))||[];for(const c of L)if(c[2]>-1&&c[2]<=Math.max(1.05,it.r+.15)&&Math.hypot(c[0]-it.x,c[1]-it.z)<it.r+.7){it.cs.push([c,c[2]]);c[2]=-99}}catch(e){}}
   else if(it.cs){for(const [c,r] of it.cs)c[2]=r;it.cs=null}},
  hit(it,vx,vz,sp){if(it.down)return;if(this.fly.length>=this.MAX)this.back(this.fly[0]);it.down=true;this.hide(it,true);
   const m=new THREE.Mesh(it.im.geometry,it.im.material);m.matrixAutoUpdate=true;const M=new THREE.Matrix4().fromArray(it.m);M.decompose(m.position,m.quaternion,m.scale);m.castShadow=true;scene.add(m);
-  const k=Math.min(1.3,.55+sp*.06),sx=(Math.random()-.5)*2,sz=(Math.random()-.5)*2;
-  const F={it,m,vx:vx*k+sx,vz:vz*k+sz,vy:2.5+Math.min(6,sp*.35)*(it.kind==='bench'?.5:1),wx:(Math.random()-.5)*10,wz:(Math.random()-.5)*10,t:0,rest:false,tipA:(Math.random()<.5?1:-1)*Math.PI/2,tipX:Math.random()<.5};
+  const k=Math.min(1.3,.55+sp*.06)*(it.kind==='kiosk'?.5:it.kind==='lamp'?.25:1),sx=(Math.random()-.5)*2,sz=(Math.random()-.5)*2;
+  const F={it,m,vx:vx*k+sx,vz:vz*k+sz,vy:it.kind==='lamp'?1.2:2.5+Math.min(6,sp*.35)*(it.kind==='bench'||it.kind==='kiosk'?.45:1),wx:(Math.random()-.5)*(it.kind==='lamp'||it.kind==='kiosk'?3:10),wz:(Math.random()-.5)*(it.kind==='lamp'||it.kind==='kiosk'?3:10),t:0,rest:false,tipA:(Math.random()<.5?1:-1)*Math.PI/2,tipX:Math.random()<.5};
   this.fly.push(F);try{SFX.P.thud(it.x,it.z,1.2)}catch(e){}},
  back(F){const i=this.fly.indexOf(F);if(i>=0)this.fly.splice(i,1);scene.remove(F.m);F.it.down=false;this.hide(F.it,false)},
  /* everything that moves and can hit things: [x, z, vx, vz, half length, half width] */
@@ -1657,7 +1658,7 @@ var KNOCK={items:[],grid:new Map(),fly:[],MAX:40,_o:new THREE.Object3D(),
   for(const F of this.fly.slice()){F.t+=dt;const m=F.m;
    if(!F.rest){F.vy+=g*dt;m.position.x+=F.vx*dt;m.position.z+=F.vz*dt;m.position.y+=F.vy*dt;m.rotation.x+=F.wx*dt;m.rotation.z+=F.wz*dt;
     let gy=F.it.y;try{gy=Math.max(heightAt(m.position.x,m.position.z),0)}catch(e){}
-    if(m.position.y<=gy&&F.vy<0){m.position.y=gy;if(F.vy<-3){F.vy*=-.3;F.vx*=.5;F.vz*=.5;F.wx*=.4;F.wz*=.4}else{F.rest=true;m.rotation.set(F.tipX?F.tipA:0,m.rotation.y,F.tipX?0:F.tipA);m.position.y=gy+(F.it.kind==='bench'?.2:.25)}}
+    if(m.position.y<=gy&&F.vy<0){m.position.y=gy;if(F.vy<-3){F.vy*=-.3;F.vx*=.5;F.vz*=.5;F.wx*=.4;F.wz*=.4}else{F.rest=true;m.rotation.set(F.tipX?F.tipA:0,m.rotation.y,F.tipX?0:F.tipA);m.position.y=gy+(F.it.kind==='bench'?.2:F.it.kind==='lamp'?.12:F.it.kind==='kiosk'?.6:.25)}}
     if(pushOutB(m.position.x,m.position.z,.3)){F.vx*=-.3;F.vz*=-.3}}
    else if(F.t>45&&Math.hypot(m.position.x-p.x,m.position.z-p.z)>70&&Math.hypot(F.it.x-p.x,F.it.z-p.z)>70)this.back(F)}}};
 function place(geo,list,shadow=true){      // list of [x,y,z,yaw,scale]
@@ -2187,7 +2188,7 @@ function buildDmall(D){
    for(const o of [8,10,12,14,16,18]){const q0=dmSpot(a[0]+dx/l*o,a[1]+dz/l*o,dx/l,dz/l,3.4);if(q0){/* dmall2: clear of the entrance, room to pass */const kx=q0[0],kz=q0[1];kiL.push([kx,G(kx,kz),kz,R()*6,.75]);addCirc(kx,kz,1.1);break}}}
  }
  if(peds.length){const L=peds[Math.floor(peds.length/2)],m=L[Math.floor(L.length/2)];for(const o of [[4,0],[-4,6]]){const x=m[0]+o[0],z=m[1]+o[1];if(!pushOutB(x,z,5)){teL.push([x,G(x,z),z,0]);for(const [a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]])addCirc(x+a*2.6,z+b*2.6,.15)}/* dmall2: poles only */}}
- place(plG,plL);trL.forEach((l,i)=>l.forEach(a=>TREES.push([4+i,a[0],a[1],a[2],a[4]||1])));paL.forEach(a=>TREES.push([1,a[0],a[1],a[2],a[4]||1]));place(lampG,lmL);KNOCK.reg(place(benchG,bnL),1,'bench');place(kioskG,kiL);place(tentG,teL);
+ place(plG,plL);trL.forEach((l,i)=>l.forEach(a=>TREES.push([4+i,a[0],a[1],a[2],a[4]||1])));paL.forEach(a=>TREES.push([1,a[0],a[1],a[2],a[4]||1]));KNOCK.reg(place(lampG,lmL),.25,'lamp');KNOCK.reg(place(benchG,bnL),1,'bench');KNOCK.reg(place(kioskG,kiL),1.1,'kiosk');place(tentG,teL);
  // the lake beside D'Mall: brick promenade, railing, pots, lamps and an info board; the water blocks the car
  const RP=[],RC=[],rails=[],potL=[],lL=[];let board=null,bd=1e9;
  for(const a of D.areas){if(a.k!=='water')continue;const p=a.p,n=p.length/2;let cx=0,cy=0;for(let i=0;i<n;i++){cx+=p[2*i]/n;cy+=p[2*i+1]/n}
@@ -2216,7 +2217,7 @@ function buildDmall(D){
  }
  if(RP.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(RP,3));g.setAttribute('color',new THREE.Float32BufferAttribute(RC,3));g.computeVertexNormals();const m=new THREE.Mesh(g,toon({vertexColors:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6}));m.receiveShadow=true;scene.add(m)}
  if(rails.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(rails,3));scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#f4f1ea'})))}
- place(M.pot,potL);place(lampG,lL);
+ KNOCK.reg(place(M.pot,potL),.45,'pot');KNOCK.reg(place(lampG,lL),.25,'lamp');
  if(board){const g=new THREE.Group();g.add(lmMesh(B(.12,1.4,.12),'#6b4b2e',[0,.7,-1.1]),lmMesh(B(.12,1.4,.12),'#6b4b2e',[0,.7,1.1]));g.add(lmMesh(B(.12,1.1,2.6),'#ece6d6',[0,1.35,0],[0,0,.35]));g.add(lmMesh(B(.06,.12,2.8),'#6b4b2e',[.2,1.85,0],[0,0,.35]));
   g.position.set(board[0],board[1],board[2]);g.rotation.y=board[3];scene.add(g)}
  ISL.counts.dmall={shops:gL.length,planters:plL.length,lamps:lmL.length+lL.length,benches:bnL.length,kiosks:kiL.length,signs:signQ.length,lakeRailPosts:rails.length/12|0,pots:potL.length};
