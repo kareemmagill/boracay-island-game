@@ -566,7 +566,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.96',d:'21 Dec 2026',notes:[
+var BUILD={v:'Beta 1.97',d:'21 Dec 2026',notes:[
+  ['The 🐞 bug button can be switched on for one phone on the website too: open the game once with ?bugs on the end of the address (?nobugs turns it off). Everyone else never sees it','level1'],
   ['Test copies (not the website): a 🐞 HOLD button. Hold it for a second to report a bug: it sends a screenshot, where you are, what is on screen and the last 90 seconds of play, so Claude can see exactly what happened','level3'],
   ['NEW Level 3 · Bail: your partner is in the cells and bail is ₱30,000. Mike teaches you the gangster way: bank your money (pocket cash gets stolen or confiscated), pat beach dogs into a pack, pick pockets, buy a pistol from Nonoy and hold up a restaurant. Then pay the bail, bribe the desk officer, or break your partner out round the back','level3'],
   ['Level 2 fixes: the yellow marker no longer comes back over the sunbed after Tox (or Shannon) is arrested, and Mike stops the rounds at dinner after five','level2'],
@@ -14232,7 +14233,10 @@ DLG.who.nonoy={n:'Nonoy',f:[160,210],w:'sawtooth'};
    cards, toasts, errors). It is sent to the website's game-bug function so Claude can read it and load that same moment
    with BUGREP.load(report.snap). If sending fails it is kept on the device and can be copied or shared instead. */
 var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
- show(){const h=location.hostname;return /[?&]bugs\b/.test(location.search)||!(/(^|\.)freedom-kitesurfing\.com$/.test(h)||location.protocol==='app:')},
+ /* on the website it is hidden from players: open the game once with ?bugs on your own phone and it stays on there (saved on the device); ?nobugs turns it off again */
+ flag(){const q=location.search;try{if(/[?&]bugs\b/.test(q))localStorage.setItem('boracay.bugsOn','1');if(/[?&]nobugs\b/.test(q))localStorage.removeItem('boracay.bugsOn');
+   if(/[?&](no)?bugs\b/.test(q)){const u=new URL(location.href);u.searchParams.delete('bugs');u.searchParams.delete('nobugs');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}}catch(e){}},   /* then drop it from the address, so the game still opens straight into its level */
+ show(){const h=location.hostname;let on=false;try{on=localStorage.getItem('boracay.bugsOn')==='1'}catch(e){}return on||!(/(^|\.)freedom-kitesurfing\.com$/.test(h)||location.protocol==='app:')},
  init(){if(this.on)return;this.on=true;const self=this;
   addEventListener('error',e=>self.ev('error',(e.message||'')+' @'+(e.lineno||'')));addEventListener('unhandledrejection',e=>self.ev('error','promise: '+String(e.reason&&e.reason.message||e.reason)));
   const ce=console.error.bind(console),cw=console.warn.bind(console);console.error=function(){try{self.ev('error',[...arguments].map(String).join(' ').slice(0,200))}catch(e){}return ce.apply(null,arguments)};
@@ -14292,7 +14296,7 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
     d.querySelector('#bugCopy').onclick=()=>{const txt=JSON.stringify(Object.assign({},rep,{shot:null}));(navigator.share?navigator.share({title:'Boracay bug '+rep.v,text:txt}):navigator.clipboard.writeText(txt)).then(()=>m.insertAdjacentText('beforeend',' · copied'),()=>{})}})},
  /* Claude: put the game back where the report was made (position, time of day, cash, Heat, camera). The story step itself is reached with a test script */
  load(s){try{DEMO._put(s.x,s.z,s.head||0)}catch(e){}try{TOD.go(s.tod.ph,true);TOD.t=s.tod.t}catch(e){}try{addCash(s.cash-CRIME.cash)}catch(e){}try{setHeat(s.heat|0)}catch(e){}try{MV.az=s.cam.az;chase.zoom=s.cam.zoom}catch(e){}return 'loaded '+s.level+' @'+Math.round(s.x)+','+Math.round(s.z)}};
-setTimeout(()=>{try{BUGREP.init()}catch(e){console.warn('bugrep',e)}},0);
+try{BUGREP.flag()}catch(e){}setTimeout(()=>{try{BUGREP.init()}catch(e){console.warn('bugrep',e)}},0);
 /* HONK: sound the horn and the traffic just ahead pulls over out of your way */
 var HONK={list:[],t:0,seen:0,
  ahead(R){if(typeof car==='undefined'||!car.driving||typeof TRAF==='undefined')return [];const h=Math.hypot(car.vx,car.vz),fx=h>1?car.vx/h:Math.sin(car.yaw||0),fz=h>1?car.vz/h:Math.cos(car.yaw||0),out=[];
