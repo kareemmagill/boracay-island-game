@@ -566,7 +566,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.97',d:'21 Dec 2026',notes:[
+var BUILD={v:'Beta 1.98',d:'21 Dec 2026',notes:[
+  ['Bug reports: the note box takes up to 500 characters','level1'],
   ['The 🐞 bug button can be switched on for one phone on the website too: open the game once with ?bugs on the end of the address (?nobugs turns it off). Everyone else never sees it','level1'],
   ['Test copies (not the website): a 🐞 HOLD button. Hold it for a second to report a bug: it sends a screenshot, where you are, what is on screen and the last 90 seconds of play, so Claude can see exactly what happened','level3'],
   ['NEW Level 3 · Bail: your partner is in the cells and bail is ₱30,000. Mike teaches you the gangster way: bank your money (pocket cash gets stolen or confiscated), pat beach dogs into a pack, pick pockets, buy a pistol from Nonoy and hold up a restaurant. Then pay the bail, bribe the desk officer, or break your partner out round the back','level3'],
@@ -14282,7 +14283,7 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
   d.style.cssText='position:absolute;inset:0;z-index:70;background:#1b1622cc;display:flex;align-items:center;justify-content:center;font:600 14px system-ui;color:#1b1622';
   d.innerHTML='<div style="background:#fff8e7;color:#1b1622;border:3px solid #1b1622;border-radius:14px;padding:12px;width:min(88vw,360px);max-height:88vh;overflow:auto;box-sizing:border-box;box-shadow:4px 4px 0 #1b1622"><b style="font:900 18px system-ui;color:#e8372c">🐞 Report a bug</b>'+
    (this.shotURL?'<img src="'+this.shotURL+'" style="display:block;width:100%;max-height:28vh;object-fit:cover;margin:8px 0;border-radius:8px;border:2px solid #1b1622">':'')+
-   '<div style="font-size:12px;margin-bottom:6px">'+s.v+' · '+s.level+' · '+s.tod.clock+'</div><textarea id="bugNote" rows="3" placeholder="What went wrong? (optional)" style="width:100%;box-sizing:border-box;font:16px system-ui;border:2px solid #1b1622;border-radius:8px;padding:6px;background:#fff;color:#1b1622;color-scheme:light"></textarea>'+
+   '<div style="font-size:12px;margin-bottom:6px">'+s.v+' · '+s.level+' · '+s.tod.clock+'</div><textarea id="bugNote" rows="3" maxlength="500" placeholder="What went wrong? (optional)" style="width:100%;box-sizing:border-box;font:16px system-ui;border:2px solid #1b1622;border-radius:8px;padding:6px;background:#fff;color:#1b1622;color-scheme:light"></textarea>'+
    '<div style="display:flex;gap:8px;margin-top:8px"><button id="bugSend" style="flex:1;font:900 15px system-ui;padding:9px;border:2px solid #1b1622;border-radius:10px;background:#ffd34d;color:#1b1622">SEND</button><button id="bugX" style="font:800 14px system-ui;padding:9px 12px;border:2px solid #1b1622;border-radius:10px;background:#fff;color:#1b1622">Cancel</button></div><div id="bugMsg" style="font-size:12px;margin-top:6px"></div></div>';
   const stop=e=>e.stopPropagation();for(const ev of['pointerdown','pointerup','touchstart','touchend','mousedown','click','keydown'])d.addEventListener(ev,stop);
   (document.getElementById('frame')||document.body).appendChild(d);
