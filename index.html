@@ -558,12 +558,13 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.81',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.82',d:'18 Dec 2026',notes:[
   ['Shannon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
   ['Level 2: no more drop-your-bags walk: once you are checked in, Mike sends you straight down to the beach for dinner. A yellow beacon always stands over where to go. Swipe the picture to turn the camera while you talk to Mike, and it eases gently back afterwards. Strollers no longer walk through the dinner table, no sunbeds inside the restaurant, and at dinner everyone eats and raises a glass after each round','level2'],
   ['Level 1 opening: a lower camera on the bangka so you can see Shannon and Tox at the bow (swipe to look around), and both of them stand together at the BORACAY letters','level1'],
   ['A loading spinner while a level gets ready. The thumb stick works on foot from the start, together with tap-to-walk. Story cards sit nearer the middle with a ✕ to close them. Road chevrons only appear on straights, only boost you once you are moving, and a boost adds 20% to your speed','level1'],
+  ['Level 2: Shannon and Tox keep their hats on when they strip off for a swim, so they are no longer bald on the boat, the sunbeds and Day 2. On a PC the mouse wheel zooms the view wherever your pointer is. No more New route pop-ups','level1'],
   ['New loading screen poster','level1'],
   ['Hospital, pharmacy and hotel names now sit on a board on the roof, with the emblem in a box on a post by the road. Nothing turns with the camera or pokes through walls any more','level1'],
   ['Level 1: sprinting really breaks you free from the police again. The top bar just shows your goal with the timer under it. Electrocuted? A big yellow ELECTROCUTION THERAPY sign, no get-in prompts. Die or get caught and a big red word pops up on the grey screen','level1'],
@@ -3982,7 +3983,7 @@ function wpStep(dt){
   for(let i=i0;i<i1;i++){const a=P[i],b=P[i+1],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((px-a[0])*dx+(pz-a[1])*dz)/L2;t=t<0?0:t>1?1:t;const d=Math.hypot(px-a[0]-dx*t,pz-a[1]-dz*t);if(d<bd-.01){bd=d;bi=i;bs=rt.cum[i]+Math.sqrt(L2)*t}}
   rt.i=bi;rt.s=bs;rt.off=bd}
  /* off the route for 2 s: work it out again (at most once a second) */
- if(!rt.line&&rt.off>(veh?25:15)){WP.offT+=dt;if(WP.offT>2&&now-WP.reT>1000){rt=WP.rt=navRoute(px,pz);WP.reT=now;WP.offT=0;WP.lastTurn=null;toast('New route',1.4)}}else WP.offT=0;
+ if(!rt.line&&rt.off>(veh?25:15)){WP.offT+=dt;if(WP.offT>2&&now-WP.reT>1000){rt=WP.rt=navRoute(px,pz);WP.reT=now;WP.offT=0;WP.lastTurn=null}}else WP.offT=0;   /* re-routes quietly: no pop-up */
  if(rt.line&&now-WP.reT>1500){rt=WP.rt=navRoute(px,pz);WP.reT=now}
  const left=Math.max(0,rt.len-rt.s),sp=Math.min(WP.sp,40),ann=veh?Math.max(40,sp*3.2):20,chevD=veh?Math.max(70,sp*4.5):32;
  /* T: the next junction; S: the next one where you leave the straight line (turn, fork, roundabout) */
@@ -11273,7 +11274,8 @@ document.getElementById('enter').addEventListener('click',useKey);
 document.getElementById('reset').addEventListener('click',resetTrack);
 const travelBtn=document.getElementById('travel');const travel=()=>where==='island'?goTrack():goIsland();travelBtn.addEventListener('click',travel);
 function zoomBy(f){if(camMode==='chase')chase.zoom=Math.max(.45,Math.min(3.4,chase.zoom*f));else setView(VIEW*f)}
-cv.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY>0?1.12:1/1.12)},{passive:false});/* wheelzoom: the mouse wheel zooms the game view */
+addEventListener('wheel',e=>{if(typeof MAP!=='undefined'&&MAP.big)return;const t=e.target;if(t&&t.closest&&t!==cv&&t.closest('#start,#fate,#dlg,#storyCard,#gover,#bigMap,#news,.win,[data-scroll],select,textarea'))return;   /* scrolling a menu or card stays a scroll */
+ if(e.ctrlKey&&Math.abs(e.deltaY)<4&&false)return;e.preventDefault();const dy=e.deltaY*(e.deltaMode===1?30:1),f=Math.pow(1.12,Math.max(-3,Math.min(3,dy/100)));zoomBy(f)},{passive:false});/* wheelzoom: the mouse wheel zooms the game view wherever the pointer is over the game (PC browsers) *//* wheelzoom: the mouse wheel zooms the game view */
 document.getElementById('zin').addEventListener('click',()=>zoomBy(1/1.25));document.getElementById('zout').addEventListener('click',()=>zoomBy(1.25));
 // touch: one finger drags to walk or drive, a tap on the car gets in or out,
 // two fingers pinch to zoom and twist to turn the camera, which settles on the nearest 45 degrees
@@ -13723,8 +13725,8 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
    const o=this.out||{},sc=k=>(o[k]&&o[k].lk&&o[k].lk.bottom)||STORY.lk(k).bottom;
    bx(.7,.12,.5,STORY.lk(L).top||'#1c1a20',0,.06,0,.3);bx(.6,.1,.45,sc(L),.1,.17,.05,-.4);bx(.65,.12,.5,sc(M),-.6,.06,.3,.9);bx(.5,.1,.4,'#e8e2d4',-.5,.17,.25,.2);
    bx(.3,.08,.2,'#5a3a24',.5,.04,-.4,.6);bx(.3,.08,.2,'#5a3a24',.7,.04,-.3,1.1);g.position.set(pile[0],y,pile[1]);scene.add(g);this.pileG=g;this.props.push(g)}
-  this.both(k=>this.wear(k,k==='tox'?{bare:1,pants:'#f4f4f4',nohat:1,tricorn:null,bandana:null}:{shirt:'#e0457a',pants:'#e0457a',nohat:1,tricorn:null,bandana:null},
-    k==='tox'?{topKind:'none',bottom:'#f4f4f4',bottomKind:'trunks',hat:null}:{top:'#e0457a',topKind:'bikini',bottom:'#e0457a',bottomKind:'trunks',hat:null}));
+  this.both(k=>this.wear(k,k==='tox'?{bare:1,pants:'#f4f4f4'}:{shirt:'#e0457a',pants:'#e0457a'},   /* hats stay on */
+    k==='tox'?{topKind:'none',bottom:'#f4f4f4',bottomKind:'trunks'}:{top:'#e0457a',topKind:'bikini',bottom:'#e0457a',bottomKind:'trunks'}));
   await D.line('system',`They leave their clothes in a pile on the sand and run into the sea in their underwear.`);D.close();this.talk(false);
   {const bm=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),toon({color:'#ff7a1a'}));bm.position.set(buoy[0],.15,buoy[1]);scene.add(bm);this.buoyM=bm;this.props.push(bm)}
   STORY.card('Swimming',tc?'Tap out in the sea and you swim there. Swim out to the orange buoy.':'Walk into the sea and keep going: you swim. Swim out to the orange buoy.',1,10);this.goTo(buoy);
