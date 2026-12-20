@@ -39,7 +39,7 @@ border:3px solid #1b1028;box-shadow:0 6px 24px rgba(0,0,0,.6)}
 #attract{position:absolute;inset:0;z-index:7;pointer-events:none}#attract>*{pointer-events:auto}
 @keyframes stkHint{0%,100%{box-shadow:0 0 0 0 rgba(255,211,77,.95)}50%{box-shadow:0 0 0 18px rgba(255,211,77,0)}}
 body.stickHint #stk{animation:stkHint 1.1s ease-out infinite;border-color:#ffd34d!important}
-body.stickHint #stk::after{content:'⬆ STEER HERE';position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;font:900 13px/1 system-ui,sans-serif;color:#1b1622;background:#ffd34d;border:2px solid #1b1622;border-radius:8px;padding:5px 8px;box-shadow:2px 2px 0 #1b1622}
+body.stickHint #stk::after{content:'';position:absolute;left:50%;top:50%;width:54px;height:72px;margin:-14px 0 0 -22px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 80'%3E%3Cpath d='M22 76 C14 60 8 52 12 46 C16 41 22 46 24 50 L24 14 C24 6 36 6 36 14 L36 38 C44 36 52 40 50 50 L46 76 Z' fill='%23e8372c' stroke='%231b1622' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/contain;animation:stkThumb 1s ease-in-out infinite;z-index:3}@keyframes stkThumb{0%,100%{transform:translate(0,0)}50%{transform:translate(-6px,-26px)}}
 body.story #hud,body.story #crimeHud,body.story #lives,body.story #navStar{display:none!important}   /* Level 1: only the wallet shows */
 #lvl2Btn{display:none}#attract #lvl2Btn{display:block;position:absolute;left:50%;bottom:calc(9% + 140px);transform:translateX(-50%);margin:0;font:900 22px system-ui;padding:10px 26px;border:3px solid #1b1622;border-radius:12px;background:#6cc6ec;color:#1b1622;cursor:pointer;box-shadow:3px 3px 0 #1b1622;white-space:nowrap}
 #dlg{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:60;width:min(94%,560px);display:flex;gap:10px;align-items:flex-start;background:#fff8e8;border:3px solid #1b1622;border-radius:14px;box-shadow:4px 4px 0 #1b1622;padding:10px;box-sizing:border-box;cursor:pointer;pointer-events:auto}
@@ -544,12 +544,15 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.77',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.78',d:'18 Dec 2026',notes:[
   ['Shannon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
   ['Level 2: no more drop-your-bags walk: once you are checked in, Mike sends you straight down to the beach for dinner. A yellow beacon always stands over where to go. Swipe the picture to turn the camera while you talk to Mike, and it eases gently back afterwards. Strollers no longer walk through the dinner table, no sunbeds inside the restaurant, and at dinner everyone eats and raises a glass after each round','level2'],
   ['Level 1 opening: a lower camera on the bangka so you can see Shannon and Tox at the bow (swipe to look around), and both of them stand together at the BORACAY letters','level1'],
   ['A loading spinner while a level gets ready. The thumb stick works on foot from the start, together with tap-to-walk. Story cards sit nearer the middle with a ✕ to close them. Road chevrons only appear on straights, only boost you once you are moving, and a boost adds 20% to your speed','level1'],
+  ['Level 1: no more Building on fire, Boost or Live wires signs, and no building fires. Get electrocuted and the camera holds steady with no GET IN pop-ups, then it says Dead on arrival, try again; the restart clears every wreck, scorch mark and fire from the run before. Walking and running are about half as fast, and the camera swings back behind you as you walk','level1'],
+  ['Camera: two fingers on the open screen always pinch to zoom and never turn the view (fingers on the stick or buttons are ignored). Driving, the camera keeps swinging back behind you, and pulls up high on a fast open straight, then comes back in close when you slow down, turn or drive between buildings','level1'],
+  ['Level 1: no more Driving card when you get on a tricycle. A red thumb bounces on the thumb stick until you touch it. The arrows lead to one recommended tricycle by the road, and nothing is parked in its way out','level1'],
   ['Play the levels in order: Level 2 opens once Level 1 is done, and free roam opens once all the levels are done. Locked buttons are grey with a padlock. The end of each level shows SKILLS UNLOCKED with pictures: tricycles and motorbikes after Level 1, bangkas and sailing bangkas after Level 2','level1'],
   ['Level 1: the bangka ride teaches the camera. Tick the card, swipe left and right to look around, then pinch to zoom all the way; each box turns green with a tick and then the bangka comes in. Shannon and Tox stand at the bow of an open bangka with outriggers and seated passengers. The tricycle you ride has no roof and leans hard in fast corners, a yellow cone shows a free ride when you are on foot, and cars you crash into take real damage','level1'],
   ['Level 1: the Arriving at Boracay card sits at the top of the screen so you can see Shannon and Tox on the bangka','level1'],
@@ -3971,7 +3974,7 @@ function wpStep(dt){
  if(showC&&veh){const qa=navAt(rt,o0),qb=navAt(rt,o0+3*csp+6),la=Math.hypot(qa[2],qa[3])||1,lb=Math.hypot(qb[2],qb[3])||1;if((qa[2]*qb[2]+qa[3]*qb[3])/(la*lb)<.96)showC=false}   /* no chevrons on a bend */
  const H=WP.cHold;if(H&&H.rt===rt&&rt.s<H.o0+3*csp+3&&rt.s>H.o0-chevD&&(!showC||Math.abs(o0-H.o0)>1)){o0=H.o0;showC=true}else if(showC)WP.cHold={rt,o0};else WP.cHold=null;
  /* drive over a chevron: a speed boost the way it points */
- if(veh&&showC&&typeof car!=='undefined'&&car.driving){const rel=rt.s-o0;if(rel>-2.5&&rel<3*csp+2.5){const q=navAt(rt,rt.s+2),bl=Math.hypot(q[2],q[3])||1,dx=q[2]/bl,dz=q[3]/bl,v=Math.hypot(car.vx,car.vz);if(v>7&&!(WP.bT>now))WP.bCap=Math.min(42,v*1.2);const cap=WP.bCap||v;   /* a boost adds 20% to the speed you hit it at */if(v>7&&v<cap-.3&&(car.vx*dx+car.vz*dz)>-1){car.vx+=dx*22*dt;car.vz+=dz*22*dt}if(v>7&&!(WP.bT>now)){WP.bT=now+1500;try{SFX.P.way()}catch(_){}try{toast('⚡ Boost!',.8)}catch(_){}}}}
+ if(veh&&showC&&typeof car!=='undefined'&&car.driving){const rel=rt.s-o0;if(rel>-2.5&&rel<3*csp+2.5){const q=navAt(rt,rt.s+2),bl=Math.hypot(q[2],q[3])||1,dx=q[2]/bl,dz=q[3]/bl,v=Math.hypot(car.vx,car.vz);if(v>7&&!(WP.bT>now))WP.bCap=Math.min(42,v*1.2);const cap=WP.bCap||v;   /* a boost adds 20% to the speed you hit it at */if(v>7&&v<cap-.3&&(car.vx*dx+car.vz*dz)>-1){car.vx+=dx*22*dt;car.vz+=dz*22*dt}if(v>7&&!(WP.bT>now)){WP.bT=now+1500;try{SFX.P.way()}catch(_){}}}}
  for(let i=0;i<C.length;i++){const m=C[i];m.visible=showC;if(!showC)continue;const sp=csp,o=o0+i*sp,q=navAt(rt,o);
   m.position.set(q[0],Math.max(0,heightAt(q[0],q[1]))+(veh?.32:.18),q[1]);m.rotation.y=Math.atan2(-q[2],-q[3]);const ph=(now/1000*2.2-i*.28)%1,pul=1+.18*Math.max(0,Math.sin(ph*Math.PI));m.scale.setScalar((veh?2.1:.7)*pul)}
  /* the ground arrow by you, along the route a few metres ahead (off when the chevrons are up) */
@@ -8024,7 +8027,8 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
   // look-ahead: up to ~0.55 s of travel, capped, eased
   const la=Math.min(1,S.sp/3)*(p.ld!=null?p.ld:1)*(.5+.25*Math.max(0,Math.min(1,(p.pitch-60)/26.5))),lx=Math.max(-14,Math.min(14,S.vx*la)),lz=Math.max(-14,Math.min(14,S.vz*la));
   S.lx+=(lx-S.lx)*k;S.lz+=(lz-S.lz)*k;
-  let dW=p.d*(1+S.sp*p.zk)*chase.zoom;if(S.fw>.01)dW+=(Math.max(dW,Math.min(38,S.ffar*.75+6))-dW)*S.fw;S.d=S.d?S.d+(dW-S.d)*(1-Math.exp(-dt*(p.auto?3:1.6))):dW;
+  S.drz(dt,tx,tz);
+  let dW=p.d*(1+S.sp*p.zk)*chase.zoom*S.spz;if(S.fw>.01)dW+=(Math.max(dW,Math.min(38,S.ffar*.75+6))-dW)*S.fw;S.d=S.d?S.d+(dW-S.d)*(1-Math.exp(-dt*(p.auto?3:1.6))):dW;
   // yaw
   let want;if(p.yaw==='north')want=0;else if(p.yaw==='fixed')want=p.a+chase.off;else if(p.yaw==='orbit'){S.orb+=dt*.16;want=S.orb+chase.off}
   else if(p.yaw==='side'){want=Math.PI/2+chase.off}else want=behind+chase.off;
@@ -8088,11 +8092,19 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
  zp:{n:'Auto',yaw:'head',pitch:14,d:5.2,zk:1/26,sh:.75,lk:.55,ld:.4,fk:1,auto:1},
  /* can a camera on rung L, swung to yaw, see the player? two rays (head, chest) checked against the roofs every metre, with 30 cm to spare */
  aVis(tx,ty,tz,yaw,L,own){const S=CAMX;S.aN++;
-  const d=L[1]*(1+S.sp*L[2])*chase.zoom,el=L[0]*Math.PI/180,h=Math.cos(el)*d,sx=Math.sin(yaw),sz=Math.cos(yaw),sh=L[3];
+  const d=L[1]*(1+S.sp*L[2])*chase.zoom*(S.spz||1),el=L[0]*Math.PI/180,h=Math.cos(el)*d,sx=Math.sin(yaw),sz=Math.cos(yaw),sh=L[3];
   const cx=tx+S.lx+sx*h+sz*sh,cz=tz+S.lz+sz*h-sx*sh;let cy=ty-.6+L[4]+Math.sin(el)*d;const rc=S.roofAt(cx,cz);if(rc>-1e8)cy=Math.max(cy,rc+1.2);
   for(const hy of [ty+.2,ty-.45]){const dx=tx-cx,dy=hy-cy,dz=tz-cz,dh=Math.hypot(dx,dz),n=Math.max(2,Math.ceil(dh/1));
    for(let i=1;i<n;i++){const f=i/n;if(dh*(1-f)<.9)break;const r=S.roofAt(cx+dx*f,cz+dz*f);if(r>cy+dy*f-.3&&!(own>-1e8&&Math.abs(r-own)<.01))return false}}
   return true},
+ /* spz: the driving zoom. Speed (vs the ride's top speed), how straight you've been going and how built-up it is around you
+    set how far up and back the chase camera sits: up to 2.3x on a fast open straight, back to 1x when slow, turning or in town */
+ spz:1,drzK:0,drzB:0,drzS:0,
+ drz(dt,tx,tz){const S=CAMX,on=car.driving&&car.spawned&&!MODE&&where==='island';if(!on){S.spz+=(1-S.spz)*Math.min(1,dt*2);return}
+  S.drzK-=dt;if(S.drzK<=0){S.drzK=.3;let n=0;for(let i=0;i<12;i++){const a=i*Math.PI/6,r=i%2?12:20;if(pushOutB(tx+Math.sin(a)*r,tz+Math.cos(a)*r,1.5))n++}S.drzB+=(n/12-S.drzB)*.35}
+  const yr=Math.abs(car.yr||0);S.drzS+=((yr<.12?1:0)-S.drzS)*Math.min(1,dt*(yr<.12?.5:2.5));
+  const top=Math.max(8,(typeof VT!=="undefined"&&VT[car.type]&&VT[car.type].P&&VT[car.type].P.top)||22),sf=Math.max(0,Math.min(1,(Math.hypot(car.vx||0,car.vz||0)-top*.35)/(top*.55))),open=Math.max(0,Math.min(1,1-(S.drzB-.25)*1.8));
+  const want=1+1.3*sf*sf*(3-2*sf)*open*S.drzS;S.spz+=(want-S.spz)*Math.min(1,dt*(want>S.spz?.45:1.1))},
  autoP(dt,tx,ty,tz,behind){const S=CAMX,sk=typeof MODE!=='undefined'&&MODE&&MODE.name==='skate',veh=S.inVeh()&&!sk,hr=S.onHorse(),LD=sk?S.AL.skate:hr?S.AL.horse:veh?S.AL.veh:S.AL.foot,q=S.zp,N=LD.length;
   if(S.oc!=null){S.ocTg=0;S.ocPT=0}
   if(S.aVeh!==+veh){if(S.aVeh>=0){S.aR=veh?1:0;S.aY=0}S.aVeh=+veh;S.aOut=S.aIn=0}
@@ -8597,10 +8609,10 @@ function bfireStep(dt){if(!ISL.ready||typeof DMG==='undefined'||!DMG.ready)retur
   for(const w of DMG.wrecks)if(w&&w.wT!=null&&performance.now()-w.wT<15000)fires.push([w.x,w.z]);
   for(const f of fires)bfireNear(f[0],f[1],6,i=>cnt.set(i,(cnt.get(i)||0)+1));
   for(const [i,h] of F.heat){if(!cnt.has(i)){const k=h-.5;if(k<=0)F.heat.delete(i);else F.heat.set(i,k)}}
-  for(const [i,n] of cnt){if(n<2||F.on.some(o=>o.i===i))continue;const h=(F.heat.get(i)||0)+.5*n;F.heat.set(i,h);
+  for(const [i,n] of cnt){if(n<2||F.on.some(o=>o.i===i)||PEACE)continue;const h=(F.heat.get(i)||0)+.5*n;F.heat.set(i,h);
    if(h>=6&&F.on.length<F.max){const B=ISL.bl[i],cx=(B.x0+B.x1)/2,cz=(B.z0+B.z1)/2;F.heat.delete(i);
     F.on.push({i,B,x:cx,z:cz,y:heightAt(cx,cz),top:Math.min(14,B.top||Math.max(4,Math.min(B.x1-B.x0,B.z1-B.z0)*.6)),t:0,dur:35+Math.random()*15,sp:2});
-    bfxSetup(F.on[F.on.length-1],fires);toast('The building is on fire!',1.8);crime('vandal',cx,cz);scare(cx,cz,40,12,10)}}}
+    bfxSetup(F.on[F.on.length-1],fires);crime('vandal',cx,cz);scare(cx,cz,40,12,10)}}}
  for(let k=F.on.length-1;k>=0;k--){const o=F.on[k],B=o.B;o.t+=dt;const life=o.t/o.dur,inten=life<.15?life/.15:life>.8?(1-life)/.2:1;
   if(life>=1){bfxEnd(o);F.on.splice(k,1);F.burned++;continue}
   /* flames, glow, smoke and char for this fire are drawn by bfxStep */
@@ -8721,7 +8733,7 @@ function poleTopple(p,dx,dz,why){
  poleSparks(p.x,p.y+8.4,p.z,14,1.2);
  if(typeof SFX!=='undefined'&&SFX.P&&SFX.P.snap)try{SFX.P.snap(p.x,p.z)}catch(_){}
  if(typeof scare==='function')scare(p.x,p.z,30,20,10);
- if(!POLES.told&&why==='car'){POLES.told=true;toast('Live wires down! Stay in the vehicle',2.2)}
+ 
  poleFxInit()}
 /* the flash: a real point light would recompile every lit material the first time (a half-second freeze, worse on phones) and
    cost every pixel after that, so it is a glow instead: an additive pool of light on the ground and a flare, one of each, reused */
@@ -8846,7 +8858,7 @@ function playerZapStep(dt){const Z=POLES.pz,p=player.position,R=Math.random;Z.t+
  if(Z.t>=8)POLES.pz=null}
 POLES.endZap=function(){this.slow=false;document.documentElement.classList.remove('zapBW');if(this.pz&&pAnim.pose==='zap')pAnim.pose=undefined;if(this.pz&&!this.pz.dead&&FIGHT.downT>50)FIGHT.downT=0;this.pz=null;if(this.cin)this.cin.tw=0;if(this.ov)this.ov.style.opacity='0'};
 /* the close camera: blended in over the current view, circling the victim slowly (called just before the frame is drawn) */
-function poleCam(c){const C=POLES.cin;if(!C||C.w<.01||!c.isPerspectiveCamera)return;const w=C.w,tx=C.x,ty=C.y+1.05,tz=C.z,P=c.position;
+function poleCam(c){const C=POLES.cin;if(!C||C.w<.01||!c.isPerspectiveCamera)return;if(PEACE){C.sp=0;DMG.shake=0}const w=C.w,tx=C.x,ty=C.y+1.05,tz=C.z,P=c.position;
  const dir=c.getWorldDirection(POLES._a),d0=Math.hypot(tx-P.x,ty-P.y,tz-P.z),ox=P.x+dir.x*d0,oy=P.y+dir.y*d0,oz=P.z+dir.z*d0;
  const R0=C.r||4.4,clr=b=>{let r=0;for(let d=.5;d<=R0;d+=.5){if(heightAt(tx+Math.sin(b)*d,tz+Math.cos(b)*d)>C.y+1.6)break;r=d}return r};
  /* start from the side the camera is already on, turned as little as needed to see the victim with no wall in between; keep in front of walls while circling */
@@ -11275,7 +11287,7 @@ cv.addEventListener('pointerdown',e=>{
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t0:performance.now()});try{cv.setPointerCapture(e.pointerId)}catch(_){}
  if(APP&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
  if(ptrs.size===1){if(APP){look={x0:e.clientX,off0:chase.off,az0:tAz};if(pad.x||pad.y)MV.lock=true}else touch={x0:e.clientX,y0:e.clientY,x:0,y:0}}
- else if(ptrs.size===2){touch=null;look=null;const f=twoFinger();gest={d0:f.d,a0:f.ang,v0:VIEW,z0:chase.zoom,az0:tAz,off0:chase.off,lastA:f.ang,turn:0}}
+ else if(ptrs.size===2){if(look&&camMode==='chase')chase.off=look.off0;else if(look){tAz=look.az0;az=tAz}touch=null;look=null;const f=twoFinger();gest={d0:f.d,a0:f.ang,v0:VIEW,z0:chase.zoom,az0:tAz,off0:chase.off,lastA:f.ang,turn:0}}
 });
 cv.addEventListener('pointermove',e=>{if(COMBAT.aim&&COMBAT.aim.id===e.pointerId){const g=COMBAT.ground(e.clientX,e.clientY);if(g){COMBAT.aim.x=g.x;COMBAT.aim.z=g.z}return}const p=ptrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
  if(gest&&ptrs.size>=2){const f=twoFinger();if(camMode==='chase')chase.zoom=Math.max(.45,Math.min(3.4,gest.z0*gest.d0/f.d));else setView(gest.v0*gest.d0/f.d);
@@ -11283,7 +11295,7 @@ cv.addEventListener('pointermove',e=>{if(COMBAT.aim&&COMBAT.aim.id===e.pointerId
  else if(look){const dx=(e.clientX-look.x0)*0.009;if(camMode==='chase')chase.off=look.off0-dx;else{tAz=look.az0-dx;az=tAz}}
  else if(touch){touch.x=(e.clientX-touch.x0)/50;touch.y=(e.clientY-touch.y0)/50}});
 const end=e=>{if(COMBAT.aim&&COMBAT.aim.id===e.pointerId){COMBAT.aim=null;return}const p=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);
- if(gest){if(ptrs.size<2){tAz=snapAz(tAz);chase.off=snapOff(chase.off);gest=null;touch=null;look=null}return}
+ if(gest){if(ptrs.size<2){gest=null;touch=null;look=null}return}
  if(look){if(camMode!=='chase')tAz=snapAz(tAz);look=null}
  touch=null;
  if(p&&e.type==='pointerup'&&performance.now()-p.t0<350&&Math.hypot(p.x-p.x0,p.y-p.y0)<12&&!(e.pointerType==='mouse'&&FIGHT.w>0&&!car.driving)&&tapCar(p.x,p.y))TAPGO.ate=performance.now()};
@@ -11408,7 +11420,7 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
    if(!MOB.tip&&ok&&!r&&Math.hypot(pad.x,pad.y)>.95){MOB.tipT=(MOB.tipT||0)+dt;if(MOB.tipT>2.5){MOB.tip=1;toast('Tip: push the stick out past its ring to sprint',2.8)}}}
   if(MOB.atk)attack();   // held: swings or shoots again as soon as the weapon is ready
   // the chase camera swings back behind a car or boat once nobody is dragging it
-  if(camMode==='chase'&&!look&&!gest&&chase.off&&(car.driving||MODE&&MODE.yaw!=null)){const o=wrapA(chase.off);chase.off=Math.abs(o)<.01?0:o*(1-Math.min(1,dt*1.4))}};
+  if(camMode==='chase'&&!look&&!gest&&chase.off&&(car.driving||MODE&&MODE.yaw!=null||!MODE&&pAnim.walk)){const o=wrapA(chase.off);chase.off=Math.abs(o)<.01?0:o*(1-Math.min(1,dt*1.4))}};
 }
 
 function resetTrack(){if(where==='track'){resetProps();if(car.spawned){if(car.driving)exitCar();spawnCar()}}else if(ISL.ready){const d=car.driving;goIsland();if(d){car.driving=true;player.visible=false}}}
@@ -13189,7 +13201,11 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{const P=this.pts;if(P&&!this.queue){this.queue=[];let acc=0;for(let i=1;i<P.length&&this.queue.length<5&&acc<90;i++){const a=P[i-1],b=P[i],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
     for(let d=0;d<L&&this.queue.length<5;d+=5.5){if(acc+d<12)continue;const cx=a[0]+ux*d,cz=a[1]+uz*d;let put=null;
      for(const o of[4.5,6,7.5,-4.5,-6,-7.5]){const x=cx-uz*o,z=cz+ux*o;if(islandElev(x,z)<.3||pushOutB(x,z,.9)||vehPush(x,z,1.8)||roadTop(x,z)>-99)continue;put=[x,z];break}
-     if(put){const ti=this.queue.length%2?1:2;this.queue.push(addVeh(ti,vehCi(ti,Math.random(),2),put[0],put[1],Math.atan2(ux,uz),'parked'))}}acc+=L}}}catch(e){console.warn('queue',e)}
+     if(put){const ti=this.queue.length%2?1:2;this.queue.push(addVeh(ti,vehCi(ti,Math.random(),2),put[0],put[1],Math.atan2(ux,uz),'parked'))}}acc+=L}
+   const R=this.queue[0];if(R){this.rec=R;const fx=Math.sin(R.yaw),fz=Math.cos(R.yaw);
+    for(const v of[...VEH]){if(v===R||v.mode!=='parked')continue;const dx=v.x-R.x,dz=v.z-R.z,f=dx*fx+dz*fz,l=dx*fz-dz*fx;
+     if(f>-2&&f<20&&Math.abs(l)<2.8){const sd=l>=0?1:-1,nx=R.x+fx*f+fz*sd*3.4,nz=R.z+fz*f-fx*sd*3.4;
+      if(islandElev(nx,nz)>.3&&!pushOutB(nx,nz,.9)&&roadTop(nx,nz)<-99){v.x=nx;v.z=nz;try{v.mesh.position.x=nx;v.mesh.position.z=nz}catch(e){}}else{try{removeVeh(v)}catch(e){}const qi=this.queue.indexOf(v);if(qi>0)this.queue.splice(qi,1)}}}}}}catch(e){console.warn('queue',e)}
   this.boat()},
  /* the bangka ride in: the camera sits behind the boat as it comes alongside the pier */
  boat(){const J=this.J,F=J.ferries[0];this.st='boat';this.t=0;this.lock=true;player.visible=false;
@@ -13325,11 +13341,11 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{this.mateStep(dt)}catch(e){console.warn('mate',e)}this.fence();
   if(FIGHT.w)try{equip(0)}catch(e){}
   const p=player.position,J=this.J;
-  try{this.rideLine(dt,(this.st==='walk'||this.st==='toride'||this.st==='drive')&&!car.driving&&!this.lock,this.st==='drive')}catch(e){console.warn('ride line',e)}
+  try{this.rideLine(dt,(this.st==='walk'||this.st==='toride'||this.st==='drive')&&!car.driving&&!this.lock&&!this.dying&&!(typeof POLES!=='undefined'&&POLES.pz),this.st==='drive')}catch(e){console.warn('ride line',e)}
   if(this.st==='walk'){if(!this.p0)this.p0=[p.x,p.z];if(Math.hypot(p.x-this.p0[0],p.z-this.p0[1])>4){this.st='toride';
-    this.hint('tap','Follow the arrows · tap a tricycle',7)}}
+    this.hint('tap','Follow the arrows to your tricycle',7)}}
   if(this.st==='toride'&&car.driving){this.st='drive';this.t=0;this.goal();
-   if(this.seen.drive)this.card(null);else if(this.seen.drive=1)this.card('Driving',(usedTouch||APP?'Push the thumb stick (bottom left) to steer and go. ':'Use W A S D or the arrow keys to steer and go. ')+'Follow the arrows on the road to Nigi Nigi. '+(usedTouch||APP?'Tap EXIT (bottom right)':'Press E')+' to get off.',1,9)}
+   if(this.seen.drive||usedTouch||APP){this.seen.drive=1;this.card(null)}else if(this.seen.drive=1)this.card('Driving',(usedTouch||APP?'Push the thumb stick (bottom left) to steer and go. ':'Use W A S D or the arrow keys to steer and go. ')+'Follow the arrows on the road to Nigi Nigi. '+(usedTouch||APP?'Tap EXIT (bottom right)':'Press E')+' to get off.',1,9)}
   /* as soon as you get on a ride, the thumb stick pulses with a STEER HERE tag until you touch it */
   {const inV=car.driving&&car.spawned;if(inV&&this.lastV!==car){this.lastV=car;this.stickHint=true}if(!inV)this.lastV=null;if(typeof MOB!=='undefined'&&MOB.stick)this.stickHint=false;document.body.classList.toggle('stickHint',!!(inV&&this.stickHint&&(usedTouch||APP)))}
   if(this.st==='drive'){
@@ -13365,7 +13381,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
    const cone=new THREE.Mesh(new THREE.ConeGeometry(.55,1.1,4),new THREE.MeshBasicMaterial({color:'#ffd34d'}));cone.rotation.x=Math.PI;scene.add(cone);
    L=this.rl={mesh,cone,tex,t:0,v:null,k:0}}
   L.t+=dt;L.tex.offset.y-=dt*1.6;const p=player.position;
-  if((L.k-=dt)<=0){L.k=.25;let best=null,bd=1e9;const live=new Set(VEH);for(const v of coneOnly?VEH.filter(v=>v.mode==='parked'&&[1,2,5,6].includes(v.ti)&&!v.broke&&Math.abs(v.x-p.x)<70&&Math.abs(v.z-p.z)<70):[...(this.J.trikes||[]),...(this.bikes||[]),...(this.queue||[])]){if(!v||!live.has(v)||v.mode!=='parked')continue;const d=Math.hypot(v.x-p.x,v.z-p.z);if(d<bd){bd=d;best=v}}L.v=best;
+  if((L.k-=dt)<=0){L.k=.25;let best=null,bd=1e9;const live=new Set(VEH);for(const v of coneOnly?VEH.filter(v=>v.mode==='parked'&&[1,2,5,6].includes(v.ti)&&!v.broke&&Math.abs(v.x-p.x)<70&&Math.abs(v.z-p.z)<70):[...(this.J.trikes||[]),...(this.bikes||[]),...(this.queue||[])]){if(!v||!live.has(v)||v.mode!=='parked')continue;const d=Math.hypot(v.x-p.x,v.z-p.z);if(d<bd){bd=d;best=v}}if(!coneOnly&&this.rec&&this.rec.mode==='parked'&&live.has(this.rec)&&!this.rec.broke)best=this.rec;L.v=best;
    if(best){const dx=best.x-p.x,dz=best.z-p.z,len=Math.max(.01,Math.hypot(dx,dz)-1.6),ux=dx/(Math.hypot(dx,dz)||1),uz=dz/(Math.hypot(dx,dz)||1),nx=-uz*.8,nz=ux*.8,N=Math.max(2,Math.ceil(len/1.2)),pos=[],uv=[],idx=[];
     const ty=(()=>{try{return heightAt(best.x,best.z)}catch(_){return p.y}})();
     for(let i=0;i<=N;i++){const f=i/N,x=p.x+ux*(.8+len*f*(1-.8/Math.max(len,.8))),z=p.z+uz*(.8+len*f*(1-.8/Math.max(len,.8)));let gy=p.y+(ty-p.y)*f;try{gy=Math.max(gy,heightAt(x,z))}catch(_){}gy+=.09;
@@ -13423,7 +13439,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  retry(cause){if(this.cp){this.retryCp(cause);return}this.why=cause;this.nRetry=(this.nRetry||0)+1;try{if(car.driving)exitCar()}catch(e){}FIGHT.hp=100;FIGHT.downT=0;try{setHeat(0)}catch(e){}
   const L=this.lot,J=this.J;let x,z;if(L){x=L.x-Math.sin(L.yaw)*(L.d/2+3);z=L.z-Math.cos(L.yaw)*(L.d/2+3)}else{x=J.land[0]-J.ux*20;z=J.land[1]-J.uz*20}
   DEMO._put(x,z,0);player.visible=true;if(this.mate){this.mate.x=x+1;this.mate.z=z}this.ok=[x,z];this.st='toride';this.smokeOn=null;this.goal();
-  this.card(this.howDied(cause)+'Back at the jetty port','You start again here. Tap a tricycle to get going.',1,8)},
+  this.clean();this.card('Dead on arrival','Try again from the jetty port.',1,5)},
  howDied(c){return ({electrocuted:'You were electrocuted! ',shot:'You were shot! ',blast:'You were blown up! ',hit:'You were run over! ',drown:'You drowned! ',fall:'You fell! ',beaten:'You were beaten up! '})[c]||(c?'You were badly hurt! ':'')},
  retryCp(cause){const m=this.cp;this.why=cause;this.nRetry=(this.nRetry||0)+1;try{if(car.driving)exitCar()}catch(e){}FIGHT.hp=100;FIGHT.downT=0;try{setHeat(0)}catch(e){}
   let bx=m.sx+m.ux*3,bz=m.sz+m.uz*3,px=m.sx-m.ux*2,pz=m.sz-m.uz*2,ux=m.ux,uz=m.uz;
@@ -13434,7 +13450,11 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{if(this.cpV)removeVeh(this.cpV)}catch(e){}
   try{this.cpV=addVeh(2,vehCi(2,Math.random(),2),bx,bz,Math.atan2(-uz,ux),'parked');this.cpU=[ux,uz]}catch(e){}
   DEMO._put(px,pz,Math.atan2(ux,uz));player.visible=true;if(this.mate){this.mate.x=px+1;this.mate.z=pz}this.ok=[px,pz];this.st='toride';this.smokeOn=null;this.goal();
-  this.card(this.howDied(cause)+'Back at the '+m.k+' km checkpoint','You start again from the last milestone you passed. A tricycle is waiting right here: tap it to carry on.',1,7)},
+  this.clean();this.card('Dead on arrival','Try again from the '+m.k+' km checkpoint. Your tricycle is right here.',1,5)},
+ /* a fresh start: burnt-out cars, scorch and oil marks, burning cars and building fires from the run before are all cleared */
+ clean(){try{for(const v of DMG.wrecks)try{removeVeh(v)}catch(e){}DMG.wrecks.length=0;DMG.sc.count=0;DMG.scN=0;DMG.sc.instanceMatrix.needsUpdate=true}catch(e){}
+  try{for(const v of VEH)if(v){v.burnT=null;if(v.broke&&v!==this.cpV){v.broke=0;v.hp=dmgMax(v)}}}catch(e){}
+  try{for(const o of BFIRE.on)bfxEnd(o);BFIRE.on.length=0;BFIRE.heat.clear()}catch(e){}try{DMG.n=0;DMG.mesh.count=0}catch(e){}},
  fail(why){if(!this.on||this.st==='done')return;this.st='done';this.card(null);setTimeout(()=>{const f=document.getElementById('fate');if(!f)return;const sm=f.querySelector('small');if(sm)sm.innerHTML=(sm.innerHTML||'')+'<br><span class="sBtns"><button id="sAgain">TRY AGAIN</button></span>';
   const b=document.getElementById('sAgain');if(b)b.onclick=e=>{e.stopPropagation();location.search='?level1'}},600)},
  free(){try{navGraph('veh').blockCh=null}catch(e){}const f=document.getElementById('fate');if(f)f.hidden=true;this.on=false;PEACE=false;this.lock=false;document.body.classList.remove('story','stickHint');
@@ -13825,13 +13845,13 @@ var TAP1={lt:0,opts:[],sig:'',g2:null,ptr:new Map(),pinch:false,
   z.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;usedTouch=true;e.preventDefault();fs();d={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}});
   z.addEventListener('pointerup',e=>{if(!d||d.id!==e.pointerId)return;const q=d;d=null;if(this.pinch||performance.now()-q.t>400||Math.hypot(e.clientX-q.x,e.clientY-q.y)>18)return;flash(q.x,q.y);try{this.tap(q.x,q.y)}catch(err){console.warn('tap1',err)}});
   z.addEventListener('pointercancel',()=>{d=null});
-  // two fingers anywhere: pinch to zoom, twist to turn the camera
+  // two fingers on the open screen (not the stick or buttons): pinch to zoom only
   const P=this.ptr,two=()=>{const [a,b]=[...P.values()];return{d:Math.hypot(b.x-a.x,b.y-a.y)||1,a:Math.atan2(b.y-a.y,b.x-a.x)}};
-  addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){const f=two();this.g2={d0:f.d,z0:chase.zoom,la:f.a,turn:0,off0:chase.off,moved:0}}},true);
+  addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.target.closest&&e.target.closest('button,#stk,#stz,#mbt,#wico,#gHint,#dlg,#storyCard'))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){const f=two();this.g2={d0:f.d,z0:chase.zoom,la:f.a,turn:0,off0:chase.off,moved:0}}},true);
   addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;const g=this.g2;if(!g||P.size<2)return;const f=two();
    let da=f.a-g.la;da=Math.atan2(Math.sin(da),Math.cos(da));g.la=f.a;g.turn+=da;
-   if(!this.pinch&&(Math.abs(f.d-g.d0)>22||Math.abs(g.turn)>.15)){this.pinch=true;pad.x=pad.y=0;g.d0=f.d;g.z0=chase.zoom;g.turn=0;g.off0=chase.off}
-   if(this.pinch){chase.zoom=Math.max(.45,Math.min(3.4,g.z0*g.d0/f.d));chase.off=g.off0-g.turn;pad.x=pad.y=0}},true);
+   if(!this.pinch&&Math.abs(f.d-g.d0)>22){this.pinch=true;pad.x=pad.y=0;g.d0=f.d;g.z0=chase.zoom;g.turn=0;g.off0=chase.off}
+   if(this.pinch){chase.zoom=Math.max(.45,Math.min(3.4,g.z0*g.d0/f.d));pad.x=pad.y=0}},true);
   const pend=e=>{P.delete(e.pointerId);if(P.size<2){this.g2=null;if(this.pinch&&P.size===0)this.pinch=false}};
   addEventListener('pointerup',pend,true);addEventListener('pointercancel',pend,true)},
  threat(){const p=player.position,W=WEAPONS[FIGHT.w];let b=null,bd=(W?W.range:40)+2;
@@ -13908,7 +13928,7 @@ try{TAP1.init()}catch(e){console.warn('tap1 init',e)}
 var WICO={els:[],L:[],lt:0,v:new THREE.Vector3(),
  pos(o){if(o.c)TAPGO.pos(o.c);const x=o.c?o.c.x:o.x,z=o.c?o.c.z:o.z;return[x,(o.c?Math.max(0,heightAt(x,z))+(o.c.kind==='l'?1:2.35):o.y),z]},
  shoot(c){const p=player.position;if(!FIGHT.w)armToggle();FIGHT.cd=Math.min(FIGHT.cd,.05);pAnim.head=Math.atan2(c.x-p.x,c.z-p.z);AIMAT={x:c.x,z:c.z,c:c.a?{x:c.x,z:c.z,a:c.a}:c};setTimeout(()=>{AIMAT={x:c.x,z:c.z,c:c.a?{x:c.x,z:c.z,a:c.a}:c};attack();AIMAT=null},FIGHT.w?0:120)},
- list(){const o=[],p=player.position;if(car.driving||MODE||CRIME.state||FIGHT.downT>0||where!=='island'||MAP.open)return o;
+ list(){const o=[],p=player.position;if(car.driving||MODE||CRIME.state||FIGHT.downT>0||where!=='island'||MAP.open||typeof POLES!=='undefined'&&POLES.pz||typeof STORY!=='undefined'&&STORY.dying)return o;
   if(typeof FRIS!=='undefined'&&FRIS.play)return o;
   const a=TAP1.action();if(a)o.push({k:'g',i:'✋',t:a,x:p.x,y:p.y+2.6,z:p.z,f:()=>useKey()});
   const v=TAP1.veh();if(v&&!a){const x=v.x,z=v.z;o.push({k:'g',i:'⇲',t:'GET IN',x,z,y:Math.max(0,heightAt(x,z))+2.2,f:()=>goGetIn(v)})}
@@ -14281,7 +14301,7 @@ var RUBBLE={n:0,list:[],
   bfireNear(x,z,2.5,(i,B)=>{if(F.on.some(o=>o.i===i)||this.list.some(o=>o.i===i)||F.on.length>=F.max)return;const h=(F.heat.get(i)||0)+1.2;
    if(h<6){F.heat.set(i,h);return}F.heat.delete(i);const cx=(B.x0+B.x1)/2,cz=(B.z0+B.z1)/2;
    F.on.push({i,B,x:cx,z:cz,y:heightAt(cx,cz),top:Math.min(14,B.top||Math.max(4,Math.min(B.x1-B.x0,B.z1-B.z0)*.6)),t:0,dur:35+Math.random()*15,sp:2});
-   try{bfxSetup(F.on[F.on.length-1],[[x,z]])}catch(e){}toast('The building is on fire!',1.8);crime('vandal',cx,cz);scare(cx,cz,40,12,10)})}};
+   try{bfxSetup(F.on[F.on.length-1],[[x,z]])}catch(e){}crime('vandal',cx,cz);scare(cx,cz,40,12,10)})}};
 var TAN={lvl:0,step10:0,PALE:[0xf3,0xd3,0xbd],DEEP:[0x8d,0x58,0x38],
  col(){const a=this.step10/10,c=this.PALE.map((p,i)=>Math.round(p+(this.DEEP[i]-p)*a));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')},
  reset(){this.lvl=0;this.step10=0},
@@ -15361,13 +15381,13 @@ function loop(){
   if(mv){const ang=Math.atan2(my,mx);dx=Math.cos(ang)*rx+Math.sin(ang)*fwx;dz=Math.cos(ang)*rz+Math.sin(ang)*fwz}
   if(sw){if(mv){const da=wrapA(Math.atan2(dx,dz)-SEA.sh);SEA.sh=wrapA(SEA.sh+Math.max(-3.2*dt,Math.min(3.2*dt,da)));SEA.sv+=((K.shift?3.2:2.2)*m*(.35+.65*Math.max(0,Math.cos(da)))-SEA.sv)*Math.min(1,dt*2.2)}else SEA.sv*=1-Math.min(1,dt*1.1);
    dx=Math.sin(SEA.sh)*SEA.sv*dt;dz=Math.cos(SEA.sh)*SEA.sv*dt;mv=SEA.sv>.03}
-  else if(mv){const sp=(K.shift?14:8)*m*dt*(typeof ARMS!=='undefined'&&ARMS.spdK?ARMS.spdK():1)*(wd>.15?1-.62*Math.min(1,(wd-.15)/1.05):1);dx*=sp;dz*=sp;SEA.sv=Math.min(2.2,sp/dt)}else SEA.sv=0;
+  else if(mv){const sp=(K.shift?7:4.5)*m*dt*(typeof ARMS!=='undefined'&&ARMS.spdK?ARMS.spdK():1)*(wd>.15?1-.62*Math.min(1,(wd-.15)/1.05):1);dx*=sp;dz*=sp;SEA.sv=Math.min(2.2,sp/dt)}else SEA.sv=0;
   if(mv&&!sw&&typeof ROCKW!=='undefined'&&ROCKW.move(p,dx,dz)){bob+=dt*11;pAnim.head=Math.atan2(dx,dz)}
   else if(mv){
    if(seaPB(p.x,p.z)){const o=pushOut(p.x,p.z,0.5);if(o&&!seaPB(p.x+o[0],p.z+o[1])){p.x+=o[0];p.z+=o[1]}else if(o||islandElev(p.x+dx,p.z+dz)>=islandElev(p.x,p.z)-.05){p.x+=dx;p.z+=dz}}else{if(!seaPB(p.x+dx,p.z))p.x+=dx;if(!seaPB(p.x,p.z+dz))p.z+=dz}
    /* the camera trails round behind whichever way you walk, even straight back toward it */chase.walkBehind+=wrapA(Math.atan2(-dx,-dz)-chase.walkBehind)*Math.min(1,dt*1.8*m);
    if(car.spawned){const o=capsulePush(p.x,p.z,.45,car.x,car.z,car.yaw,car.P.len,car.P.wid);if(o){p.x+=o[0];p.z+=o[1]}}
-   bob+=dt*(sw?1.5+SEA.sv:K.shift?16:11);pAnim.head=sw?SEA.sh:Math.atan2(dx,dz);
+   bob+=dt*(sw?1.5+SEA.sv:K.shift?12:8.5);pAnim.head=sw?SEA.sh:Math.atan2(dx,dz);
   }
   pAnim.walk=sw?SEA.sv>.35:m>0.1;
   seaFoot(dt,wd,sw,mv);   // boat hulls push him aside, ripples and foam, the swim pose
