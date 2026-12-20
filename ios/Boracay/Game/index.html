@@ -566,13 +566,16 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.88',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.89',d:'18 Dec 2026',notes:[
   ['Shannon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
   ['Level 2: no more drop-your-bags walk: once you are checked in, Mike sends you straight down to the beach for dinner. A yellow beacon always stands over where to go. Swipe the picture to turn the camera while you talk to Mike, and it eases gently back afterwards. Strollers no longer walk through the dinner table, no sunbeds inside the restaurant, and at dinner everyone eats and raises a glass after each round','level2'],
   ['Level 1 opening: a lower camera on the bangka so you can see Shannon and Tox at the bow (swipe to look around), and both of them stand together at the BORACAY letters','level1'],
   ['A loading spinner while a level gets ready. The thumb stick works on foot from the start, together with tap-to-walk. Story cards sit nearer the middle with a ✕ to close them. Road chevrons only appear on straights, only boost you once you are moving, and a boost adds 20% to your speed','level1'],
   ['Level 1 finish screen: you can now scroll it with your finger, nothing is cut off at the top, and a bouncing SCROLL DOWN button shows when LESSONS LEARNED runs past the bottom','level1'],
+  ['Level 2 marker fixes: it vanishes the moment a step is done, follows the sailing bangka, and for the sunbed any free sunbed now counts (the marker picks the one nearest you). Standing in the marker and nothing happens? Mike phones after 8 seconds','level2'],
+  ['The yellow marker is now one plain see-through yellow cylinder (no glowing core), so you can see the person standing inside it','level2'],
+  ['Dinner with Mike at Nigi Nigi: a waiter in a blue shirt now stands at your table and serves you while you order','level2'],
   ['Kiosks and lamp posts can be knocked over too: lamp posts topple, kiosks get shoved and tip on their side','level2'],
   ['Beach tables, umbrellas, bean bags, benches and plant pots go flying when anything hits them: your horse, a bike or skateboard, your car, or any car or truck in traffic. They tumble, land on their side, and are put back later when nobody is looking','level2'],
   ['Level 2: stuck on a step for about a minute? Mike phones you, tells you what to do and can get you there','level2'],
@@ -13766,7 +13769,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   this.mike=sbPerson(this.MIKE,null);Object.assign(this.mike,{x:m0[0],z:m0[1],hd:Math.atan2(fc[0]-m0[0],fc[1]-m0[1])});this.mike.R.mesh.visible=true;try{CASES.couple(this.mate)}catch(e){}
   const mk2=new THREE.Mesh(new THREE.ConeGeometry(.42,.8,4),new THREE.MeshBasicMaterial({color:'#ffd34d'}));mk2.rotation.x=Math.PI;scene.add(mk2);this.mark=mk2;this.target=null;
   this.st='meet';this.run()},
- goTo(p){this.target=p?{x:p[0],z:p[1]}:null},
+ goTo(p){this.target=p?{x:p[0],z:p[1]}:null;if(this.bc){this.bc.visible=!!p;if(p)this.bc.position.set(p[0],heightAt(p[0],p[1]),p[1])}},
  until(f){return new Promise(r=>{this.wait={f,r}})},
  near(p,d){const q=player.position;return Math.hypot(q.x-p[0],q.z-p[1])<d},
  pay(n){try{addCash(-n)}catch(e){}try{SFX.play&&SFX.play('cash')}catch(e){}},
@@ -13778,12 +13781,14 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   STORY.card('Level 2 · Sunset beers','You are checked in. Mike has the best table at Nigi Nigi Nu Noos.',1,4);
   await D.line('mike',`There you are! I told you, hey: a cold beer at sunset. Best seat in the house.`);
   await D.line('mike',`Sit, sit! The kitchen here is lekker.`);
+  this.waiterOn(true);
   await D.line('waiter',`Good evening ma'am, good evening sir! Here is the menu. What would you like?`);
   const F=[['Grilled fish and rice',450],['Chicken adobo',380],['Wood-fired pizza',520]];a=await D.ask(L,F.map(f=>f[0]+' · ₱'+f[1]));this.pay(F[a][1]);FIGHT.hp=100;this.food(a);
   await D.line(L,`${F[a][0]} for me, please.`);
   await D.line('mike',[`Fish came in off the boats this morning. You'll see, hey.`,`Adobo! Now you're eating like a Filipino.`,`Pizza on a tropical island. Ag, why not.`][a]);
   await D.line('waiter',`And to drink?`);
   const Dk=[['Cold beers all round',270,1],['Mango shakes',240,0],['Cocktails',600,1]];a=await D.ask(L,Dk.map(d=>d[0]+' · ₱'+d[1]));this.pay(Dk[a][1]);this.drink(Dk[a][2]);
+  this.waiterOn(false);
   await D.line('mike',[`Cold beers! You're my kind of people.`,`Mango shakes. Very healthy. I'll have a beer, thanks.`,`Cocktails, ooh, fancy. Don't fall in the pool, hey.`][a]);
   const TOP={police:[`What are the police like here?`,[`Eish, the cops here. Don't do anything stupid where they can see you, hey.`,`And if they're after you, lie low. A massage or a sunbed on the beach, and they lose interest. Trust me.`]],
    beach:[`What should we do tomorrow?`,[`Tomorrow, White Beach! Get yourselves proper beach clothes and a hat from the sellers.`,`Looking like a local keeps the cops off your back. And the sunbeds, boet, best place on the island to rest.`]],
@@ -13806,6 +13811,12 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   this.seat(STORY.lk(this.lead),-1.05,1.6,0,1.6,this.seated);this.seat(STORY.lk(this.mk),1.05,1.6,0,1.6,this.seated);this.seat(this.MIKE,0,.75,0,1.6,this.seated)},
  standUp(){for(const g of this.seated||[])scene.remove(g);this.seated=[];const s=this.L2W(-1.2,2.8),m=this.L2W(1,3);DEMO._put(s[0],s[1],0);player.visible=true;Object.assign(this.mate,{x:m[0],z:m[1]});this.mate.R.mesh.visible=true;
   const mk=this.L2W(0,.75);Object.assign(this.mike,{x:mk[0],z:mk[1]});this.mike.R.mesh.visible=true;this.mikeTo=null},
+ /* the Nigi Nigi waiter (blue shirt, like his portrait) stands at the open end of the table while you order */
+ waiterOn(on){if(this.wtr){scene.remove(this.wtr);this.wtr=null}if(!on)return;const R=this.R,w=this.L2W(-.95,.45),t=this.L2W(-.3,1.5);
+  const P=personModel({skin:'#9a6a44',top:'#2a5ad0',topKind:'tee',bottom:'#2a2a30',bottomKind:'pants',hair:'#111',hat:null});
+  P.g.position.set(w[0],R.y+.02,w[1]);P.g.rotation.y=Math.atan2(t[0]-w[0],t[1]-w[1]);
+  const pad=new THREE.Mesh(B(.26,.34,.03),toon({color:'#f2ede0'}));pad.position.set(.12,1.05,.3);pad.rotation.x=-.6;P.g.add(pad);
+  P.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noCut=1}});scene.add(P.g);this.wtr=P.g},
  food(i){const R=this.R,Mt=c=>toon({color:c});for(const x of[-.5,.5,0]){const w=this.L2W(x,x?1.6:1.25),p=new THREE.Mesh(new THREE.CylinderGeometry(.17,.15,.04,10),Mt('#f4f1ea'));p.position.set(w[0],R.y+.84,w[1]);scene.add(p);(this.props=this.props||[]).push(p);
   const f=new THREE.Mesh(B(.18,.06,.12),Mt(['#d9a066','#6a3a1c','#e8b04a'][i]));f.position.set(w[0],R.y+.88,w[1]);scene.add(f);this.props.push(f)}},
  drink(n){if(n)this.beers+=n;this.sip=3;const R=this.R;for(const x of[-.35,.35,.1]){const w=this.L2W(x+(Math.random()-.5)*.2,1.45+(Math.random()-.5)*.2),b=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,.26,6),toon({color:n?'#3a8a3c':'#f2b821'}));b.position.set(w[0],R.y+.95,w[1]);scene.add(b);(this.props=this.props||[]).push(b)}},
@@ -13866,7 +13877,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   let par=null,pd=1e9;try{for(const o of PARAWS.list)if(o.pw&&!o.gone){const d=Math.hypot(o.x-buoy[0],o.z-buoy[1]);if(d<pd){pd=d;par=o}}}catch(e){}
   if(par&&pd<400){this.st='sail';if(CRIME.cash<PARAWS.PRICE)addCash(PARAWS.PRICE-CRIME.cash);
    STORY.card('Sunset sail','Swim over to the sailing bangka and '+(tc?'tap RENT':'press E')+' (₱1,500) to take the helm.',1,10);this.goTo([par.x,par.z]);
-   await this.until(()=>!!MODE);this.goTo(null);this.mate.R.mesh.visible=false;this.setT(2,17.6);this.clockRun=true;document.body.classList.add('lv2clock');this.t=0;
+   await this.until(()=>{if(this.target&&par)this.goTo([par.x,par.z]);return !!MODE});this.goTo(null);this.mate.R.mesh.visible=false;this.setT(2,17.6);this.clockRun=true;document.body.classList.add('lv2clock');this.t=0;
    STORY.card('Sunset sail',(tc?'Steer with the stick and push it up to fill the sail. ':'Steer with A and D, W to trim the sail. ')+'The clock top right runs: watch the sun go down.',1,10);
    await this.until(()=>!MODE||this.t>45);
    if(MODE){STORY.card('Back to the beach','Sail back to the sand and '+(tc?'tap EXIT':'press E')+' to hop off.',1,10);this.goTo(pile);await this.until(()=>!MODE)}
@@ -13877,7 +13888,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   const bedNear=(x0,z0)=>{let b=null,bd=400;try{for(const w of LOUNGE.list){if(!w.xs||w.off)continue;for(const x of w.xs){if(x==null)continue;const X=w.x+w.ux*x+w.fx*.75,Z=w.z+w.uz*x+w.fz*.75,d=Math.hypot(X-x0,Z-z0);if(d<bd){bd=d;b=[X,Z]}}}}catch(e){}return b};
   let sb=bedNear(p.x,p.z);if(!sb)sb=this.land(p.x+4,p.z+6,1);this.st='sunbed';this.goTo(sb);
   STORY.card('Rent a sunbed','Night has fallen and you are tired and a little drunk. Rent a sunbed for a rest.',1,10);
-  await this.until(()=>{if(LOUNGE.lie)return true;if(this.near(sb,3)&&!LOUNGE.slot()){const q=player.position,nb=bedNear(q.x,q.z);if(nb&&Math.hypot(nb[0]-sb[0],nb[1]-sb[1])>1){sb=nb;this.goTo(sb)}}return this.near(sb,3)&&!!LOUNGE.slot()});if(!LOUNGE.lie)STORY.card('Rent a sunbed',(tc?'Tap the yellow SUNBATHE button':'Press E')+' to rent the sunbed (₱150) and lie down.',1,10);
+  await this.until(()=>{if(LOUNGE.lie)return true;if(this.near(sb,3)&&!LOUNGE.slot()){const q=player.position,nb=bedNear(q.x,q.z);if(nb&&Math.hypot(nb[0]-sb[0],nb[1]-sb[1])>1){sb=nb;this.goTo(sb)}}return !!LOUNGE.slot()});if(!LOUNGE.lie)STORY.card('Rent a sunbed',(tc?'Tap the yellow SUNBATHE button':'Press E')+' to rent the sunbed (₱150) and lie down.',1,10);
   await this.until(()=>!!LOUNGE.lie);this.goTo(null);STORY.card(null);this.talk(true);STORY.lock=true;
   const Lz=LOUNGE.lie,r=Lz.r;let mx=Lz.x+r.ux*1.1,mz=Lz.z+r.uz*1.1;{const j=r.xs[Lz.i+1]!=null?Lz.i+1:Lz.i-1;if(r.xs[j]!=null){mx=r.x+r.ux*r.xs[j]+r.fx*.75;mz=r.z+r.uz*r.xs[j]+r.fz*.75}}
   this.mate.R.mesh.visible=false;{const Mm=personModel(this.out&&this.out[M]?this.out[M].lk:STORY.lk(M)),o=new THREE.Group();o.add(Mm.g);Mm.g.rotation.x=-Math.PI/2;o.position.set(mx,heightAt(mx,mz)+.5,mz);o.rotation.y=Math.atan2(r.fx,r.fz)+Math.PI;scene.add(o);this.mateBed=o;this.props.push(o)}
@@ -13907,7 +13918,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
  sleepMs(ms){return new Promise(r=>setTimeout(r,ms))},
  dress(k,col){try{if(k===this.lead){PL3D.look=Object.assign({},PL3D.look,{pants:col});if(PL3D.rebuild)PL3D.rebuild()}else{const o=this.mate,look=Object.assign({},STORY.lk(k),{bottom:col});scene.remove(o.R.mesh);const n=sbPerson(look,null);Object.assign(n,{x:o.x,z:o.z,st:o.st,hd:o.hd,mk:o.mk});n.R.mesh.visible=true;this.mate=STORY.mate=n}}catch(e){console.warn('dress',e)}},
  async day2(){const D=DLG,L=this.lead,M=this.mk,LN=STORY.C[L].n,MN=STORY.C[M].n,H=STORY.HG,me=L==='sharon'?'my skinny white girl':'my brother from another mother',him=M==='tox'?'him':'her',he=M==='tox'?'he':'she';
-  this.d2=true;this.beers=0;this.cred=0;for(const g of this.props||[])scene.remove(g);this.props=[];
+  this.d2=true;this.beers=0;this.cred=0;for(const g of this.props||[])scene.remove(g);try{this.waiterOn(false)}catch(e){};this.props=[];
   /* morning: out of the room, Mike at the gate */
   const door=this.W(0,H.Dp/2+.9),m0=this.W(0,H.gz+2.5),s0=this.W(0,H.Dp/2+3);this.setT(1,9.5);DEMO._put(s0[0],s0[1],0);player.visible=true;Object.assign(this.mate,{x:s0[0]+1,z:s0[1]+.5});this.mate.R.mesh.visible=true;
   Object.assign(this.mike,{x:m0[0],z:m0[1]});this.mike.R.mesh.visible=true;this.mikeTo=null;this.st='morning';this.talk(false);this.fade(false);
@@ -13966,9 +13977,9 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   FIGHT.hp=Math.min(FIGHT.hp||100,48);
   /* the nearest real sunbed (rows far away are hidden by distance, so don't skip those: only the ones cleared off) */
   const bedNear=(x0,z0,mn)=>{let b=null,bd=400;try{for(const w of LOUNGE.list){if(!w.xs||w.off)continue;for(const x of w.xs){if(x==null)continue;const X=w.x+w.ux*x+w.fx*.75,Z=w.z+w.uz*x+w.fz*.75,d=Math.hypot(X-x0,Z-z0);if(d<bd&&d>(mn||0)){bd=d;b=[X,Z]}}}}catch(e){}return b};
-  let sb=bedNear(drop[0],drop[1],6);if(!sb)sb=this.land(drop[0]+3,drop[1]-25,1);this.st='sunbed';this.goTo(sb);
+  const q0=player.position;let sb=bedNear(q0.x,q0.z,0);if(!sb)sb=this.land(drop[0]+3,drop[1]-25,1);this.st='sunbed';this.goTo(sb);
   STORY.card('Sunburnt!','The midday sun is fierce and your health is low. Lie on a sunbed to get it back.',1,8);
-  await this.until(()=>{if(this.near(sb,3)&&!LOUNGE.slot()){const q=player.position,nb=bedNear(q.x,q.z,0);if(nb&&Math.hypot(nb[0]-sb[0],nb[1]-sb[1])>1){sb=nb;this.goTo(sb)}}return this.near(sb,3)&&!!LOUNGE.slot()});STORY.card('Sunbathe',(usedTouch||APP?'Tap the yellow SUNBATHE button':'Press E')+' to rent the sunbed (₱150) and lie down. Resting brings your health back.',1,10);this.lieT=0;
+  await this.until(()=>{if(this.near(sb,3)&&!LOUNGE.slot()){const q=player.position,nb=bedNear(q.x,q.z,0);if(nb&&Math.hypot(nb[0]-sb[0],nb[1]-sb[1])>1){sb=nb;this.goTo(sb)}}return !!LOUNGE.slot()||!!LOUNGE.lie});STORY.card('Sunbathe',(usedTouch||APP?'Tap the yellow SUNBATHE button':'Press E')+' to rent the sunbed (₱150) and lie down. Resting brings your health back.',1,10);this.lieT=0;
   await this.until(()=>{if(LOUNGE.lie)this.lieT+=1/60;return LOUNGE.lie&&(FIGHT.hp>=99||this.lieT>4)});FIGHT.hp=100;this.setT(1,14);STORY.card(null);toast('Health full: lekker!',1.8);this.talk(true);
   /* trouble: a police officer walks up the beach */
   const p=player.position,c1p=this.land(p.x+2,p.z-24,1),cop=this.npc(this.COP,c1p[0],c1p[1]);this.talkTo=cop;this.npcTo(cop,[p.x+.8,p.z-2.2],1.5);this.st='cop';
@@ -14006,7 +14017,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
  CALL:{shop:'See the beach seller with the hats: walk up to her and have a look.',swim:'Walk down to the water by your clothes pile, then swim out to the buoy.',sail:'Swim over to the sailing bangka and tap RENT to take the helm.',
   sunbed:'Find a free sunbed by the yellow marker and tap the yellow SUNBATHE button.',morning:'I am at the Nigi Nigi gate, boet. Follow the marker.',toboat:'Jun\'s paraw is at the water\'s edge. Walk down and climb on.',
   sailme:'Follow the yellow dots out past the boats to the green ring at Station One, then hop off.'},
- callStep(dt){if(this.st!==this.cSt){this.cSt=this.st;this.cT=0;this.cN=0;return}this.cT+=dt;const why=this.CALL[this.st];
+ callStep(dt){if(this.st!==this.cSt){this.cSt=this.st;this.cT=0;this.cN=0;this.atT=0;return}this.cT+=dt;{const T=this.target,q=player.position;if(T&&Math.hypot(T.x-q.x,T.z-q.z)<3.5&&!DLG.el){if((this.atT=(this.atT||0)+dt)>8&&this.cT<55+this.cN*75)this.cT=55+this.cN*75}else this.atT=0}const why=this.CALL[this.st];
   if(!why||this.calling||DLG.el||STORY.lock||this.cT<55+this.cN*75)return;if(this.st!=='sailme'&&MODE)return;this.cN++;this.mikeCall(why).catch(e=>{this.calling=0;console.warn('call',e)})},
  async mikeCall(why){this.calling=1;const D=DLG,L=this.lead;toast('📞 Ring ring… Mike is calling',2);try{SFX.P.click()}catch(e){}await this.sleepMs(1200);
   await D.line('mike',`Howzit! Mike here. You look a bit lost, hey. ${why}`);
@@ -14027,8 +14038,8 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   /* the little roof over the Nigi Nigi gate fades while you are near it, so the camera can see you */
   try{const gr=STORY.gateRoof;if(gr){const w=(this._gw||(this._gw=gr.getWorldPosition(new THREE.Vector3()))),near=Math.hypot(player.position.x-w.x,player.position.z-w.z)<9,m=gr.material;m.opacity+=((near?0:1)-m.opacity)*Math.min(1,dt*3);gr.visible=m.opacity>.03;m.depthWrite=m.opacity>.9}}catch(e){}
   /* a yellow beacon always stands over where to go next */
-  try{if(!this.bc){const g=new THREE.Group(),col=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,40,10,1,true).translate(0,20,0),new THREE.MeshBasicMaterial({color:0xffd34d,transparent:true,opacity:.55,depthWrite:false,fog:false,side:THREE.DoubleSide})),
-    core=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,40,8,1,true).translate(0,20,0),new THREE.MeshBasicMaterial({color:0xfff6c8,transparent:true,opacity:.9,depthWrite:false,fog:false}));col.renderOrder=core.renderOrder=3;g.add(col,core);g.traverse(o=>o.userData.noCut=1);scene.add(g);this.bc=g}
+  try{if(!this.bc){const g=new THREE.Group(),col=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,40,10,1,true).translate(0,20,0),new THREE.MeshBasicMaterial({color:0xffd34d,transparent:true,opacity:.32,depthWrite:false,fog:false,side:THREE.FrontSide})),
+    _c=0;/* one plain see-through yellow cylinder, no glowing core, so you can see the person standing in it */col.renderOrder=3;g.add(col);g.traverse(o=>o.userData.noCut=1);scene.add(g);this.bc=g}
    const T=this.target;this.bc.visible=!!T&&!STORY.lock;if(T)this.bc.position.set(T.x,heightAt(T.x,T.z),T.z)}catch(e){}
   if((this.cT=(this.cT||0)-dt)<=0){this.cT=2;try{this.clearSpot()}catch(e){}}
   /* at dinner they eat and drink: forks up to the mouth, glasses raised after every round */
