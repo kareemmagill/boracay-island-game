@@ -566,7 +566,9 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.89',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.90',d:'20 Dec 2026',notes:[
+  ['Each new version now opens in Level 1 the first time you play it; after that it goes straight to Level 2 again','level1'],
+  ['Level 2 fix: the game could freeze at 2 pm after the sunbed, when the police officer got stuck on the sunbeds and never reached you. People in the story now step past whatever blocks them, and the officer always arrives','level2'],
   ['Shannon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
   ['Level 2: no more drop-your-bags walk: once you are checked in, Mike sends you straight down to the beach for dinner. A yellow beacon always stands over where to go. Swipe the picture to turn the camera while you talk to Mike, and it eases gently back afterwards. Strollers no longer walk through the dinner table, no sunbeds inside the restaurant, and at dinner everyone eats and raises a glass after each round','level2'],
@@ -889,7 +891,7 @@ function newsRender(){const el=document.getElementById('news'),v=document.getEle
 /* loading finished: wait for START (or a Try it) unless the page asks to start by itself (?nostart test pages, ?autostart) */
 function startReady(){if(/[?&]level1\b/.test(location.search)){startGame('level1');return}if(/[?&]level2\b/.test(location.search)){startGame('level2');return}if(/[?&](nostart|autostart)\b/.test(location.search)){startGame(null);return}
  /* for now (Kareem, 20 Dec): the game opens straight into Level 2. ?level1 plays Level 1, ?menu shows the title screen */
- if(!/[?&](menu|unlock|demo|test)\b/.test(location.search)&&!/[?&][a-z]/.test(location.search)){startGame('level2');return}
+ if(!/[?&](menu|unlock|demo|test)\b/.test(location.search)&&!/[?&][a-z]/.test(location.search)){let nv=false;try{nv=localStorage.getItem('boracay.bootV')!==BUILD.v;localStorage.setItem('boracay.bootV',BUILD.v)}catch(e){}startGame(nv?'level1':'level2');return}   /* a new version online: its first open plays Level 1, later opens go straight to Level 2 */
  const L=document.getElementById('load'),A=document.createElement('div');A.id='attract';A.innerHTML='<div id="attCap"><small>WELCOME TO</small>BORACAY</div>';
  for(const id of ['news','loadVer','startBtn','lvlBtn','lvl2Btn']){const e=document.getElementById(id);if(e)A.appendChild(e)}(document.getElementById('frame')||document.body).appendChild(A);if(L)L.remove();const fr=document.getElementById('frame');if(fr)fr.classList.add('attr');
  document.querySelectorAll('#news button').forEach(b=>b.disabled=false);const go=(id,k)=>{const b=document.getElementById(id);if(!b)return;const L=PROG.lockBtn(b,k);if(!L&&k&&PROG.n>PROG.need(k))b.insertAdjacentHTML('beforeend',' <i class="dn">✔</i>');if(L)b.insertAdjacentHTML('beforeend','<small>'+(k==='level2'?'Finish Level 1 first':'Finish Levels 1 and 2 first')+'</small>');
@@ -13982,8 +13984,8 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   await this.until(()=>{if(this.near(sb,3)&&!LOUNGE.slot()){const q=player.position,nb=bedNear(q.x,q.z,0);if(nb&&Math.hypot(nb[0]-sb[0],nb[1]-sb[1])>1){sb=nb;this.goTo(sb)}}return !!LOUNGE.slot()||!!LOUNGE.lie});STORY.card('Sunbathe',(usedTouch||APP?'Tap the yellow SUNBATHE button':'Press E')+' to rent the sunbed (₱150) and lie down. Resting brings your health back.',1,10);this.lieT=0;
   await this.until(()=>{if(LOUNGE.lie)this.lieT+=1/60;return LOUNGE.lie&&(FIGHT.hp>=99||this.lieT>4)});FIGHT.hp=100;this.setT(1,14);STORY.card(null);toast('Health full: lekker!',1.8);this.talk(true);
   /* trouble: a police officer walks up the beach */
-  const p=player.position,c1p=this.land(p.x+2,p.z-24,1),cop=this.npc(this.COP,c1p[0],c1p[1]);this.talkTo=cop;this.npcTo(cop,[p.x+.8,p.z-2.2],1.5);this.st='cop';
-  await this.until(()=>Math.hypot(cop.x-p.x,cop.z-p.z)<2.6);
+  const p=player.position,c1p=this.land(p.x+2,p.z-24,1),cop=this.npc(this.COP,c1p[0],c1p[1]);this.talkTo=cop;this.npcTo(cop,[p.x+.8,p.z-2.2],1.5);this.st='cop';const cT0=performance.now();
+  await this.until(()=>{const d=Math.hypot(cop.x-p.x,cop.z-p.z);if(d<2.6)return true;if(performance.now()-cT0>12000){cop.x=p.x+.8;cop.z=p.z-2.2;return true}const o=(this.npcs||[]).find(q=>q.P===cop);if(o&&!o.to&&d>=2.6)o.to=[p.x+.8,p.z-2.2];return false});   /* never wait forever: after 12 s he is simply there */
   try{LOUNGE.getUp()}catch(e){}
   await D.line('cop',`Good afternoon. Is this your sunbed, ${L==='sharon'?'ma\'am':'sir'}?`);
   await D.line('cop',this.cred?`Those clothes. You bought them from an unlicensed seller. That is a five thousand peso fine.`:`Tourists. No ID on the beach is a five thousand peso fine.`);
@@ -14027,7 +14029,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   this.calling=0;this.cT=0},
  free(){const fe=document.getElementById('fate');if(fe)fe.hidden=true;const f=document.getElementById('lv2Fade');if(f)f.remove();this.on=false;for(const o of this.npcs||[])try{scene.remove(o.P.R.mesh)}catch(e){}this.npcs=[];if(this.bm){scene.remove(this.bm);this.bm=null}if(this.sDots){for(const m of this.sDots.dots)scene.remove(m);scene.remove(this.sDots.ring);this.sDots=null}this.arrest=false;PEACE=false;STORY.lock=false;DLG.close();
   document.body.classList.remove('story','lv2clock','stickHint');for(const P of[this.mate,this.mike])if(P&&P.R)scene.remove(P.R.mesh);if(this.mark)scene.remove(this.mark);STORY.mate=null;this.mate=this.mike=null;toast('Free roam: the whole island is open',2.5)},
- walkP(P,tx,tz,dt,sp){const dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);const w=d>.25;if(w){const k=Math.min(d,sp*dt);let nx=P.x+dx/d*k,nz=P.z+dz/d*k;const o=pushOutB(nx,nz,.25);if(o){nx+=o[0];nz+=o[1]}P.x=nx;P.z=nz;P.hd=Math.atan2(dx,dz);P.ph+=dt*sp*2.6}sbPose(P,w,true);if(P.R&&P.R.pose)P.R.pose();return d},
+ walkP(P,tx,tz,dt,sp){const dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);const w=d>.25;if(w){const k=Math.min(d,sp*dt);let nx=P.x+dx/d*k,nz=P.z+dz/d*k;const o=P._gh>0?null:pushOutB(nx,nz,.25);if(o){nx+=o[0];nz+=o[1]}const md=Math.hypot(nx-P.x,nz-P.z);if(P._gh>0)P._gh-=dt;else if(md<k*.3){P._sk=(P._sk||0)+dt;if(P._sk>1.5){P._gh=2.5;P._sk=0}}else P._sk=0;P.x=nx;P.z=nz;   /* stuck against a sunbed or a tree: walk through it for a moment */P.hd=Math.atan2(dx,dz);P.ph+=dt*sp*2.6}sbPose(P,w,true);if(P.R&&P.R.pose)P.R.pose();return d},
  step(dt){if(!this.on)return;this.t+=dt;if(this.wait&&this.wait.f()){const w=this.wait;this.wait=null;w.r()}
   if(FIGHT.w&&['dinner','sunset','sail','sunbed','asleep'].includes(this.st))try{equip(0)}catch(e){}   /* weapons away only at dinner and in the evening scenes */
   try{this.callStep(dt)}catch(e){}
