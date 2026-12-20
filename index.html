@@ -566,7 +566,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.91',d:'20 Dec 2026',notes:[
+var BUILD={v:'Beta 1.92',d:'21 Dec 2026',notes:[
+  ['Play counting now tells players apart with a random anonymous code kept on your device, and notes which levels are started and finished. No names, no IP addresses','level1'],
   ['New players always start in Level 1, never Level 2: the game only opens straight into Level 2 once you have finished Level 1','level1'],
   ['Each new version now opens in Level 1 the first time you play it; after that it goes straight to Level 2 again (once Level 1 is done)','level1'],
   ['Level 2 fix: the game could freeze at 2 pm after the sunbed, when the police officer got stuck on the sunbeds and never reached you. People in the story now step past whatever blocks them, and the officer always arrives','level2'],
@@ -4268,9 +4269,12 @@ function stepCrime(dt){
 // FINAL SCORE = score from all lives x pesos banked over all lives. Top 10 kept in localStorage with a name.
 /* NET: the shared island scoreboard and play counter on freedom-kitesurfing.com (Netlify functions). A name and score
    are sent only when the player saves one; a play is an anonymous count. Offline, everything stays on this device. */
-const NET={base:'https://freedom-kitesurfing.com/.netlify/functions/',plat:location.protocol==='app:'?'ios':'web',top:null,plays:null,err:false,at:0,
+const NET={base:'https://freedom-kitesurfing.com/.netlify/functions/',plat:location.protocol==='app:'?'ios':'web',top:null,
+ pid:(()=>{try{let v=localStorage.getItem('boracay.pid');if(!v){v=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('boracay.pid',v)}return v}catch(e){return ''}})(),   /* a random anonymous player id kept on this device: counts different players, nothing personal */
+ src:location.protocol==='app:'?'app':/freedom-kitesurfing/.test(location.hostname)?'site':/github\.io/.test(location.hostname)?'github':/claude/.test(location.hostname)?'claude':'other',
+ evs:{},event(ev){if(this.off||this.evs[ev])return;this.evs[ev]=1;try{this.post('game-event',{ev}).catch(()=>{})}catch(_){}},   /* l1start, l1done, l2start, l2done, ffa: once per visit each */plays:null,err:false,at:0,
  init(){const q=new URLSearchParams(location.search).get('scorebase'),loc=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);if(q&&loc)this.base=q.replace(/\/?$/,'/');this.off=loc&&!q},
- post(path,body){return fetch(this.base+path,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({game:'boracay',platform:this.plat},body)),keepalive:true})},
+ post(path,body){return fetch(this.base+path,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({game:'boracay',platform:this.plat,pid:this.pid,src:this.src,v:(typeof BUILD!=='undefined'?BUILD.v:'')},body)),keepalive:true})},
  opened(){if(this.off||this._o)return;this._o=1;try{this.post('game-load',{}).catch(()=>{})}catch(_){}},
  play(){if(this.off)return;try{this.post('game-play',{}).catch(()=>{})}catch(_){}},
  load(force){if(this.off){this.err=true;return}if(!force&&this.at&&performance.now()-this.at<(this.top?30000:60000))return;   /* at most every 30 s, a minute after a failure */this.at=performance.now();
@@ -13327,7 +13331,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{for(let d=8;d<300;d+=2){const x=cx-d,z=cz;if(islandElev(x,z)<0){this.BEACH={x,z};for(let b=6;b<20;b+=2){const bx2=x+b;if(!pushOutB(bx2,z,1.4)&&roadTop(bx2,z)<=-99){post(bx2,z,-Math.PI/2);break}}break}}}catch(e){console.warn('beach sign',e)}
  },
  /* ---- the level ---- */
- begin(){if(this.on)return;this.les={};this.lesHook();const J=SB.jetty;if(!J||!this.sign){toast('Level 1 could not find the jetty port: playing free roam',3);return}
+ begin(){if(this.on)return;try{NET.event('l1start')}catch(e){}this.les={};this.lesHook();const J=SB.jetty;if(!J||!this.sign){toast('Level 1 could not find the jetty port: playing free roam',3);return}
   this.on=true;PEACE=true;this.J=J;document.body.classList.add('story');
   if(!this.hk){this.hk=1;CRIME.on('busted',()=>this.fail());CRIME.on('died',()=>this.fail())}
   DEMO._put(J.land[0]-J.ux*4,J.land[1]-J.uz*4,0);
@@ -13529,7 +13533,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
    let conf='';const CC=['#ff3b6b','#ffd34d','#3bd1ff','#7dff8a','#ff9a3b','#c77dff'];for(let i=0;i<36;i++)conf+=`<i style="left:${(i*37)%100}%;background:${CC[i%6]};animation-delay:${(i%9)*.22}s;animation-duration:${2.2+(i%5)*.35}s"></i>`;
    w.innerHTML=`<div class="nnConf">${conf}</div><div class="nnW">WELCOME TO</div><img alt="Nigi Nigi Nu Noos" src="${c.toDataURL()}">`;f.insertBefore(w,f.firstChild)}catch(e){}},
  /* arriving at the gate: Mike welcomes them and checks them in (big portrait), then the congratulations scene */
- win(){if(this.st==='done'||this.mikeT)return;this.finT=this.runT||0;this.runOn=false;try{CASES.clear()}catch(e){}this.st='done';this.mikeT=1;this.card(null);this.lock=true;try{wpClear()}catch(e){}try{TAPGO.stop()}catch(e){}if(car.driving)try{exitCar()}catch(e){}
+ win(){if(this.st==='done'||this.mikeT)return;try{NET.event('l1done')}catch(e){}this.finT=this.runT||0;this.runOn=false;try{CASES.clear()}catch(e){}this.st='done';this.mikeT=1;this.card(null);this.lock=true;try{wpClear()}catch(e){}try{TAPGO.stop()}catch(e){}if(car.driving)try{exitCar()}catch(e){}
   const pick=this.lead||'sharon';(async()=>{try{if(typeof DLG==='undefined')throw 0;DLG.big=true;
    await DLG.line('mike','Howzit! You made it! I\'m Mike. I look after everybody here at Nigi Nigi Nu Noos.');
    await DLG.line('mike','Welcome, my brother from another mother! And welcome to Boracay!');
@@ -13637,7 +13641,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{for(const o of BFIRE.on)bfxEnd(o);BFIRE.on.length=0;BFIRE.heat.clear()}catch(e){}try{DMG.n=0;DMG.mesh.count=0}catch(e){}},
  fail(why){if(!this.on||this.st==='done')return;this.st='done';this.card(null);setTimeout(()=>{const f=document.getElementById('fate');if(!f)return;const sm=f.querySelector('small');if(sm)sm.innerHTML=(sm.innerHTML||'')+'<br><span class="sBtns"><button id="sAgain">TRY AGAIN</button></span>';
   const b=document.getElementById('sAgain');if(b)b.onclick=e=>{e.stopPropagation();location.search='?level1'}},600)},
- free(){try{navGraph('veh').blockCh=null}catch(e){}const f=document.getElementById('fate');if(f)f.hidden=true;this.on=false;PEACE=false;this.lock=false;document.body.classList.remove('story','stickHint');
+ free(){try{navGraph('veh').blockCh=null}catch(e){}try{NET.event('ffa')}catch(e){}const f=document.getElementById('fate');if(f)f.hidden=true;this.on=false;PEACE=false;this.lock=false;document.body.classList.remove('story','stickHint');
   for(const g of this.bars||[])scene.remove(g);for(const r of this.closedR||[])r.closed=0;this.pts=null;if(this.mate){if(this.mate.ride&&this.mate.ride!==1&&this.mate.rideOn)this.mate.rideOn.remove(this.mate.ride);scene.remove(this.mate.R.mesh)}this.mate=null;toast('Free roam: the whole island is open',2.5)},
  /* ---- HUD: a tutorial card (title, text, OK) and a corner button ---- */
  card(h,txt,ok,sec,cls){let c=document.getElementById('storyCard');if(!h){if(c)c.remove();return}
@@ -13757,7 +13761,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
  /* a seated figure on a chair at local (x,z), facing local (tx,tz) */
  seat(look,x,z,tx,tz,list){const R=this.R,w=this.L2W(x,z),t=this.L2W(tx,tz),S=seatedGroup(look,[0,.62,0],false);S.g.position.set(w[0],R.y+.07,w[1]);S.g.rotation.y=Math.atan2(-(t[1]-w[1]),t[0]-w[0]);
   S.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noCut=1}});S.g.userData.M=S.M;scene.add(S.g);if(list)list.push(S.g);return S.g},
- begin(){if(this.on)return;if(!STORY.HG){toast('Level 2 could not find Nigi Nigi: playing free roam',3);return}this.build();
+ begin(){if(this.on)return;if(!STORY.HG){toast('Level 2 could not find Nigi Nigi: playing free roam',3);return}try{NET.event('l2start')}catch(e){}this.build();
   this.on=true;PEACE=false;document.body.classList.add('story');STORY.lock=false;this.st='pick';   /* Level 2: fists, knives and police guns are all back on */this.t=0;this.beers=0;this.tips={};
   try{equip(0)}catch(e){}try{setHeat(0)}catch(e){}try{wpClear()}catch(e){}if(CRIME.cash<5000)try{addCash(249850-CRIME.cash)}catch(e){}this.spent0=CRIME.cash;
   if(car.spawned){car.root.visible=false;car.spawned=false;car.driving=false}
@@ -14008,7 +14012,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   DLG.big=true;await D.line('mike',`Eish. ${MN} in the cells? What a fine mess we got ourselves into.`);
   await D.line('mike',`Come back to Nigi Nigi, ${me}. Tomorrow we get the bail money and break ${him} out. The legal way, hey.`);DLG.big=false;D.close();
   this.end2()},
- end2(){this.st='done';PROG.done(2);try{localStorage.setItem('boracay.story',JSON.stringify({day:2,jailed:this.mk,cred:this.cred,tips:this.tips}))}catch(e){}
+ end2(){this.st='done';PROG.done(2);try{NET.event('l2done')}catch(e){}try{localStorage.setItem('boracay.story',JSON.stringify({day:2,jailed:this.mk,cred:this.cred,tips:this.tips}))}catch(e){}
   const fe=document.getElementById('fate');if(!fe)return;fe.className='win l1w';fe.querySelector('b').textContent='LEVEL 2 COMPLETE';const sp=Math.max(0,this.spent0-CRIME.cash);
   fe.querySelector('small').innerHTML=STORY.C[this.mk].n+' is in jail!<br>Spent ₱'+sp.toLocaleString('en-US')+' · Beach cred '+(this.cred?'★'.repeat(this.cred):'none')+' · Mike\'s tips '+Object.keys(this.tips).length+' of 4<br><i>Next: get the bail money and break '+STORY.C[this.mk].n+' out</i>'+UNLOCK.html([['bangka','Bangkas'],['paraw','Sailing bangkas']],'Free roam is open too')+'<p class="ffa" style="margin:.6em 0;color:#ffe9a8;font-size:.95em"><b>No Level 3 yet.</b> The whole island is yours now: a free-for-all, at your own risk. Your scores go on the online island scoreboard.</p><span class="sBtns"><button id="sAgain">PLAY AGAIN</button><button id="sFree">FREE-FOR-ALL ▸</button></span>';
   const tl=document.getElementById('tally');if(tl)tl.hidden=true;fe.hidden=false;
@@ -14028,7 +14032,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   if(a===1){if(this.st==='sailme'){const b=document.getElementById('storySkip');if(b)b.click()}else if(this.target){const T=this.target;DEMO._put(T.x+.6,T.z+.6,0);const q=player.position;Object.assign(this.mate,{x:q.x+1,z:q.z+.6});
     if(this.st==='sunbed')setTimeout(()=>{try{if(!LOUNGE.lie&&LOUNGE.slot())LOUNGE.use()}catch(e){}},300)}toast('Mike sorted it: here you are',2)}
   this.calling=0;this.cT=0},
- free(){const fe=document.getElementById('fate');if(fe)fe.hidden=true;const f=document.getElementById('lv2Fade');if(f)f.remove();this.on=false;for(const o of this.npcs||[])try{scene.remove(o.P.R.mesh)}catch(e){}this.npcs=[];if(this.bm){scene.remove(this.bm);this.bm=null}if(this.sDots){for(const m of this.sDots.dots)scene.remove(m);scene.remove(this.sDots.ring);this.sDots=null}this.arrest=false;PEACE=false;STORY.lock=false;DLG.close();
+ free(){try{NET.event('ffa')}catch(e){}const fe=document.getElementById('fate');if(fe)fe.hidden=true;const f=document.getElementById('lv2Fade');if(f)f.remove();this.on=false;for(const o of this.npcs||[])try{scene.remove(o.P.R.mesh)}catch(e){}this.npcs=[];if(this.bm){scene.remove(this.bm);this.bm=null}if(this.sDots){for(const m of this.sDots.dots)scene.remove(m);scene.remove(this.sDots.ring);this.sDots=null}this.arrest=false;PEACE=false;STORY.lock=false;DLG.close();
   document.body.classList.remove('story','lv2clock','stickHint');for(const P of[this.mate,this.mike])if(P&&P.R)scene.remove(P.R.mesh);if(this.mark)scene.remove(this.mark);STORY.mate=null;this.mate=this.mike=null;toast('Free roam: the whole island is open',2.5)},
  walkP(P,tx,tz,dt,sp){const dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);const w=d>.25;if(w){const k=Math.min(d,sp*dt);let nx=P.x+dx/d*k,nz=P.z+dz/d*k;const o=P._gh>0?null:pushOutB(nx,nz,.25);if(o){nx+=o[0];nz+=o[1]}const md=Math.hypot(nx-P.x,nz-P.z);if(P._gh>0)P._gh-=dt;else if(md<k*.3){P._sk=(P._sk||0)+dt;if(P._sk>1.5){P._gh=2.5;P._sk=0}}else P._sk=0;P.x=nx;P.z=nz;   /* stuck against a sunbed or a tree: walk through it for a moment */P.hd=Math.atan2(dx,dz);P.ph+=dt*sp*2.6}sbPose(P,w,true);if(P.R&&P.R.pose)P.R.pose();return d},
  step(dt){if(!this.on)return;this.t+=dt;if(this.wait&&this.wait.f()){const w=this.wait;this.wait=null;w.r()}
