@@ -566,13 +566,14 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.86',d:'18 Dec 2026',notes:[
+var BUILD={v:'Beta 1.87',d:'18 Dec 2026',notes:[
   ['Shannon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
   ['Level 2: no more drop-your-bags walk: once you are checked in, Mike sends you straight down to the beach for dinner. A yellow beacon always stands over where to go. Swipe the picture to turn the camera while you talk to Mike, and it eases gently back afterwards. Strollers no longer walk through the dinner table, no sunbeds inside the restaurant, and at dinner everyone eats and raises a glass after each round','level2'],
   ['Level 1 opening: a lower camera on the bangka so you can see Shannon and Tox at the bow (swipe to look around), and both of them stand together at the BORACAY letters','level1'],
   ['A loading spinner while a level gets ready. The thumb stick works on foot from the start, together with tap-to-walk. Story cards sit nearer the middle with a ✕ to close them. Road chevrons only appear on straights, only boost you once you are moving, and a boost adds 20% to your speed','level1'],
   ['Level 1 finish screen: you can now scroll it with your finger, nothing is cut off at the top, and a bouncing SCROLL DOWN button shows when LESSONS LEARNED runs past the bottom','level1'],
+  ['Beach tables, umbrellas, bean bags, benches and plant pots go flying when anything hits them: your horse, a bike or skateboard, your car, or any car or truck in traffic. They tumble, land on their side, and are put back later when nobody is looking','level2'],
   ['Level 2: stuck on a step for about a minute? Mike phones you, tells you what to do and can get you there','level2'],
   ['Two on a horse: your partner climbs up behind you. The horse barges straight through tables, umbrellas and stalls in its way','level2'],
   ['Bangkas and paraws now point out to sea when you get on them by the beach: no more 3-point turns','level2'],
@@ -1623,6 +1624,42 @@ const _o=new THREE.Object3D();
 function instBounds(im,list){const geo=im.geometry;if(!geo.boundingSphere)geo.computeBoundingSphere();const gs=geo.boundingSphere,g=new THREE.BufferGeometry();g.index=geo.index;for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);
  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9,sm=1;for(const a of list){x0=Math.min(x0,a[0]);x1=Math.max(x1,a[0]);y0=Math.min(y0,a[1]);y1=Math.max(y1,a[1]);z0=Math.min(z0,a[2]);z1=Math.max(z1,a[2]);sm=Math.max(sm,a[4]||1,a[5]||1,a[6]||1)}
  g.boundingSphere=new THREE.Sphere(new THREE.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),Math.hypot(x1-x0,y1-y0,z1-z0)/2+(gs.radius+gs.center.length())*sm);im.geometry=g}
+/* KNOCK: beach tables, umbrellas, bean bags, benches and pots go flying when anything moving hits them: a horse, a bike or
+   skateboard, your car, any car or truck in traffic. The instance is hidden and a loose copy tumbles, bounces and ends up on
+   its side; its collision goes, so the ride carries on. Out of sight a while later it is quietly put back. */
+var KNOCK={items:[],grid:new Map(),fly:[],MAX:40,_o:new THREE.Object3D(),
+ reg(im,r,kind){if(!im)return im;const a=im.instanceMatrix.array;for(let i=0;i<im.count;i++){const x=a[i*16+12],y=a[i*16+13],z=a[i*16+14];
+   const it={im,i,x,y,z,r,kind,down:false};const k=Math.floor(x/16)*100000+Math.floor(z/16);(this.grid.get(k)||this.grid.set(k,[]).get(k)).push(it);this.items.push(it)}return im},
+ near(x,z,R,f){const a0=Math.floor((x-R)/16),a1=Math.floor((x+R)/16),b0=Math.floor((z-R)/16),b1=Math.floor((z+R)/16);for(let a=a0;a<=a1;a++)for(let b=b0;b<=b1;b++){const L=this.grid.get(a*100000+b);if(L)for(const it of L)if(!it.down)f(it)}},
+ src(it){const e=it.im.userData.pc;return e?e.src:it.im.instanceMatrix.array},
+ hide(it,on){const S=this.src(it),o=it.i*16;if(on){it.m=S.slice(o,o+16);for(let j=0;j<12;j++)S[o+j]=0;S[o+15]=1}else if(it.m){for(let j=0;j<16;j++)S[o+j]=it.m[j]}
+  if(!it.im.userData.pc){it.im.instanceMatrix.needsUpdate=true}else{try{PROPCULL.lx=1e9}catch(e){}}
+  /* its collision circles off (or back on) */
+  if(on){it.cs=[];try{const C=ISL.circ,L=C.get(Math.floor(it.x/32)*100000+Math.floor(it.z/32))||[];for(const c of L)if(c[2]>-1&&c[2]<=1.05&&Math.hypot(c[0]-it.x,c[1]-it.z)<it.r+.7){it.cs.push([c,c[2]]);c[2]=-99}}catch(e){}}
+  else if(it.cs){for(const [c,r] of it.cs)c[2]=r;it.cs=null}},
+ hit(it,vx,vz,sp){if(it.down)return;if(this.fly.length>=this.MAX)this.back(this.fly[0]);it.down=true;this.hide(it,true);
+  const m=new THREE.Mesh(it.im.geometry,it.im.material);m.matrixAutoUpdate=true;const M=new THREE.Matrix4().fromArray(it.m);M.decompose(m.position,m.quaternion,m.scale);m.castShadow=true;scene.add(m);
+  const k=Math.min(1.3,.55+sp*.06),sx=(Math.random()-.5)*2,sz=(Math.random()-.5)*2;
+  const F={it,m,vx:vx*k+sx,vz:vz*k+sz,vy:2.5+Math.min(6,sp*.35)*(it.kind==='bench'?.5:1),wx:(Math.random()-.5)*10,wz:(Math.random()-.5)*10,t:0,rest:false,tipA:(Math.random()<.5?1:-1)*Math.PI/2,tipX:Math.random()<.5};
+  this.fly.push(F);try{SFX.P.thud(it.x,it.z,1.2)}catch(e){}},
+ back(F){const i=this.fly.indexOf(F);if(i>=0)this.fly.splice(i,1);scene.remove(F.m);F.it.down=false;this.hide(F.it,false)},
+ /* everything that moves and can hit things: [x, z, vx, vz, half length, half width] */
+ movers(){const L=[],p=player.position;
+  if(car.driving&&car.spawned)L.push([car.x,car.z,car.vx,car.vz,(car.P&&car.P.len||4)/2,(car.P&&car.P.wid||1.8)/2,car.yaw]);
+  if(typeof MODE!=='undefined'&&MODE){if(MODE.name==='horse'&&MODE.H){const h=MODE.H,fx=Math.cos(h.yaw),fz=-Math.sin(h.yaw);L.push([h.x,h.z,fx*h.v,fz*h.v,1.3,.45,h.yaw])}
+   else if(MODE.name==='skate'&&MODE.S){const S=MODE.S;L.push([S.x,S.z,Math.cos(S.yaw)*S.v,-Math.sin(S.yaw)*S.v,.5,.3,S.yaw])}}
+  for(const v of VEH){if(v.mode!=='ai'||Math.abs(v.v||0)<1.5)continue;if(Math.abs(v.x-p.x)>140||Math.abs(v.z-p.z)>140)continue;const T=VT[v.ti],c=Math.cos(v.yaw),s=Math.sin(v.yaw);L.push([v.x,v.z,c*v.v,-s*v.v,T.len/2,T.wid/2,v.yaw])}
+  return L},
+ step(dt){if(!this.items.length)return;const g=-20;
+  for(const [x,z,vx,vz,hl,hw,yaw] of this.movers()){const sp=Math.hypot(vx,vz);if(sp<1.5)continue;const c=Math.cos(yaw),s=-Math.sin(yaw);
+   this.near(x,z,hl+2.5,it=>{const dx=it.x-x,dz=it.z-z,lo=dx*c+dz*s,la=-dx*s+dz*c;if(Math.abs(lo)<hl+it.r+1.1&&Math.abs(la)<hw+it.r+.35&&lo*(vx*c+vz*s)>-hl*sp)this.hit(it,vx,vz,sp)})}
+  const p=player.position;
+  for(const F of this.fly.slice()){F.t+=dt;const m=F.m;
+   if(!F.rest){F.vy+=g*dt;m.position.x+=F.vx*dt;m.position.z+=F.vz*dt;m.position.y+=F.vy*dt;m.rotation.x+=F.wx*dt;m.rotation.z+=F.wz*dt;
+    let gy=F.it.y;try{gy=Math.max(heightAt(m.position.x,m.position.z),0)}catch(e){}
+    if(m.position.y<=gy&&F.vy<0){m.position.y=gy;if(F.vy<-3){F.vy*=-.3;F.vx*=.5;F.vz*=.5;F.wx*=.4;F.wz*=.4}else{F.rest=true;m.rotation.set(F.tipX?F.tipA:0,m.rotation.y,F.tipX?0:F.tipA);m.position.y=gy+(F.it.kind==='bench'?.2:.25)}}
+    if(pushOutB(m.position.x,m.position.z,.3)){F.vx*=-.3;F.vz*=-.3}}
+   else if(F.t>45&&Math.hypot(m.position.x-p.x,m.position.z-p.z)>70&&Math.hypot(F.it.x-p.x,F.it.z-p.z)>70)this.back(F)}}};
 function place(geo,list,shadow=true){      // list of [x,y,z,yaw,scale]
  if(!list.length)return null;
  const im=new THREE.InstancedMesh(geo,kitMat,list.length);
@@ -2150,7 +2187,7 @@ function buildDmall(D){
    for(const o of [8,10,12,14,16,18]){const q0=dmSpot(a[0]+dx/l*o,a[1]+dz/l*o,dx/l,dz/l,3.4);if(q0){/* dmall2: clear of the entrance, room to pass */const kx=q0[0],kz=q0[1];kiL.push([kx,G(kx,kz),kz,R()*6,.75]);addCirc(kx,kz,1.1);break}}}
  }
  if(peds.length){const L=peds[Math.floor(peds.length/2)],m=L[Math.floor(L.length/2)];for(const o of [[4,0],[-4,6]]){const x=m[0]+o[0],z=m[1]+o[1];if(!pushOutB(x,z,5)){teL.push([x,G(x,z),z,0]);for(const [a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]])addCirc(x+a*2.6,z+b*2.6,.15)}/* dmall2: poles only */}}
- place(plG,plL);trL.forEach((l,i)=>l.forEach(a=>TREES.push([4+i,a[0],a[1],a[2],a[4]||1])));paL.forEach(a=>TREES.push([1,a[0],a[1],a[2],a[4]||1]));place(lampG,lmL);place(benchG,bnL);place(kioskG,kiL);place(tentG,teL);
+ place(plG,plL);trL.forEach((l,i)=>l.forEach(a=>TREES.push([4+i,a[0],a[1],a[2],a[4]||1])));paL.forEach(a=>TREES.push([1,a[0],a[1],a[2],a[4]||1]));place(lampG,lmL);KNOCK.reg(place(benchG,bnL),1,'bench');place(kioskG,kiL);place(tentG,teL);
  // the lake beside D'Mall: brick promenade, railing, pots, lamps and an info board; the water blocks the car
  const RP=[],RC=[],rails=[],potL=[],lL=[];let board=null,bd=1e9;
  for(const a of D.areas){if(a.k!=='water')continue;const p=a.p,n=p.length/2;let cx=0,cy=0;for(let i=0;i<n;i++){cx+=p[2*i]/n;cy+=p[2*i+1]/n}
@@ -2242,7 +2279,7 @@ function buildBeachfront(D){ISL.deckG=new Map();
   }
   if(used)nBld++;
  }
- styles.forEach((g,i)=>place2(g,sL[i]));place(tableG,tables);umbG.forEach((g,i)=>place(g,umbs[i]));[bagG,bagG2,bagG3].forEach((g,i)=>place(g,bagsL[i]));
+ styles.forEach((g,i)=>place2(g,sL[i]));KNOCK.reg(place(tableG,tables),.7,'table');umbG.forEach((g,i)=>KNOCK.reg(place(g,umbs[i]),.35,'umb'));[bagG,bagG2,bagG3].forEach((g,i)=>KNOCK.reg(place(g,bagsL[i]),.6,'bag'));
  if(lights.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(lights,3));scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#ffd86b'})))}
  {const BG=['#f4efe4','#f6d34a','#2a2730','#c8322b','#2f7fd1','#2e8b57'],FG=['#c8322b','#2a2730','#f6d34a','#f4efe4','#f4efe4','#f4efe4'],L=[];
   for(const q of signQ){const name=nearestName(D,q.x-q.nx*4,q.z-q.nz*4,30);if(!name)continue;const c=Math.floor(R()*6);L.push({x:q.x+q.nx*.15,y:q.y,z:q.z+q.nz*.15,tx:q.tx,tz:q.tz,w:q.w,h:.52,name,bg:BG[c],fg:FG[c]})}
@@ -6687,7 +6724,7 @@ function buildDmallShops(D){
  const paL=[],poL=[],beL=[];
  for(const [x0,z0,h,rot] of DMX.palms){const q=roomy(x0,z0,1);if(!q)continue;const [x,z]=q,y=G(x,z);poL.push([x,y,z,rot]);paL.push([x,y+.42,z,rot,h]);addCirc(x,z,1);out.props.push([x,z])}
  for(const [x0,z0,yaw] of DMX.benches){const q=roomy(x0,z0,.8);if(!q)continue;const [x,z]=q,c=Math.cos(yaw),s=-Math.sin(yaw);beL.push([x,G(x,z),z,yaw]);addCirc(x+c*.5,z+s*.5,.45);addCirc(x-c*.5,z-s*.5,.45);out.props.push([x,z])}
- place(palmG,paL);place(potG,poL);place(benchG,beL);
+ place(palmG,paL);KNOCK.reg(place(potG,poL),.5,'pot');KNOCK.reg(place(benchG,beL),1,'bench');
  ISL.counts.dmallModel={blocks:BK.length,shops:DMX.shops.length,snapped,loose,names:nNames,palms:paL.length,benches:beL.length,tris:P.length/9|0};
  return out;
 }
@@ -15633,7 +15670,7 @@ function loop(){
      pushed forward, it simply follows the camera */
   {const sx=pad.x+(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),sy=pad.y+(K.s||K.arrowdown?1:0)-(K.w||K.arrowup?1:0),sm=Math.hypot(sx,sy);
    if(sm<=.1)MV.hold=false;else if(!MV.hold){MV.hold=true;if(!MV.lock)MV.az=az}
-   if(!MV.lock&&(!MV.hold||sy<-.7*sm))MV.az=az}try{COMBAT.step(dt)}catch(e){}try{BMK.step(dt)}catch(e){}try{STORY.step(dt)}catch(e){console.warn('story',e)}try{LV2.step(dt)}catch(e){console.warn('lv2',e)}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{RUBBLE.step(dt)}catch(e){}try{SNIPE.step(dt)}catch(e){}try{GANG.step(dt)}catch(e){if(!GANG.err){GANG.err=1;console.warn('gang',e)}}try{BEACHT.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{ROW.step(dt)}catch(e){}try{ROOTS.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{DEAL.step(dt)}catch(e){}try{VOLLEY.step(dt)}catch(e){}try{DRAGON.step(dt)}catch(e){}try{MAINP.step(dt)}catch(e){}try{FRIS.step(dt)}catch(e){if(!FRIS.err){FRIS.err=1;console.warn('fris',e)}}try{lieAvoid()}catch(e){}try{TRACKS.step(dt)}catch(e){}try{HAWK.step(dt)}catch(e){if(!HAWK.err){HAWK.err=1;console.warn('hawk',e)}}try{TAPGO.step(dt)}catch(e){}try{POPS.step(dt)}catch(e){if(!POPS.err){POPS.err=1;console.warn('pops',e)}}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
+   if(!MV.lock&&(!MV.hold||sy<-.7*sm))MV.az=az}try{COMBAT.step(dt)}catch(e){}try{BMK.step(dt)}catch(e){}try{STORY.step(dt)}catch(e){console.warn('story',e)}try{LV2.step(dt)}catch(e){console.warn('lv2',e)}try{CLOTHES.step(dt)}catch(e){console.warn('clothes',e)}try{TOD.step(rdt0)}catch(e){console.warn('tod',e)}try{FRONTS.step(dt)}catch(e){console.warn('fronts',e)}try{GUARDS.step(dt)}catch(e){console.warn('guards',e)}try{WCRAFT.step(dt)}catch(e){console.warn('wcraft',e)}try{DISTRICT.step(dt)}catch(e){}try{RCX.step(dt)}catch(e){}try{MTBS.step(dt)}catch(e){}try{BEACHBIKE.step(dt)}catch(e){}try{CSANDS.step(dt)}catch(e){}try{HOARD.step(dt)}catch(e){}try{TATTOO.step(dt)}catch(e){}try{SOUVENIR.step(dt)}catch(e){}try{SBUX.step(dt)}catch(e){}try{SERINA.step(dt)}catch(e){}try{PARAWS.step(dt)}catch(e){}try{PRONE.step(dt)}catch(e){}try{PLAYA.step(dt)}catch(e){}try{SEAHIDE.step(dt)}catch(e){}try{BRAID.step(dt)}catch(e){}try{STATUS.step(dt)}catch(e){}try{HENNA.step(dt)}catch(e){}try{WILLY.step(dt)}catch(e){}try{HAVA.step(dt)}catch(e){}try{TAN.step(dt)}catch(e){}try{RUBBLE.step(dt)}catch(e){}try{KNOCK.step(dt)}catch(e){if(!KNOCK.err){KNOCK.err=1;console.warn('knock',e)}}try{SNIPE.step(dt)}catch(e){}try{GANG.step(dt)}catch(e){if(!GANG.err){GANG.err=1;console.warn('gang',e)}}try{BEACHT.step(dt)}catch(e){}try{SPA.step(dt)}catch(e){}try{WATS.step(dt)}catch(e){}try{TAPA.step(dt)}catch(e){}try{ASTO.step(dt)}catch(e){}try{PPOST.step(dt)}catch(e){}try{LADY.step(dt)}catch(e){}try{PONT.step(dt)}catch(e){}try{JONY.step(dt)}catch(e){}try{ROW.step(dt)}catch(e){}try{ROOTS.step(dt)}catch(e){}try{TALISAY.step(dt)}catch(e){}try{SHADEPPL.step(dt)}catch(e){}try{LEANPALM.step(dt)}catch(e){}try{DEAL.step(dt)}catch(e){}try{VOLLEY.step(dt)}catch(e){}try{DRAGON.step(dt)}catch(e){}try{MAINP.step(dt)}catch(e){}try{FRIS.step(dt)}catch(e){if(!FRIS.err){FRIS.err=1;console.warn('fris',e)}}try{lieAvoid()}catch(e){}try{TRACKS.step(dt)}catch(e){}try{HAWK.step(dt)}catch(e){if(!HAWK.err){HAWK.err=1;console.warn('hawk',e)}}try{TAPGO.step(dt)}catch(e){}try{POPS.step(dt)}catch(e){if(!POPS.err){POPS.err=1;console.warn('pops',e)}}try{ARMED.step(dt)}catch(e){}try{if(!SUPS.built&&(SUPS.bT=(SUPS.bT||0)-dt)<=0){SUPS.bT=1;SUPS.build()}}catch(e){console.warn('sup',e)}
  const rx=Math.cos(MV.az),rz=-Math.sin(MV.az),fwx=Math.sin(MV.az),fwz=Math.cos(MV.az);
 
  if(!car.driving&&!MODE&&FIGHT.downT<=0){
