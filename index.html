@@ -566,8 +566,9 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.90',d:'20 Dec 2026',notes:[
-  ['Each new version now opens in Level 1 the first time you play it; after that it goes straight to Level 2 again','level1'],
+var BUILD={v:'Beta 1.91',d:'20 Dec 2026',notes:[
+  ['New players always start in Level 1, never Level 2: the game only opens straight into Level 2 once you have finished Level 1','level1'],
+  ['Each new version now opens in Level 1 the first time you play it; after that it goes straight to Level 2 again (once Level 1 is done)','level1'],
   ['Level 2 fix: the game could freeze at 2 pm after the sunbed, when the police officer got stuck on the sunbeds and never reached you. People in the story now step past whatever blocks them, and the officer always arrives','level2'],
   ['Shannon is now blonde with long hair and a black bandana; Tox is a dark-skinned Filipino guy in a black tricorn pirate hat, in a shirt for the trip over and shirtless from Level 2. No sunglasses on either','level1'],
   ['The couple now pull wheeled suitcases behind them until they check in','level2'],
@@ -891,7 +892,7 @@ function newsRender(){const el=document.getElementById('news'),v=document.getEle
 /* loading finished: wait for START (or a Try it) unless the page asks to start by itself (?nostart test pages, ?autostart) */
 function startReady(){if(/[?&]level1\b/.test(location.search)){startGame('level1');return}if(/[?&]level2\b/.test(location.search)){startGame('level2');return}if(/[?&](nostart|autostart)\b/.test(location.search)){startGame(null);return}
  /* for now (Kareem, 20 Dec): the game opens straight into Level 2. ?level1 plays Level 1, ?menu shows the title screen */
- if(!/[?&](menu|unlock|demo|test)\b/.test(location.search)&&!/[?&][a-z]/.test(location.search)){let nv=false;try{nv=localStorage.getItem('boracay.bootV')!==BUILD.v;localStorage.setItem('boracay.bootV',BUILD.v)}catch(e){}startGame(nv?'level1':'level2');return}   /* a new version online: its first open plays Level 1, later opens go straight to Level 2 */
+ if(!/[?&](menu|unlock|demo|test)\b/.test(location.search)&&!/[?&][a-z]/.test(location.search)){let nv=false;try{nv=localStorage.getItem('boracay.bootV')!==BUILD.v;localStorage.setItem('boracay.bootV',BUILD.v)}catch(e){}startGame(nv||PROG.n<1?'level1':'level2');return}   /* new players always start in Level 1 until they finish it; a new version online opens in Level 1 once for everybody; after that, straight to Level 2 */
  const L=document.getElementById('load'),A=document.createElement('div');A.id='attract';A.innerHTML='<div id="attCap"><small>WELCOME TO</small>BORACAY</div>';
  for(const id of ['news','loadVer','startBtn','lvlBtn','lvl2Btn']){const e=document.getElementById(id);if(e)A.appendChild(e)}(document.getElementById('frame')||document.body).appendChild(A);if(L)L.remove();const fr=document.getElementById('frame');if(fr)fr.classList.add('attr');
  document.querySelectorAll('#news button').forEach(b=>b.disabled=false);const go=(id,k)=>{const b=document.getElementById(id);if(!b)return;const L=PROG.lockBtn(b,k);if(!L&&k&&PROG.n>PROG.need(k))b.insertAdjacentHTML('beforeend',' <i class="dn">✔</i>');if(L)b.insertAdjacentHTML('beforeend','<small>'+(k==='level2'?'Finish Level 1 first':'Finish Levels 1 and 2 first')+'</small>');
