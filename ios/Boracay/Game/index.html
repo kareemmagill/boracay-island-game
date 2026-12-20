@@ -546,8 +546,8 @@ html.zapBW #hint,html.zapBW #toast,html.zapBW #gHint,html.zapBW #mbt,html.zapBW 
    ?unlock opens everything (for testing). UNLOCK draws the "Skills unlocked" pictures at the end of each level */
 var PROG={get n(){if(/[?&]unlock\b/.test(location.search))return 9;try{return +localStorage.getItem('boracay.prog')||0}catch(e){return 0}},
  done(l){try{if(l>(+localStorage.getItem('boracay.prog')||0))localStorage.setItem('boracay.prog',l)}catch(e){}},
- FREE:2,need(k){return k==='level2'?1:k==='level1'?0:this.FREE},
- why(k){return k==='level2'?'Finish Level 1 to unlock Level 2':'Finish all the levels to unlock free roam'},
+ FREE:2,need(k){return k==='level3'?2:k==='level2'?1:k==='level1'?0:this.FREE},
+ why(k){return k==='level3'?'Finish Level 2 to unlock Level 3':k==='level2'?'Finish Level 1 to unlock Level 2':'Finish all the levels to unlock free roam'},
  lockBtn(b,k){if(!b)return false;const L=this.n<this.need(k);b.classList.toggle('locked',L);if(L&&!b.dataset.lk){b.dataset.lk=1;b.insertAdjacentHTML('afterbegin','<i class="lk">🔒</i>')}return L}};
 var UNLOCK={
  pic:{
@@ -566,7 +566,9 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.93',d:'21 Dec 2026',notes:[
+var BUILD={v:'Beta 1.95',d:'21 Dec 2026',notes:[
+  ['NEW Level 3 · Bail: your partner is in the cells and bail is ₱30,000. Mike teaches you the gangster way: bank your money (pocket cash gets stolen or confiscated), pat beach dogs into a pack, pick pockets, buy a pistol from Nonoy and hold up a restaurant. Then pay the bail, bribe the desk officer, or break your partner out round the back','level3'],
+  ['Level 2 fixes: the yellow marker no longer comes back over the sunbed after Tox (or Shannon) is arrested, and Mike stops the rounds at dinner after five','level2'],
   ['Play stats also count how many tries each level takes to finish, and how long people spend in free roam','level1'],
   ['Play counting now tells players apart with a random anonymous code kept on your device, and notes which levels are started and finished. No names, no IP addresses','level1'],
   ['New players always start in Level 1, never Level 2: the game only opens straight into Level 2 once you have finished Level 1','level1'],
@@ -879,6 +881,7 @@ const DEMO={
  diveboat(){this._wait(()=>{const o=PARAWS.list.find(q=>q.dv);TOD.go(1,true);if(CRIME.cash<5000)addCash(5000-CRIME.cash);this._put(o.x-o.nx*6,o.z-o.nz*6,Math.atan2(o.nx,o.nz));toast('DEMO: a dive boat. Wade out and tap RENT (₱5,000)',6)},()=>typeof PARAWS!=='undefined'&&PARAWS.list.some(q=>q.dv))},
  paraws(){this._wait(()=>{const o=PARAWS.list[1]||PARAWS.list[0];TOD.go(1,true);if(FIGHT.w)armToggle();if(CRIME.cash<1500)addCash(1500-CRIME.cash);this._put(o.x-o.nx*7,o.z-o.nz*7,Math.atan2(o.nx,o.nz));toast('DEMO: paraws in the shallows. Walk up and tap SAIL (₱1,500)',6)},()=>typeof PARAWS!=='undefined'&&PARAWS.list.length)},
  serina(){this._wait(()=>{const p=SERINA.p;TOD.go(1,true);if(FIGHT.w)armToggle();if(CRIME.cash<800)addCash(800-CRIME.cash);this._put(p.x,p.z,0);toast('DEMO: Serina\'s boutique. Tap BUY for a Boracay tee',6)},()=>typeof SERINA!=='undefined'&&SERINA.p)},
+ level3(){this._wait(()=>LV2.begin3(),()=>typeof STORY!=='undefined'&&STORY.HG&&typeof MAP!=='undefined'&&MAP.D)},
  level2(){this._wait(()=>LV2.begin(),()=>typeof STORY!=='undefined'&&STORY.HG&&typeof MAP!=='undefined'&&MAP.D)},
  level1(){this._wait(()=>STORY.begin(),()=>typeof SB!=='undefined'&&SB.jetty&&STORY.sign&&typeof MAP!=='undefined'&&MAP.D)},
  badges(){this._wait(()=>{const v=TAHO.list.find(q=>!q.gone&&(q.x||q.z));TOD.go(1,true);if(CRIME.cash<2000)addCash(2000-CRIME.cash);/* along the sand, 32 m up the beach ahead of him, so he walks towards you */let x=v.x,z=v.z;const Y=v.yaw||0;for(const a of [Y,Y+Math.PI,Y+.5,Y-.5,Y+Math.PI+.5,Y+Math.PI-.5,Y+1.57,Y-1.57]){const qx=v.x+Math.sin(a)*32,qz=v.z+Math.cos(a)*32;if(TAHO.sand(qx,qz)&&!pushOutB(qx,qz,.4)){x=qx;z=qz;break}}this._put(x,z,Math.atan2(v.x-x,v.z-z));toast('DEMO: the green handshake marks someone you can bribe into your gang. Walk over and tap them',6)},()=>typeof TAHO!=='undefined'&&TAHO.list&&TAHO.list.some(q=>!q.gone&&(q.x||q.z)))},
@@ -892,9 +895,9 @@ function newsRender(){const el=document.getElementById('news'),v=document.getEle
  el.innerHTML='<h3>What\'s new · '+BUILD.v+'</h3><div class="d">'+BUILD.d+' · tap Try it to jump straight to it</div><ol>'+BUILD.notes.map((n,i)=>'<li>'+n[0]+(n[1]?'<button data-demo="'+n[1]+'" disabled'+(PROG.n<PROG.need(n[1])?' class="locked" title="'+PROG.why(n[1])+'"':'')+'>'+(PROG.n<PROG.need(n[1])?'🔒 ':'')+'Try it</button>':'')+'</li>').join('')+'</ol>'+BUILD.old.map(o=>'<div class="old">'+o+'</div>').join('');
  el.querySelectorAll('button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();if(b.classList.contains('locked')){toast(PROG.why(b.dataset.demo),3);return}startGame(b.dataset.demo)}))}
 /* loading finished: wait for START (or a Try it) unless the page asks to start by itself (?nostart test pages, ?autostart) */
-function startReady(){if(/[?&]level1\b/.test(location.search)){startGame('level1');return}if(/[?&]level2\b/.test(location.search)){startGame('level2');return}if(/[?&](nostart|autostart)\b/.test(location.search)){startGame(null);return}
+function startReady(){if(/[?&]level1\b/.test(location.search)){startGame('level1');return}if(/[?&]level2\b/.test(location.search)){startGame('level2');return}if(/[?&]level3\b/.test(location.search)){startGame('level3');return}if(/[?&](nostart|autostart)\b/.test(location.search)){startGame(null);return}
  /* for now (Kareem, 20 Dec): the game opens straight into Level 2. ?level1 plays Level 1, ?menu shows the title screen */
- if(!/[?&](menu|unlock|demo|test)\b/.test(location.search)&&!/[?&][a-z]/.test(location.search)){let nv=false;try{nv=localStorage.getItem('boracay.bootV')!==BUILD.v;localStorage.setItem('boracay.bootV',BUILD.v)}catch(e){}startGame(nv||PROG.n<1?'level1':'level2');return}   /* new players always start in Level 1 until they finish it; a new version online opens in Level 1 once for everybody; after that, straight to Level 2 */
+ if(!/[?&](menu|unlock|demo|test)\b/.test(location.search)&&!/[?&][a-z]/.test(location.search)){let nv=false;try{nv=localStorage.getItem('boracay.bootV')!==BUILD.v;localStorage.setItem('boracay.bootV',BUILD.v)}catch(e){}startGame(nv||PROG.n<1?'level1':PROG.n<2?'level2':'level3');return}   /* new players always start in Level 1 until they finish it; a new version online opens in Level 1 once for everybody; after that, straight to Level 2 */
  const L=document.getElementById('load'),A=document.createElement('div');A.id='attract';A.innerHTML='<div id="attCap"><small>WELCOME TO</small>BORACAY</div>';
  for(const id of ['news','loadVer','startBtn','lvlBtn','lvl2Btn']){const e=document.getElementById(id);if(e)A.appendChild(e)}(document.getElementById('frame')||document.body).appendChild(A);if(L)L.remove();const fr=document.getElementById('frame');if(fr)fr.classList.add('attr');
  document.querySelectorAll('#news button').forEach(b=>b.disabled=false);const go=(id,k)=>{const b=document.getElementById(id);if(!b)return;const L=PROG.lockBtn(b,k);if(!L&&k&&PROG.n>PROG.need(k))b.insertAdjacentHTML('beforeend',' <i class="dn">✔</i>');if(L)b.insertAdjacentHTML('beforeend','<small>'+(k==='level2'?'Finish Level 1 first':'Finish Levels 1 and 2 first')+'</small>');
@@ -903,7 +906,7 @@ function startReady(){if(/[?&]level1\b/.test(location.search)){startGame('level1
  /* the big pulsing button is always the next thing to play */
  {const nx=PROG.n<1?'lvlBtn':PROG.n<2?'lvl2Btn':'startBtn';for(const id of['startBtn','lvlBtn','lvl2Btn']){const b=document.getElementById(id);if(b)b.classList.toggle('nextUp',id===nx)}}
  ATTRACT.begin();addEventListener('keydown',function k(e){if(e.key==='Enter'||e.key===' '){removeEventListener('keydown',k);startGame(PROG.n<1?'level1':PROG.n<2?'level2':null)}})}
-function startGame(demo){if(STARTED)return;STARTED=true;try{NET.fr=!(demo==='level1'||demo==='level2')}catch(e){}const L=document.getElementById('load');if(L)L.remove();const bz=document.createElement('div');bz.id='busy';bz.innerHTML='<i></i><b>Loading…</b>';(document.getElementById('frame')||document.body).appendChild(bz);
+function startGame(demo){if(STARTED)return;STARTED=true;try{NET.fr=!/^level\d/.test(demo||'')}catch(e){}const L=document.getElementById('load');if(L)L.remove();const bz=document.createElement('div');bz.id='busy';bz.innerHTML='<i></i><b>Loading…</b>';(document.getElementById('frame')||document.body).appendChild(bz);
  /* paint the spinner first, then set the level up; it stays until a few frames have drawn (the shaders compile on the first) */
  setTimeout(()=>{try{ATTRACT.end();INTRO.t=/[?&]nostart\b/.test(location.search)?0:INTRO.dur;if(demo&&DEMO[demo])DEMO[demo]()}finally{let n=0;const f=()=>{if(++n<6)requestAnimationFrame(f);else bz.remove()};requestAnimationFrame(f)}},60)}
 var STARTED=false,LOADSTEP='get',ISLAND_FAIL=0;try{document.documentElement.classList.add('footstick')}catch(e){}   /* the thumb stick walks you on foot from the start, as well as tap-to-walk */
@@ -13139,7 +13142,7 @@ var POPS={list:[],cool:new Map(),sT:0,nT:0,wT:0,n:0,go:null,_v:new THREE.Vector3
  RW:3.2,
  hid(c){const C=ISL.crowd;return c.kind==='w'&&C.wAttr.array[c.i*4+3]===0||c.kind==='l'&&C.lie.C.array[c.i*3+1]<-500},
  robbed(c){const S=POLICE;return S.robbed.get(c.kind+c.i)>t||c.kind==='l'&&S.sunRobbed.has(c.i)},
- wallets(px,pz){const out=[];if(!ISL.crowd||(typeof LV2!=='undefined'&&LV2.on))return out;   /* Level 2: no pickpocketing yet */
+ wallets(px,pz){const out=[];if(!ISL.crowd||(typeof LV2!=='undefined'&&LV2.on&&!LV2.d3))return out;   /* Level 2: no pickpocketing yet; Level 3 teaches it */
   for(const c of crowdNear(px,pz,this.RW)){if(this.robbed(c)||this.hid(c)||!polBehind(c,px,pz))continue;
    out.push({key:'w'+c.kind+c.i,ty:'w',c,x:c.x,z:c.z,d:c.d,hy:c.kind==='w'?2.05:.75})}
   return out.sort((a,b)=>a.d-b.d).slice(0,2)},
@@ -13769,7 +13772,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
  /* a seated figure on a chair at local (x,z), facing local (tx,tz) */
  seat(look,x,z,tx,tz,list){const R=this.R,w=this.L2W(x,z),t=this.L2W(tx,tz),S=seatedGroup(look,[0,.62,0],false);S.g.position.set(w[0],R.y+.07,w[1]);S.g.rotation.y=Math.atan2(-(t[1]-w[1]),t[0]-w[0]);
   S.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noCut=1}});S.g.userData.M=S.M;scene.add(S.g);if(list)list.push(S.g);return S.g},
- begin(){if(this.on)return;if(!STORY.HG){toast('Level 2 could not find Nigi Nigi: playing free roam',3);return}try{NET.lvStart(2)}catch(e){}this.build();
+ begin(){if(this.on)return;if(!STORY.HG){toast('Level 2 could not find Nigi Nigi: playing free roam',3);return}try{NET.lvStart(this.lvl||2)}catch(e){}this.build();
   this.on=true;PEACE=false;document.body.classList.add('story');STORY.lock=false;this.st='pick';   /* Level 2: fists, knives and police guns are all back on */this.t=0;this.beers=0;this.tips={};
   try{equip(0)}catch(e){}try{setHeat(0)}catch(e){}try{wpClear()}catch(e){}if(CRIME.cash<5000)try{addCash(249850-CRIME.cash)}catch(e){}this.spent0=CRIME.cash;
   if(car.spawned){car.root.visible=false;car.spawned=false;car.driving=false}
@@ -13783,7 +13786,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   this.mate=sbPerson(STORY.lk(mk),null);Object.assign(this.mate,{x:s0[0]+1,z:s0[1]+.6,st:'walk',hd:0,mk});this.mate.R.mesh.visible=true;STORY.mate=this.mate;
   this.mike=sbPerson(this.MIKE,null);Object.assign(this.mike,{x:m0[0],z:m0[1],hd:Math.atan2(fc[0]-m0[0],fc[1]-m0[1])});this.mike.R.mesh.visible=true;try{CASES.couple(this.mate)}catch(e){}
   const mk2=new THREE.Mesh(new THREE.ConeGeometry(.42,.8,4),new THREE.MeshBasicMaterial({color:'#ffd34d'}));mk2.rotation.x=Math.PI;scene.add(mk2);this.mark=mk2;this.target=null;
-  this.st='meet';this.run()},
+  this.st='meet';if(this.lvl===3)this.day3().catch(e=>console.warn('day3',e));else this.run()},
  goTo(p){this.target=p?{x:p[0],z:p[1]}:null;if(this.bc){this.bc.visible=!!p;if(p)this.bc.position.set(p[0],heightAt(p[0],p[1]),p[1])}},
  until(f){return new Promise(r=>{this.wait={f,r}})},
  near(p,d){const q=player.position;return Math.hypot(q.x-p[0],q.z-p[1])<d},
@@ -13809,10 +13812,10 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
    beach:[`What should we do tomorrow?`,[`Tomorrow, White Beach! Get yourselves proper beach clothes and a hat from the sellers.`,`Looking like a local keeps the cops off your back. And the sunbeds, boet, best place on the island to rest.`]],
    bulabog:[`What's on the other side of the island?`,[`Bulabog. The kite beach. Lekker wind, lekker kites.`,`But stay away from the Habagat Kite Shack. Those okes in the blue bandanas, the Bulabog Bullies? Trouble. Big trouble.`]],
    money:[`Where should we keep all our cash?`,[`Two hundred and fifty thousand pesos in your pocket? Ag no, man.`,`Put it in the bank, my bru. The pickpockets here can smell a tourist a mile away.`]]};
-  for(;;){const left=Object.keys(TOP).filter(q=>!this.tips[q]),opts=left.map(q=>TOP[q][0]).concat([`Another round, Mike! · ₱270`,`Let's hit the beach!`]);
+  for(;;){const left=Object.keys(TOP).filter(q=>!this.tips[q]),opts=left.map(q=>TOP[q][0]).concat(this.beers<5&&CRIME.cash>=270?[`Another round, Mike! · ₱270`,`Let's hit the beach!`]:[`Let's hit the beach!`]);   /* five rounds is the limit */
    a=await D.ask(L,opts);
    if(a<left.length){const q=left[a];await D.line(L,TOP[q][0]);for(const s of TOP[q][1])await D.line('mike',s);this.tips[q]=1;continue}
-   if(a===left.length){this.pay(270);this.drink(1);await D.line(L,`Another round, Mike!`);
+   if(a===left.length&&opts.length-left.length===2){this.pay(270);this.drink(1);await D.line(L,`Another round, Mike!`);
     if(this.beers===3&&!this.mess){this.mess=1;await D.line('mike',`Eish. What a fine mess we got ourselves into.`);await D.line(M,`Don't look at me, it was ${LN}'s idea.`)}
     else if(this.beers>=4)await D.line('mike',`Last one, hey, ${you}. You've got the beach tomorrow.`);else await D.line('mike',`Lekker! Cheers, ${me}!`);continue}
    break}
@@ -13995,7 +13998,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   const q0=player.position;let sb=bedNear(q0.x,q0.z,0);if(!sb)sb=this.land(drop[0]+3,drop[1]-25,1);this.st='sunbed';this.goTo(sb);
   STORY.card('Sunburnt!','The midday sun is fierce and your health is low. Lie on a sunbed to get it back.',1,8);
   await this.until(()=>{if(this.near(sb,3)&&!LOUNGE.slot()){const q=player.position,nb=bedNear(q.x,q.z,0);if(nb&&Math.hypot(nb[0]-sb[0],nb[1]-sb[1])>1){sb=nb;this.goTo(sb)}}return !!LOUNGE.slot()||!!LOUNGE.lie});STORY.card('Sunbathe',(usedTouch||APP?'Tap the yellow SUNBATHE button':'Press E')+' to rent the sunbed (₱150) and lie down. Resting brings your health back.',1,10);this.lieT=0;
-  await this.until(()=>{if(LOUNGE.lie)this.lieT+=1/60;return LOUNGE.lie&&(FIGHT.hp>=99||this.lieT>4)});FIGHT.hp=100;this.setT(1,14);STORY.card(null);toast('Health full: lekker!',1.8);this.talk(true);
+  await this.until(()=>{if(LOUNGE.lie)this.lieT+=1/60;return LOUNGE.lie&&(FIGHT.hp>=99||this.lieT>4)});this.goTo(null);FIGHT.hp=100;this.setT(1,14);STORY.card(null);toast('Health full: lekker!',1.8);this.talk(true);
   /* trouble: a police officer walks up the beach */
   const p=player.position,c1p=this.land(p.x+2,p.z-24,1),cop=this.npc(this.COP,c1p[0],c1p[1]);this.talkTo=cop;this.npcTo(cop,[p.x+.8,p.z-2.2],1.5);this.st='cop';const cT0=performance.now();
   await this.until(()=>{const d=Math.hypot(cop.x-p.x,cop.z-p.z);if(d<2.6)return true;if(performance.now()-cT0>12000){cop.x=p.x+.8;cop.z=p.z-2.2;return true}const o=(this.npcs||[]).find(q=>q.P===cop);if(o&&!o.to&&d>=2.6)o.to=[p.x+.8,p.z-2.2];return false});   /* never wait forever: after 12 s he is simply there */
@@ -14022,9 +14025,9 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   this.end2()},
  end2(){this.st='done';PROG.done(2);try{NET.lvDone(2)}catch(e){}try{localStorage.setItem('boracay.story',JSON.stringify({day:2,jailed:this.mk,cred:this.cred,tips:this.tips}))}catch(e){}
   const fe=document.getElementById('fate');if(!fe)return;fe.className='win l1w';fe.querySelector('b').textContent='LEVEL 2 COMPLETE';const sp=Math.max(0,this.spent0-CRIME.cash);
-  fe.querySelector('small').innerHTML=STORY.C[this.mk].n+' is in jail!<br>Spent ₱'+sp.toLocaleString('en-US')+' · Beach cred '+(this.cred?'★'.repeat(this.cred):'none')+' · Mike\'s tips '+Object.keys(this.tips).length+' of 4<br><i>Next: get the bail money and break '+STORY.C[this.mk].n+' out</i>'+UNLOCK.html([['bangka','Bangkas'],['paraw','Sailing bangkas']],'Free roam is open too')+'<p class="ffa" style="margin:.6em 0;color:#ffe9a8;font-size:.95em"><b>No Level 3 yet.</b> The whole island is yours now: a free-for-all, at your own risk. Your scores go on the online island scoreboard.</p><span class="sBtns"><button id="sAgain">PLAY AGAIN</button><button id="sFree">FREE-FOR-ALL ▸</button></span>';
+  fe.querySelector('small').innerHTML=STORY.C[this.mk].n+' is in jail!<br>Spent ₱'+sp.toLocaleString('en-US')+' · Beach cred '+(this.cred?'★'.repeat(this.cred):'none')+' · Mike\'s tips '+Object.keys(this.tips).length+' of 4<br><i>Next: get the bail money and break '+STORY.C[this.mk].n+' out</i>'+UNLOCK.html([['bangka','Bangkas'],['paraw','Sailing bangkas']],'Free roam is open too')+'<span class="sBtns"><button id="sNext3">LEVEL 3: BAIL ▸</button><button id="sAgain">PLAY AGAIN</button><button id="sFree">FREE-FOR-ALL ▸</button></span>';
   const tl=document.getElementById('tally');if(tl)tl.hidden=true;fe.hidden=false;
-  document.getElementById('sAgain').onclick=e=>{e.stopPropagation();location.search='?level2'};document.getElementById('sFree').onclick=e=>{e.stopPropagation();this.free()}},
+  document.getElementById('sAgain').onclick=e=>{e.stopPropagation();location.search='?level2'};document.getElementById('sNext3').onclick=e=>{e.stopPropagation();location.search='?level3'};document.getElementById('sFree').onclick=e=>{e.stopPropagation();this.free()}},
  rideStep(dt){const m=this.bm,P=this.bpath;if(!m||!P)return;this.rideT+=dt;const T=24,k=Math.min(1,this.rideT/T),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,f=e*(P.length-1),i=Math.min(P.length-2,Math.floor(f)),u=f-i;
   const x=P[i][0]+(P[i+1][0]-P[i][0])*u,z=P[i][1]+(P[i+1][1]-P[i][1])*u;let wv=0;try{wv=seaWave(x,z)*.6}catch(e){}m.position.set(x,-.15+wv,z);const yw=Math.atan2(-(P[i+1][1]-P[i][1]),P[i+1][0]-P[i][0]);this.byaw+=(yw-this.byaw)*Math.min(1,dt*2);m.rotation.set(0,this.byaw,Math.sin(this.rideT*1.1)*.02);
   if(Math.random()<dt*6)try{seaFx(SEA_FX.disc,x-Math.cos(this.byaw)*7,.06,z+Math.sin(this.byaw)*7,0,0,0,.6,.5,3)}catch(e){}},
@@ -14044,6 +14047,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   document.body.classList.remove('story','lv2clock','stickHint');for(const P of[this.mate,this.mike])if(P&&P.R)scene.remove(P.R.mesh);if(this.mark)scene.remove(this.mark);STORY.mate=null;this.mate=this.mike=null;toast('Free roam: the whole island is open',2.5)},
  walkP(P,tx,tz,dt,sp){const dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);const w=d>.25;if(w){const k=Math.min(d,sp*dt);let nx=P.x+dx/d*k,nz=P.z+dz/d*k;const o=P._gh>0?null:pushOutB(nx,nz,.25);if(o){nx+=o[0];nz+=o[1]}const md=Math.hypot(nx-P.x,nz-P.z);if(P._gh>0)P._gh-=dt;else if(md<k*.3){P._sk=(P._sk||0)+dt;if(P._sk>1.5){P._gh=2.5;P._sk=0}}else P._sk=0;P.x=nx;P.z=nz;   /* stuck against a sunbed or a tree: walk through it for a moment */P.hd=Math.atan2(dx,dz);P.ph+=dt*sp*2.6}sbPose(P,w,true);if(P.R&&P.R.pose)P.R.pose();return d},
  step(dt){if(!this.on)return;this.t+=dt;if(this.wait&&this.wait.f()){const w=this.wait;this.wait=null;w.r()}
+  if(this.d3)try{this.d3Step(dt)}catch(e){}
   if(FIGHT.w&&['dinner','sunset','sail','sunbed','asleep'].includes(this.st))try{equip(0)}catch(e){}   /* weapons away only at dinner and in the evening scenes */
   try{this.callStep(dt)}catch(e){}
   if(this.st!=='done'&&this.st!=='pick'&&this.st!=='dinner'&&this.st!=='sunset'&&this.st!=='ride'&&!this.arrest){try{STORY.mateStep(dt)}catch(e){}}
@@ -14095,6 +14099,133 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   else if(this.blend>0&&this.cP){this.blend=Math.max(0,this.blend-dt);const k0=1-this.blend/1.8,k=k0*k0*(3-2*k0);pcam.position.lerpVectors(this.cP,pcam.position.clone(),k);const q=this.cQ.clone().slerp(pcam.quaternion,k);pcam.quaternion.copy(q)}
   if(this.beers>0&&this.st!=='done'){const b=Math.min(this.beers,5);pcam.rotateZ(Math.sin(this.t*1.1)*.012*b);pcam.rotateX(Math.sin(this.t*.8)*.006*b)}}};
 
+/* ================= LEVEL 3 · DAY 3 · BAIL (Kareem's plan, 21 Dec): the partner is in the cells and bail is ₱30,000.
+   Mike teaches the gangster's way: bank your money (pocket cash gets stolen or confiscated), pat beach dogs into a pack,
+   pick pockets, buy a pistol from Nonoy, hold up a restaurant till, bank the takings, then pay the bail, bribe the desk,
+   or break your partner out round the back. Evening: back together at Nigi Nigi, and a Bulabog Bully wearing your partner's hat */
+Object.assign(LV2,{BAIL:30000,
+ NONOY:{skin:'#9a6440',top:'#2b2b33',topKind:'tee',bottom:'#4a4a52',bottomKind:'shorts',hair:'#15110f',hat:'cap',hatC:'#1b1622'},
+ begin3(){if(this.on)return;this.lvl=3;this.begin()},
+ /* what you have raised today: pocket cash plus what you banked since the morning */
+ raised(){return Math.max(0,CRIME.cash)+Math.max(0,Math.round((SHOPS.bank||0)-(this.bank0||0)))},
+ meter(on){let e=document.getElementById('bailM');if(!on){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='bailM';
+   e.style.cssText='position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);transform:translateX(-50%);z-index:30;pointer-events:none;font:800 13px system-ui;color:#fff;text-shadow:1px 1px 0 #1b1622;text-align:center;width:min(62vw,260px)';
+   e.innerHTML='<div class="bmT"></div><div style="height:9px;border:2px solid #1b1622;border-radius:6px;background:#ffffff55;margin-top:2px;overflow:hidden"><i style="display:block;height:100%;width:0;background:#ffd34d"></i></div>';(document.getElementById('frame')||document.body).appendChild(e)}
+  const r=this.raised(),b=Math.max(0,Math.round((SHOPS.bank||0)-(this.bank0||0)));e.querySelector('.bmT').textContent='BAIL ₱'+Math.min(r,this.BAIL).toLocaleString('en-US')+' / ₱'+this.BAIL.toLocaleString('en-US');
+  e.querySelector('i').style.width=Math.min(100,r/this.BAIL*100)+'%'},
+ d3Step(dt){if(this.st!=='done')try{this.meter(this.mOn)}catch(e){}
+  if(this.dogT&&this.st==='dogs3'){if((this.dogT-=dt)<=0){this.dogT=.5;const d=this.dogNear();if(d)this.goTo([d.x,d.z])}}
+  if(this.st==='pick3'){const c=CRIME.cash;if(c>this.lastC)this.picked=(this.picked||0)+(c-this.lastC);this.lastC=c}},
+ dogNear(){const p=player.position;let b=null,bd=1e9;try{for(const d of DOG.list){if(d.pet||d.dead)continue;const q=Math.hypot(d.x-p.x,d.z-p.z);if(q<bd){bd=q;b=d}}}catch(e){}return b},
+ bankNear(){const p=player.position;let b=null,bd=1e9;for(const o of SHOPS.list||[]){if(o.k!=='bank')continue;const q=Math.hypot(o.x-p.x,o.z-p.z);if(q<bd){bd=q;b=o}}return b},
+ tillNear(kinds){const p=player.position,S=POLICE;let b=null,bd=1e9;for(let i=0;i<S.tills.length;i++){const q=S.tills[i];if(!kinds.includes(q.kind)||S.robbed.get('t'+i)>t)continue;const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<bd){bd=d;b=q}}return b},
+ /* walk to a bank and deposit: the marker sits on the nearest bank door */
+ async bankIt(card){const b=this.bankNear();if(!b)return;const at=[b.x+(b.dx||0)*1.2,b.z+(b.dz||0)*1.2];this.st='bank3';this.goTo(at);STORY.card('The bank',card,1,10);
+  const b0=SHOPS.bank||0;await this.until(()=>(SHOPS.bank||0)>b0+1||CRIME.cash<=0);this.goTo(null);STORY.card(null)},
+ async day3(){const D=DLG,L=this.lead,M=this.mk,LN=STORY.C[L].n,MN=STORY.C[M].n,H=STORY.HG,me=L==='sharon'?'my skinny white girl':'my brother from another mother',him=M==='tox'?'him':'her',he=M==='tox'?'he':'she',He=M==='tox'?'He':'She',tc=usedTouch||APP;
+  this.d2=true;this.d3=true;this.arrest=true;this.mate.R.mesh.visible=false;STORY.mate=null;this.robbed=0;
+  try{equip(0)}catch(e){}try{setHeat(0)}catch(e){}try{addCash(0-CRIME.cash)}catch(e){}
+  const m0=this.W(0,H.gz+2.5),s0=this.W(0,H.Dp/2+3);this.setT(1,8.5);DEMO._put(s0[0],s0[1],0);Object.assign(this.mike,{x:m0[0],z:m0[1]});this.mike.R.mesh.visible=true;this.mikeTo=null;
+  this.st='morning3';this.talk(false);this.fade(false);STORY.card('Level 3 · Bail',MN+' spent the night in the cells. Mike is waiting at the Nigi Nigi gate.',1,6);this.goTo(m0);
+  await this.until(()=>this.near(m0,3.6));this.talk(true);this.goTo(null);STORY.card(null);
+  await D.line('mike',`Morning, ${me}. I phoned the station. Bail for ${MN} is thirty thousand pesos.`);
+  await D.line(L,`Thirty thousand? We've got nothing, Mike. The Bullies took it all.`);
+  await D.line('mike',`I said the legal way, hey. Ag, forget the legal way. This is Boracay.`);
+  await D.line('mike',`Here's three thousand to start you off. Lesson one: money in your pocket gets nicked. Money in the bank stays yours.`);addCash(3000);toast('+₱3,000 from Mike',2);
+  await D.line('mike',`The police take your cash if they catch you, and the Bullies take it while you sleep. So bank it, boet. Every time.`);D.close();this.talk(false);
+  this.bank0=SHOPS.bank||0;this.mOn=true;
+  /* 1. the bank */
+  await this.bankIt('Walk into the bank by the yellow marker and '+(tc?'tap DEPOSIT':'press E')+' to bank Mike\'s ₱3,000. Banked money is safe.');
+  toast('Banked: the police and the Bullies can\'t touch it',2.6);
+  /* 2. a pack of beach dogs */
+  this.talk(true);await D.line('mike',`📞 Lekker. Lesson two: every gangster needs a crew. The beach dogs follow anyone who gives them a pat.`);
+  await D.line('mike',`📞 Get yourself three of them. They watch your back, and they bite anyone who hits you.`);D.close();this.talk(false);
+  this.st='dogs3';this.dogT=.01;const n0=PET.pets().length;STORY.card('Your pack',(tc?'Walk up to a dog and tap the 🐾 PET DOG icon':'Walk up to a dog and press E')+' to pat it. Three dogs for your pack.',1,10);
+  await this.until(()=>PET.pets().length>=Math.min(PET.MAX,n0+3)||PET.pets().length>=3);this.dogT=0;this.goTo(null);STORY.card(null);toast('Three dogs in your pack!',2.2);
+  /* 3. picking pockets */
+  this.talk(true);await D.line('mike',`📞 Now the tourists. Sneak up behind one and lift the wallet. Sunbathers on their fronts are easiest.`);
+  await D.line('mike',`📞 Five thousand. Then I know a man who sells, ah, protection.`);D.close();this.talk(false);
+  this.st='pick3';this.picked=0;this.lastC=CRIME.cash;STORY.card('Pickpocket',(tc?'Creep up behind a tourist and tap ROB':'Creep up behind a tourist and press E')+' to lift a wallet, or kneel by a sunbather. Steal ₱5,000. Don\'t let the police see you.',1,10);
+  await this.until(()=>(this.picked||0)>=5000||CRIME.cash>=5000);STORY.card(null);toast('₱5,000 lifted. Sneaky!',2);
+  /* 4. a pistol from Nonoy */
+  const sh=this.tillNear(['shop'])||this.tillNear(['bar','restaurant']),np=sh?this.land(sh.x+(sh.nx||0)*7,sh.z+(sh.nz||0)*7,1):this.land(player.position.x+20,player.position.z+20,1);
+  const nonoy=this.npc(this.NONOY,np[0],np[1]);this.st='gun3';this.goTo(np);STORY.card('Nonoy','Mike\'s man Nonoy sells guns, no questions asked. Find him by the yellow marker.',1,10);
+  await this.until(()=>this.near(np,3.2));this.goTo(null);STORY.card(null);this.talk(true);this.talkTo=nonoy;
+  await D.line('nonoy',`Mike's friend? Shh. Not so loud.`);
+  for(;;){await D.line('nonoy',`One pistol. Five thousand pesos. Cash. No receipts.`);
+   if(CRIME.cash>=5000){const a=await D.ask(L,[`Deal · ₱5,000`,`Not yet`]);if(a===0)break;D.close();this.talk(false);STORY.card('Nonoy','Come back with ₱5,000 when you are ready.',1,6);await this.until(()=>!this.near(np,6));await this.until(()=>this.near(np,3.2));this.talk(true);continue}
+   await D.line(L,`I've only got ₱${CRIME.cash.toLocaleString('en-US')}.`);await D.line('nonoy',`Then go and get more, friend. I wait here.`);D.close();this.talk(false);
+   this.st='pick3';this.lastC=CRIME.cash;STORY.card('Pickpocket','Nonoy wants ₱5,000 in cash. Lift some more wallets, then go back to him.',1,8);await this.until(()=>CRIME.cash>=5000);
+   this.st='gun3';this.goTo(np);await this.until(()=>this.near(np,3.2));this.goTo(null);this.talk(true)}
+  this.pay(5000);try{ARMS.give('pistol',0);equip(3)}catch(e){}
+  await D.line('nonoy',`Careful, it is loaded. You did not get it from me.`);D.close();this.talk(false);this.talkTo=null;this.npcTo(nonoy,[np[0]+30,np[1]+30],1.4);toast('Pistol: tap ARMED / UNARMED to put it away',2.6);
+  /* 5. hold up a restaurant */
+  this.talk(true);await D.line('mike',`📞 Got it? Now we do business. Walk into a restaurant with the gun out and empty the till.`);
+  await D.line('mike',`📞 The police come quick after a hold-up. Lose them, then bank it before they catch you.`);D.close();this.talk(false);
+  const tl=this.tillNear(['restaurant'])||this.tillNear(['bar','shop']);this.st='holdup3';const c0=CRIME.cash;
+  if(tl){this.goTo([tl.x,tl.z]);STORY.card('Hold-up','Gun out, stand at the restaurant till by the yellow marker and '+(tc?'hold ROB TILL':'hold E')+' until it is empty.',1,10)}
+  await this.until(()=>{if(FIGHT.w!==3&&tl&&this.near([tl.x,tl.z],4)&&!this.armT){this.armT=1;toast(tc?'Tap ARMED to get the gun out':'Press Q to get the gun out',2)}return CRIME.cash>=c0+1500||(this.raised()>=this.BAIL)});this.goTo(null);
+  STORY.card(null);toast('Till emptied!',2);
+  /* 6. bank it: the bank won't serve you with police after you */
+  if(CRIME.heat>0){this.st='heat3';STORY.card('Lose the police','The bank won\'t serve you while police are after you. Run, change your look at a clothes shop, or lie low on a sunbed.',1,10);await this.until(()=>CRIME.heat<=0);STORY.card(null)}
+  if(CRIME.cash>0)await this.bankIt('Bank the money before the police or the Bullies get it: '+(tc?'tap DEPOSIT':'press E')+' at the bank by the yellow marker.');
+  /* 7. the rest of the bail, your way */
+  if(this.raised()<this.BAIL){this.talk(true);await D.line('mike',`📞 Lekker, ${me}! You're a natural. Now raise the rest your way: wallets, hold-ups, tills. Bank it as you go.`);
+   await D.line('mike',`📞 Thirty thousand and you meet me at the police station on Main Road.`);D.close();this.talk(false);
+   this.st='raise3';STORY.card('Raise the bail','Rob tills and tourists, hold people up, and bank it as you go. The bar at the top shows your bail. Short of it? Go to the police station anyway.',1,12);
+   const sd=this.land(STATIONS[0][0]+6,STATIONS[0][1],1);await this.until(()=>this.raised()>=this.BAIL||this.near(sd,8));STORY.card(null)}
+  await this.station()},
+ /* the police station: pay the bail, slip the desk officer something, or break the partner out round the back */
+ async station(){const D=DLG,L=this.lead,M=this.mk,LN=STORY.C[L].n,MN=STORY.C[M].n,him=M==='tox'?'him':'her',tc=usedTouch||APP;
+  const S=STATIONS[0],door=this.land(S[0]+6,S[1],1);this.st='station3';this.goTo(door);STORY.card('Police station',MN+' is in the cells at '+S[2]+'. Go in by the yellow marker.',1,10);
+  await this.until(()=>this.near(door,3.4)&&CRIME.heat<=0);this.goTo(null);STORY.card(null);try{equip(0)}catch(e){}
+  const dsk=this.npc(this.COP,door[0]+1.4,door[1]+1.4);this.talkTo=dsk;this.talk(true);
+  await D.line('cop',`Yes? You are here for the loud one? ${MN}?`);await D.line('cop',`Bail is thirty thousand pesos.`);
+  let how=null;
+  for(;;){const r=this.raised(),opts=[],act=[];if(r>=this.BAIL){opts.push(`Pay the bail · ₱30,000`);act.push('pay')}
+   if(r>=15000){opts.push(`Slip him ₱15,000 under the desk`);act.push('bribe')}opts.push(`Break ${MN} out round the back`);act.push('break');opts.push(`Come back later`);act.push('later');
+   const a=act[await D.ask(L,opts)];
+   const take=n=>{const c=Math.min(CRIME.cash,n);if(c>0)addCash(-c);const rest=n-c;if(rest>0)SHOPS.bank=Math.max(0,(SHOPS.bank||0)-rest);try{SHOPS.save()}catch(e){}try{SFX.play&&SFX.play('cash')}catch(e){}};
+   if(a==='pay'){await D.line(L,`Thirty thousand. Count it.`);take(this.BAIL);await D.line('cop',`All in order. Wait here.`);how='bail';break}
+   if(a==='bribe'){await D.line(L,`Maybe this makes the paperwork quicker?`);take(15000);
+    if(Math.random()<.6){await D.line('cop',`...I see nothing. The cells are unlocked for five minutes. Go.`);how='bribe';break}
+    await D.line('cop',`Bribing an officer? I keep this, and the bail is still thirty thousand. Now get out.`);D.close();this.talk(false);this.talkTo=null;scene.remove(dsk.R.mesh);
+    this.goSt=0;this.st='raise3';STORY.card('Raise the bail','He kept your ₱15,000. Raise the rest and come back, or break '+MN+' out.',1,10);await this.until(()=>{if(!this.near(door,8))this.goSt=1;if(this.raised()>=this.BAIL&&!this.target){this.goSt=1;this.goTo(door);STORY.card('Police station','You have the bail money now. Back to the station by the yellow marker.',1,8)}return this.goSt&&this.near(door,3.4)&&CRIME.heat<=0});this.goTo(null);
+    const d2=this.npc(this.COP,door[0]+1.4,door[1]+1.4);this.talkTo=d2;this.talk(true);await D.line('cop',`You again.`);continue}
+   if(a==='break'){how='break';break}
+   D.close();this.talk(false);this.talkTo=null;scene.remove(dsk.R.mesh);this.st='raise3';STORY.card('Raise the bail','Raise ₱30,000 and come back. Bank it as you go.',1,8);
+   let gone=0;await this.until(()=>{if(!this.near(door,8))gone=1;if(this.raised()>=this.BAIL&&!this.target){gone=1;this.goTo(door)}return gone&&this.near(door,3.4)&&CRIME.heat<=0});this.goTo(null);this.talk(true);continue}
+  D.close();this.talk(false);this.talkTo=null;try{scene.remove(dsk.R.mesh)}catch(e){}this.mOn=false;this.meter(false);this.how=how;
+  const q=player.position;
+  if(how==='break'){const back=this.land(S[0]-10,S[1]-10,-1);this.st='break3';this.goTo(back);STORY.card('Breakout','Round the back of the station: the cell window is by the yellow marker.',1,10);
+   await this.until(()=>this.near(back,3.4));this.goTo(null);Object.assign(this.mate,{x:back[0]+1,z:back[1]+.6});this.mate.R.mesh.visible=true;this.arrest=false;STORY.mate=this.mate;
+   this.talk(true);await D.line(M,`${LN}! Pull! The bars are rusty!`);await D.line('system',`The bars come away. ${MN} squeezes out and drops into the alley.`);await D.line(M,`Run!`);D.close();this.talk(false);
+   try{setHeat(3)}catch(e){}const g=this.W(0,STORY.HG.gz+2.5);this.st='run3';this.goTo(g);STORY.card('Run!','The whole station is after you. Get back to Nigi Nigi with '+MN+'.',1,10);
+   await this.until(()=>this.near(g,6));try{setHeat(0)}catch(e){}}
+  else{Object.assign(this.mate,{x:q.x+1.2,z:q.z+.8});this.mate.R.mesh.visible=true;this.arrest=false;STORY.mate=this.mate;this.talk(true);
+   await D.line(M,how==='bribe'?`${LN}! The guard just... opened the door and walked off?`:`${LN}! You actually paid it? Where did you get thirty thousand?`);
+   await D.line(L,`Don't ask. Let's get out of here before they change their minds.`);D.close();this.talk(false);
+   const g=this.W(0,STORY.HG.gz+2.5);this.st='home3';this.goTo(g);STORY.card('Back to Nigi Nigi','Head back to Nigi Nigi with '+MN+'. Mike is buying.',1,10);await this.until(()=>this.near(g,6))}
+  this.goTo(null);await this.evening3()},
+ async evening3(){const D=DLG,L=this.lead,M=this.mk,LN=STORY.C[L].n,MN=STORY.C[M].n,me=L==='sharon'?'my skinny white girl':'my brother from another mother';
+  this.setT(3,19.5);this.st='evening3';const q=player.position;Object.assign(this.mike,{x:q.x+1.6,z:q.z-1.2});this.mike.R.mesh.visible=true;this.mikeTo=null;this.talk(true);
+  await D.line('mike',`There they are! The jailbird and the getaway driver. Beers on me tonight, hey.`);
+  await D.line(M,`Mike, I'm never doing anything stupid ever again.`);await D.line('mike',`Ha! Famous last words, boet.`);
+  await D.line('system',`Fire dancers spin on the sand in front of Nigi Nigi. Somebody walks past with a familiar hat on.`);
+  await D.line(M,`Wait. That guy in the blue bandana... he's wearing MY hat!`);
+  await D.line('mike',`Eish. The Bulabog Bullies. That, ${me}, is tomorrow's problem.`);D.close();this.talk(false);this.end3()},
+ end3(){this.st='done';this.mOn=false;this.meter(false);PROG.done(3);try{NET.lvDone(3)}catch(e){}
+  const fe=document.getElementById('fate');if(!fe)return;fe.className='win l1w';fe.querySelector('b').textContent='LEVEL 3 COMPLETE';
+  const how={bail:'paid the bail',bribe:'bribed the desk officer',break:'broke '+STORY.C[this.mk].n+' out'}[this.how]||'got '+STORY.C[this.mk].n+' out';
+  fe.querySelector('small').innerHTML=STORY.C[this.mk].n+' is free: you '+how+'.<br>Dogs in your pack '+PET.pets().length+' · Banked ₱'+Math.round(SHOPS.bank||0).toLocaleString('en-US')+'<br><i>Next: the Bulabog Bullies</i><p class="ffa" style="margin:.6em 0;color:#ffe9a8;font-size:.95em"><b>No Level 4 yet.</b> The island is yours: a free-for-all, at your own risk.</p><span class="sBtns"><button id="sAgain">PLAY AGAIN</button><button id="sFree">FREE-FOR-ALL ▸</button></span>';
+  const tl=document.getElementById('tally');if(tl)tl.hidden=true;fe.hidden=false;
+  document.getElementById('sAgain').onclick=e=>{e.stopPropagation();location.search='?level3'};document.getElementById('sFree').onclick=e=>{e.stopPropagation();this.free()}}
+});
+Object.assign(LV2.CALL,{morning3:'I am at the Nigi Nigi gate, boet. Follow the marker.',bank3:'Walk into the bank by the yellow marker and tap DEPOSIT.',dogs3:'Walk up to a beach dog and give it a pat. Three of them.',
+ pick3:'Creep up behind a tourist and lift the wallet. Sunbathers on their fronts are easiest.',gun3:'Nonoy is by the yellow marker. Five thousand cash for the pistol.',holdup3:'Gun out, stand at the restaurant till and hold ROB TILL.',
+ heat3:'Lose the police first: run, change clothes at a clothes shop, or lie on a sunbed.',raise3:'Rob tills and wallets and bank it. Or go to the police station on Main Road and see what they say.',station3:'The police station is by the yellow marker. Lose any police first.',
+ break3:'The cell window is round the back, by the marker.',run3:'Run back to Nigi Nigi with your partner.',home3:'Back to Nigi Nigi: follow the marker.'});
+DLG.who.nonoy={n:'Nonoy',f:[160,210],w:'sawtooth'};
 /* HONK: sound the horn and the traffic just ahead pulls over out of your way */
 var HONK={list:[],t:0,seen:0,
  ahead(R){if(typeof car==='undefined'||!car.driving||typeof TRAF==='undefined')return [];const h=Math.hypot(car.vx,car.vz),fx=h>1?car.vx/h:Math.sin(car.yaw||0),fz=h>1?car.vz/h:Math.cos(car.yaw||0),out=[];
