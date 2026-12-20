@@ -566,7 +566,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.92',d:'21 Dec 2026',notes:[
+var BUILD={v:'Beta 1.93',d:'21 Dec 2026',notes:[
+  ['Play stats also count how many tries each level takes to finish, and how long people spend in free roam','level1'],
   ['Play counting now tells players apart with a random anonymous code kept on your device, and notes which levels are started and finished. No names, no IP addresses','level1'],
   ['New players always start in Level 1, never Level 2: the game only opens straight into Level 2 once you have finished Level 1','level1'],
   ['Each new version now opens in Level 1 the first time you play it; after that it goes straight to Level 2 again (once Level 1 is done)','level1'],
@@ -902,7 +903,7 @@ function startReady(){if(/[?&]level1\b/.test(location.search)){startGame('level1
  /* the big pulsing button is always the next thing to play */
  {const nx=PROG.n<1?'lvlBtn':PROG.n<2?'lvl2Btn':'startBtn';for(const id of['startBtn','lvlBtn','lvl2Btn']){const b=document.getElementById(id);if(b)b.classList.toggle('nextUp',id===nx)}}
  ATTRACT.begin();addEventListener('keydown',function k(e){if(e.key==='Enter'||e.key===' '){removeEventListener('keydown',k);startGame(PROG.n<1?'level1':PROG.n<2?'level2':null)}})}
-function startGame(demo){if(STARTED)return;STARTED=true;const L=document.getElementById('load');if(L)L.remove();const bz=document.createElement('div');bz.id='busy';bz.innerHTML='<i></i><b>Loading…</b>';(document.getElementById('frame')||document.body).appendChild(bz);
+function startGame(demo){if(STARTED)return;STARTED=true;try{NET.fr=!(demo==='level1'||demo==='level2')}catch(e){}const L=document.getElementById('load');if(L)L.remove();const bz=document.createElement('div');bz.id='busy';bz.innerHTML='<i></i><b>Loading…</b>';(document.getElementById('frame')||document.body).appendChild(bz);
  /* paint the spinner first, then set the level up; it stays until a few frames have drawn (the shaders compile on the first) */
  setTimeout(()=>{try{ATTRACT.end();INTRO.t=/[?&]nostart\b/.test(location.search)?0:INTRO.dur;if(demo&&DEMO[demo])DEMO[demo]()}finally{let n=0;const f=()=>{if(++n<6)requestAnimationFrame(f);else bz.remove()};requestAnimationFrame(f)}},60)}
 var STARTED=false,LOADSTEP='get',ISLAND_FAIL=0;try{document.documentElement.classList.add('footstick')}catch(e){}   /* the thumb stick walks you on foot from the start, as well as tap-to-walk */
@@ -4272,7 +4273,12 @@ function stepCrime(dt){
 const NET={base:'https://freedom-kitesurfing.com/.netlify/functions/',plat:location.protocol==='app:'?'ios':'web',top:null,
  pid:(()=>{try{let v=localStorage.getItem('boracay.pid');if(!v){v=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('boracay.pid',v)}return v}catch(e){return ''}})(),   /* a random anonymous player id kept on this device: counts different players, nothing personal */
  src:location.protocol==='app:'?'app':/freedom-kitesurfing/.test(location.hostname)?'site':/github\.io/.test(location.hostname)?'github':/claude/.test(location.hostname)?'claude':'other',
- evs:{},event(ev){if(this.off||this.evs[ev])return;this.evs[ev]=1;try{this.post('game-event',{ev}).catch(()=>{})}catch(_){}},   /* l1start, l1done, l2start, l2done, ffa: once per visit each */plays:null,err:false,at:0,
+ evs:{},event(ev,x){if(this.off||this.evs[ev])return;this.evs[ev]=1;try{this.post('game-event',Object.assign({ev},x||{})).catch(()=>{})}catch(_){}},
+ ls(k,d){try{if(d===undefined)return +localStorage.getItem('boracay.'+k)||0;localStorage.setItem('boracay.'+k,d)}catch(e){}return 0},
+ lvStart(n){this.ls('try'+n,this.ls('try'+n)+1);this.event('l'+n+'start',{tries:this.ls('try'+n)})},   /* attempts: every start of a level on this device, until it is finished */
+ lvRetry(n){this.ls('rt'+n,this.ls('rt'+n)+1)},
+ lvDone(n){if(this.evs['l'+n+'done'])return;this.event('l'+n+'done',{tries:Math.max(1,this.ls('try'+n)),retries:this.ls('rt'+n)});this.ls('try'+n,0);this.ls('rt'+n,0)},
+ ffaS:0,ffaFlush(){const n=this.ffaS|0;if(this.off||n<5)return;this.ffaS=0;try{this.post('game-event',{ev:'ffatime',secs:n}).catch(()=>{})}catch(_){}},   /* seconds in free roam, sent every 5 minutes and when the page is hidden or closed */   /* l1start, l1done, l2start, l2done, ffa: once per visit each */plays:null,err:false,at:0,
  init(){const q=new URLSearchParams(location.search).get('scorebase'),loc=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);if(q&&loc)this.base=q.replace(/\/?$/,'/');this.off=loc&&!q},
  post(path,body){return fetch(this.base+path,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({game:'boracay',platform:this.plat,pid:this.pid,src:this.src,v:(typeof BUILD!=='undefined'?BUILD.v:'')},body)),keepalive:true})},
  opened(){if(this.off||this._o)return;this._o=1;try{this.post('game-load',{}).catch(()=>{})}catch(_){}},
@@ -4282,6 +4288,8 @@ const NET={base:'https://freedom-kitesurfing.com/.netlify/functions/',plat:locat
  loadLife(){if(this.off)return;fetch(this.base+'game-stats?game=boracay&days=1').then(r=>r.json()).then(j=>{this.lifeLive=!!(j&&'life_scores' in j);if(this.lifeLive&&GAME.pendLife)GAME.sendLife()}).catch(()=>{});fetch(this.base+'game-scores?game=boracay&board=life').then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{this.topLife=Array.isArray(j.scores)?j.scores:[];GAME.refresh()}).catch(()=>{})},
  submit(name,score,dur,board){if(this.off)return Promise.reject('off');return this.post('game-scores',Object.assign({name,score,duration_s:dur},board?{board}:{})).then(r=>r.ok?r.json():r.json().catch(()=>({})).then(j=>Promise.reject(r.status===429?'busy':j&&j.error==='name'?'name':'bad')))}};
 NET.init();NET.opened();
+setInterval(()=>{try{const nw=performance.now(),wd=Math.min(30,(nw-(NET.ffaL||nw))/1000);NET.ffaL=nw;if(STARTED&&NET.fr&&GAME.started&&!document.hidden&&!(typeof ATTRACT!=='undefined'&&ATTRACT.on)&&!(typeof STORY!=='undefined'&&STORY.on)&&!(typeof LV2!=='undefined'&&LV2.on)){NET.ffaS+=wd;NET.event('ffa');if(NET.ffaS>=300)NET.ffaFlush()}}catch(e){}},1000);   /* seconds in free roam, by the clock */
+addEventListener('visibilitychange',()=>{NET.ffaL=0;if(document.hidden)NET.ffaFlush()});addEventListener('pagehide',()=>NET.ffaFlush());
 const GAME={lives:3,max:3,score:0,lifeAt:0,lifeT:0,tab:'all',
  name(){try{return localStorage.getItem('boracay.name')||''}catch(_){return ''}},
  clean:raw=>String(raw||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,12).toUpperCase(),
@@ -13331,7 +13339,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{for(let d=8;d<300;d+=2){const x=cx-d,z=cz;if(islandElev(x,z)<0){this.BEACH={x,z};for(let b=6;b<20;b+=2){const bx2=x+b;if(!pushOutB(bx2,z,1.4)&&roadTop(bx2,z)<=-99){post(bx2,z,-Math.PI/2);break}}break}}}catch(e){console.warn('beach sign',e)}
  },
  /* ---- the level ---- */
- begin(){if(this.on)return;try{NET.event('l1start')}catch(e){}this.les={};this.lesHook();const J=SB.jetty;if(!J||!this.sign){toast('Level 1 could not find the jetty port: playing free roam',3);return}
+ begin(){if(this.on)return;try{NET.lvStart(1)}catch(e){}this.les={};this.lesHook();const J=SB.jetty;if(!J||!this.sign){toast('Level 1 could not find the jetty port: playing free roam',3);return}
   this.on=true;PEACE=true;this.J=J;document.body.classList.add('story');
   if(!this.hk){this.hk=1;CRIME.on('busted',()=>this.fail());CRIME.on('died',()=>this.fail())}
   DEMO._put(J.land[0]-J.ux*4,J.land[1]-J.uz*4,0);
@@ -13533,7 +13541,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
    let conf='';const CC=['#ff3b6b','#ffd34d','#3bd1ff','#7dff8a','#ff9a3b','#c77dff'];for(let i=0;i<36;i++)conf+=`<i style="left:${(i*37)%100}%;background:${CC[i%6]};animation-delay:${(i%9)*.22}s;animation-duration:${2.2+(i%5)*.35}s"></i>`;
    w.innerHTML=`<div class="nnConf">${conf}</div><div class="nnW">WELCOME TO</div><img alt="Nigi Nigi Nu Noos" src="${c.toDataURL()}">`;f.insertBefore(w,f.firstChild)}catch(e){}},
  /* arriving at the gate: Mike welcomes them and checks them in (big portrait), then the congratulations scene */
- win(){if(this.st==='done'||this.mikeT)return;try{NET.event('l1done')}catch(e){}this.finT=this.runT||0;this.runOn=false;try{CASES.clear()}catch(e){}this.st='done';this.mikeT=1;this.card(null);this.lock=true;try{wpClear()}catch(e){}try{TAPGO.stop()}catch(e){}if(car.driving)try{exitCar()}catch(e){}
+ win(){if(this.st==='done'||this.mikeT)return;try{NET.lvDone(1)}catch(e){}this.finT=this.runT||0;this.runOn=false;try{CASES.clear()}catch(e){}this.st='done';this.mikeT=1;this.card(null);this.lock=true;try{wpClear()}catch(e){}try{TAPGO.stop()}catch(e){}if(car.driving)try{exitCar()}catch(e){}
   const pick=this.lead||'sharon';(async()=>{try{if(typeof DLG==='undefined')throw 0;DLG.big=true;
    await DLG.line('mike','Howzit! You made it! I\'m Mike. I look after everybody here at Nigi Nigi Nu Noos.');
    await DLG.line('mike','Welcome, my brother from another mother! And welcome to Boracay!');
@@ -13609,7 +13617,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
    scene.add(g);try{addCirc(side[0],side[1],.55,0)}catch(e){}this.mi.push({k,x,z,ux,uz,sx:side[0],sz:side[1],g,ring,hit:false})}},
  mileStep(){if(!this.mi)this.miles();if(!this.mi)return;const p=car.driving&&car.spawned?{x:car.x,z:car.z}:player.position,t=this.t;
   for(const m of this.mi){m.ring.rotation.z=t*2;m.ring.position.y=2.4+Math.sin(t*3+m.k)*.15;if(m.hit)continue;if(Math.hypot(p.x-m.x,p.z-m.z)<14){m.hit=true;this.cp=m;m.ring.material.color.set('#5fd38a');try{SFX.P.way()}catch(e){}toast('✅ Checkpoint: '+m.k+' km to Nigi Nigi',2.4)}}},
- retry(cause){if(this.les&&cause)this.les['die_'+cause]=1;if(this.cp){this.retryCp(cause);return}this.why=cause;this.nRetry=(this.nRetry||0)+1;try{if(car.driving)exitCar()}catch(e){}FIGHT.hp=100;FIGHT.downT=0;try{setHeat(0)}catch(e){}
+ retry(cause){try{NET.lvRetry(1)}catch(e){}if(this.les&&cause)this.les['die_'+cause]=1;if(this.cp){this.retryCp(cause);return}this.why=cause;this.nRetry=(this.nRetry||0)+1;try{if(car.driving)exitCar()}catch(e){}FIGHT.hp=100;FIGHT.downT=0;try{setHeat(0)}catch(e){}
   const L=this.lot,J=this.J;let x,z;if(L){x=L.x-Math.sin(L.yaw)*(L.d/2+3);z=L.z-Math.cos(L.yaw)*(L.d/2+3)}else{x=J.land[0]-J.ux*20;z=J.land[1]-J.uz*20}
   DEMO._put(x,z,0);player.visible=true;if(this.mate){this.mate.x=x+1;this.mate.z=z}this.ok=[x,z];this.st='toride';this.smokeOn=null;this.goal();
   this.clean();this.card(cause==='arrested'?'Caught by the police':'Dead on arrival','Try again from the jetty port.',1,5)},
@@ -13641,7 +13649,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{for(const o of BFIRE.on)bfxEnd(o);BFIRE.on.length=0;BFIRE.heat.clear()}catch(e){}try{DMG.n=0;DMG.mesh.count=0}catch(e){}},
  fail(why){if(!this.on||this.st==='done')return;this.st='done';this.card(null);setTimeout(()=>{const f=document.getElementById('fate');if(!f)return;const sm=f.querySelector('small');if(sm)sm.innerHTML=(sm.innerHTML||'')+'<br><span class="sBtns"><button id="sAgain">TRY AGAIN</button></span>';
   const b=document.getElementById('sAgain');if(b)b.onclick=e=>{e.stopPropagation();location.search='?level1'}},600)},
- free(){try{navGraph('veh').blockCh=null}catch(e){}try{NET.event('ffa')}catch(e){}const f=document.getElementById('fate');if(f)f.hidden=true;this.on=false;PEACE=false;this.lock=false;document.body.classList.remove('story','stickHint');
+ free(){try{navGraph('veh').blockCh=null}catch(e){}try{NET.fr=true;NET.event('ffa')}catch(e){}const f=document.getElementById('fate');if(f)f.hidden=true;this.on=false;PEACE=false;this.lock=false;document.body.classList.remove('story','stickHint');
   for(const g of this.bars||[])scene.remove(g);for(const r of this.closedR||[])r.closed=0;this.pts=null;if(this.mate){if(this.mate.ride&&this.mate.ride!==1&&this.mate.rideOn)this.mate.rideOn.remove(this.mate.ride);scene.remove(this.mate.R.mesh)}this.mate=null;toast('Free roam: the whole island is open',2.5)},
  /* ---- HUD: a tutorial card (title, text, OK) and a corner button ---- */
  card(h,txt,ok,sec,cls){let c=document.getElementById('storyCard');if(!h){if(c)c.remove();return}
@@ -13761,7 +13769,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
  /* a seated figure on a chair at local (x,z), facing local (tx,tz) */
  seat(look,x,z,tx,tz,list){const R=this.R,w=this.L2W(x,z),t=this.L2W(tx,tz),S=seatedGroup(look,[0,.62,0],false);S.g.position.set(w[0],R.y+.07,w[1]);S.g.rotation.y=Math.atan2(-(t[1]-w[1]),t[0]-w[0]);
   S.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noCut=1}});S.g.userData.M=S.M;scene.add(S.g);if(list)list.push(S.g);return S.g},
- begin(){if(this.on)return;if(!STORY.HG){toast('Level 2 could not find Nigi Nigi: playing free roam',3);return}try{NET.event('l2start')}catch(e){}this.build();
+ begin(){if(this.on)return;if(!STORY.HG){toast('Level 2 could not find Nigi Nigi: playing free roam',3);return}try{NET.lvStart(2)}catch(e){}this.build();
   this.on=true;PEACE=false;document.body.classList.add('story');STORY.lock=false;this.st='pick';   /* Level 2: fists, knives and police guns are all back on */this.t=0;this.beers=0;this.tips={};
   try{equip(0)}catch(e){}try{setHeat(0)}catch(e){}try{wpClear()}catch(e){}if(CRIME.cash<5000)try{addCash(249850-CRIME.cash)}catch(e){}this.spent0=CRIME.cash;
   if(car.spawned){car.root.visible=false;car.spawned=false;car.driving=false}
@@ -14012,7 +14020,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   DLG.big=true;await D.line('mike',`Eish. ${MN} in the cells? What a fine mess we got ourselves into.`);
   await D.line('mike',`Come back to Nigi Nigi, ${me}. Tomorrow we get the bail money and break ${him} out. The legal way, hey.`);DLG.big=false;D.close();
   this.end2()},
- end2(){this.st='done';PROG.done(2);try{NET.event('l2done')}catch(e){}try{localStorage.setItem('boracay.story',JSON.stringify({day:2,jailed:this.mk,cred:this.cred,tips:this.tips}))}catch(e){}
+ end2(){this.st='done';PROG.done(2);try{NET.lvDone(2)}catch(e){}try{localStorage.setItem('boracay.story',JSON.stringify({day:2,jailed:this.mk,cred:this.cred,tips:this.tips}))}catch(e){}
   const fe=document.getElementById('fate');if(!fe)return;fe.className='win l1w';fe.querySelector('b').textContent='LEVEL 2 COMPLETE';const sp=Math.max(0,this.spent0-CRIME.cash);
   fe.querySelector('small').innerHTML=STORY.C[this.mk].n+' is in jail!<br>Spent ₱'+sp.toLocaleString('en-US')+' · Beach cred '+(this.cred?'★'.repeat(this.cred):'none')+' · Mike\'s tips '+Object.keys(this.tips).length+' of 4<br><i>Next: get the bail money and break '+STORY.C[this.mk].n+' out</i>'+UNLOCK.html([['bangka','Bangkas'],['paraw','Sailing bangkas']],'Free roam is open too')+'<p class="ffa" style="margin:.6em 0;color:#ffe9a8;font-size:.95em"><b>No Level 3 yet.</b> The whole island is yours now: a free-for-all, at your own risk. Your scores go on the online island scoreboard.</p><span class="sBtns"><button id="sAgain">PLAY AGAIN</button><button id="sFree">FREE-FOR-ALL ▸</button></span>';
   const tl=document.getElementById('tally');if(tl)tl.hidden=true;fe.hidden=false;
@@ -14032,7 +14040,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   if(a===1){if(this.st==='sailme'){const b=document.getElementById('storySkip');if(b)b.click()}else if(this.target){const T=this.target;DEMO._put(T.x+.6,T.z+.6,0);const q=player.position;Object.assign(this.mate,{x:q.x+1,z:q.z+.6});
     if(this.st==='sunbed')setTimeout(()=>{try{if(!LOUNGE.lie&&LOUNGE.slot())LOUNGE.use()}catch(e){}},300)}toast('Mike sorted it: here you are',2)}
   this.calling=0;this.cT=0},
- free(){try{NET.event('ffa')}catch(e){}const fe=document.getElementById('fate');if(fe)fe.hidden=true;const f=document.getElementById('lv2Fade');if(f)f.remove();this.on=false;for(const o of this.npcs||[])try{scene.remove(o.P.R.mesh)}catch(e){}this.npcs=[];if(this.bm){scene.remove(this.bm);this.bm=null}if(this.sDots){for(const m of this.sDots.dots)scene.remove(m);scene.remove(this.sDots.ring);this.sDots=null}this.arrest=false;PEACE=false;STORY.lock=false;DLG.close();
+ free(){try{NET.fr=true;NET.event('ffa')}catch(e){}const fe=document.getElementById('fate');if(fe)fe.hidden=true;const f=document.getElementById('lv2Fade');if(f)f.remove();this.on=false;for(const o of this.npcs||[])try{scene.remove(o.P.R.mesh)}catch(e){}this.npcs=[];if(this.bm){scene.remove(this.bm);this.bm=null}if(this.sDots){for(const m of this.sDots.dots)scene.remove(m);scene.remove(this.sDots.ring);this.sDots=null}this.arrest=false;PEACE=false;STORY.lock=false;DLG.close();
   document.body.classList.remove('story','lv2clock','stickHint');for(const P of[this.mate,this.mike])if(P&&P.R)scene.remove(P.R.mesh);if(this.mark)scene.remove(this.mark);STORY.mate=null;this.mate=this.mike=null;toast('Free roam: the whole island is open',2.5)},
  walkP(P,tx,tz,dt,sp){const dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);const w=d>.25;if(w){const k=Math.min(d,sp*dt);let nx=P.x+dx/d*k,nz=P.z+dz/d*k;const o=P._gh>0?null:pushOutB(nx,nz,.25);if(o){nx+=o[0];nz+=o[1]}const md=Math.hypot(nx-P.x,nz-P.z);if(P._gh>0)P._gh-=dt;else if(md<k*.3){P._sk=(P._sk||0)+dt;if(P._sk>1.5){P._gh=2.5;P._sk=0}}else P._sk=0;P.x=nx;P.z=nz;   /* stuck against a sunbed or a tree: walk through it for a moment */P.hd=Math.atan2(dx,dz);P.ph+=dt*sp*2.6}sbPose(P,w,true);if(P.R&&P.R.pose)P.R.pose();return d},
  step(dt){if(!this.on)return;this.t+=dt;if(this.wait&&this.wait.f()){const w=this.wait;this.wait=null;w.r()}
