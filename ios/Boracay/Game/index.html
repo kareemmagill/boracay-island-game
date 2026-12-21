@@ -569,7 +569,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.00',d:'21 Dec 2026',notes:[
+var BUILD={v:'Beta 2.01',d:'22 Dec 2026',notes:[
+ ['Bug box: the Jump list is now folded away and each checkpoint needs two taps, so a stray tap while you write a report no longer restarts the game. What you type is kept if the game restarts anyway','level1'],
   ['Beta testing! Found a bug? Hold the 🐞 HOLD button for a second to report it. The bug box also has Jump to: skip to any checkpoint of Levels 1, 2 and 3','level1'],
   ['Minutes played are now counted in the game stats','level1'],
   ['When you get on your tricycle in a story level, it turns to face the way you need to go','level1'],
@@ -14294,6 +14295,8 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
  shot(cv){this.want=0;try{const w=480,h=Math.round(w*cv.height/cv.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(cv,0,0,w,h);this.shotURL=c.toDataURL('image/jpeg',.6)}catch(e){this.shotURL=null}
   if(this.pend){const f=this.pend;this.pend=null;f()}},
  press(s0){if(document.getElementById('bugBox'))return;const s=s0||this.snap();this.want=1;this.pend=()=>this.box(s);setTimeout(()=>{if(this.pend){const f=this.pend;this.pend=null;f()}},600)},
+ /* what you typed is kept on the phone until it is sent, so a restart doesn't lose it */
+ draft(v){try{if(v&&v.trim())localStorage.setItem('boracay.bugDraft',v);else localStorage.removeItem('boracay.bugDraft')}catch(e){}},
  box(s){const d=document.createElement('div');d.id='bugBox';
   d.style.cssText='position:absolute;inset:0;z-index:70;background:#1b1622cc;display:flex;align-items:center;justify-content:center;font:600 14px system-ui;color:#1b1622';
   d.innerHTML='<div style="background:#fff8e7;color:#1b1622;border:3px solid #1b1622;border-radius:14px;padding:12px;width:min(88vw,360px);max-height:88vh;overflow:auto;box-sizing:border-box;box-shadow:4px 4px 0 #1b1622"><b style="font:900 18px system-ui;color:#e8372c">🐞 Report a bug</b>'+
@@ -14303,12 +14306,13 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
   const stop=e=>e.stopPropagation();for(const ev of['pointerdown','pointerup','touchstart','touchend','mousedown','click','keydown'])d.addEventListener(ev,stop);
   (document.getElementById('frame')||document.body).appendChild(d);
   try{JUMP.ui(d)}catch(e){}d.querySelector('#bugX').onclick=()=>d.remove();
+  {const n=d.querySelector('#bugNote');try{n.value=localStorage.getItem('boracay.bugDraft')||''}catch(e){}n.addEventListener('input',()=>this.draft(n.value))}
   d.querySelector('#bugSend').onclick=()=>{const note=d.querySelector('#bugNote').value.trim(),rep={game:'boracay',v:s.v,pid:NET.pid,src:NET.src,note,snap:s,shot:this.shotURL};this.send(rep,d)}},
  send(rep,d){const m=d.querySelector('#bugMsg'),btn=d.querySelector('#bugSend');btn.disabled=true;m.textContent='Sending…';
   const keep=()=>{try{const L=JSON.parse(localStorage.getItem('boracay.bugs')||'[]');L.forEach(o=>{if(!o.unsent)o.shot=null});L.push(Object.assign({},rep,{unsent:1}));while(L.length>5)L.shift();localStorage.setItem('boracay.bugs',JSON.stringify(L))}catch(e){}};
   const post=()=>fetch(NET.base+'game-bug',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(rep)}).then(r=>r.ok?r.json():Promise.reject(r.status));
   post().catch(e=>typeof e==='number'&&e<500?Promise.reject(e):new Promise(ok=>setTimeout(ok,1500)).then(post)).then(j=>{
-    m.textContent='Sent! Report #'+(j.id||'?')+'. Tell Claude the number.';btn.textContent='DONE';btn.disabled=false;btn.onclick=()=>d.remove();this.ev('bug','sent #'+(j.id||'?'))}).catch(err=>{keep();
+    m.textContent='Sent! Report #'+(j.id||'?')+'. Tell Claude the number.';btn.textContent='DONE';btn.disabled=false;btn.onclick=()=>d.remove();this.draft('');this.ev('bug','sent #'+(j.id||'?'))}).catch(err=>{keep();this.draft('');
     m.innerHTML='Could not send ('+err+'). Saved on this phone: it sends itself next time you open the game. <button id="bugCopy" style="font:800 12px system-ui;border:2px solid #1b1622;border-radius:8px;padding:3px 8px;background:#fff">Copy report</button>';btn.textContent='CLOSE';btn.disabled=false;btn.onclick=()=>d.remove();
     d.querySelector('#bugCopy').onclick=()=>{const txt=JSON.stringify(Object.assign({},rep,{shot:null}));(navigator.share?navigator.share({title:'Boracay bug '+rep.v,text:txt}):navigator.clipboard.writeText(txt)).then(()=>m.insertAdjacentText('beforeend',' · copied'),()=>{})}})},
  /* Claude: put the game back where the report was made (position, time of day, cash, Heat, camera). The story step itself is reached with a test script */
@@ -14321,8 +14325,14 @@ var JUMP={want:null,ff:false,skip:null,
   {lv:3,n:'Level 3',cps:[['morning3','Morning'],['bank3','Bank'],['dogs3','Dogs'],['pick3','Pickpocket'],['gun3','Nonoy'],['holdup3','Hold-up'],['raise3','Raise bail'],['station3','Station'],['break3','Breakout'],['home3','Home'],['evening3','Evening'],['done','End']]}],
  go(lv,cp){try{sessionStorage.setItem('boracay.jump',JSON.stringify({lv,cp}))}catch(e){}location.search='?level'+lv},
  ui(d){const w=document.createElement('div');w.style.cssText='margin-top:10px;border-top:2px dashed #1b1622;padding-top:8px';
-  w.innerHTML='<b style="font:900 14px system-ui">⏭ Jump to</b><div style="font-size:11px;margin:2px 0 4px">Skip ahead: restarts the game at that point</div>'+this.L.map(l=>'<div style="margin:5px 0"><div style="font:800 12px system-ui;margin-bottom:3px">'+l.n+'</div><div style="display:flex;flex-wrap:wrap;gap:4px">'+l.cps.map(c=>'<button data-lv="'+l.lv+'" data-cp="'+c[0]+'" style="font:700 12px system-ui;padding:5px 7px;border:2px solid #1b1622;border-radius:8px;background:#fff;color:#1b1622">'+c[1]+'</button>').join('')+'</div></div>').join('');
-  w.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();b.textContent='…';this.go(+b.dataset.lv,b.dataset.cp)});d.firstElementChild.appendChild(w)},
+  /* 2.01: folded away under its own button, and each checkpoint needs two taps, so a stray tap while typing a report can't restart the game */
+  w.innerHTML='<button id="jmpOpen" style="width:100%;font:800 13px system-ui;padding:7px;border:2px dashed #1b1622;border-radius:10px;background:#fff;color:#1b1622">⏭ Jump to a checkpoint…</button><div id="jmpList" hidden><div style="font-size:11px;margin:6px 0 4px">Skip ahead: restarts the game at that point. Tap a checkpoint, then tap it again to confirm</div>'+this.L.map(l=>'<div style="margin:5px 0"><div style="font:800 12px system-ui;margin-bottom:3px">'+l.n+'</div><div style="display:flex;flex-wrap:wrap;gap:4px">'+l.cps.map(c=>'<button data-lv="'+l.lv+'" data-cp="'+c[0]+'" style="font:700 12px system-ui;padding:5px 7px;border:2px solid #1b1622;border-radius:8px;background:#fff;color:#1b1622">'+c[1]+'</button>').join('')+'</div></div>').join('')+'</div>';
+  const list=w.querySelector('#jmpList'),open=w.querySelector('#jmpOpen');open.onclick=e=>{e.stopPropagation();list.hidden=!list.hidden;open.textContent=list.hidden?'⏭ Jump to a checkpoint…':'⏭ Hide checkpoints'};
+  let armed=null,tm=0;const calm=b=>{if(!b)return;b.textContent=b.dataset.t;b.style.background='#fff';b.style.color='#1b1622'};
+  w.querySelectorAll('button[data-lv]').forEach(b=>{b.dataset.t=b.textContent;b.onclick=e=>{e.stopPropagation();
+   if(armed!==b){calm(armed);armed=b;b.textContent='Restart here?';b.style.background='#e8372c';b.style.color='#fff';clearTimeout(tm);tm=setTimeout(()=>{calm(armed);armed=null},3500);return}
+   clearTimeout(tm);try{const n=d.querySelector('#bugNote');if(n)BUGREP.draft(n.value)}catch(_){}b.textContent='…';this.go(+b.dataset.lv,b.dataset.cp)}});
+  d.firstElementChild.appendChild(w)},
  label(lv,cp){const l=this.L.find(q=>q.lv===lv),c=l&&l.cps.find(q=>q[0]===cp);return (l?l.n:'Level '+lv)+' · '+(c?c[1]:cp)},
  done(msg){this.ff=false;this.skip=null;try{if(LV2.on&&CRIME.heat>0){CRIME.heat=0;CRIME.seen=0;calmDown()}}catch(e){}   /* land with no police on your tail */
  try{STORY.card(null)}catch(e){}try{toast('⏭ '+(msg||'Jumped to '+this.label(this.want.lv,this.want.cp)),2.5)}catch(e){}},
