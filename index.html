@@ -569,7 +569,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.01',d:'22 Dec 2026',notes:[
+var BUILD={v:'Beta 2.02',d:'22 Dec 2026',notes:[
+ ['Bug reports by voice: in the bug box, tap 🎤 TAP AND TALK and just say what went wrong. Your words are written into the report for you','level1'],
  ['Bug box: the Jump list is now folded away and each checkpoint needs two taps, so a stray tap while you write a report no longer restarts the game. What you type is kept if the game restarts anyway','level1'],
   ['Beta testing! Found a bug? Hold the 🐞 HOLD button for a second to report it. The bug box also has Jump to: skip to any checkpoint of Levels 1, 2 and 3','level1'],
   ['Minutes played are now counted in the game stats','level1'],
@@ -14297,16 +14298,34 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
  press(s0){if(document.getElementById('bugBox'))return;const s=s0||this.snap();this.want=1;this.pend=()=>this.box(s);setTimeout(()=>{if(this.pend){const f=this.pend;this.pend=null;f()}},600)},
  /* what you typed is kept on the phone until it is sent, so a restart doesn't lose it */
  draft(v){try{if(v&&v.trim())localStorage.setItem('boracay.bugDraft',v);else localStorage.removeItem('boracay.bugDraft')}catch(e){}},
+ /* 2.02: say the bug instead of typing it. The phone's own speech-to-text writes it into the box (only text is sent, so reports stay small).
+    Tap to start, tap again (or SEND / Cancel) to stop; you can still fix the words with the keyboard before SEND */
+ talk(d){const b=d.querySelector('#bugTalk'),n=d.querySelector('#bugNote'),SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!b)return;
+  const idle=()=>{b.textContent='🎤 TAP AND TALK';b.style.background='#fff';b.style.color='#1b1622'};
+  if(!SR){b.textContent='🎤 Talk: tap the text box, then the keyboard\'s microphone';b.style.font='700 12px system-ui';b.onclick=e=>{e.stopPropagation();n.focus()};return}
+  let r=null,base='',on=false;
+  const stop=()=>{on=false;if(r)try{r.stop()}catch(e){}r=null;idle()};
+  b.onclick=e=>{e.stopPropagation();if(on)return stop();
+   try{r=new SR()}catch(err){b.textContent='🎤 Talking isn\'t possible here: please type';return}
+   r.lang=navigator.language||'en-US';r.continuous=true;r.interimResults=true;base=n.value.trim();on=true;
+   b.textContent='🔴 LISTENING… tap to stop';b.style.background='#e8372c';b.style.color='#fff';
+   r.onresult=ev=>{let t='';for(let i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;n.value=((base?base+' ':'')+t.trim()).slice(0,500);this.draft(n.value)};
+   r.onerror=ev=>{const m=ev&&ev.error;stop();if(m==='not-allowed'||m==='service-not-allowed')b.textContent='🎤 Microphone blocked: allow it, or type instead';else if(m&&m!=='aborted'&&m!=='no-speech')b.textContent='🎤 Didn\'t catch that ('+m+'): tap to try again'};
+   r.onend=()=>{if(on){on=false;r=null;idle()}};
+   try{r.start()}catch(err){stop()}};
+  const x=d.querySelector('#bugX'),sd=d.querySelector('#bugSend');[x,sd].forEach(k=>k&&k.addEventListener('click',()=>{if(on)stop()},true))},
  box(s){const d=document.createElement('div');d.id='bugBox';
   d.style.cssText='position:absolute;inset:0;z-index:70;background:#1b1622cc;display:flex;align-items:center;justify-content:center;font:600 14px system-ui;color:#1b1622';
   d.innerHTML='<div style="background:#fff8e7;color:#1b1622;border:3px solid #1b1622;border-radius:14px;padding:12px;width:min(88vw,360px);max-height:88vh;overflow:auto;box-sizing:border-box;box-shadow:4px 4px 0 #1b1622"><b style="font:900 18px system-ui;color:#e8372c">🐞 Report a bug</b>'+
    (this.shotURL?'<img src="'+this.shotURL+'" style="display:block;width:100%;max-height:28vh;object-fit:cover;margin:8px 0;border-radius:8px;border:2px solid #1b1622">':'')+
    '<div style="font-size:12px;margin-bottom:6px">'+s.v+' · '+s.level+' · '+s.tod.clock+'</div><textarea id="bugNote" rows="3" maxlength="500" placeholder="What went wrong? (optional)" style="width:100%;box-sizing:border-box;font:16px system-ui;border:2px solid #1b1622;border-radius:8px;padding:6px;background:#fff;color:#1b1622;color-scheme:light"></textarea>'+
+   '<button id="bugTalk" style="width:100%;margin-top:6px;font:900 15px system-ui;padding:10px;border:2px solid #1b1622;border-radius:10px;background:#fff;color:#1b1622">🎤 TAP AND TALK</button>'+
    '<div style="display:flex;gap:8px;margin-top:8px"><button id="bugSend" style="flex:1;font:900 15px system-ui;padding:9px;border:2px solid #1b1622;border-radius:10px;background:#ffd34d;color:#1b1622">SEND</button><button id="bugX" style="font:800 14px system-ui;padding:9px 12px;border:2px solid #1b1622;border-radius:10px;background:#fff;color:#1b1622">Cancel</button></div><div id="bugMsg" style="font-size:12px;margin-top:6px"></div></div>';
   const stop=e=>e.stopPropagation();for(const ev of['pointerdown','pointerup','touchstart','touchend','mousedown','click','keydown'])d.addEventListener(ev,stop);
   (document.getElementById('frame')||document.body).appendChild(d);
   try{JUMP.ui(d)}catch(e){}d.querySelector('#bugX').onclick=()=>d.remove();
   {const n=d.querySelector('#bugNote');try{n.value=localStorage.getItem('boracay.bugDraft')||''}catch(e){}n.addEventListener('input',()=>this.draft(n.value))}
+  this.talk(d);
   d.querySelector('#bugSend').onclick=()=>{const note=d.querySelector('#bugNote').value.trim(),rep={game:'boracay',v:s.v,pid:NET.pid,src:NET.src,note,snap:s,shot:this.shotURL};this.send(rep,d)}},
  send(rep,d){const m=d.querySelector('#bugMsg'),btn=d.querySelector('#bugSend');btn.disabled=true;m.textContent='Sending…';
   const keep=()=>{try{const L=JSON.parse(localStorage.getItem('boracay.bugs')||'[]');L.forEach(o=>{if(!o.unsent)o.shot=null});L.push(Object.assign({},rep,{unsent:1}));while(L.length>5)L.shift();localStorage.setItem('boracay.bugs',JSON.stringify(L))}catch(e){}};
