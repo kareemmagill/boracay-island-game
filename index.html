@@ -566,7 +566,9 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 1.98',d:'21 Dec 2026',notes:[
+var BUILD={v:'Beta 1.99',d:'21 Dec 2026',notes:[
+  ['When you get on your tricycle in a story level, it turns to face the way you need to go','level1'],
+  ['Bug reports try again if the connection drops, and one that could not be sent goes out by itself the next time you open the game','level1'],
   ['Bug reports: the note box takes up to 500 characters','level1'],
   ['The 🐞 bug button can be switched on for one phone on the website too: open the game once with ?bugs on the end of the address (?nobugs turns it off). Everyone else never sees it','level1'],
   ['Test copies (not the website): a 🐞 HOLD button. Hold it for a second to report a bug: it sends a screenshot, where you are, what is on screen and the last 90 seconds of play, so Claude can see exactly what happened','level3'],
@@ -13526,7 +13528,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{this.rideLine(dt,(this.st==='walk'||this.st==='toride'||this.st==='drive')&&!car.driving&&!this.lock&&!this.dying&&!(typeof POLES!=='undefined'&&POLES.pz),this.st==='drive')}catch(e){console.warn('ride line',e)}
   if(this.st==='walk'){if(!this.p0)this.p0=[p.x,p.z];if(Math.hypot(p.x-this.p0[0],p.z-this.p0[1])>4){this.st='toride';
     this.hint('tap','Follow the arrows to your tricycle',7)}}
-  if(this.st==='toride'&&car.driving){this.st='drive';this.t=0;this.goal();
+  if(this.st==='toride'&&car.driving){this.st='drive';this.t=0;this.goal();faceRoute();
    if(this.seen.drive||usedTouch||APP){this.seen.drive=1;this.card(null)}else if(this.seen.drive=1)this.card('Driving',(usedTouch||APP?'Push the thumb stick (bottom left) to steer and go. ':'Use W A S D or the arrow keys to steer and go. ')+'Follow the arrows on the road to Nigi Nigi. '+(usedTouch||APP?'Tap EXIT (bottom right)':'Press E')+' to get off.',1,9)}
   /* as soon as you get on a ride, the thumb stick pulses with a STEER HERE tag until you touch it */
   {const inV=car.driving&&car.spawned;if(inV&&this.lastV!==car){this.lastV=car;this.stickHint=true}if(!inV)this.lastV=null;if(typeof MOB!=='undefined'&&MOB.stick)this.stickHint=false;document.body.classList.toggle('stickHint',!!(inV&&this.stickHint&&(usedTouch||APP)))}
@@ -14238,7 +14240,10 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
  flag(){const q=location.search;try{if(/[?&]bugs\b/.test(q))localStorage.setItem('boracay.bugsOn','1');if(/[?&]nobugs\b/.test(q))localStorage.removeItem('boracay.bugsOn');
    if(/[?&](no)?bugs\b/.test(q)){const u=new URL(location.href);u.searchParams.delete('bugs');u.searchParams.delete('nobugs');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}}catch(e){}},   /* then drop it from the address, so the game still opens straight into its level */
  show(){const h=location.hostname;let on=false;try{on=localStorage.getItem('boracay.bugsOn')==='1'}catch(e){}return on||!(/(^|\.)freedom-kitesurfing\.com$/.test(h)||location.protocol==='app:')},
- init(){if(this.on)return;this.on=true;const self=this;
+ /* a report that could not be sent goes out by itself the next time the game starts */
+ resend(){try{const L=JSON.parse(localStorage.getItem('boracay.bugs')||'[]');const o=L.find(r=>r.unsent);if(!o)return;const rep=Object.assign({},o);delete rep.unsent;rep.note=(rep.note||'')+' [resent]';
+  fetch(NET.base+'game-bug',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(rep)}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{o.unsent=0;o.shot=null;o.id=j.id;localStorage.setItem('boracay.bugs',JSON.stringify(L));try{toast('🐞 Your saved bug report was sent: #'+(j.id||'?')+'. Tell Claude the number',4)}catch(e){}setTimeout(()=>this.resend(),3000)},()=>{})}catch(e){}},
+ init(){if(this.on)return;this.on=true;const self=this;setTimeout(()=>this.resend(),8000);
   addEventListener('error',e=>self.ev('error',(e.message||'')+' @'+(e.lineno||'')));addEventListener('unhandledrejection',e=>self.ev('error','promise: '+String(e.reason&&e.reason.message||e.reason)));
   const ce=console.error.bind(console),cw=console.warn.bind(console);console.error=function(){try{self.ev('error',[...arguments].map(String).join(' ').slice(0,200))}catch(e){}return ce.apply(null,arguments)};
   console.warn=function(){try{self.ev('warn',[...arguments].map(String).join(' ').slice(0,200))}catch(e){}return cw.apply(null,arguments)};
@@ -14290,13 +14295,20 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
   d.querySelector('#bugX').onclick=()=>d.remove();
   d.querySelector('#bugSend').onclick=()=>{const note=d.querySelector('#bugNote').value.trim(),rep={game:'boracay',v:s.v,pid:NET.pid,src:NET.src,note,snap:s,shot:this.shotURL};this.send(rep,d)}},
  send(rep,d){const m=d.querySelector('#bugMsg'),btn=d.querySelector('#bugSend');btn.disabled=true;m.textContent='Sending…';
-  const keep=()=>{try{const L=JSON.parse(localStorage.getItem('boracay.bugs')||'[]');L.push(Object.assign({},rep,{shot:null}));while(L.length>5)L.shift();localStorage.setItem('boracay.bugs',JSON.stringify(L))}catch(e){}};
-  fetch(NET.base+'game-bug',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(rep)}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{
+  const keep=()=>{try{const L=JSON.parse(localStorage.getItem('boracay.bugs')||'[]');L.forEach(o=>{if(!o.unsent)o.shot=null});L.push(Object.assign({},rep,{unsent:1}));while(L.length>5)L.shift();localStorage.setItem('boracay.bugs',JSON.stringify(L))}catch(e){}};
+  const post=()=>fetch(NET.base+'game-bug',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(rep)}).then(r=>r.ok?r.json():Promise.reject(r.status));
+  post().catch(e=>typeof e==='number'&&e<500?Promise.reject(e):new Promise(ok=>setTimeout(ok,1500)).then(post)).then(j=>{
     m.textContent='Sent! Report #'+(j.id||'?')+'. Tell Claude the number.';btn.textContent='DONE';btn.disabled=false;btn.onclick=()=>d.remove();this.ev('bug','sent #'+(j.id||'?'))}).catch(err=>{keep();
-    m.innerHTML='Could not send ('+err+'). Saved on this device. <button id="bugCopy" style="font:800 12px system-ui;border:2px solid #1b1622;border-radius:8px;padding:3px 8px;background:#fff">Copy report</button>';btn.textContent='CLOSE';btn.disabled=false;btn.onclick=()=>d.remove();
+    m.innerHTML='Could not send ('+err+'). Saved on this phone: it sends itself next time you open the game. <button id="bugCopy" style="font:800 12px system-ui;border:2px solid #1b1622;border-radius:8px;padding:3px 8px;background:#fff">Copy report</button>';btn.textContent='CLOSE';btn.disabled=false;btn.onclick=()=>d.remove();
     d.querySelector('#bugCopy').onclick=()=>{const txt=JSON.stringify(Object.assign({},rep,{shot:null}));(navigator.share?navigator.share({title:'Boracay bug '+rep.v,text:txt}):navigator.clipboard.writeText(txt)).then(()=>m.insertAdjacentText('beforeend',' · copied'),()=>{})}})},
  /* Claude: put the game back where the report was made (position, time of day, cash, Heat, camera). The story step itself is reached with a test script */
  load(s){try{DEMO._put(s.x,s.z,s.head||0)}catch(e){}try{TOD.go(s.tod.ph,true);TOD.t=s.tod.t}catch(e){}try{addCash(s.cash-CRIME.cash)}catch(e){}try{setHeat(s.heat|0)}catch(e){}try{MV.az=s.cam.az;chase.zoom=s.cam.zoom}catch(e){}return 'loaded '+s.level+' @'+Math.round(s.x)+','+Math.round(s.z)}};
+/* story levels: when you get on a ride, it swings round to point down the route to your goal (Kareem's bug report, 1.99) */
+function faceRoute(){try{if(!car.driving||!car.spawned||Math.hypot(car.vx,car.vz)>1.5||!WP.goal)return;const [px,pz]=mapSelf();WP.rt=navRoute(px,pz);const rt=WP.rt;if(!rt||!rt.len)return;
+  const q=navAt(rt,Math.min(rt.len,18));let dx=q[0]-car.x,dz=q[1]-car.z;if(Math.hypot(dx,dz)<1){dx=WP.goal.x-car.x;dz=WP.goal.z-car.z}if(Math.hypot(dx,dz)<1)return;
+  const T={y0:car.yaw,y1:car.yaw+wrapA(Math.atan2(-dz,dx)-car.yaw),t:0};if(Math.abs(T.y1-T.y0)<.15)return;
+  const spin=()=>{if(!car.driving||!car.spawned)return;T.t=Math.min(1,T.t+.12);const k=T.t*T.t*(3-2*T.t);if(Math.hypot(car.vx,car.vz)<2.5){car.yaw=T.y0+(T.y1-T.y0)*k;car.yr=0}if(T.t<1)requestAnimationFrame(spin)};spin()}catch(e){console.warn('faceRoute',e)}}
+{const ev=enterVeh;enterVeh=function(v){const was=car.driving&&car.spawned?car:null,r=ev.apply(this,arguments);try{if(car.driving&&car.spawned&&car!==was&&typeof LV2!=='undefined'&&LV2.on&&WP.goal)setTimeout(faceRoute,60)}catch(e){}return r}}
 try{BUGREP.flag()}catch(e){}setTimeout(()=>{try{BUGREP.init()}catch(e){console.warn('bugrep',e)}},0);
 /* HONK: sound the horn and the traffic just ahead pulls over out of your way */
 var HONK={list:[],t:0,seen:0,
