@@ -569,7 +569,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.04',d:'22 Dec 2026',notes:[
+var BUILD={v:'Beta 2.05',d:'22 Dec 2026',notes:[
+ ['Starting a level: the Loading cover lifts after 1.5 seconds at most, even on slower phones','level1'],
  ['Bug box: one big button. Tap TALK, say what went wrong, tap again and it sends by itself (a bar fills, then DONE). Bigger text, and Cancel really starts the next report fresh','level1'],
  ['Level 1 bangka: swiping turns the view round Shannon and Tox, and each lesson box fills up as you go: a full turn, then zoom all the way out','level1'],
  ['Level 1 arrival: no flash of the beach before the bangka scene, no other ferry in the way, and the bangka berths clear of the pier','level1'],
@@ -924,7 +925,7 @@ function startReady(){if(/[?&]level1\b/.test(location.search)){startGame('level1
  ATTRACT.begin();addEventListener('keydown',function k(e){if(e.key==='Enter'||e.key===' '){removeEventListener('keydown',k);startGame(PROG.n<1?'level1':PROG.n<2?'level2':null)}})}
 function startGame(demo){if(STARTED)return;STARTED=true;try{NET.fr=!/^level\d/.test(demo||'')}catch(e){}const L=document.getElementById('load');if(L)L.remove();const bz=document.createElement('div');bz.id='busy';bz.innerHTML='<i></i><b>Loading…</b>';const lvStart=/^level\d/.test(demo||'');if(lvStart)bz.style.background='#1b1622';   /* 2.04: a story level hides the island fully until its own camera is in place (no flash of the beach first) */(document.getElementById('frame')||document.body).appendChild(bz);
  /* paint the spinner first, then set the level up; it stays until a few frames have drawn (the shaders compile on the first) */
- setTimeout(()=>{try{ATTRACT.end();INTRO.t=/[?&]nostart\b/.test(location.search)?0:INTRO.dur;if(demo&&DEMO[demo])DEMO[demo]()}finally{let n=0;const f=()=>{if(++n<(lvStart?20:6))requestAnimationFrame(f);else if(lvStart){bz.style.transition='opacity .45s';bz.style.opacity='0';setTimeout(()=>bz.remove(),480)}else bz.remove()};requestAnimationFrame(f)}},60)}
+ setTimeout(()=>{try{ATTRACT.end();INTRO.t=/[?&]nostart\b/.test(location.search)?0:INTRO.dur;if(demo&&DEMO[demo])DEMO[demo]()}finally{let n=0;const T0=performance.now(),f=()=>{if(++n<(lvStart?20:6)&&!(lvStart&&performance.now()-T0>1500))requestAnimationFrame(f);else if(lvStart){bz.style.transition='opacity .45s';bz.style.opacity='0';setTimeout(()=>bz.remove(),480)}else bz.remove()};requestAnimationFrame(f)}},60)}
 var STARTED=false,LOADSTEP='get',ISLAND_FAIL=0;try{document.documentElement.classList.add('footstick')}catch(e){}   /* the thumb stick walks you on foot from the start, as well as tap-to-walk */
 try{newsRender()}catch(e){console.warn('news',e)}
 const loadEl=document.getElementById('load'),loadMsg=document.getElementById('loadMsg'),loadBarEl=document.querySelector('#loadBar s'),placeEl=document.getElementById('place'),cv=document.getElementById('c'), frame=document.getElementById('frame'), tag=document.getElementById('tag'), hint=document.getElementById('hint'), speedEl=document.getElementById('speed');
