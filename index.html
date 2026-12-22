@@ -569,7 +569,12 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.05',d:'22 Dec 2026',notes:[
+var BUILD={v:'Beta 2.06',d:'22 Dec 2026',notes:[
+ ['Thumb stick: it only moves you when your thumb lands on the ring. A touch beside it turns the view instead, and SPRINT only comes on when you push past the rim','level1'],
+ ['Two fingers anywhere on the screen only zoom: the view no longer turns while you pinch','level1'],
+ ['Level 2: the waiter is at the table from the start of dinner and steps back to the bar after the drinks','level2'],
+ ['Level 2 swim: the clothes pile is right at the water\'s edge, the orange buoy is out past the people wading, the BREATH bar is big, and if you run out a lifeguard pulls you back to the beach','level2'],
+ ['No more stray yellow arrow in the sea in Level 2 (an old map goal), and the walking arrow stays above the water','level2'],
  ['Starting a level: the Loading cover lifts after 1.5 seconds at most, even on slower phones','level1'],
  ['Bug box: one big button. Tap TALK, say what went wrong, tap again and it sends by itself (a bar fills, then DONE). Bigger text, and Cancel really starts the next report fresh','level1'],
  ['Level 1 bangka: swiping turns the view round Shannon and Tox, and each lesson box fills up as you go: a full turn, then zoom all the way out','level1'],
@@ -4101,7 +4106,7 @@ function wpStep(dt){
  /* the ground arrow by you, along the route a few metres ahead (off when the chevrons are up) */
  const A=WP.arrow,aq=navAt(rt,rt.s+(veh?14:6)),ax=aq[0]-px,az2=aq[1]-pz,al=Math.hypot(ax,az2)||1,ux=ax/al,uz=az2/al,rr=veh?6:2.8,qx=px+ux*rr,qz=pz+uz*rr;
  const Cm=curCam(),cf=WP.cf||(WP.cf=new THREE.Vector3());Cm.getWorldDirection(cf);const ch=Math.hypot(cf.x,cf.z);
- A.visible=!showC&&left>(veh?18:9)&&(ch<.3||(ux*cf.x+uz*cf.z)/ch>-.35);A.position.set(qx,(veh?Math.max(0,heightAt(qx,qz))+.1:player.position.y)+.25,qz);A.rotation.y=Math.atan2(-ux,-uz);A.scale.setScalar(veh?1.35:.62);
+ A.visible=!showC&&left>(veh?18:9)&&(ch<.3||(ux*cf.x+uz*cf.z)/ch>-.35);A.position.set(qx,(veh?Math.max(0,heightAt(qx,qz))+.1:Math.max(.05,player.position.y))+.25,qz);A.rotation.y=Math.atan2(-ux,-uz);A.scale.setScalar(veh?1.35:.62);
  /* the instruction panel */
  if(!el)return;if(fate&&!fate.hidden){if(el.style.display!=='none')el.style.display='none';return}
  let svg,big,dist,txt,sub,kk;
@@ -6617,8 +6622,9 @@ function s3BoatFuel(dt){const Bt=MODE&&MODE.name==='boat'?MODE.B:null;S3.noThr=f
 function s3Swim(dt){const sw=!MODE&&!car.driving&&SEA.sw&&!CRIME.state;let el=S3.stEl;
  if(!el){el=S3.stEl=document.createElement('div');el.style.cssText='position:absolute;left:60px;top:78px;z-index:6;padding:4px 8px;border-radius:6px;background:rgba(27,22,34,.8);color:#9fd0ea;font:700 12px system-ui;display:none';(document.getElementById('frame')||document.body).appendChild(el)}
  if(S3.sta==null)S3.sta=1;
- if(S3.drown!=null){S3.drown+=dt;player.position.y=-S3.drown*.8;if(S3.drown>2.2){S3.drown=null;S3.sta=1;die('drown')}return}
+ if(S3.drown!=null){S3.drown+=dt;player.position.y=-S3.drown*.8;if(S3.drown>2.2){S3.drown=null;S3.sta=1;if(typeof LV2!=='undefined'&&LV2.on&&LV2.pileXZ&&!CRIME.state){const q=LV2.pileXZ;SEA.sw=false;if(pAnim.pose==='swim')pAnim.pose=undefined;player.position.set(q[0]+.6,heightAt(q[0]+.6,q[1]+.6),q[1]+.6);try{Object.assign(LV2.mate,{x:q[0]+1.5,z:q[1]+1})}catch(e){}FIGHT.hp=Math.max(FIGHT.hp,60);toast('A lifeguard dives in and drags you back to the beach. "Rest first, then swim, sir!"',3.4)}else die('drown')}return}
  if(!sw){S3.sta=Math.min(1,S3.sta+dt/8);el.style.display='none';S3.w30=S3.w10=0;return}
+ {const big=typeof LV2!=='undefined'&&LV2.on;if(el._big!==big){el._big=big;el.style.font=big?'900 17px system-ui':'700 12px system-ui';el.style.padding=big?'6px 11px':'4px 8px';el.style.border=big?'2px solid #9fd0ea':''}}   /* 2.06 (bug #19): easy to see in the story */
  const p=player.position;if((S3.farT=(S3.farT||0)-dt)<=0){S3.farT=1;let land=false;for(let k=0;k<16&&!land;k++){const a=k/16*6.283;for(const r of [100,250,400])if(islandElev(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r)>0){land=true;break}}S3.far=!land}
  S3.sta-=dt*(K.shift?1/25:1/60)*(S3.far?2.2:1);el.style.display='block';const f=Math.max(0,S3.sta);el.textContent='BREATH '+'▮'.repeat(Math.ceil(f*10))+'▯'.repeat(10-Math.ceil(f*10));el.style.color=f<.3?'#ff7a7a':'#9fd0ea';
  if(f<.3&&!S3.w30){S3.w30=1;toast('Getting tired: head for shore or a boat',2)}if(f<.1&&!S3.w10){S3.w10=1;toast('Exhausted! You are going under',2)}
@@ -9752,7 +9758,7 @@ var LIFEG={list:[],tries:0,built:false,N:10,wT:0,res:null,
   const able=day&&where==='island'&&!car.driving&&!(typeof MODE!=='undefined'&&MODE)&&typeof SEA!=='undefined'&&SEA.sw&&!(CRIME.state&&CRIME.state!=='wanted');
   if(!r){if(!able)return;const tired=S&&(S.drown!=null||(S.sta!=null&&S.sta<.35));
    const chased=CRIME.heat>0&&CRIME.seen&&typeof POLICE!=='undefined'&&POLICE.cops.some(o=>!o.dead&&o.hp>0&&Math.hypot(o.x-p.x,o.z-p.z)<60);
-   if(!tired&&!chased)return;let best=null,bd=150;for(const c of this.list){if(c.P[0].gone)continue;/* bribed into your gang */const e=Math.hypot(c.x-p.x,c.z-p.z);if(e<bd){bd=e;best=c}}if(!best)return;
+   if(!tired&&!chased)return;let best=null,bd=typeof LV2!=='undefined'&&LV2.on?600:150;   /* 2.06: in the Level 2 swim a lifeguard always comes */for(const c of this.list){if(c.P[0].gone)continue;/* bribed into your gang */const e=Math.hypot(c.x-p.x,c.z-p.z);if(e<bd){bd=e;best=c}}if(!best)return;
    const q=best.P[0],[hx,hz]=this.post(best);r=this.res={c:best,q,st:'go',x:hx,z:hz,why:chased&&!tired?'cop':'tired',t:0};q.act=1;q.R.mesh.visible=true;
    try{if(typeof SFX!=='undefined'&&SFX.ready)SFX.P.whistle(best.x,best.z)}catch(e){}
    toast(r.why==='cop'?'Lifeguard: *whistle!* "Hoy! No hiding in my water!" He is coming out for you':'Lifeguard: *whistle!* "Hold on, sir, I\'m coming!"',3)}
@@ -11451,6 +11457,9 @@ function tapCar(cx,cy){
  return true;
 }
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+/* 2.06: every finger on the open screen (not the stick, buttons or boxes), wherever it landed, so a pinch is a pinch */
+const OPENP=new Set();addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.target.closest&&e.target.closest('button,#stk,#stz,#mbt,#wico,#gHint,#dlg,#storyCard,#bugBox'))return;OPENP.add(e.pointerId)},true);
+{const rm=e=>OPENP.delete(e.pointerId);addEventListener('pointerup',rm,true);addEventListener('pointercancel',rm,true)}
 addEventListener('pointermove',e=>wheelMove(e.clientX,e.clientY));
 addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&WHEEL.mode==='mouse')closeWheel(true)});
 cv.addEventListener('pointerdown',e=>{
@@ -11466,6 +11475,7 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{if(COMBAT.aim&&COMBAT.aim.id===e.pointerId){const g=COMBAT.ground(e.clientX,e.clientY);if(g){COMBAT.aim.x=g.x;COMBAT.aim.z=g.z}return}const p=ptrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
  if(gest&&ptrs.size>=2){const f=twoFinger();if(camMode==='chase')chase.zoom=Math.max(.45,Math.min(3.4,gest.z0*gest.d0/f.d));else setView(gest.v0*gest.d0/f.d);
   /* pinch only zooms: twisting the fingers no longer turns the camera */}
+ else if(look&&OPENP.size>1){if(camMode==='chase')chase.off=look.off0;else{tAz=look.az0;az=tAz}look=null}   /* 2.06 (bug #15): a second finger anywhere (even on the tap zone) makes it a pinch: put the view back and only zoom */
  else if(look){const dx=(e.clientX-look.x0)*0.009;if(camMode==='chase')chase.off=look.off0-dx;else{tAz=look.az0-dx;az=tAz}}
  else if(touch){touch.x=(e.clientX-touch.x0)/50;touch.y=(e.clientY-touch.y0)/50}});
 const end=e=>{if(COMBAT.aim&&COMBAT.aim.id===e.pointerId){COMBAT.aim=null;return}const p=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);
@@ -11500,11 +11510,14 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  const place=()=>{};const ctr=()=>{const b=base.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2}};
  const smove=e=>{const s=MOB.stick;if(typeof TAP1!=='undefined'&&TAP1.pinch){pad.x=pad.y=0;return}let dx=e.clientX-s.x,dy=e.clientY-s.y,l=Math.hypot(dx,dy);
   if(Math.hypot(e.clientX-s.x0,e.clientY-s.y0)>10)s.moved=true;
-  const c=Math.min(1,l/SR),ux=l?dx/l:0,uy=l?dy/l:0,m=c<.14?0:(c-.14)/.86;MOB.rim=l>Math.max(SR*1.2,(s.R||SR)+10);
+  const c=Math.min(1,l/SR),ux=l?dx/l:0,uy=l?dy/l:0,m=c<.14?0:(c-.14)/.86;MOB.rim=s.moved&&l>Math.max(SR*1.45,(s.R||SR)+22);
   pad.x=ux*m;pad.y=uy*m;kn.style.transform=`translate(${ux*c*SR}px,${uy*c*SR}px)`};
  const rest=()=>{MOB.stick=null;MOB.rim=false;base.classList.remove('on');kn.style.transform='';pad.x=pad.y=0};
  zone.addEventListener('pointerdown',e=>{if(MOB.stick)return;usedTouch=true;fs();const r=frame.getBoundingClientRect(),m=SR+6;
-  const C0=ctr();MOB.stick={id:e.pointerId,x:C0.x,y:C0.y,x0:e.clientX,y0:e.clientY,t0:performance.now(),moved:false,R:base.getBoundingClientRect().width/2};
+  const C0=ctr();
+  /* 2.06 (bugs #14, #17): the stick only answers a thumb that lands on the ring itself. A touch outside it is a camera
+     swipe or a tap, passed on to whatever is underneath (it used to grab the stick and jump straight to SPRINT) */
+  {const R0=base.getBoundingClientRect().width/2;if(R0>4&&Math.hypot(e.clientX-C0.x,e.clientY-C0.y)>R0+14){try{zone.style.pointerEvents='none';const u=document.elementFromPoint(e.clientX,e.clientY);zone.style.pointerEvents='';if(u&&u!==zone){try{zone.releasePointerCapture(e.pointerId)}catch(_){}u.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY,isPrimary:e.isPrimary,button:0,buttons:1}))}}catch(_){zone.style.pointerEvents=''}e.preventDefault();return}}MOB.stick={id:e.pointerId,x:C0.x,y:C0.y,x0:e.clientX,y0:e.clientY,t0:performance.now(),moved:false,R:base.getBoundingClientRect().width/2};
   try{zone.setPointerCapture(e.pointerId)}catch(_){}place(MOB.stick);base.classList.add('on');smove(e);e.preventDefault()});
  zone.addEventListener('pointermove',e=>{if(MOB.stick&&MOB.stick.id===e.pointerId)smove(e)});
  const sup=e=>{const s=MOB.stick;if(!s||s.id!==e.pointerId)return;rest();
@@ -13824,18 +13837,17 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
  async run(){const D=DLG,L=this.lead,M=this.mk,LN=STORY.C[L].n,MN=STORY.C[M].n,H=STORY.HG,me=L==='sharon'?'my skinny white girl':'my brother from another mother',you=L==='sharon'?'my brother from another mother':'my skinny white girl';
   const mike=this.mike,mp=[mike.x,mike.z];
   /* Level 2 opens where Level 1 left off: Mike checked them in at the gate, and now it's that beer at sunset */
-  try{CASES.clear()}catch(e){}const door=this.W(0,H.Dp/2+.9);this.setT(2,15.6);this.talk(true);this.goTo(null);this.sitDown();this.st='dinner';
+  try{CASES.clear()}catch(e){}const door=this.W(0,H.Dp/2+.9);this.setT(2,15.6);this.talk(true);this.goTo(null);this.sitDown();this.st='dinner';try{wpClear()}catch(e){}this.waiterOn(true);   /* 2.06: no left-over map goal (its ground arrow floated in the sea, bug #20); the waiter is there from the start (bug #16) */
   STORY.card('Level 2 · Sunset beers','You are checked in. Mike has the best table at Nigi Nigi Nu Noos.',1,4);
   await D.line('mike',`There you are! I told you, hey: a cold beer at sunset. Best seat in the house.`);
   await D.line('mike',`Sit, sit! The kitchen here is lekker.`);
-  this.waiterOn(true);
   await D.line('waiter',`Good evening ma'am, good evening sir! Here is the menu. What would you like?`);
   const F=[['Grilled fish and rice',450],['Chicken adobo',380],['Wood-fired pizza',520]];a=await D.ask(L,F.map(f=>f[0]+' · ₱'+f[1]));this.pay(F[a][1]);FIGHT.hp=100;this.food(a);
   await D.line(L,`${F[a][0]} for me, please.`);
   await D.line('mike',[`Fish came in off the boats this morning. You'll see, hey.`,`Adobo! Now you're eating like a Filipino.`,`Pizza on a tropical island. Ag, why not.`][a]);
   await D.line('waiter',`And to drink?`);
   const Dk=[['Cold beers all round',270,1],['Mango shakes',240,0],['Cocktails',600,1]];a=await D.ask(L,Dk.map(d=>d[0]+' · ₱'+d[1]));this.pay(Dk[a][1]);this.drink(Dk[a][2]);
-  this.waiterOn(false);
+  this.waiterOn('back');
   await D.line('mike',[`Cold beers! You're my kind of people.`,`Mango shakes. Very healthy. I'll have a beer, thanks.`,`Cocktails, ooh, fancy. Don't fall in the pool, hey.`][a]);
   const TOP={police:[`What are the police like here?`,[`Eish, the cops here. Don't do anything stupid where they can see you, hey.`,`And if they're after you, lie low. A massage or a sunbed on the beach, and they lose interest. Trust me.`]],
    beach:[`What should we do tomorrow?`,[`Tomorrow, White Beach! Get yourselves proper beach clothes and a hat from the sellers.`,`Looking like a local keeps the cops off your back. And the sunbeds, boet, best place on the island to rest.`]],
@@ -13859,7 +13871,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
  standUp(){for(const g of this.seated||[])scene.remove(g);this.seated=[];const s=this.L2W(-1.2,2.8),m=this.L2W(1,3);DEMO._put(s[0],s[1],0);player.visible=true;Object.assign(this.mate,{x:m[0],z:m[1]});this.mate.R.mesh.visible=true;
   const mk=this.L2W(0,.75);Object.assign(this.mike,{x:mk[0],z:mk[1]});this.mike.R.mesh.visible=true;this.mikeTo=null},
  /* the Nigi Nigi waiter (blue shirt, like his portrait) stands at the open end of the table while you order */
- waiterOn(on){if(this.wtr){scene.remove(this.wtr);this.wtr=null}if(!on)return;const R=this.R,w=this.L2W(-.95,.45),t=this.L2W(-.3,1.5);
+ waiterOn(on){if(this.wtr){scene.remove(this.wtr);this.wtr=null}if(!on)return;const R=this.R,bk=on==='back',w=bk?this.L2W(-2.3,-.2):this.L2W(-.95,.45),t=this.L2W(-.3,1.5);
   const P=personModel({skin:'#9a6a44',top:'#2a5ad0',topKind:'tee',bottom:'#2a2a30',bottomKind:'pants',hair:'#111',hat:null});
   P.g.position.set(w[0],R.y+.02,w[1]);P.g.rotation.y=Math.atan2(t[0]-w[0],t[1]-w[1]);
   const pad=new THREE.Mesh(B(.26,.34,.03),toon({color:'#f2ede0'}));pad.position.set(.12,1.05,.3);pad.rotation.x=-.6;P.g.add(pad);
@@ -13883,7 +13895,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   if(this.beers<2){await D.line('mike',`Not before one more round, hey! Cheers!`);this.drink(2-this.beers)}
   await D.line('mike',`Go, go! The sellers are out on the sand and the water is warm.`);
   await D.line('mike',`Me, I'm off to bed. Too old for this. Lekker slaap, ${me}! And look after your money, hey.`);D.close();
-  this.standUp();for(const g of this.mikeSeat||[])scene.remove(g);this.mikeSeat=null;if(this.mike)this.mike.R.mesh.visible=false;this.talk(false);this.beers=Math.max(this.beers,3);this.props=this.props||[];
+  this.standUp();for(const g of this.mikeSeat||[])scene.remove(g);this.mikeSeat=null;if(this.mike)this.mike.R.mesh.visible=false;try{this.waiterOn(false)}catch(e){}this.talk(false);this.beers=Math.max(this.beers,3);this.props=this.props||[];
   const B0=STORY.BEACH||{x:H.cx-70,z:H.cz},sx=this.shoreX(B0.z,B0.x),bz=B0.z;
   /* 1. beach sellers: hats, bandanas and clothes */
   this.setT(2,16.1);const vp=this.land(sx+9,bz-6,1),vend=this.npc(this.VEND,vp[0],vp[1]);this.st='shop';this.talkTo=vend;
@@ -13903,7 +13915,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
    const it=left[a],k=next(it.c);this.pay(it.p);bought++;if(this.cred<5)this.cred++;it.f(k);await D.line('vend',typeof it.v==='function'?it.v(k):it.v);toast('Beach cred '+'★'.repeat(this.cred),1.6)}
   await D.line('vend',`Salamat! Enjoy the sunset!`);D.close();this.talk(false);this.talkTo=null;this.npcTo(vend,[vp[0]+6,vp[1]-30],1.2);
   /* 2. skinny dipping: the clothes go in a pile, in they go (the swimming lesson) */
-  this.setT(2,16.6);const pile=this.land(sx+2.5,bz+8,1),buoy=[sx-17,bz+8];this.st='swim';
+  this.setT(2,16.6);const pile=this.edge(sx,bz+8),buoy=this.deep(sx,bz+8);this.pileXZ=pile;this.st='swim';
   STORY.card('Go for a swim','The sea is warm. Walk down to the water\'s edge.',1,8);this.goTo(pile);
   await this.until(()=>this.near(pile,2.6));this.talk(true);this.goTo(null);
   /* the camera locks behind the two of them, looking out to sea, while the dare is made */
@@ -13918,7 +13930,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
     k==='tox'?{topKind:'none',bottom:'#f4f4f4',bottomKind:'trunks'}:{top:'#e0457a',topKind:'bikini',bottom:'#e0457a',bottomKind:'trunks'}));
   await D.line('system',`They leave their clothes in a pile on the sand and run into the sea in their underwear.`);D.close();this.talk(false);
   {const bm=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),toon({color:'#ff7a1a'}));bm.position.set(buoy[0],.15,buoy[1]);scene.add(bm);this.buoyM=bm;this.props.push(bm)}
-  STORY.card('Swimming',tc?'Tap out in the sea and you swim there. Swim out to the orange buoy.':'Walk into the sea and keep going: you swim. Swim out to the orange buoy.',1,10);this.goTo(buoy);
+  STORY.card('Swimming',tc?'Tap out in the sea and you swim there. Swim out to the orange buoy.':'Walk into the sea and keep going: you swim. Swim out to the orange buoy.<br><b>Watch your BREATH bar</b> (top left): swimming uses it up and if it runs out you go under. Sprinting uses it faster. A lifeguard is watching.',1,12);this.goTo(buoy);
   await this.until(()=>this.near(buoy,4.5));if(this.buoyM){scene.remove(this.buoyM);this.buoyM=null}toast('Lekker swim!',1.6);
   /* 3. a paraw for a sunset sail */
   let par=null,pd=1e9;try{for(const o of PARAWS.list)if(o.pw&&!o.gone){const d=Math.hypot(o.x-buoy[0],o.z-buoy[1]);if(d<pd){pd=d;par=o}}}catch(e){}
@@ -13960,6 +13972,10 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
  npcTo(P,to,sp){const o=(this.npcs||[]).find(q=>q.P===P);if(o){o.to=to;o.sp=sp||1.6}else (this.npcs=this.npcs||[]).push({P,to,sp:sp||1.6})},
  npcStep(dt){const p=player.position;for(const o of this.npcs||[]){const P=o.P;if(!P||!P.R||!P.R.mesh.visible)continue;if(o.to){if(this.walkP(P,o.to[0],o.to[1],dt,o.sp)<.3)o.to=null}else{P.hd=Math.atan2(p.x-P.x,p.z-P.z);sbPose(P,false,true);if(P.R.pose)P.R.pose()}}},
  land(x,z,ux){for(let i=0;i<40;i++){if(islandElev(x,z)>.3&&!pushOutB(x,z,.6))return [x,z];x+=ux}return [x,z]},
+ /* 2.06 (bugs #18, #19): the clothes pile just above the waterline (it used to be well up the sand), and the buoy out past
+    where the beach crowd wades: water over 2.2 m deep, then 12 m more, at least 32 m out */
+ edge(sx,z){let x=sx;for(let i=0;i<60&&islandElev(x,z)<.08;i++)x+=.5;x+=.6;for(let i=0;i<20&&pushOutB(x,z,.6);i++)x+=.5;return [x,z]},
+ deep(sx,z){let x=sx;for(let i=0;i<200&&seaDepth(x,z)<2.2;i++)x-=1;return [Math.min(x-12,sx-32),z]},
  shoreX(z,x0){for(let x=x0+80;x>x0-260;x-=1)if(islandElev(x,z)<0)return x;return x0-20},
  fade(on){let f=document.getElementById('lv2Fade');if(!f){f=document.createElement('div');f.id='lv2Fade';(document.getElementById('frame')||document.body).appendChild(f)}requestAnimationFrame(()=>f.classList.toggle('on',on))},
  sleepMs(ms){return new Promise(r=>setTimeout(r,ms))},
