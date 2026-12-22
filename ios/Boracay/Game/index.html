@@ -569,7 +569,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.02',d:'22 Dec 2026',notes:[
+var BUILD={v:'Beta 2.03',d:'22 Dec 2026',notes:[
+ ['Bug reports that couldn\'t be sent are kept (up to 40) and the bug box has 📤 SEND SAVED REPORTS to share them all at once, e.g. by AirDrop','level1'],
  ['Bug reports by voice: in the bug box, tap 🎤 TAP AND TALK and just say what went wrong. Your words are written into the report for you','level1'],
  ['Bug box: the Jump list is now folded away and each checkpoint needs two taps, so a stray tap while you write a report no longer restarts the game. What you type is kept if the game restarts anyway','level1'],
   ['Beta testing! Found a bug? Hold the 🐞 HOLD button for a second to report it. The bug box also has Jump to: skip to any checkpoint of Levels 1, 2 and 3','level1'],
@@ -14314,6 +14315,16 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
    r.onend=()=>{if(on){on=false;r=null;idle()}};
    try{r.start()}catch(err){stop()}};
   const x=d.querySelector('#bugX'),sd=d.querySelector('#bugSend');[x,sd].forEach(k=>k&&k.addEventListener('click',()=>{if(on)stop()},true))},
+ /* 2.03: save the list; if the phone runs out of room, drop the oldest screenshots first, never the words */
+ store(L){for(let k=0;k<=L.length;k++){try{localStorage.setItem('boracay.bugs',JSON.stringify(L));return true}catch(e){const o=L.find(q=>q.shot);if(o)o.shot=null;else L.shift()}}return false},
+ saved(){try{return JSON.parse(localStorage.getItem('boracay.bugs')||'[]').filter(o=>o.unsent)}catch(e){return []}},
+ /* reports that couldn't reach the website: send them all at once through the phone's share sheet (AirDrop to Kareem's Mac, or Messages / WhatsApp) */
+ shareSaved(m){const L=this.saved();if(!L.length)return;const stamp=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-'),name='boracay-bugs-'+stamp+'.json',
+   txt=JSON.stringify({game:'boracay',sharedAt:new Date().toISOString(),count:L.length,reports:L}),say=t=>{if(m)m.textContent=t};
+  const plain=()=>L.map((r,i)=>'#'+(i+1)+' '+r.v+' · '+(r.snap&&r.snap.level||'')+' · '+(r.snap&&r.snap.at||'').slice(0,16)+'\n'+(r.note||'(no words)')).join('\n\n');
+  try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:'Boracay bug reports'}).then(()=>say('📤 Shared '+L.length+' report'+(L.length>1?'s':'')+'. Tell Claude they\'re on the way'),e=>say(e&&e.name==='AbortError'?'Not shared':'Could not share ('+(e&&e.name)+')'))}catch(e){}
+  if(navigator.share)return navigator.share({title:'Boracay bug reports',text:plain()}).then(()=>say('📤 Shared (words only)'),()=>say('Not shared'));
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>say('📋 Copied: paste it to Claude'),()=>say('Could not share or copy'))},
  box(s){const d=document.createElement('div');d.id='bugBox';
   d.style.cssText='position:absolute;inset:0;z-index:70;background:#1b1622cc;display:flex;align-items:center;justify-content:center;font:600 14px system-ui;color:#1b1622';
   d.innerHTML='<div style="background:#fff8e7;color:#1b1622;border:3px solid #1b1622;border-radius:14px;padding:12px;width:min(88vw,360px);max-height:88vh;overflow:auto;box-sizing:border-box;box-shadow:4px 4px 0 #1b1622"><b style="font:900 18px system-ui;color:#e8372c">🐞 Report a bug</b>'+
@@ -14326,9 +14337,12 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
   try{JUMP.ui(d)}catch(e){}d.querySelector('#bugX').onclick=()=>d.remove();
   {const n=d.querySelector('#bugNote');try{n.value=localStorage.getItem('boracay.bugDraft')||''}catch(e){}n.addEventListener('input',()=>this.draft(n.value))}
   this.talk(d);
+  {const n=this.saved().length;if(n){const w=document.createElement('div');w.style.cssText='margin-top:8px;padding:8px;border:2px solid #1b1622;border-radius:10px;background:#ffe9e6';
+   w.innerHTML='<div style="font-size:12px;margin-bottom:6px">'+n+' report'+(n>1?'s':'')+' couldn\'t reach the website and '+(n>1?'are':'is')+' saved on this phone.</div><button id="bugShare" style="width:100%;font:900 14px system-ui;padding:9px;border:2px solid #1b1622;border-radius:10px;background:#fff;color:#1b1622">📤 SEND SAVED REPORTS (AirDrop to the Mac)</button><div id="bugShareMsg" style="font-size:12px;margin-top:4px"></div>';
+   const ref=d.querySelector('#bugMsg');ref.parentNode.insertBefore(w,ref.nextSibling);w.querySelector('#bugShare').onclick=e=>{e.stopPropagation();this.shareSaved(w.querySelector('#bugShareMsg'))}}}
   d.querySelector('#bugSend').onclick=()=>{const note=d.querySelector('#bugNote').value.trim(),rep={game:'boracay',v:s.v,pid:NET.pid,src:NET.src,note,snap:s,shot:this.shotURL};this.send(rep,d)}},
  send(rep,d){const m=d.querySelector('#bugMsg'),btn=d.querySelector('#bugSend');btn.disabled=true;m.textContent='Sending…';
-  const keep=()=>{try{const L=JSON.parse(localStorage.getItem('boracay.bugs')||'[]');L.forEach(o=>{if(!o.unsent)o.shot=null});L.push(Object.assign({},rep,{unsent:1}));while(L.length>5)L.shift();localStorage.setItem('boracay.bugs',JSON.stringify(L))}catch(e){}};
+  const keep=()=>{try{const L=JSON.parse(localStorage.getItem('boracay.bugs')||'[]');L.forEach(o=>{if(!o.unsent)o.shot=null});L.push(Object.assign({},rep,{unsent:1}));while(L.length>40)L.shift();BUGREP.store(L)}catch(e){}};
   const post=()=>fetch(NET.base+'game-bug',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(rep)}).then(r=>r.ok?r.json():Promise.reject(r.status));
   post().catch(e=>typeof e==='number'&&e<500?Promise.reject(e):new Promise(ok=>setTimeout(ok,1500)).then(post)).then(j=>{
     m.textContent='Sent! Report #'+(j.id||'?')+'. Tell Claude the number.';btn.textContent='DONE';btn.disabled=false;btn.onclick=()=>d.remove();this.draft('');this.ev('bug','sent #'+(j.id||'?'))}).catch(err=>{keep();this.draft('');
