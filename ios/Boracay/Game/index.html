@@ -569,7 +569,12 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.03',d:'22 Dec 2026',notes:[
+var BUILD={v:'Beta 2.04',d:'22 Dec 2026',notes:[
+ ['Bug box: one big button. Tap TALK, say what went wrong, tap again and it sends by itself (a bar fills, then DONE). Bigger text, and Cancel really starts the next report fresh','level1'],
+ ['Level 1 bangka: swiping turns the view round Shannon and Tox, and each lesson box fills up as you go: a full turn, then zoom all the way out','level1'],
+ ['Level 1 arrival: no flash of the beach before the bangka scene, no other ferry in the way, and the bangka berths clear of the pier','level1'],
+ ['Level 1: the walk starts with the camera close behind Shannon and Tox; reaching Mike switches the police sirens off, and nothing can send you back once you are there','level1'],
+ ['Every ride has its own horn: bells on bicycles, a "meep meep" on tricycles and motorbikes, a car horn on cars, the big air horn on jeepneys and trucks','level1'],
  ['Bug reports that couldn\'t be sent are kept (up to 40) and the bug box has 📤 SEND SAVED REPORTS to share them all at once, e.g. by AirDrop','level1'],
  ['Bug reports by voice: in the bug box, tap 🎤 TAP AND TALK and just say what went wrong. Your words are written into the report for you','level1'],
  ['Bug box: the Jump list is now folded away and each checkpoint needs two taps, so a stray tap while you write a report no longer restarts the game. What you type is kept if the game restarts anyway','level1'],
@@ -578,8 +583,6 @@ var BUILD={v:'Beta 2.03',d:'22 Dec 2026',notes:[
   ['When you get on your tricycle in a story level, it turns to face the way you need to go','level1'],
   ['Bug reports try again if the connection drops, and one that could not be sent goes out by itself the next time you open the game','level1'],
   ['Bug reports: the note box takes up to 500 characters','level1'],
-  ['The 🐞 bug button can be switched on for one phone on the website too: open the game once with ?bugs on the end of the address (?nobugs turns it off). Everyone else never sees it','level1'],
-  ['Test copies (not the website): a 🐞 HOLD button. Hold it for a second to report a bug: it sends a screenshot, where you are, what is on screen and the last 90 seconds of play, so Claude can see exactly what happened','level3'],
   ['NEW Level 3 · Bail: your partner is in the cells and bail is ₱30,000. Mike teaches you the gangster way: bank your money (pocket cash gets stolen or confiscated), pat beach dogs into a pack, pick pockets, buy a pistol from Nonoy and hold up a restaurant. Then pay the bail, bribe the desk officer, or break your partner out round the back','level3'],
   ['Level 2 fixes: the yellow marker no longer comes back over the sunbed after Tox (or Shannon) is arrested, and Mike stops the rounds at dinner after five','level2'],
   ['Play stats also count how many tries each level takes to finish, and how long people spend in free roam','level1'],
@@ -919,9 +922,9 @@ function startReady(){if(/[?&]level1\b/.test(location.search)){startGame('level1
  /* the big pulsing button is always the next thing to play */
  {const nx=PROG.n<1?'lvlBtn':PROG.n<2?'lvl2Btn':'startBtn';for(const id of['startBtn','lvlBtn','lvl2Btn']){const b=document.getElementById(id);if(b)b.classList.toggle('nextUp',id===nx)}}
  ATTRACT.begin();addEventListener('keydown',function k(e){if(e.key==='Enter'||e.key===' '){removeEventListener('keydown',k);startGame(PROG.n<1?'level1':PROG.n<2?'level2':null)}})}
-function startGame(demo){if(STARTED)return;STARTED=true;try{NET.fr=!/^level\d/.test(demo||'')}catch(e){}const L=document.getElementById('load');if(L)L.remove();const bz=document.createElement('div');bz.id='busy';bz.innerHTML='<i></i><b>Loading…</b>';(document.getElementById('frame')||document.body).appendChild(bz);
+function startGame(demo){if(STARTED)return;STARTED=true;try{NET.fr=!/^level\d/.test(demo||'')}catch(e){}const L=document.getElementById('load');if(L)L.remove();const bz=document.createElement('div');bz.id='busy';bz.innerHTML='<i></i><b>Loading…</b>';const lvStart=/^level\d/.test(demo||'');if(lvStart)bz.style.background='#1b1622';   /* 2.04: a story level hides the island fully until its own camera is in place (no flash of the beach first) */(document.getElementById('frame')||document.body).appendChild(bz);
  /* paint the spinner first, then set the level up; it stays until a few frames have drawn (the shaders compile on the first) */
- setTimeout(()=>{try{ATTRACT.end();INTRO.t=/[?&]nostart\b/.test(location.search)?0:INTRO.dur;if(demo&&DEMO[demo])DEMO[demo]()}finally{let n=0;const f=()=>{if(++n<6)requestAnimationFrame(f);else bz.remove()};requestAnimationFrame(f)}},60)}
+ setTimeout(()=>{try{ATTRACT.end();INTRO.t=/[?&]nostart\b/.test(location.search)?0:INTRO.dur;if(demo&&DEMO[demo])DEMO[demo]()}finally{let n=0;const f=()=>{if(++n<(lvStart?20:6))requestAnimationFrame(f);else if(lvStart){bz.style.transition='opacity .45s';bz.style.opacity='0';setTimeout(()=>bz.remove(),480)}else bz.remove()};requestAnimationFrame(f)}},60)}
 var STARTED=false,LOADSTEP='get',ISLAND_FAIL=0;try{document.documentElement.classList.add('footstick')}catch(e){}   /* the thumb stick walks you on foot from the start, as well as tap-to-walk */
 try{newsRender()}catch(e){console.warn('news',e)}
 const loadEl=document.getElementById('load'),loadMsg=document.getElementById('loadMsg'),loadBarEl=document.querySelector('#loadBar s'),placeEl=document.getElementById('place'),cv=document.getElementById('c'), frame=document.getElementById('frame'), tag=document.getElementById('tag'), hint=document.getElementById('hint'), speedEl=document.getElementById('speed');
@@ -4239,6 +4242,7 @@ function bust(){
  fate('cop','ARRESTED','Cuffed and driven to '+s[2]);CRIME.emit('busted');return true}
 function die(cause){
  if(CRIME.state||where!=='island')return false;
+ if(PEACE&&typeof STORY!=='undefined'&&STORY.on&&STORY.st==='done'){FIGHT.hp=100;FIGHT.downT=0;return false}   /* 2.04: Level 1 is won: nothing can send you back to a checkpoint */
  if(PEACE&&typeof STORY!=='undefined'&&STORY.on){if(cause==='electrocuted'&&POLES.pz){POLES.pz.retry=1;return false}if(!STORY.dying){STORY.dying={t:0,cause};STORY.lock=true;FIGHT.downT=99;pAnim.walk=false;try{TAPGO.stop()}catch(e){}document.documentElement.classList.add('zapBW');DMG.shake=Math.max(DMG.shake||0,.5)}return false}   /* Level 1: you see yourself go down, in slow motion and black and white, then start again */   /* electrocuted: let the slow-motion scene finish first */
  if(typeof LV2!=='undefined'&&LV2.on){if(LV2.downT)return false;LV2.downT=1;if(MODE&&MODE.exit)MODE.exit(true);if(car.driving)exitCar();FIGHT.downT=2;pAnim.walk=false;document.documentElement.classList.add('zapBW');const lost=Math.min(CRIME.cash,Math.round(CRIME.cash*.3));
   setTimeout(()=>{document.documentElement.classList.remove('zapBW');FIGHT.hp=100;FIGHT.downT=0;LV2.downT=0;setHeat(0);if(lost>0){CRIME.cash-=lost;CRIME.shown=CRIME.cash}toast('Back on your feet'+(lost>0?' · a doctor patched you up for ₱'+lost.toLocaleString():''),2.6)},2200);return false}   /* Level 2: knocked out, you get up again and the story carries on */   /* Level 1: hurt badly, you start again at the jetty port */
@@ -6006,7 +6010,10 @@ function sbJettyBuild(){const L=sbLabel('Cagban');if(!L||!ISL.D)return null;let 
  return J}
 function sbOnPier(J,s,lat){const o=s>=0&&J.off?J.off[Math.max(0,Math.min(J.off.length-1,Math.round(s/2)))]:0,l=s>=0?Math.max(-1,Math.min(1,lat)):lat;return [J.land[0]+J.ux*s+J.nx*(o+l),J.land[1]+J.uz*s+J.nz*(o+l)]}
 function sbJettyStep(dt){const J=SB.jetty;if(!J)return;J.t+=dt;const near=Math.hypot(focus.x-J.land[0],focus.z-J.land[1])<260,end=J.len-4;
+ const story=typeof STORY!=='undefined'&&STORY.on&&STORY.st==='boat';   /* 2.04: Level 1's bangka has the berth to itself: the pump boats wait out of sight until it has landed */
  for(const F of J.ferries){F.t+=dt;
+  if(story&&F.st!=='away'){F.st='away';F.t=-20-Math.random()*20}
+  if(story&&F.t>-5)F.t=-5;
   if(F.st==='away'){F.m.visible=false;if(F.t>0){F.st='in';F.t=0;F.x=J.far[0];F.z=J.far[1]}continue}
   F.m.visible=true;let tx,tz;
   if(F.st==='in'){tx=J.dock[0];tz=J.dock[1];const d=Math.hypot(tx-F.x,tz-F.z);F.sp=Math.min(8,Math.max(1.2,d*.06));if(d<1.5){F.st='dock';F.t=0;J.unload=J.t}}
@@ -9002,7 +9009,7 @@ function playerZapStep(dt){const Z=POLES.pz,p=player.position,R=Math.random;Z.t+
   if((Z.ct-=dt)<=0){Z.ct=.12;dmgSmoke(p.x+dmgRnd(.5),y+(Z.dead?.5:1.9),p.z+dmgRnd(.5),true,.7)}
   if((Z.zt-=dt)<=0&&Z.t<6){Z.zt=.5;poleSfx('burn',p.x,p.z)}}
  if(Z.t>=3.7&&!Z.dead){Z.dead=true;pAnim.pose=undefined;FIGHT.downT=0;if(!die('electrocuted'))FIGHT.downT=3;DMG.shake=Math.max(DMG.shake,.5)}
- if(Z.retry&&Z.t>=6.2){POLES.endZap();STORY.retry('electrocuted');return}
+ if(Z.retry&&Z.t>=6.2){POLES.endZap();if(STORY.st!=='done')STORY.retry('electrocuted');return}
  if(Z.t>=5&&POLES.cin)POLES.cin.tw=0;
  if(Z.t>=8)POLES.pz=null}
 POLES.endZap=function(){this.slow=false;document.documentElement.classList.remove('zapBW');if(this.pz&&pAnim.pose==='zap')pAnim.pose=undefined;if(this.pz&&!this.pz.dead&&FIGHT.downT>50)FIGHT.downT=0;this.pz=null;if(this.cin)this.cin.tw=0;if(this.ov)this.ov.style.opacity='0'};
@@ -13382,7 +13389,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  /* the bangka ride in: the camera sits behind the boat as it comes alongside the pier */
  boat(){const J=this.J,F=J.ferries[0];this.st='boat';this.t=0;this.lock=true;player.visible=false;
   const m=this.bangka();scene.add(m);this.bm=m;
-  /* in from the open sea, coming alongside the berth at the pier's outer end */const sd=J.side||1;this.B1=[J.dock[0]+J.nx*sd*5,J.dock[1]+J.nz*sd*5];this.B0=[this.B1[0]+J.ux*150+J.nx*sd*40,this.B1[1]+J.uz*150+J.nz*sd*40];this.byaw=Math.atan2(-(this.B1[1]-this.B0[1]),this.B1[0]-this.B0[0]);
+  /* in from the open sea, coming alongside the berth at the pier's outer end */const sd=J.side||1;this.B1=[J.dock[0]+J.nx*sd*9,J.dock[1]+J.nz*sd*9];   /* 2.04: berth far enough out that the outriggers clear the pier */this.B0=[this.B1[0]+J.ux*150+J.nx*sd*40,this.B1[1]+J.uz*150+J.nz*sd*40];this.byaw=Math.atan2(-(this.B1[1]-this.B0[1]),this.B1[0]-this.B0[0]);
   /* Shannon and Tox stand at the bow, taking it all in; the other day-trippers sit on the benches facing forward */
   this.bp=[];const sit=(look,x,z)=>{const M=personModel(look);m.add(M.g);M.g.position.set(x,BK.seat-.9,z);M.g.rotation.y=Math.PI/2;M.legs[0].rotation.x=M.legs[1].rotation.x=-1.35;M.arms[0].rotation.x=M.arms[1].rotation.x=-.35;this.bp.push(M.g);return M},BK=m.userData;
   for(const [k,z] of[['sharon',-.38],['tox',.38]]){const M=personModel(this.C[k].look);m.add(M.g);M.g.position.set(BK.rows[0]+1.05,.66,z);M.g.rotation.y=Math.PI/2;this.bp.push(M.g)}
@@ -13395,9 +13402,10 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
     Each has a box that turns green with a tick when you've done it; the bangka waits offshore until both are done */
  lesson(k){let h=document.getElementById('tutH');if(h)h.remove();if(!k)return;h=document.createElement('div');h.id='tutH';h.className='t'+k;
   const tip='<svg viewBox="0 0 60 80"><path d="M22 76 C14 60 8 52 12 46 C16 41 22 46 24 50 L24 14 C24 6 36 6 36 14 L36 38 C44 36 52 40 50 50 L46 76 Z" fill="#e8372c" stroke="#1b1622" stroke-width="4" stroke-linejoin="round"/></svg>';
-  h.innerHTML=(k==='swipe'?'<div class="tz"><i class="al">◀</i><div class="fs">'+tip+'</div><i class="ar">▶</i></div>':'<div class="tz"><div class="p1">'+tip+'</div><div class="p2">'+tip+'</div></div>')+'<div class="tb"><b class="box"></b><span>'+(k==='swipe'?'Swipe left and right to look around':'Pinch with two fingers to zoom all the way')+'</span></div>';
+  h.innerHTML=(k==='swipe'?'<div class="tz"><i class="al">◀</i><div class="fs">'+tip+'</div><i class="ar">▶</i></div>':'<div class="tz"><div class="p1">'+tip+'</div><div class="p2">'+tip+'</div></div>')+'<div class="tb"><b class="box"></b><span>'+(k==='swipe'?'Swipe to turn the view all the way round Shannon and Tox':'Pinch with two fingers to zoom all the way out')+'</span></div>';
   (document.getElementById('frame')||document.body).appendChild(h);this.lessonK=k},
- lessonStep(dt){if(!this.tut||this.tut>=3)return;const k=this.lessonK,done=k==='swipe'?ORB.swept>1.6:(ORB.zLo<=.5||ORB.zHi>=2.5);
+ lessonStep(dt){if(!this.tut||this.tut>=3)return;const k=this.lessonK,pr=k==='swipe'?Math.min(1,ORB.swept/(2*Math.PI)):Math.min(1,Math.max(0,(ORB.zHi-1)/(ORB.ZMAX-.15-1))),done=pr>=1;   /* 2.04: a full turn, and zoomed right out */
+  {const bx=document.querySelector('#tutH .box');if(bx&&!this.lessonOk)bx.style.background='linear-gradient(0deg,#7bd46a '+Math.round(pr*100)+'%,#fff '+Math.round(pr*100)+'%)'}
   if(done&&!this.lessonOk){this.lessonOk=1;const h=document.getElementById('tutH');if(h)h.classList.add('ok');try{SFX.P.way()}catch(e){}
    setTimeout(()=>{this.lessonOk=0;if(this.st!=='boat')return;if(k==='swipe'){this.tut=2;this.lesson('pinch')}else{this.tut=3;this.lesson(null);toast('Here we go: Boracay!',2)}},900)}},
  /* a Boracay passenger bangka, open to the sky: a slim painted hull swept up at both ends, bamboo outriggers on curved
@@ -13440,6 +13448,9 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  pick(k){this.runT=0;this.runOn=true;this.runL=performance.now();for(const g of this.duo||[])scene.remove(g);this.duo=null;this.duoP=null;player.visible=true;this.lead=k;try{localStorage.setItem('boracay.lead',k)}catch(e){}const mk=k==='sharon'?'tox':'sharon';try{PL3D.look=Object.assign({},this.C[k].pl);PL3D.rebuild?PL3D.rebuild():(()=>{for(const q in PL3D.v){const v=PL3D.v[q];player.remove(v.g);v.rig.mesh.geometry.dispose()}PL3D.v={};PL3D.cur=null;PL3D.ok=null})()}catch(e){console.warn('story look',e)}
   this.mate=sbPerson(this.C[mk].look,null);const p=player.position;Object.assign(this.mate,{x:p.x+1.2,z:p.z+1,st:'walk',hd:0,mk});this.mate.R.mesh.visible=true;try{CASES.couple(this.mate)}catch(e){}
   this.lock=false;this.st='walk';this.t=0;
+  /* 2.04: the bangka lesson's pinch also zoomed the game camera right out (straight down from high up); start the walk close behind the two of them,
+     facing the tricycle rank */
+  try{chase.zoom=.55;chase.off=0;CAMX.aR=0;CAMX.aY=0;CAMX.aOut=CAMX.aIn=0;CAMX.d=0;const J=this.J,T=J&&J.trikes&&J.trikes.find(v=>v&&!v.dead);if(T){const h=Math.atan2(T.x-p.x,T.z-p.z);pAnim.head=h;player.rotation.y=h}}catch(e){}
   this.hint('tap','Tap to move')},
  /* ---- the companion: walks a step behind, rides along in the sidecar or on the back ---- */
  OKV:[1,2],L2V:[1,2,5,6,7,8,18,19],TWO:[5,6,7,18,19],okv(){return typeof LV2!=='undefined'&&LV2.on?this.L2V:this.OKV},BIKE:[],   /* Level 1 rides: tricycles and e-trikes only */
@@ -13532,7 +13543,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  /* ---- the per-frame step: called from the main loop ---- */
  step(dt){if(!this.on)return;this.t+=dt;try{CASES.step()}catch(e){}
   /* the Level 1 clock: real time from picking a character to the Nigi Nigi gate (deaths and restarts count; a paused app doesn't) */{const nw=performance.now();if(this.runOn&&this.st!=='done')this.runT+=Math.min(.25,(nw-(this.runL||nw))/1000);this.runL=nw}
-  if(this.dying){const D=this.dying;D.t+=dt;if(car.driving){car.vx*=Math.exp(-1.5*dt);car.vz*=Math.exp(-1.5*dt)}else FIGHT.downT=99;if(D.t>=1.7){this.dying=null;this.lock=false;document.documentElement.classList.remove('zapBW');FIGHT.downT=0;this.retry(D.cause)}return}try{this.mileStep()}catch(e){}
+  if(this.dying){const D=this.dying;D.t+=dt;if(car.driving){car.vx*=Math.exp(-1.5*dt);car.vz*=Math.exp(-1.5*dt)}else FIGHT.downT=99;if(D.t>=1.7){this.dying=null;this.lock=false;document.documentElement.classList.remove('zapBW');FIGHT.downT=0;if(this.st!=='done')this.retry(D.cause);else this.lock=!!this.mikeT||this.winT!=null}return}try{this.mileStep()}catch(e){}
   if(this.st==='boat'){this.boatStep(dt);return}if(this.st==='sign'){this.signStep();return}if(this.st==='pick'||this.st==='done')return;
   try{this.mateStep(dt)}catch(e){console.warn('mate',e)}this.fence();
   if(FIGHT.w)try{equip(0)}catch(e){}
@@ -13561,7 +13572,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
    let conf='';const CC=['#ff3b6b','#ffd34d','#3bd1ff','#7dff8a','#ff9a3b','#c77dff'];for(let i=0;i<36;i++)conf+=`<i style="left:${(i*37)%100}%;background:${CC[i%6]};animation-delay:${(i%9)*.22}s;animation-duration:${2.2+(i%5)*.35}s"></i>`;
    w.innerHTML=`<div class="nnConf">${conf}</div><div class="nnW">WELCOME TO</div><img alt="Nigi Nigi Nu Noos" src="${c.toDataURL()}">`;f.insertBefore(w,f.firstChild)}catch(e){}},
  /* arriving at the gate: Mike welcomes them and checks them in (big portrait), then the congratulations scene */
- win(){if(this.st==='done'||this.mikeT)return;try{NET.lvDone(1)}catch(e){}this.finT=this.runT||0;this.runOn=false;try{CASES.clear()}catch(e){}this.st='done';this.mikeT=1;this.card(null);this.lock=true;try{wpClear()}catch(e){}try{TAPGO.stop()}catch(e){}if(car.driving)try{exitCar()}catch(e){}
+ win(){if(this.st==='done'||this.mikeT)return;try{NET.lvDone(1)}catch(e){}try{CRIME.heat=0;CRIME.seen=0;calmDown()}catch(e){}   /* 2.04: made it to Mike: the police give up, sirens off */this.finT=this.runT||0;this.runOn=false;try{CASES.clear()}catch(e){}this.st='done';this.mikeT=1;this.card(null);this.lock=true;try{wpClear()}catch(e){}try{TAPGO.stop()}catch(e){}if(car.driving)try{exitCar()}catch(e){}
   const pick=this.lead||'sharon';(async()=>{try{if(typeof DLG==='undefined')throw 0;DLG.big=true;
    await DLG.line('mike','Howzit! You made it! I\'m Mike. I look after everybody here at Nigi Nigi Nu Noos.');
    await DLG.line('mike','Welcome, my brother from another mother! And welcome to Boracay!');
@@ -13681,17 +13692,17 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  /* the cutscene cameras: behind the bangka, then a look at the BORACAY letters */
  cam(dt){ORB.on=!!(this.on&&(this.st==='boat'||this.st==='sign'||this.st==='pick'||this.st==='done'&&this.winT!=null)||typeof LV2!=='undefined'&&LV2.on&&LV2.talkOn&&LV2.st!=='sunset');if(!ORB.on&&!ORB.d){ORB.a*=Math.max(0,1-dt*3);ORB.z+=(1-ORB.z)*Math.min(1,dt*3)}document.documentElement.classList.toggle('cutscene',ORB.on);if(!this.on)return;
   /* the bangka: low and close, so you can see the two of them at the bow; swipe to look around */
-  if(this.st==='boat'&&this.bm){const m=this.bm,c=Math.cos(this.byaw),s=-Math.sin(this.byaw),a=ORB.a,ox=(-c*4.5-s*7.5)*ORB.z,oz=(-s*4.5+c*7.5)*ORB.z,ca=Math.cos(a),sa=Math.sin(a),bx=m.position.x+c*2.6,bz=m.position.z+s*2.6;pcam.position.set(bx+ox*ca-oz*sa,1.4+ORB.z*.5+Math.max(0,ORB.z-1)*3,bz+ox*sa+oz*ca);pcam.lookAt(bx,2.2+Math.min(1,ORB.z)*1.1,bz)}
+  if(this.st==='boat'&&this.bm){const m=this.bm,c=Math.cos(this.byaw),s=-Math.sin(this.byaw),a=ORB.a,ox=(-c*4.5-s*7.5)*ORB.z,oz=(-s*4.5+c*7.5)*ORB.z,ca=Math.cos(a),sa=Math.sin(a),bx=m.position.x+c*4.65,bz=m.position.z+s*4.65;pcam.position.set(bx+ox*ca-oz*sa,1.4+ORB.z*.5+Math.max(0,ORB.z-1)*3,bz+ox*sa+oz*ca);pcam.lookAt(bx,1.9+Math.min(1,ORB.z)*.5,bz)}   /* 2.04: the orbit centres on Shannon and Tox at the bow */
   /* at the BORACAY letters: the two of them face the camera with the sign behind; swipe to look around */
   else if(this.st==='done'&&this.winT!=null){this.winT+=dt;const p=player.position,a=this.winT*.35+ORB.a,r=6.5*ORB.z,gy=Math.max(0,heightAt(p.x,p.z));pcam.position.set(p.x+Math.sin(a)*r,gy+2.6,p.z+Math.cos(a)*r);pcam.lookAt(p.x,gy+1.2,p.z)}   /* the win: the camera circles the two of them at the gate */
   else if((this.st==='sign'||this.st==='pick')&&this.sign){const S=this.sign,p=this.duoP||player.position,tx=S.x-p.x,tz=S.z-p.z,tl=Math.hypot(tx,tz)||1,ux=tx/tl,uz=tz/tl,a=ORB.a,ox=(-ux*6.2-uz*1.2)*ORB.z,oz=(-uz*6.2+ux*1.2)*ORB.z,ca=Math.cos(a),sa=Math.sin(a),gy=Math.max(0,heightAt(p.x,p.z));
    if(this.st==='pick'&&!this.pickA&&this.pickA!==0){let best=0;for(const da of[0,.5,-.5,1,-1,1.5,-1.5,2,-2,2.6,-2.6,3.14]){const c2=Math.cos(da),s2=Math.sin(da),cx=p.x+ox*c2-oz*s2,cz=p.z+ox*s2+oz*c2;if(CAMX.roofAt(cx,cz)<gy+1.5&&CAMX.roofAt((cx+p.x)/2,(cz+p.z)/2)<gy+1.5){best=da;break}}this.pickA=best;ORB.a=best}   /* swing round until the camera is out in the open */
    const pk=this.st==='pick';pcam.position.set(p.x+ox*ca-oz*sa,gy+(pk?1.15:1.9),p.z+ox*sa+oz*ca);pcam.lookAt(p.x+ux*2,gy+(pk?-.15-.9*Math.max(0,Math.min(1,(1/ASPECT-1.3)/.9)):1.4),p.z+uz*2)}}};   /* picking: the pair stand in the top half, the cards sit low */
 /* ORB: swipe a finger (or drag the mouse) across the picture to turn the camera in the cut-scenes and conversations */
-var ORB={a:0,z:1,on:false,d:null,
+var ORB={a:0,z:1,on:false,d:null,ZMAX:4,
  init(){const cv=document.getElementById('c');if(!cv||this.ok)return;this.ok=1;
   /* one finger swipes left/right to turn; two fingers pinch to zoom (zoom only, no turning). swept and zLo/zHi tell the bangka lesson how far you went */
-  this.P=new Map();this.swept=0;this.zLo=1;this.zHi=1;const two=()=>{const [a,b]=[...this.P.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1},setZ=z=>{this.z=Math.max(.45,Math.min(2.6,z));this.zLo=Math.min(this.zLo,this.z);this.zHi=Math.max(this.zHi,this.z)};
+  this.P=new Map();this.swept=0;this.zLo=1;this.zHi=1;const two=()=>{const [a,b]=[...this.P.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1},setZ=z=>{this.z=Math.max(.45,Math.min(ORB.ZMAX,z));this.zLo=Math.min(this.zLo,this.z);this.zHi=Math.max(this.zHi,this.z)};
   addEventListener('pointerdown',e=>{if(!this.on||e.target!==cv)return;this.P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(this.P.size===2){this.d=null;this.pz={d0:two(),z0:this.z}}else if(this.P.size===1)this.d={id:e.pointerId,x:e.clientX,y:e.clientY,a0:this.a,z0:this.z}},true);
   addEventListener('pointermove',e=>{const q=this.P.get(e.pointerId);if(q){q.x=e.clientX;q.y=e.clientY}
    if(this.pz&&this.P.size>=2){setZ(this.pz.z0*this.pz.d0/two());return}
@@ -14301,20 +14312,22 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
  draft(v){try{if(v&&v.trim())localStorage.setItem('boracay.bugDraft',v);else localStorage.removeItem('boracay.bugDraft')}catch(e){}},
  /* 2.02: say the bug instead of typing it. The phone's own speech-to-text writes it into the box (only text is sent, so reports stay small).
     Tap to start, tap again (or SEND / Cancel) to stop; you can still fix the words with the keyboard before SEND */
- talk(d){const b=d.querySelector('#bugTalk'),n=d.querySelector('#bugNote'),SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!b)return;
-  const idle=()=>{b.textContent='🎤 TAP AND TALK';b.style.background='#fff';b.style.color='#1b1622'};
-  if(!SR){b.textContent='🎤 Talk: tap the text box, then the keyboard\'s microphone';b.style.font='700 12px system-ui';b.onclick=e=>{e.stopPropagation();n.focus()};return}
-  let r=null,base='',on=false;
-  const stop=()=>{on=false;if(r)try{r.stop()}catch(e){}r=null;idle()};
-  b.onclick=e=>{e.stopPropagation();if(on)return stop();
-   try{r=new SR()}catch(err){b.textContent='🎤 Talking isn\'t possible here: please type';return}
-   r.lang=navigator.language||'en-US';r.continuous=true;r.interimResults=true;base=n.value.trim();on=true;
-   b.textContent='🔴 LISTENING… tap to stop';b.style.background='#e8372c';b.style.color='#fff';
-   r.onresult=ev=>{let t='';for(let i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;n.value=((base?base+' ':'')+t.trim()).slice(0,500);this.draft(n.value)};
-   r.onerror=ev=>{const m=ev&&ev.error;stop();if(m==='not-allowed'||m==='service-not-allowed')b.textContent='🎤 Microphone blocked: allow it, or type instead';else if(m&&m!=='aborted'&&m!=='no-speech')b.textContent='🎤 Didn\'t catch that ('+m+'): tap to try again'};
-   r.onend=()=>{if(on){on=false;r=null;idle()}};
-   try{r.start()}catch(err){stop()}};
-  const x=d.querySelector('#bugX'),sd=d.querySelector('#bugSend');[x,sd].forEach(k=>k&&k.addEventListener('click',()=>{if(on)stop()},true))},
+ talk(d){const b=d.querySelector('#bugMain'),lbl=d.querySelector('#bugLbl'),n=d.querySelector('#bugNote'),m=d.querySelector('#bugMsg'),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let r=null,base='',on=false,heard=false;
+  const look=()=>{if(d.busy)return;if(on){lbl.textContent='🔴 LISTENING… tap when done';b.style.background='#e8372c';b.style.color='#fff';return}
+   b.style.color='#1b1622';if(n.value.trim()||!SR){lbl.textContent='➤ SEND';b.style.background='#ffd34d'}else{lbl.textContent='🎤 TAP TO TALK';b.style.background='#ffd34d'}};
+  const quiet=()=>{on=false;if(r){const q=r;r=null;try{q.stop()}catch(e){}}};this.hush=quiet;
+  n.addEventListener('input',look);look();
+  if(!SR)m.textContent='To talk: tap the text box, then the keyboard\'s 🎤';
+  b.onclick=e=>{e.stopPropagation();if(d.busy)return;
+   if(on){quiet();lbl.textContent='…';setTimeout(()=>{if(n.value.trim()){d.go()}else{look();m.textContent='Didn\'t hear anything. Tap TALK and try again, or type it'}},700);return}
+   if(n.value.trim()||!SR)return d.go();
+   try{r=new SR()}catch(err){m.textContent='Talking isn\'t possible here: please type';return}
+   r.lang=navigator.language||'en-US';r.continuous=true;r.interimResults=true;base='';heard=false;on=true;m.textContent='';look();
+   r.onresult=ev=>{let t='';for(let i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;heard=true;n.value=((base?base+' ':'')+t.trim()).slice(0,500);this.draft(n.value)};
+   r.onerror=ev=>{const er=ev&&ev.error;if(er==='aborted'||er==='no-speech')return;quiet();look();m.textContent=er==='not-allowed'||er==='service-not-allowed'?'Microphone blocked: allow it in Safari, or type instead':'Didn\'t catch that ('+er+'). Tap TALK to try again'};
+   r.onend=()=>{if(on){on=false;r=null;look()}};
+   try{r.start()}catch(err){quiet();look()}}},
  /* 2.03: save the list; if the phone runs out of room, drop the oldest screenshots first, never the words */
  store(L){for(let k=0;k<=L.length;k++){try{localStorage.setItem('boracay.bugs',JSON.stringify(L));return true}catch(e){const o=L.find(q=>q.shot);if(o)o.shot=null;else L.shift()}}return false},
  saved(){try{return JSON.parse(localStorage.getItem('boracay.bugs')||'[]').filter(o=>o.unsent)}catch(e){return []}},
@@ -14327,26 +14340,26 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>say('📋 Copied: paste it to Claude'),()=>say('Could not share or copy'))},
  box(s){const d=document.createElement('div');d.id='bugBox';
   d.style.cssText='position:absolute;inset:0;z-index:70;background:#1b1622cc;display:flex;align-items:center;justify-content:center;font:600 14px system-ui;color:#1b1622';
-  d.innerHTML='<div style="background:#fff8e7;color:#1b1622;border:3px solid #1b1622;border-radius:14px;padding:12px;width:min(88vw,360px);max-height:88vh;overflow:auto;box-sizing:border-box;box-shadow:4px 4px 0 #1b1622"><b style="font:900 18px system-ui;color:#e8372c">🐞 Report a bug</b>'+
+  d.innerHTML='<div style="background:#fff8e7;color:#1b1622;border:3px solid #1b1622;border-radius:14px;padding:12px;width:min(88vw,360px);max-height:88vh;overflow:auto;box-sizing:border-box;box-shadow:4px 4px 0 #1b1622"><b style="font:900 22px system-ui;color:#e8372c">🐞 Report a bug</b>'+
    (this.shotURL?'<img src="'+this.shotURL+'" style="display:block;width:100%;max-height:28vh;object-fit:cover;margin:8px 0;border-radius:8px;border:2px solid #1b1622">':'')+
-   '<div style="font-size:12px;margin-bottom:6px">'+s.v+' · '+s.level+' · '+s.tod.clock+'</div><textarea id="bugNote" rows="3" maxlength="500" placeholder="What went wrong? (optional)" style="width:100%;box-sizing:border-box;font:16px system-ui;border:2px solid #1b1622;border-radius:8px;padding:6px;background:#fff;color:#1b1622;color-scheme:light"></textarea>'+
-   '<button id="bugTalk" style="width:100%;margin-top:6px;font:900 15px system-ui;padding:10px;border:2px solid #1b1622;border-radius:10px;background:#fff;color:#1b1622">🎤 TAP AND TALK</button>'+
-   '<div style="display:flex;gap:8px;margin-top:8px"><button id="bugSend" style="flex:1;font:900 15px system-ui;padding:9px;border:2px solid #1b1622;border-radius:10px;background:#ffd34d;color:#1b1622">SEND</button><button id="bugX" style="font:800 14px system-ui;padding:9px 12px;border:2px solid #1b1622;border-radius:10px;background:#fff;color:#1b1622">Cancel</button></div><div id="bugMsg" style="font-size:12px;margin-top:6px"></div></div>';
+   '<div style="font-size:13px;margin-bottom:6px">'+s.v+' · '+s.level+' · '+s.tod.clock+'</div><textarea id="bugNote" rows="3" maxlength="500" placeholder="Tap TALK and say what went wrong, or type it here" style="width:100%;box-sizing:border-box;font:18px/1.3 system-ui;border:2px solid #1b1622;border-radius:8px;padding:8px;background:#fff;color:#1b1622;color-scheme:light"></textarea>'+
+   '<div style="display:flex;gap:8px;margin-top:8px"><button id="bugMain" style="position:relative;overflow:hidden;flex:1;font:900 18px system-ui;padding:14px 8px;border:2px solid #1b1622;border-radius:12px;background:#ffd34d;color:#1b1622"><i id="bugBar" style="position:absolute;left:0;top:0;bottom:0;width:0;background:#7bd46a;transition:width .25s"></i><span id="bugLbl" style="position:relative">🎤 TAP TO TALK</span></button><button id="bugX" style="font:800 15px system-ui;padding:10px 12px;border:2px solid #1b1622;border-radius:12px;background:#fff;color:#1b1622">✕<br>Cancel</button></div><div id="bugMsg" style="font-size:14px;margin-top:6px"></div></div>';
   const stop=e=>e.stopPropagation();for(const ev of['pointerdown','pointerup','touchstart','touchend','mousedown','click','keydown'])d.addEventListener(ev,stop);
   (document.getElementById('frame')||document.body).appendChild(d);
-  try{JUMP.ui(d)}catch(e){}d.querySelector('#bugX').onclick=()=>d.remove();
+  try{JUMP.ui(d)}catch(e){}d.querySelector('#bugX').onclick=()=>{this.draft('');try{this.hush&&this.hush()}catch(e){}d.remove()};
   {const n=d.querySelector('#bugNote');try{n.value=localStorage.getItem('boracay.bugDraft')||''}catch(e){}n.addEventListener('input',()=>this.draft(n.value))}
   this.talk(d);
   {const n=this.saved().length;if(n){const w=document.createElement('div');w.style.cssText='margin-top:8px;padding:8px;border:2px solid #1b1622;border-radius:10px;background:#ffe9e6';
    w.innerHTML='<div style="font-size:12px;margin-bottom:6px">'+n+' report'+(n>1?'s':'')+' couldn\'t reach the website and '+(n>1?'are':'is')+' saved on this phone.</div><button id="bugShare" style="width:100%;font:900 14px system-ui;padding:9px;border:2px solid #1b1622;border-radius:10px;background:#fff;color:#1b1622">📤 SEND SAVED REPORTS (AirDrop to the Mac)</button><div id="bugShareMsg" style="font-size:12px;margin-top:4px"></div>';
    const ref=d.querySelector('#bugMsg');ref.parentNode.insertBefore(w,ref.nextSibling);w.querySelector('#bugShare').onclick=e=>{e.stopPropagation();this.shareSaved(w.querySelector('#bugShareMsg'))}}}
-  d.querySelector('#bugSend').onclick=()=>{const note=d.querySelector('#bugNote').value.trim(),rep={game:'boracay',v:s.v,pid:NET.pid,src:NET.src,note,snap:s,shot:this.shotURL};this.send(rep,d)}},
- send(rep,d){const m=d.querySelector('#bugMsg'),btn=d.querySelector('#bugSend');btn.disabled=true;m.textContent='Sending…';
+  d.go=()=>{const note=d.querySelector('#bugNote').value.trim(),rep={game:'boracay',v:s.v,pid:NET.pid,src:NET.src,note,snap:s,shot:this.shotURL};this.send(rep,d)}},
+ send(rep,d){const m=d.querySelector('#bugMsg'),btn=d.querySelector('#bugMain'),lbl=d.querySelector('#bugLbl'),bar=d.querySelector('#bugBar');d.busy=1;btn.style.background='#fff';lbl.textContent='SENDING…';m.textContent='';
+  let k=0;const crawl=setInterval(()=>{k=Math.min(90,k+(90-k)*.18);bar.style.width=k+'%'},120),fin=ok=>{clearInterval(crawl);bar.style.width='100%';bar.style.background=ok?'#7bd46a':'#ffb3a8';d.busy=2;btn.onclick=e=>{e.stopPropagation();d.remove()};if(ok)setTimeout(()=>{if(d.isConnected)d.remove()},2600)};
   const keep=()=>{try{const L=JSON.parse(localStorage.getItem('boracay.bugs')||'[]');L.forEach(o=>{if(!o.unsent)o.shot=null});L.push(Object.assign({},rep,{unsent:1}));while(L.length>40)L.shift();BUGREP.store(L)}catch(e){}};
   const post=()=>fetch(NET.base+'game-bug',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(rep)}).then(r=>r.ok?r.json():Promise.reject(r.status));
   post().catch(e=>typeof e==='number'&&e<500?Promise.reject(e):new Promise(ok=>setTimeout(ok,1500)).then(post)).then(j=>{
-    m.textContent='Sent! Report #'+(j.id||'?')+'. Tell Claude the number.';btn.textContent='DONE';btn.disabled=false;btn.onclick=()=>d.remove();this.draft('');this.ev('bug','sent #'+(j.id||'?'))}).catch(err=>{keep();this.draft('');
-    m.innerHTML='Could not send ('+err+'). Saved on this phone: it sends itself next time you open the game. <button id="bugCopy" style="font:800 12px system-ui;border:2px solid #1b1622;border-radius:8px;padding:3px 8px;background:#fff">Copy report</button>';btn.textContent='CLOSE';btn.disabled=false;btn.onclick=()=>d.remove();
+    fin(true);lbl.textContent='✔ SENT · DONE';m.textContent='Report #'+(j.id||'?')+' reached Claude. Thanks!';this.draft('');this.ev('bug','sent #'+(j.id||'?'))}).catch(err=>{keep();this.draft('');
+    fin(false);lbl.textContent='CLOSE';m.innerHTML='Could not send ('+err+'). Saved on this phone: it sends itself next time you open the game. <button id="bugCopy" style="font:800 13px system-ui;border:2px solid #1b1622;border-radius:8px;padding:3px 8px;background:#fff">Copy report</button>';
     d.querySelector('#bugCopy').onclick=()=>{const txt=JSON.stringify(Object.assign({},rep,{shot:null}));(navigator.share?navigator.share({title:'Boracay bug '+rep.v,text:txt}):navigator.clipboard.writeText(txt)).then(()=>m.insertAdjacentText('beforeend',' · copied'),()=>{})}})},
  /* Claude: put the game back where the report was made (position, time of day, cash, Heat, camera). The story step itself is reached with a test script */
  load(s){try{DEMO._put(s.x,s.z,s.head||0)}catch(e){}try{TOD.go(s.tod.ph,true);TOD.t=s.tod.t}catch(e){}try{addCash(s.cash-CRIME.cash)}catch(e){}try{setHeat(s.heat|0)}catch(e){}try{MV.az=s.cam.az;chase.zoom=s.cam.zoom}catch(e){}return 'loaded '+s.level+' @'+Math.round(s.x)+','+Math.round(s.z)}};
@@ -14422,10 +14435,20 @@ var HONK={list:[],t:0,seen:0,
  ahead(R){if(typeof car==='undefined'||!car.driving||typeof TRAF==='undefined')return [];const h=Math.hypot(car.vx,car.vz),fx=h>1?car.vx/h:Math.sin(car.yaw||0),fz=h>1?car.vz/h:Math.cos(car.yaw||0),out=[];
   for(const v of TRAF.list){const dx=v.x-car.x,dz=v.z-car.z,f=dx*fx+dz*fz,s=dx*fz-dz*fx;if(f>-2&&f<R&&Math.abs(s)<7)out.push({v,s,fx,fz})}return out},
  near(){const now=performance.now();if(this.ahead(32).length)this.seen=now;return now-this.seen<2500},
- blast(){try{const S=SFX;if(!S||!S.on||!S.ctx)return;const c=S.ctx,t0=c.currentTime,g=c.createGain(),lp=c.createBiquadFilter(),dst=S.master||c.destination;lp.type='lowpass';lp.frequency.value=2400;g.connect(lp);lp.connect(dst);
-  /* a proper two-tone air horn: two blasts, detuned saw waves, loud */
-  for(const [st,len] of[[0,.22],[.3,.55]]){const a=t0+st;g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(.55,a+.02);g.gain.setValueAtTime(.55,a+len-.05);g.gain.exponentialRampToValueAtTime(.0001,a+len);
-   for(const f of[311,392,466,311*1.006,392*.994]){const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(g);o.start(a);o.stop(a+len+.02)}}}catch(e){try{SFX.P.horn()}catch(_){}}},
+ /* 2.04: each ride sounds like itself: a bell on pedal bikes, a nasal "meep meep" on tricycles, scooters and motorbikes,
+    a two-tone car horn on cars, vans and pickups, and the big two-blast air horn only on jeepneys and trucks */
+ kind(){const n=(typeof car!=='undefined'&&car.driving&&VT[car.type]&&VT[car.type].n)||'';
+  return /bicycle|mountain bike|pedicab/.test(n)?'bell':/trike|tricycle|scooter|motorbike|e-bike|golf|ATV/.test(n)?'beep':/jeepney|truck|shuttle/.test(n)?'air':'car'},
+ blast(){try{const S=SFX;if(!S||!S.on||!S.ctx)return;const c=S.ctx,t0=c.currentTime,dst=S.master||c.destination,k=this.kind();
+  const env=(g,a,len,v)=>{g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(v,a+.015);g.gain.setValueAtTime(v,a+Math.max(.02,len-.04));g.gain.exponentialRampToValueAtTime(.0001,a+len)},
+   osc=(type,f,g,a,len)=>{const o=c.createOscillator();o.type=type;o.frequency.value=f;o.connect(g);o.start(a);o.stop(a+len+.03);return o};
+  if(k==='bell'){for(const st of[0,.16]){const g=c.createGain(),a=t0+st;g.connect(dst);g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(.35,a+.005);g.gain.exponentialRampToValueAtTime(.0001,a+.45);
+    for(const f of[2350,3120,4480])osc('sine',f,g,a,.45)}return}
+  const g=c.createGain(),lp=c.createBiquadFilter();lp.type='lowpass';g.connect(lp);lp.connect(dst);
+  if(k==='beep'){lp.frequency.value=3200;for(const [st,len] of[[0,.13],[.19,.16]]){env(g,t0+st,len,.32);for(const f of[540,680])osc('square',f,g,t0+st,len)}return}
+  if(k==='car'){lp.frequency.value=2600;env(g,t0,.42,.42);for(const f of[415,523,415*1.004])osc('sawtooth',f,g,t0,.42);return}
+  lp.frequency.value=2400;   /* air horn: two blasts, detuned saw waves, loud */
+  for(const [st,len] of[[0,.22],[.3,.55]]){env(g,t0+st,len,.55);for(const f of[311,392,466,311*1.006,392*.994])osc('sawtooth',f,g,t0+st,len)}}catch(e){try{SFX.P.horn()}catch(_){}}},
  go(){if(performance.now()-this.t<350)return;this.t=performance.now();this.blast();
   for(const q of this.ahead(45)){const v=q.v;let sd=q.s>=0?1:-1;if(Math.abs(q.s)<.5)sd=Math.random()<.5?1:-1;const r=v.r;if(!r||!r.pts||!r.cum)continue;let i=1;const n=r.cum.length-1;while(i<n&&r.cum[i]<v.s)i++;const L=r.cum[i]-r.cum[i-1]||1,TX=(r.pts[i][0]-r.pts[i-1][0])/L,TZ=(r.pts[i][1]-r.pts[i-1][1])/L,nx=-TZ,nz=TX,dd=v.dir||1;
    const side=((v.x-car.x)*nx+(v.z-car.z)*nz)>=0?1:-1,T=VT[v.ti],edge=Math.max(.5,(r.hw||3)-T.wid/2-.1);v.hkq=side*edge*dd;v.hk=4;v.v=Math.min(v.v||0,4);this.list.push({v,t:4})}},
