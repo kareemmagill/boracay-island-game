@@ -584,7 +584,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.07',d:'23 Dec 2026',notes:[
+var BUILD={v:'Beta 2.08',d:'23 Dec 2026',notes:[
+ ['Level 2 beach seller: Shannon keeps her long blonde hair the whole time (the game could swap her for the default speedos look), and each thing you buy goes to whoever does not have one yet, so a second hat goes on the other person','level2'],
  ['Level 1 bangka lesson: the hints sit a quarter of the way up the screen so they no longer cover the view. The pinch hint shows two fingers moving between the top and bottom of the screen: together to zoom OUT, apart to zoom IN','level1'],
  ['Level 1: knock a police officer over and he stays down for a few seconds, then gets up where he fell. No more second officer appearing on the same spot','level1'],
  ['Level 1: on foot you can go wherever the arrows on the ground lead, even across gardens away from the road (no more "That way is closed")','level1'],
@@ -8364,6 +8365,8 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
 // the player as a real 3D figure: the sprite sheet's model (straw hat, teal shirt with yellow flowers, shades), one
 // merged draw call per weapon variant (rigModel), a dark back-face outline, posed every frame from pAnim / FIGHT
 const PL3D={ok:null,v:{},cur:null,
+ /* 2.08: throw away the built models so the next frame builds the new look (Level 2 called this, but it was missing, so Shannon kept the old speedos model) */
+ rebuild(){for(const k in this.v){const v=this.v[k];try{player.remove(v.g);v.rig.mesh.geometry.dispose()}catch(e){}}this.v={};this.cur=null;this.ok=null},
  build(){
   const LK=PL3D.look||{shirt:'#2fa39a',pants:'#c8b07a',hat:'#e3c27a',band:'#c8322b',brim:'#d8b56a',print:'#f6d34a'},mat=c=>toon({color:c}),SKIN=LK.skin||(typeof TAN!=='undefined'?TAN.col():'#c98b5e'),SHIRT=LK.bare?SKIN:LK.shirt,KHAKI=LK.pants;
   const box=(w,h,d,c,x,y,z,parent)=>{const m=new THREE.Mesh(B(w,h,d),mat(c));m.position.set(x,y,z);parent.add(m);return m};
@@ -13933,12 +13936,14 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   const hairOn=k=>STORY.C[k].pl.long?{long:1,curly:STORY.C[k].pl.curly||0,hair:STORY.C[k].pl.hair}:{};   /* Shannon keeps her long blonde hair under any hat */
   const HAT={straw:k=>this.wear(k,Object.assign({nohat:0,tricorn:null,bandana:null,hat:'#e7cf8a',band:'#c0392b',brim:'#e7cf8a'},hairOn(k)),{hat:'straw',hatC:'#e7cf8a'}),
    band:k=>this.wear(k,Object.assign({bandana:'#2fae5e',nohat:1,tricorn:null},hairOn(k)),{hat:'bandana',hatC:'#2fae5e'})};
-  const who={hat:0,shorts:0,neck:0},next=c=>{const k=who[c]%2===0?L:M;who[c]++;return k},nm=k=>STORY.C[k].n;
+  /* 2.08 (Kareem): each thing goes to the one who doesn't have that kind yet, starting with the other one from the last thing bought */
+  const who={hat:0,shorts:0,neck:0},got={hat:{},shorts:{},neck:{}};let last=null;
+  const forWho=c=>{const o=last===L?M:L,s2=o===L?M:L;return !got[c][o]?o:!got[c][s2]?s2:o},next=c=>{const k=forWho(c);who[c]++;got[c][k]=1;last=k;return k},nm=k=>STORY.C[k].n;
   const IT=[{c:'hat',t:k=>`A straw hat for ${nm(k)} · ₱300`,p:300,f:k=>HAT.straw(k),v:`Very nice! Now the sun can't get you.`},
    {c:'hat',t:k=>`A green bandana for ${nm(k)} · ₱150`,p:150,f:k=>HAT.band(k),v:`Green is lucky! Not blue. Never blue here, hmm.`},
    {c:'shorts',t:k=>`Beach shorts for ${nm(k)} · ₱450`,p:450,f:k=>{const c=k==='sharon'?'#f2832c':'#1f8fa8';this.wear(k,{pants:c},{bottom:c,bottomKind:'shorts'})},v:k=>k==='sharon'?`So pretty, ma'am!`:`So handsome! The ladies will look, sir.`},
    {c:'neck',t:k=>`A shell necklace for ${nm(k)} · ₱125`,p:125,f:()=>{},v:`For good luck! Shells from Puka Beach.`}];this.cred=0;let bought=0;
-  for(;;){const left=IT.filter(it=>who[it.c]<(it.c==='hat'?4:2)),ks=left.map(it=>who[it.c]%2===0?L:M),a=await D.ask(L,left.map((it,i)=>it.t(ks[i])).concat([bought?`That's all, thank you!`:`No thanks, we're fine.`]));if(a>=left.length)break;
+  for(;;){const left=IT.filter(it=>who[it.c]<(it.c==='hat'?4:2)),ks=left.map(it=>forWho(it.c)),a=await D.ask(L,left.map((it,i)=>it.t(ks[i])).concat([bought?`That's all, thank you!`:`No thanks, we're fine.`]));if(a>=left.length)break;
    const it=left[a],k=next(it.c);this.pay(it.p);bought++;if(this.cred<5)this.cred++;it.f(k);await D.line('vend',typeof it.v==='function'?it.v(k):it.v);toast('Beach cred '+'★'.repeat(this.cred),1.6)}
   await D.line('vend',`Salamat! Enjoy the sunset!`);D.close();this.talk(false);this.talkTo=null;this.npcTo(vend,[vp[0]+6,vp[1]-30],1.2);
   /* 2. skinny dipping: the clothes go in a pile, in they go (the swimming lesson) */
@@ -14120,6 +14125,9 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
  walkP(P,tx,tz,dt,sp){const dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);const w=d>.25;if(w){const k=Math.min(d,sp*dt);let nx=P.x+dx/d*k,nz=P.z+dz/d*k;const o=P._gh>0?null:pushOutB(nx,nz,.25);if(o){nx+=o[0];nz+=o[1]}const md=Math.hypot(nx-P.x,nz-P.z);if(P._gh>0)P._gh-=dt;else if(md<k*.3){P._sk=(P._sk||0)+dt;if(P._sk>1.5){P._gh=2.5;P._sk=0}}else P._sk=0;P.x=nx;P.z=nz;   /* stuck against a sunbed or a tree: walk through it for a moment */P.hd=Math.atan2(dx,dz);P.ph+=dt*sp*2.6}sbPose(P,w,true);if(P.R&&P.R.pose)P.R.pose();return d},
  step(dt){if(!this.on)return;this.t+=dt;if(this.wait&&this.wait.f()){const w=this.wait;this.wait=null;w.r()}
   if(this.d3)try{this.d3Step(dt)}catch(e){}
+  /* 2.08 (Kareem: Shannon lost her hair): the free-roam clothes system can put the player back in the default speedos look
+     (short dark hair, no curls). In Level 2 the player always wears the lead character's own look */
+  if(this.lead&&!this.d3)try{const o=this.out&&this.out[this.lead],want=o&&o.pl||STORY.lk(this.lead,1),L0=PL3D.look||{};if(L0.hair!==want.hair||!!L0.long!==!!want.long){PL3D.look=Object.assign({},want);for(const q in PL3D.v){const v=PL3D.v[q];player.remove(v.g);v.rig.mesh.geometry.dispose()}PL3D.v={};PL3D.cur=null;PL3D.ok=null}}catch(e){}
   if(FIGHT.w&&['dinner','sunset','sail','sunbed','asleep'].includes(this.st))try{equip(0)}catch(e){}   /* weapons away only at dinner and in the evening scenes */
   try{this.callStep(dt)}catch(e){}
   if(this.st!=='done'&&this.st!=='pick'&&this.st!=='dinner'&&this.st!=='sunset'&&this.st!=='ride'&&!this.arrest){try{STORY.mateStep(dt)}catch(e){}}
