@@ -7,6 +7,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Gangsters, Tourists &amp; Alcohol: Boracay</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gangsters, Tourists &amp; Alcohol: Boracay">
+<meta property="og:description" content="Open-world Boracay sandbox: take over cars, tricycles, boats, helicopters and the cruise liner. Preview, best on phone or tablet.">
+<meta property="og:url" content="https://kareemmagill.github.io/boracay-island-game/">
+<meta property="og:image" content="https://kareemmagill.github.io/boracay-island-game/cover.jpg">
+<meta property="og:image:width" content="1005">
+<meta property="og:image:height" content="1100">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kareemmagill.github.io/boracay-island-game/cover.jpg">
 <meta name="claude:search" content="A retro, pixelated open-world driving prototype set on a real-scale 3D Boracay Island built from open map data: terrain, roads, beaches, palm woods and thousands of buildings. Walk or drive a 70s-style pickup with bouncy suspension around the island, or jump to a test track with a ramp, bumps, pins and a big red button. It renders at 640 by 360 with flat three-tone lighting, purple shadows and black outlines, like a top-down sandbox crime game.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#efe7d8,#1d1826);--ink:light-dark(#2a2236,#efe7f5);--card:light-dark(#fffaf0,#2a2336)}
@@ -80,7 +89,13 @@ html.tapgo.footstick[data-ctx="foot"] #stk,html.tapgo.footstick[data-ctx="foot"]
 #storyCard.scTop .duoF.big img{width:76px;height:76px}#storyCard .tutLine{display:block;margin-top:6px;color:#c8322b;font:900 15px system-ui;font-style:normal}
 #storyCard .tutOk{position:relative;display:block;margin:10px auto 2px;width:64px;height:64px}#storyCard .tick{width:64px;height:64px;border:4px solid #1b1622;border-radius:14px;background:#ffd34d;box-shadow:3px 3px 0 #1b1622;font:900 34px system-ui;color:#1b1622;cursor:pointer}
 #storyCard .tf{position:absolute;left:34px;top:30px;width:40px;height:54px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 80'%3E%3Cpath d='M22 76 C14 60 8 52 12 46 C16 41 22 46 24 50 L24 14 C24 6 36 6 36 14 L36 38 C44 36 52 40 50 50 L46 76 Z' fill='%23e8372c' stroke='%231b1622' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/contain;animation:hTap 1s ease-in-out infinite}
-#tutH{position:absolute;left:0;right:0;top:34%;z-index:44;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px}
+#tutP{position:absolute;inset:0;z-index:43;pointer-events:none}#tutP svg{width:56px;height:76px;filter:drop-shadow(0 2px 0 #1b1622)}#tutP .q{position:absolute;left:50%;margin-left:-28px}
+#tutP .q1{animation:tQ1 2.6s ease-in-out infinite}#tutP .q2 svg{transform:rotate(180deg)}#tutP .q2{animation:tQ2 2.6s ease-in-out infinite}
+@keyframes tQ1{0%,100%{top:20%}50%{top:39%}}@keyframes tQ2{0%,100%{top:68%}50%{top:49%}}
+#tutP .w{position:absolute;left:50%;top:42%;transform:translateX(-50%);margin-left:-118px;font:900 22px system-ui;color:#fff;text-shadow:0 2px 0 #1b1622,0 0 6px #1b1622;white-space:nowrap;text-align:center}
+#tutP .wo{animation:tWo 2.6s linear infinite}#tutP .wi{animation:tWi 2.6s linear infinite}#tutP .w small{display:block;font:800 13px system-ui}
+@keyframes tWo{0%,48%{opacity:1}52%,100%{opacity:0}}@keyframes tWi{0%,48%{opacity:0}52%,100%{opacity:1}}
+#tutH{position:absolute;left:0;right:0;bottom:24%;z-index:44;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px}
 #tutH .tz{position:relative;width:220px;height:110px}#tutH svg{width:52px;height:70px}
 #tutH .fs{position:absolute;left:84px;top:10px;animation:tSw 1.8s ease-in-out infinite}#tutH .al,#tutH .ar{position:absolute;top:30px;font:900 34px system-ui;color:#fff;text-shadow:0 2px 0 #1b1622;font-style:normal}#tutH .al{left:6px}#tutH .ar{right:6px}
 @keyframes tSw{0%,100%{transform:translateX(-60px)}50%{transform:translateX(60px)}}
@@ -569,7 +584,12 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.06',d:'22 Dec 2026',notes:[
+var BUILD={v:'Beta 2.07',d:'23 Dec 2026',notes:[
+ ['Level 1 bangka lesson: the hints sit a quarter of the way up the screen so they no longer cover the view. The pinch hint shows two fingers moving between the top and bottom of the screen: together to zoom OUT, apart to zoom IN','level1'],
+ ['Level 1: knock a police officer over and he stays down for a few seconds, then gets up where he fell. No more second officer appearing on the same spot','level1'],
+ ['Level 1: on foot you can go wherever the arrows on the ground lead, even across gardens away from the road (no more "That way is closed")','level1'],
+ ['Jump to a checkpoint works on slower phones too: it waits for the level to load instead of giving up and leaving you at the start','level1'],
+ ['On a tricycle, e-trike or pedicab the camera starts at a comfortable follow distance, and goes back to your walking distance when you get off','level1'],
  ['Thumb stick: it only moves you when your thumb lands on the ring. A touch beside it turns the view instead, and SPRINT only comes on when you push past the rim','level1'],
  ['Two fingers anywhere on the screen only zoom: the view no longer turns while you pinch','level1'],
  ['Level 2: the waiter is at the table from the start of dinner and steps back to the bar after the drinks','level2'],
@@ -6984,11 +7004,11 @@ function addCop(x,z,cs,extra){if(POLICE.cops.length>=20)return null;
 function dropCop(c){const S=POLICE;let i=S.cops.indexOf(c);if(i>=0)S.cops.splice(i,1);i=FIGHT.actors.indexOf(c);if(i>=0)FIGHT.actors.splice(i,1);polUnblip(c.blip)}
 // an officer killed (by anything): out of the crowd's body list, a 3D body in uniform instead, cash on the ground
 /* Level 1: a cop who gets hit just tumbles (ragdoll), then gets back up: nobody dies, nothing is dropped */
-function copRevive(c,dt){c.downT=(c.downT||0)+dt;const k=c.rag;if(c.downT<3.2&&!(k&&k.rest>1.2&&c.downT>2))return;
+function copRevive(c,dt){c.downT=(c.downT||0)+dt;const k=c.rag;if(c.downT<7)return;   /* 2.07: stays down 7 s, then gets up where he fell */
  if(k){const i=RAG.list.indexOf(k);if(i>=0)RAG.list.splice(i,1);try{RAG.free(k.m)}catch(e){}c.x=k.x;c.z=k.z;c.rag=null}
  const bi=FIGHT.bodies.indexOf(c);if(bi>=0){FIGHT.bodies.splice(bi,1);try{const C=ISL.crowd,Bd=C.bodies;FIGHT.bodies.forEach((b,i)=>{Bd.C.array.set([b.x,b.y+.24,b.z],i*3);Bd.Y.array.set([b.bodyYaw||0,2*C.V+b.look],i*2)});Bd.C.needsUpdate=Bd.Y.needsUpdate=true;Bd.geo.instanceCount=FIGHT.bodies.length;RAG.sync()}catch(e){}}
  if(FIGHT.actors.indexOf(c)<0)FIGHT.actors.push(c);c.st='cop';c.hp=100;c.stun=1.5;c.downT=0;c.y=gy(c.x,c.z)}
-function killCop(c){if(PEACE){c.hp=100;c.st='cop';return}
+function killCop(c){if(PEACE){c.hp=0;c.st='down';c.downT=0;return}   /* 2.07 (bug #23): Level 1 knocks him down (he used to pop straight back up on the spot, a second officer standing over the first one's body); copRevive gets him up later */
  const S=POLICE;if(c.dead)return;c.dead=true;CRIME.copK=(CRIME.copK||0)+1;dropCop(c);
  const bi=FIGHT.bodies.indexOf(c);if(bi>=0){FIGHT.bodies.splice(bi,1);const C=ISL.crowd,Bd=C.bodies;FIGHT.bodies.forEach((b,i)=>{Bd.C.array.set([b.x,b.y+.24,b.z],i*3);Bd.Y.array.set([b.bodyYaw||0,2*C.V+b.look],i*2)});Bd.C.needsUpdate=Bd.Y.needsUpdate=true;Bd.geo.instanceCount=FIGHT.bodies.length}
  if(!c.reportedDead)polReport('copmurder',c.x,c.z,c);
@@ -13414,13 +13434,16 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   const c=document.getElementById('storyCard'),go=e=>{if(e)e.stopPropagation();if(this.tut)return;this.tut=1;this.card(null);this.lesson('swipe')};if(c){const b=c.querySelector('.tick');if(b)b.onclick=go;const x=c.querySelector('.scX');if(x)x.addEventListener('pointerdown',go)}},
  /* the bangka lessons: a finger swiping left and right (turn the view), then two fingers pinching from the corners (zoom).
     Each has a box that turns green with a tick when you've done it; the bangka waits offshore until both are done */
- lesson(k){let h=document.getElementById('tutH');if(h)h.remove();if(!k)return;h=document.createElement('div');h.id='tutH';h.className='t'+k;
+ lesson(k){let h=document.getElementById('tutH');if(h)h.remove();{const o=document.getElementById('tutP');if(o)o.remove()}if(!k)return;h=document.createElement('div');h.id='tutH';h.className='t'+k;
   const tip='<svg viewBox="0 0 60 80"><path d="M22 76 C14 60 8 52 12 46 C16 41 22 46 24 50 L24 14 C24 6 36 6 36 14 L36 38 C44 36 52 40 50 50 L46 76 Z" fill="#e8372c" stroke="#1b1622" stroke-width="4" stroke-linejoin="round"/></svg>';
-  h.innerHTML=(k==='swipe'?'<div class="tz"><i class="al">◀</i><div class="fs">'+tip+'</div><i class="ar">▶</i></div>':'<div class="tz"><div class="p1">'+tip+'</div><div class="p2">'+tip+'</div></div>')+'<div class="tb"><b class="box"></b><span>'+(k==='swipe'?'Swipe to turn the view all the way round Shannon and Tox':'Pinch with two fingers to zoom all the way out')+'</span></div>';
+  /* 2.07 (bug #22): the hints sit a quarter of the way up the screen, off the picture; the pinch fingers travel from the top
+     quarter to the bottom quarter, with the words: together = zoom OUT, apart = zoom IN */
+  if(k!=='swipe'){const P=document.createElement('div');P.id='tutP';P.innerHTML='<div class="q q1">'+tip+'</div><div class="q q2">'+tip+'</div><div class="w wo">ZOOM OUT<small>fingers together</small></div><div class="w wi">ZOOM IN<small>fingers apart</small></div>';(document.getElementById('frame')||document.body).appendChild(P);this.lessonP=P}
+  h.innerHTML=(k==='swipe'?'<div class="tz"><i class="al">◀</i><div class="fs">'+tip+'</div><i class="ar">▶</i></div>':'')+'<div class="tb"><b class="box"></b><span>'+(k==='swipe'?'Swipe to turn the view all the way round Shannon and Tox':'Pinch with two fingers to zoom all the way out')+'</span></div>';
   (document.getElementById('frame')||document.body).appendChild(h);this.lessonK=k},
  lessonStep(dt){if(!this.tut||this.tut>=3)return;const k=this.lessonK,pr=k==='swipe'?Math.min(1,ORB.swept/(2*Math.PI)):Math.min(1,Math.max(0,(ORB.zHi-1)/(ORB.ZMAX-.15-1))),done=pr>=1;   /* 2.04: a full turn, and zoomed right out */
   {const bx=document.querySelector('#tutH .box');if(bx&&!this.lessonOk)bx.style.background='linear-gradient(0deg,#7bd46a '+Math.round(pr*100)+'%,#fff '+Math.round(pr*100)+'%)'}
-  if(done&&!this.lessonOk){this.lessonOk=1;const h=document.getElementById('tutH');if(h)h.classList.add('ok');try{SFX.P.way()}catch(e){}
+  if(done&&!this.lessonOk){this.lessonOk=1;const h=document.getElementById('tutH');if(h)h.classList.add('ok');{const P=document.getElementById('tutP');if(P)P.style.opacity='.3'}try{SFX.P.way()}catch(e){}
    setTimeout(()=>{this.lessonOk=0;if(this.st!=='boat')return;if(k==='swipe'){this.tut=2;this.lesson('pinch')}else{this.tut=3;this.lesson(null);toast('Here we go: Boracay!',2)}},900)}},
  /* a Boracay passenger bangka, open to the sky: a slim painted hull swept up at both ends, bamboo outriggers on curved
     crossbeams, plank benches, an inboard engine at the stern and a little flag */
@@ -13548,7 +13571,11 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  near(x,z){const P=this.pts;if(!P)return 0;let best=1e9;for(let i=1;i<P.length;i++){const ax=P[i-1][0],az=P[i-1][1],bx=P[i][0]-ax,bz=P[i][1]-az,L=bx*bx+bz*bz||1,t=Math.max(0,Math.min(1,((x-ax)*bx+(z-az)*bz)/L)),d=Math.hypot(x-ax-bx*t,z-az-bz*t);if(d<best)best=d}
   const J=this.J;return Math.min(best,Math.hypot(x-J.land[0],z-J.land[1])-40)},
  fence(){const drv=car.driving,x=drv?car.x:player.position.x,z=drv?car.z:player.position.z,d=this.near(x,z);
-  if(d<(drv?34:130)){this.ok=[x,z];return}if(!this.ok)return;   /* on foot you can take the footpaths, well away from the road */
+  if(d<(drv?34:130)){this.ok=[x,z];return}
+  /* 2.07 (bug #21): wherever the arrows on the ground lead, you may go. The walking route can cut across gardens and alleys
+     more than 130 m from the road, and the fence used to stop you there */
+  try{const R=typeof WP!=='undefined'&&WP.goal&&WP.rt;if(R&&R.pts){const P=R.pts,i0=Math.max(1,(R.i||0)-30),i1=Math.min(P.length,(R.i||0)+80);for(let i=i0;i<i1;i++){const ax=P[i-1][0],az=P[i-1][1],bx=P[i][0]-ax,bz=P[i][1]-az,L=bx*bx+bz*bz||1,u=Math.max(0,Math.min(1,((x-ax)*bx+(z-az)*bz)/L));if(Math.hypot(x-ax-bx*u,z-az-bz*u)<(drv?25:45)){this.ok=[x,z];return}}}}catch(e){}
+  if(!this.ok)return;   /* on foot you can take the footpaths, well away from the road */
   if(drv){car.x=this.ok[0];car.z=this.ok[1];car.vx*=-.3;car.vz*=-.3}else{player.position.x=this.ok[0];player.position.z=this.ok[1];try{TAPGO.stop()}catch(e){}}
   if(t-(this.fT||0)>3){this.fT=t;toast('That way is closed: follow the arrows to Nigi Nigi',2.2)}},
  goal(){try{WP.goal={x:this.DOOR?this.DOOR.x:this.HOTEL.x,z:this.DOOR?this.DOOR.z:this.HOTEL.z};const [px,pz]=mapSelf();WP.rt=navRoute(px,pz);WP.offT=0;WP.reT=performance.now();WP.lastTurn=null;wpSync()}catch(e){console.warn('story goal',e)}},
@@ -14423,8 +14450,8 @@ var JUMP={want:null,ff:false,skip:null,
   {const c=STORY.card;STORY.card=function(t){if(J.ff&&t)return;return c.apply(this,arguments)}}
   for(const k of['lvStart','lvRetry','lvDone']){const f=NET[k];NET[k]=function(){if(J.want)return;return f.apply(this,arguments)}}},   /* jumps are not counted as tries in the play stats */
  /* Level 1 is a step machine, not a script: walk it through by hand */
- async l1(cp){const S=STORY,w=ms=>new Promise(r=>setTimeout(r,ms)),till=async f=>{for(let i=0;i<300&&!f();i++)await w(100)};
-  await till(()=>S.on&&S.st==='boat');if(cp==='boat')return this.done();
+ async l1(cp){const S=STORY,w=ms=>new Promise(r=>setTimeout(r,ms)),till=async(f,n)=>{for(let i=0;i<(n||300)&&!f();i++)await w(100)};
+  await till(()=>S.on&&S.st==='boat',1800);if(!(S.on&&S.st==='boat'))return this.done('Jump stopped: the level took too long to load. Try again');if(cp==='boat')return this.done();   /* 2.07 (bug #24): a phone can take more than 30 s to load the level; the jump used to give up and leave you at the start */
   S.land();if(cp==='pick')return this.done();
   const pk=document.getElementById('storyPick');if(pk)pk.remove();let k='tox';try{k=localStorage.getItem('boracay.lead')||'tox'}catch(e){}S.pick(k==='sharon'?'sharon':'tox');
   if(cp==='walk')return this.done();
@@ -14441,11 +14468,12 @@ var JUMP={want:null,ff:false,skip:null,
   const [st,n]=j.cp.split('#');this.skip={st,n:+(n||1),c:0};if(st==='meet'){this.ff=false;this.skip=null;setTimeout(()=>this.done(),1500)}}};
 try{JUMP.hook();JUMP.boot()}catch(e){console.warn('jump',e)}
 /* story levels: when you get on a ride, it swings round to point down the route to your goal (Kareem's bug report, 1.99) */
+{const ex=exitCar;exitCar=function(){const r=ex.apply(this,arguments);try{if(!car.driving&&chase.zoomFoot!=null){chase.zoom=chase.zoomFoot;chase.zoomFoot=null}}catch(e){}return r}}   /* and back to your walking distance when you get off */
 function faceRoute(){try{if(!car.driving||!car.spawned||Math.hypot(car.vx,car.vz)>1.5||!WP.goal)return;const [px,pz]=mapSelf();WP.rt=navRoute(px,pz);const rt=WP.rt;if(!rt||!rt.len)return;
   const q=navAt(rt,Math.min(rt.len,18));let dx=q[0]-car.x,dz=q[1]-car.z;if(Math.hypot(dx,dz)<1){dx=WP.goal.x-car.x;dz=WP.goal.z-car.z}if(Math.hypot(dx,dz)<1)return;
   const T={y0:car.yaw,y1:car.yaw+wrapA(Math.atan2(-dz,dx)-car.yaw),t:0};if(Math.abs(T.y1-T.y0)<.15)return;
   const spin=()=>{if(!car.driving||!car.spawned)return;T.t=Math.min(1,T.t+.12);const k=T.t*T.t*(3-2*T.t);if(Math.hypot(car.vx,car.vz)<2.5){car.yaw=T.y0+(T.y1-T.y0)*k;car.yr=0}if(T.t<1)requestAnimationFrame(spin)};spin()}catch(e){console.warn('faceRoute',e)}}
-{const ev=enterVeh;enterVeh=function(v){const was=car.driving&&car.spawned?car:null,r=ev.apply(this,arguments);try{if(car.driving&&car.spawned&&car!==was&&typeof LV2!=='undefined'&&LV2.on&&WP.goal)setTimeout(faceRoute,60)}catch(e){}return r}}
+{const ev=enterVeh;enterVeh=function(v){const was=car.driving&&car.spawned?car:null,r=ev.apply(this,arguments);try{if(car.driving&&[1,2,8].includes(car.type)&&car!==was){if(chase.zoomFoot==null)chase.zoomFoot=chase.zoom;chase.zoom=1}}catch(e){}   /* 2.07 (bug #25): on a trike the camera starts at Kareem's ideal follow distance */try{if(car.driving&&car.spawned&&car!==was&&typeof LV2!=='undefined'&&LV2.on&&WP.goal)setTimeout(faceRoute,60)}catch(e){}return r}}
 try{BUGREP.flag()}catch(e){}setTimeout(()=>{try{BUGREP.init()}catch(e){console.warn('bugrep',e)}},0);
 /* HONK: sound the horn and the traffic just ahead pulls over out of your way */
 var HONK={list:[],t:0,seen:0,
