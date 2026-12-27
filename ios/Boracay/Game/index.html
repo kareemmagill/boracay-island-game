@@ -398,7 +398,7 @@ html.app #fate{justify-content:flex-start;padding:calc(37vh + env(safe-area-inse
 html.app #bigmap .mhint{bottom:calc(8px + env(safe-area-inset-bottom))}
 @media (orientation:portrait){
  html.app #stz{top:46%}
-html[data-ctx="drive"] #stz,html[data-ctx="boat"] #stz{top:18%!important}   /* 2.09: driving, a thumb anywhere on the left side steers */
+html[data-ctx="drive"] #stz,html[data-ctx="boat"] #stz{top:18%!important}   /* 2.09: driving, a thumb anywhere on the left side steers; 2.10: the rest of the screen too (JS) */
  html.app #place{max-width:calc(100vw - 150px)}
  html.app #crimeHud{top:calc(190px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
  html.app #hint,html.app #toast{max-width:calc(100vw - 40px)}
@@ -585,7 +585,9 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.09',d:'27 Dec 2026',notes:[
+var BUILD={v:'Beta 2.10',d:'27 Dec 2026',notes:[
+  ['Thumb drag steering: in any car, tricycle or boat, put your thumb down ANYWHERE on the screen and drag. Up to go, down to brake and reverse, sideways to steer. To look around while driving, drag a second finger; let go and the camera swings back behind you','drive'],
+  ['On foot there is no thumb stick any more: tap where you want to go and you walk there, tap far off and you run','walk'],
  ['Driving: put your thumb down anywhere on the left side of the screen and drag. Up to go, down to brake and reverse, sideways to steer. The stick jumps to your thumb, so there is no ring to aim for','drive'],
  ['Level 2 beach seller: Shannon keeps her long blonde hair the whole time (the game could swap her for the default speedos look), and each thing you buy goes to whoever does not have one yet, so a second hat goes on the other person','level2'],
  ['Level 1 bangka lesson: the hints sit a quarter of the way up the screen so they no longer cover the view. The pinch hint shows two fingers moving between the top and bottom of the screen: together to zoom OUT, apart to zoom IN','level1'],
@@ -954,7 +956,7 @@ function startReady(){if(/[?&]level1\b/.test(location.search)){startGame('level1
 function startGame(demo){if(STARTED)return;STARTED=true;try{NET.fr=!/^level\d/.test(demo||'')}catch(e){}const L=document.getElementById('load');if(L)L.remove();const bz=document.createElement('div');bz.id='busy';bz.innerHTML='<i></i><b>Loading…</b>';const lvStart=/^level\d/.test(demo||'');if(lvStart)bz.style.background='#1b1622';   /* 2.04: a story level hides the island fully until its own camera is in place (no flash of the beach first) */(document.getElementById('frame')||document.body).appendChild(bz);
  /* paint the spinner first, then set the level up; it stays until a few frames have drawn (the shaders compile on the first) */
  setTimeout(()=>{try{ATTRACT.end();INTRO.t=/[?&]nostart\b/.test(location.search)?0:INTRO.dur;if(demo&&DEMO[demo])DEMO[demo]()}finally{let n=0;const T0=performance.now(),f=()=>{if(++n<(lvStart?20:6)&&!(lvStart&&performance.now()-T0>1500))requestAnimationFrame(f);else if(lvStart){bz.style.transition='opacity .45s';bz.style.opacity='0';setTimeout(()=>bz.remove(),480)}else bz.remove()};requestAnimationFrame(f)}},60)}
-var STARTED=false,LOADSTEP='get',ISLAND_FAIL=0;try{document.documentElement.classList.add('footstick')}catch(e){}   /* the thumb stick walks you on foot from the start, as well as tap-to-walk */
+var STARTED=false,LOADSTEP='get',ISLAND_FAIL=0;/* 2.10 (Kareem): no thumb stick on foot any more; tap to go is the only way to walk on a phone (the footstick class is never set) */
 try{newsRender()}catch(e){console.warn('news',e)}
 const loadEl=document.getElementById('load'),loadMsg=document.getElementById('loadMsg'),loadBarEl=document.querySelector('#loadBar s'),placeEl=document.getElementById('place'),cv=document.getElementById('c'), frame=document.getElementById('frame'), tag=document.getElementById('tag'), hint=document.getElementById('hint'), speedEl=document.getElementById('speed');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:false});
@@ -11538,7 +11540,8 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
   const c=Math.min(1,l/SR),ux=l?dx/l:0,uy=l?dy/l:0,m=c<.14?0:(c-.14)/.86;MOB.rim=s.moved&&l>Math.max(SR*1.45,(s.R||SR)+22);
   pad.x=ux*m;pad.y=uy*m;kn.style.transform=`translate(${ux*c*SR}px,${uy*c*SR}px)`};
  const rest=()=>{MOB.stick=null;MOB.rim=false;base.classList.remove('on');kn.style.transform='';base.style.translate='';pad.x=pad.y=0};
- zone.addEventListener('pointerdown',e=>{if(MOB.stick)return;usedTouch=true;fs();const r=frame.getBoundingClientRect(),m=SR+6;
+ zone.addEventListener('pointerdown',e=>{if(MOB.stick){   /* 2.10: driving, a second finger on the steering side turns the view */
+   if(e.pointerType!=='mouse'&&e.pointerId!==MOB.stick.id&&(car.driving||(typeof MODE!=='undefined'&&MODE&&MODE.name==='boat'))){e.preventDefault();cv.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY,isPrimary:false,button:0,buttons:1}))}return}usedTouch=true;fs();const r=frame.getBoundingClientRect(),m=SR+6;
   let C0=ctr();
   /* 2.09 (Kareem watching players): driving, the stick floats. Put a thumb down anywhere on the left side and that spot is the
      centre: drag up to go, down to brake and reverse, sideways to steer. The ring jumps to the thumb and goes home on release */
@@ -11552,6 +11555,13 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  const sup=e=>{const s=MOB.stick;if(!s||s.id!==e.pointerId)return;rest();
   if(e.type==='pointerup'&&!s.moved&&performance.now()-s.t0<300)tapCar(s.x0,s.y0)};   // a quick tap still gets into a car under the thumb
  zone.addEventListener('pointerup',sup);zone.addEventListener('pointercancel',sup);
+ /* 2.10 (Kareem): driving, a thumb ANYWHERE on the screen is the stick, right side too. A touch on open screen (the game view or
+    the tap zone, never a button, the map or a card) is handed to the stick zone, so the ring jumps under that thumb */
+ addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||MOB.stick||!e.isTrusted&&e.__stk)return;
+  if(!(car.driving||(typeof MODE!=='undefined'&&MODE&&MODE.name==='boat')))return;if(!zone.offsetParent)return;
+  const t=e.target;if(!(t===cv||t.id==='mob'||t.closest&&t.closest('#tz')))return;
+  e.stopImmediatePropagation();e.preventDefault();try{OPENP.delete(e.pointerId)}catch(_){}   /* a second finger on the screen still turns the view */
+  const f=new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY,isPrimary:e.isPrimary,button:0,buttons:1});f.__stk=1;zone.dispatchEvent(f)},true);
  // buttons: hold ones press a key while held, tap ones act on the press
  const HOLD={tGas:'w',tBrake:'s',tHand:' ',tUp:'heliup',tDn:'helidn'};/* heli2: UP and DOWN hold buttons */
  const down=(b,e)=>{usedTouch=true;fs();try{b.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();e.stopPropagation();const id=b.id;MOB.pt=performance.now();
@@ -11661,7 +11671,7 @@ function toggleCar(){
 }
 function exitCar(){
  car.driving=false;
- if(!window.__fsTip){window.__fsTip=1;document.documentElement.classList.add('footstick');if(PEACE&&typeof STORY!=='undefined'&&STORY.on&&!STORY.zoomTip){STORY.zoomTip=1;setTimeout(()=>{try{STORY.hint('pinch','Pinch to zoom',7)}catch(e){}},900)}}
+ if(!window.__fsTip){window.__fsTip=1;if(PEACE&&typeof STORY!=='undefined'&&STORY.on&&!STORY.zoomTip){STORY.zoomTip=1;setTimeout(()=>{try{STORY.hint('pinch','Pinch to zoom',7)}catch(e){}},900)}}
  const lx=Math.sin(car.yaw),lz=Math.cos(car.yaw);
  let x=car.x-lx*2.2,z=car.z-lz*2.2;if(seaPB(x,z)){x=car.x+lx*2.2;z=car.z+lz*2.2}   // deep water is fine: he wades or swims
  player.position.set(x,0,z);player.visible=true;seaLand();   // standing, wading or swimming, by the depth there
