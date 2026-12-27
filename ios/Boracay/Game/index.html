@@ -398,6 +398,7 @@ html.app #fate{justify-content:flex-start;padding:calc(37vh + env(safe-area-inse
 html.app #bigmap .mhint{bottom:calc(8px + env(safe-area-inset-bottom))}
 @media (orientation:portrait){
  html.app #stz{top:46%}
+html[data-ctx="drive"] #stz,html[data-ctx="boat"] #stz{top:18%!important}   /* 2.09: driving, a thumb anywhere on the left side steers */
  html.app #place{max-width:calc(100vw - 150px)}
  html.app #crimeHud{top:calc(190px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
  html.app #hint,html.app #toast{max-width:calc(100vw - 40px)}
@@ -584,7 +585,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.08',d:'23 Dec 2026',notes:[
+var BUILD={v:'Beta 2.09',d:'27 Dec 2026',notes:[
+ ['Driving: put your thumb down anywhere on the left side of the screen and drag. Up to go, down to brake and reverse, sideways to steer. The stick jumps to your thumb, so there is no ring to aim for','drive'],
  ['Level 2 beach seller: Shannon keeps her long blonde hair the whole time (the game could swap her for the default speedos look), and each thing you buy goes to whoever does not have one yet, so a second hat goes on the other person','level2'],
  ['Level 1 bangka lesson: the hints sit a quarter of the way up the screen so they no longer cover the view. The pinch hint shows two fingers moving between the top and bottom of the screen: together to zoom OUT, apart to zoom IN','level1'],
  ['Level 1: knock a police officer over and he stays down for a few seconds, then gets up where he fell. No more second officer appearing on the same spot','level1'],
@@ -11535,12 +11537,16 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
   if(Math.hypot(e.clientX-s.x0,e.clientY-s.y0)>10)s.moved=true;
   const c=Math.min(1,l/SR),ux=l?dx/l:0,uy=l?dy/l:0,m=c<.14?0:(c-.14)/.86;MOB.rim=s.moved&&l>Math.max(SR*1.45,(s.R||SR)+22);
   pad.x=ux*m;pad.y=uy*m;kn.style.transform=`translate(${ux*c*SR}px,${uy*c*SR}px)`};
- const rest=()=>{MOB.stick=null;MOB.rim=false;base.classList.remove('on');kn.style.transform='';pad.x=pad.y=0};
+ const rest=()=>{MOB.stick=null;MOB.rim=false;base.classList.remove('on');kn.style.transform='';base.style.translate='';pad.x=pad.y=0};
  zone.addEventListener('pointerdown',e=>{if(MOB.stick)return;usedTouch=true;fs();const r=frame.getBoundingClientRect(),m=SR+6;
-  const C0=ctr();
+  let C0=ctr();
+  /* 2.09 (Kareem watching players): driving, the stick floats. Put a thumb down anywhere on the left side and that spot is the
+     centre: drag up to go, down to brake and reverse, sideways to steer. The ring jumps to the thumb and goes home on release */
+  const drv=car.driving||(typeof MODE!=='undefined'&&MODE&&MODE.name==='boat');
+  if(drv){const b=base.getBoundingClientRect(),zk=(b.width/(base.offsetWidth||b.width))||1;base.style.translate=((e.clientX-C0.x)/zk)+'px '+((e.clientY-C0.y)/zk)+'px';C0={x:e.clientX,y:e.clientY}}
   /* 2.06 (bugs #14, #17): the stick only answers a thumb that lands on the ring itself. A touch outside it is a camera
      swipe or a tap, passed on to whatever is underneath (it used to grab the stick and jump straight to SPRINT) */
-  {const R0=base.getBoundingClientRect().width/2;if(R0>4&&Math.hypot(e.clientX-C0.x,e.clientY-C0.y)>R0+14){try{zone.style.pointerEvents='none';const u=document.elementFromPoint(e.clientX,e.clientY);zone.style.pointerEvents='';if(u&&u!==zone){try{zone.releasePointerCapture(e.pointerId)}catch(_){}u.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY,isPrimary:e.isPrimary,button:0,buttons:1}))}}catch(_){zone.style.pointerEvents=''}e.preventDefault();return}}MOB.stick={id:e.pointerId,x:C0.x,y:C0.y,x0:e.clientX,y0:e.clientY,t0:performance.now(),moved:false,R:base.getBoundingClientRect().width/2};
+  {const R0=base.getBoundingClientRect().width/2;if(!drv&&R0>4&&Math.hypot(e.clientX-C0.x,e.clientY-C0.y)>R0+14){try{zone.style.pointerEvents='none';const u=document.elementFromPoint(e.clientX,e.clientY);zone.style.pointerEvents='';if(u&&u!==zone){try{zone.releasePointerCapture(e.pointerId)}catch(_){}u.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY,isPrimary:e.isPrimary,button:0,buttons:1}))}}catch(_){zone.style.pointerEvents=''}e.preventDefault();return}}MOB.stick={id:e.pointerId,x:C0.x,y:C0.y,x0:e.clientX,y0:e.clientY,t0:performance.now(),moved:false,R:base.getBoundingClientRect().width/2};
   try{zone.setPointerCapture(e.pointerId)}catch(_){}place(MOB.stick);base.classList.add('on');smove(e);e.preventDefault()});
  zone.addEventListener('pointermove',e=>{if(MOB.stick&&MOB.stick.id===e.pointerId)smove(e)});
  const sup=e=>{const s=MOB.stick;if(!s||s.id!==e.pointerId)return;rest();
