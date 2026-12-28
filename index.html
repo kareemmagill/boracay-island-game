@@ -600,7 +600,16 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.16',d:'28 Dec 2026',notes:[
+var BUILD={v:'Beta 2.17',d:'28 Dec 2026',notes:[
+  ['People no longer walk through the BORACAY letters','level1'],
+  ['Pick screen: the "Tap who you want to play" line is gone','level1'],
+  ['WELCOME TO BORACAY! now shows in the same place as SELECT CHARACTER, just above where the cards come up','level1'],
+  ['Handbrake: while driving forward at speed, pull your thumb right back and the back end slides round (the tag over the wheel says HANDBRAKE). Slower, pulling back still brakes and reverses','drive'],
+  ['A light knock off a bike leaves no blood and no smoking bike','drive'],
+  ['The jetty crowd walks round the tricycles (yours too) instead of through them, and scatters when someone near them is knocked down','level1'],
+  ['Rubber tyres: fallen wires no longer electrocute anyone in a car or on a bike or trike. People on foot (and horses) still get zapped','drive'],
+  ['Knocked off a bike: whether they live now depends on how fast you hit them. Under about 27 mph they get up; a gentle bump and they shout and walk off, harder and they fight you or run. Over about 35 mph it is fatal','drive'],
+  ['Crash into something and the people around run away: a small bump scares a few, a big smash clears the street and nearby traffic swerves off. Knock a rider off and the crowd scatters too','drive'],
   ['Pick screen: the Shannon and Tox cards are in the same order as the two of them standing in 3D, and the camera is pulled back so both and the whole BORACAY sign are in view','level1'],
   ['Blood tracks are shorter: about 7 m from a car, 5 m on foot','drive'],
   ['Bug #37: starting again at the jetty port no longer puts Shannon and Tox on opposite sides of a wall','level1'],
@@ -3063,6 +3072,9 @@ function demote(a){const C=ISL.crowd,c=a.src;
  if(c.kind==='w'){C.wAttr.array[c.i*4+3]=C.wScale[c.i];C.wAttr.needsUpdate=true}else{C.lie.C.array[c.i*3+1]=C.lieY[c.i];C.lie.C.needsUpdate=true}
  {const i=FIGHT.actors.indexOf(a);if(i>=0)FIGHT.actors.splice(i,1)}}
 function scare(x,z,r,maxN,t){
+ /* 2.17 (Kareem): the jetty crowd scatters too, from anything that scares people: a crash, someone knocked down, shots, a blast */
+ try{const J=typeof SB!=='undefined'&&SB.jetty;if(J&&J.people)for(const P of J.people){if(P.st==='hide'||P.st==='gone')continue;const dx=P.x-x,dz=P.z-z,d=Math.hypot(dx,dz);if(d>r*1.2)continue;
+  P.flee=Math.max(P.flee||0,Math.min(9,t*.6)+Math.random()*2);P.fx=dx/(d||1);P.fz=dz/(d||1)}}catch(e){}
  for(const a of FIGHT.actors)if(a.st==='calm'&&Math.hypot(a.x-x,a.z-z)<r){a.st='flee';a.t=t+Math.random()*5}
  let live=0;for(const a of FIGHT.actors)if(a.st!=='down')live++;   /* keep room for the people you actually hit */
  const near=crowdNear(x,z,r).sort((p,q)=>p.d-q.d).slice(0,Math.max(0,Math.min(maxN,46-live)));
@@ -6049,7 +6061,20 @@ function sbGliderStep(G,dt){G.a+=dt*G.w;const r=G.r+Math.sin(G.a*.37)*40,x=G.cx+
  const dx=x-G.x,dz=z-G.z;G.x=x;G.z=z;const hd=Math.atan2(dx,dz);G.cm.position.set(x,y+6,z);G.cm.rotation.set(0,hd,Math.sign(G.w)*-.25);G.rd.position.set(x,y,z);G.rd.rotation.y=hd}
 // ---- Cagban jetty port
 function sbPerson(look,bag){const M=personModel(look);if(bag){const m=new THREE.Mesh(B(.32,.42,.16),toon({color:bag}));m.position.set(0,-.72,0);M.arms[1].add(m)}const R=rigModel(M.g);R.mesh.castShadow=true;scene.add(R.mesh);return {M,R,x:0,z:0,y:0,ph:Math.random()*6,path:null,i:0,sp:1.2+Math.random()*.3,st:'hide',vis:true}}
-function sbWalk(P,dt){if(!P.path||P.i>=P.path.length)return true;const w=P.path[P.i],dx=w[0]-P.x,dz=w[1]-P.z,d=Math.hypot(dx,dz);if(d<.3){P.i++;return P.i>=P.path.length}
+/* 2.17 (Kareem): the jetty crowd walks round the BORACAY letters (8.2 m either side of the middle, 1.3 m deep) instead of through them */
+function sbSignBox(){const S=typeof STORY!=='undefined'&&STORY.sign;if(!S||S.yaw==null)return null;return {cx:S.x,cz:S.z,ax:Math.cos(S.yaw),az:-Math.sin(S.yaw),U:8.6,V:1.6}}
+/* 2.17 (Kareem): ...and round vehicles: the tricycles waiting at the terminal, yours included. Refreshed twice a second */
+let sbBoxT=-9,sbBoxL=[];function sbBoxes(){if(t-sbBoxT<.5)return sbBoxL;sbBoxT=t;const J=SB.jetty,L=[],K=sbSignBox();if(K)L.push(K);
+ if(J&&typeof VEH!=='undefined')for(const v of VEH){if(!v||Math.abs(v.x-J.land[0])>90||Math.abs(v.z-J.land[1])>90)continue;const T=VT[v.ti];if(!T)continue;
+  L.push({cx:v.x,cz:v.z,ax:Math.cos(v.yaw),az:-Math.sin(v.yaw),U:T.len/2+.45,V:T.wid/2+.45,veh:1})}
+ if(car.driving&&car.P&&J&&Math.abs(car.x-J.land[0])<90&&Math.abs(car.z-J.land[1])<90)L.push({cx:car.x,cz:car.z,ax:Math.cos(car.yaw),az:-Math.sin(car.yaw),U:car.P.len/2+.45,V:car.P.wid/2+.45,veh:1});
+ return sbBoxL=L}
+function sbWalk(P,dt){if(!P.path||P.i>=P.path.length)return true;const w=P.path[P.i],K=sbSignBox();
+ if(K&&!w.sk){w.sk=1;const x=w[0]-K.cx,z=w[1]-K.cz,u=x*K.ax+z*K.az,v=-x*K.az+z*K.ax;if(Math.abs(u)<K.U&&Math.abs(v)<K.V){const nv=(v<0?-1:1)*(K.V+.4);w[0]=K.cx+u*K.ax-nv*K.az;w[1]=K.cz+u*K.az+nv*K.ax}}   /* a waypoint inside the letters is moved out in front or behind */
+ let dx=w[0]-P.x,dz=w[1]-P.z,d=Math.hypot(dx,dz);if(d<.3){P.i++;return P.i>=P.path.length}
+ for(const B of sbBoxes()){if(Math.abs(P.x-B.cx)>B.U+B.V+3||Math.abs(P.z-B.cz)>B.U+B.V+3)continue;const x=P.x-B.cx,z=P.z-B.cz,u=x*B.ax+z*B.az,v=-x*B.az+z*B.ax,st0=Math.min(d,P.sp*dt)+.25,nx=x+dx/d*st0,nz=z+dz/d*st0,nu=nx*B.ax+nz*B.az,nvv=-nx*B.az+nz*B.ax;
+  if(Math.abs(u)<B.U&&Math.abs(v)<B.V){const pv=(v<0?-1:1)*(B.V+.1)-v,pu=0;P.x+=-pv*B.az;P.z+=pv*B.ax;continue}   /* already inside (it parked on them): step out sideways */
+  if(Math.abs(nu)<B.U&&Math.abs(nvv)<B.V){const ex=(u<0?-1:1)*(B.U+.6),ev=Math.abs(v)<B.V?(v<0?-1:1)*(B.V+.2):v,tx=B.cx+ex*B.ax-ev*B.az,tz=B.cz+ex*B.az+ev*B.ax;dx=tx-P.x;dz=tz-P.z;d=Math.hypot(dx,dz)||1;break}}   /* about to step into it: head for the nearer end first */   /* about to step into them: head for the nearer end first */
  const st=Math.min(d,P.sp*dt);P.x+=dx/d*st;P.z+=dz/d*st;P.hd=Math.atan2(dx,dz);P.ph+=dt*P.sp*5.5;return false}
 function sbDeckY(x,z){const J=SB.jetty,h=heightAt(x,z);if(!J)return h;const s=(x-J.land[0])*J.ux+(z-J.land[1])*J.uz,l=Math.abs((x-J.land[0])*J.nx+(z-J.land[1])*J.nz);return h}
 function sbPose(P,walking,near){const M=P.M;M.g.position.set(P.x,sbDeckY(P.x,P.z),P.z);M.g.rotation.y=P.hd||0;const sw=walking?Math.sin(P.ph)*.55:0;M.legs[0].rotation.x=sw;M.legs[1].rotation.x=-sw;M.arms[0].rotation.x=-sw*.7;M.arms[1].rotation.x=P.bagged?0:sw*.7;if(near)P.R.pose()}
@@ -6105,6 +6130,8 @@ function sbJettyStep(dt){const J=SB.jetty;if(!J)return;J.t+=dt;const near=Math.h
   F.m.position.set(F.x,-.15+seaWave(F.x,F.z)*.6,F.z);F.m.rotation.set(0,F.yaw,Math.sin(t*1.1+F.x)*.02)}
  const docked=J.ferries.some(F=>F.st==='dock');
  for(const P of J.people){let walking=false;
+  if(P.flee>0){P.flee-=dt;walking=true;let nx=P.x+P.fx*4.2*dt,nz=P.z+P.fz*4.2*dt;const o=pushOutB(nx,nz,.3);if(o){nx+=o[0];nz+=o[1];const sg=Math.random()<.5?1:-1,ofx=P.fx;P.fx=-P.fz*sg;P.fz=ofx*sg}P.x=nx;P.z=nz;P.hd=Math.atan2(P.fx,P.fz);P.ph+=dt*22;   /* 2.17: running from a crash */
+   const vis=near&&P.st!=='hide'&&P.st!=='gone';P.R.mesh.visible=vis;if(vis)sbPose(P,true,true);continue}
   if(P.kind==='arr'){
    if(P.st==='hide'&&docked&&J.t-J.unload<20&&J.t-J.unload>P.q*0+((J.people.indexOf(P))*1.6)){P.st='walk';const a=sbOnPier(J,end,(Math.random()-.5)*1.2),b=sbOnPier(J,-8,(Math.random()-.5)*3),c=sbOnPier(J,-30-Math.random()*20,(Math.random()-.5)*16);P.x=a[0];P.z=a[1];P.path=[b,c];P.i=0}
    if(P.st==='walk'){walking=true;if(sbWalk(P,dt)){P.st='hide'}}}
@@ -7762,19 +7789,27 @@ function dmgPost(dt){
 /* RIDERS: hit someone riding a tricycle, scooter, motorbike or bicycle hard and they are thrown off (a ragdoll), and the ride is
    left stopped in a cloud of smoke (smoke only, never fire) */
 const RIDE_T=new Set([1,2,5,6,7,8,14,18,19]);
+/* 2.17 (Kareem): when you crash, people nearby run away. A bump that scratches the paint scares a few close by; a real smash
+   clears the street (and nearby traffic swerves off), at most once a second */
+let accT=-9;function accScare(x,z,dmg,wall){if(t-accT<1)return;const sev=Math.min(1,dmg/40);if(dmg<(wall?6:2))return;accT=t;
+ scare(x,z,12+sev*26,6+sev*16|0,7+sev*5);
+if(sev>.4&&typeof TRAF!=='undefined'&&TRAF.scare)try{TRAF.scare(x,z,30+sev*25)}catch(e){}}
 /* 2.15 SURV: riders who come off at low speed. After about 2.5 s on the ground they get up, angry: most come at you
    with their fists, the rest run off. A second hit while they are down still counts */
 const SURV=[];function survStep(dt){for(let i=SURV.length-1;i>=0;i--){const a=SURV[i],k=a.surv;if(!k||!FIGHT.actors.includes(a)){SURV.splice(i,1);continue}
   k.t+=dt;if(k.t<2.4||(a.rag&&a.rag.rest<.4&&k.t<4.5))continue;
   if(a.rag)RAG.end(a.rag);const bi=FIGHT.bodies.indexOf(a);if(bi>=0){FIGHT.bodies.splice(bi,1);const C=ISL.crowd,B=C.bodies;
    FIGHT.bodies.forEach((b,j)=>{B.C.array.set([b.x,b.y+.24,b.z],j*3);B.Y.array.set([b.bodyYaw||0,2*C.V+b.look],j*2)});B.C.needsUpdate=B.Y.needsUpdate=true;B.geo.instanceCount=FIGHT.bodies.length;RAG.sync()}
-  a.surv=null;a.hp=65;a.y=gy(a.x,a.z);a.provT=t;a.stun=.4;SURV.splice(i,1);
-  if(Math.random()<.7){a.st='fight';a.t=20;a.cool=.5;try{toast(['"Hoy! You crazy?!"','"You knocked me off my bike!"','"Come here, you!"','"My scooter! You\'re dead!"'][Math.random()*4|0],1.6)}catch(e){}}
+  const k2=k;a.surv=null;a.hp=65;a.y=gy(a.x,a.z);a.provT=t;a.stun=.4;SURV.splice(i,1);
+  if(k.soft){a.st='flee';a.t=3+Math.random()*2;a.soft=1;try{toast(['"Watch where you\'re going!"','"Hoy! Careful!"','"Aray ko! Slow down!"'][Math.random()*3|0],1.4)}catch(e){}}   /* a gentle knock: up, a shout, and off they go */
+  else if(Math.random()<.6){a.st='fight';a.t=20;a.cool=.5;try{toast(['"Hoy! You crazy?!"','"You knocked me off my bike!"','"Come here, you!"','"My scooter! You\'re dead!"'][Math.random()*4|0],1.6)}catch(e){}}
   else{a.st='flee';a.t=10+Math.random()*5}}}
-function dmgEject(v,ax,az,sp){try{const T=VT[v.ti],g=gy(v.x,v.z),a={x:v.x+ax*(T.wid/2+.4),z:v.z+az*(T.wid/2+.4),y:g,dx:ax,dz:az,hp:100,st:'calm',look:Math.abs(v.drv|0)%LOOKS.length,src:null,ph:Math.random(),spd:0,stun:0};
-   const surv=sp<9;   /* 2.15 (Kareem): knocked off at low speed, they live: down for a moment, then up to fight you or run */
-   if(surv)a.surv={t:0};FIGHT.actors.push(a);knockDown(a,ax,az);RAG.start(a,ax*sp,az*sp,sp,surv?2.4:3.8);if(surv){SURV.push(a);scare(a.x,a.z,10,6,6)}else{CRIME.emit('hit',a,DMG.W);DMG.stats.runKill++;scare(a.x,a.z,20,10,8)}
-  const nv=addVeh(v.ti,v.ci,v.x,v.z,v.yaw,'parked');if(nv){nv.hp=Math.max(v.hp||0,dmgMax(nv)*.3);if(nv.hp<dmgMax(nv)*.5)nv.smk=14;nv.noFire=1;ABAND.push(nv);if(T.wid<=.7){nv.tipped=1;nv.hy=T.wid*.35;nv.mesh.rotation.x=(Math.random()<.5?1:-1)*1.45;dmgPlace(nv);dmgSetVel(nv,ax*sp*.3,az*sp*.3,dmgRnd(1))}}   /* 2.12 (bug #35): a bike or scooter is left lying on its side, apart from its rider */   /* 2.11: only smokes if the hit really hurt it */removeVeh(v)}catch(e){console.warn('eject',e)}}
+function dmgEject(v,ax,az,sp,cl){try{const T=VT[v.ti],g=gy(v.x,v.z),a={x:v.x+ax*(T.wid/2+.4),z:v.z+az*(T.wid/2+.4),y:g,dx:ax,dz:az,hp:100,st:'calm',look:Math.abs(v.drv|0)%LOOKS.length,src:null,ph:Math.random(),spd:0,stun:0};
+   /* 2.15/2.17 (Kareem): a light knock is not fatal. Judged on how fast you hit them (closing speed): under about 27 mph (12 m/s) they
+      live; 12-16 m/s, a coin toss; faster, dead. A gentle one (under 6 m/s) just gets up, dusts off and walks away */
+   const c=cl!=null?cl:sp,surv=c<12||(c<16&&Math.random()<(16-c)/4);
+   if(surv)a.surv={t:0,soft:c<6};FIGHT.actors.push(a);knockDown(a,ax,az);RAG.start(a,ax*sp,az*sp,sp,surv?2.4:3.8);if(surv){SURV.push(a);scare(a.x,a.z,22,12,8)}else{CRIME.emit('hit',a,DMG.W);DMG.stats.runKill++;scare(a.x,a.z,20,10,8)}
+  const nv=addVeh(v.ti,v.ci,v.x,v.z,v.yaw,'parked');if(nv){nv.hp=surv?Math.max(v.hp||0,dmgMax(nv)*(a.surv&&a.surv.soft?.9:.7)):Math.max(v.hp||0,dmgMax(nv)*.3);if(nv.hp<dmgMax(nv)*.5)nv.smk=14;   /* 2.17: a light knock leaves the bike in one piece, no smoke */nv.noFire=1;ABAND.push(nv);if(T.wid<=.7){nv.tipped=1;nv.hy=T.wid*.35;nv.mesh.rotation.x=(Math.random()<.5?1:-1)*1.45;dmgPlace(nv);dmgSetVel(nv,ax*sp*.3,az*sp*.3,dmgRnd(1))}}   /* 2.12 (bug #35): a bike or scooter is left lying on its side, apart from its rider */   /* 2.11: only smokes if the hit really hurt it */removeVeh(v)}catch(e){console.warn('eject',e)}}
 function dmgCarVeh(){
  const P=car.P,fx=Math.cos(car.yaw),fz=-Math.sin(car.yaw),q=Math.max(0,P.len/2-P.wid/2),rc=P.wid/2,m1=DMG_M[car.type],ej=[];
  for(const v of VEH){const T=VT[v.ti],R=P.len/2+T.len/2+1;if(Math.abs(v.x-car.x)>R||Math.abs(v.z-car.z)>R)continue;
@@ -7788,12 +7823,12 @@ function dmgCarVeh(){
     dmgSetVel(v,ox-J/m2*nx,oz-J/m2*nz,Math.max(-3,Math.min(3,(cz*(-J*nx)-cx*(-J*nz))/I*.6)))}
    const dv1=J/m1,dv2=J/m2;   /* 2.11: Newton: the same impulse J on both, each jolted by Δv = J/m */
    if(!fixed&&dv2>=3.8&&m1>=3*m2&&dmgTippy(v)&&v!==car)ej.push([v,-nx,-nz,dv2,1]);
-   else if(!fixed&&(dv2>6||VT[v.ti].wid<=.7&&dv2>2.2)&&v.mode==='ai'&&v.drv!=null&&RIDE_T.has(v.ti)&&v!==car)ej.push([v,-nx,-nz,Math.min(14,dv2*1.3)]);
-   const f1=dmgDv(dv1)*(fixed?.5:1),f2=fixed?0:dmgDv(dv2);if(f1>0||f2>0){dmgHit(car,f1);if(!fixed)dmgHit(v,f2);
+   else if(!fixed&&(dv2>6||VT[v.ti].wid<=.7&&dv2>2.2)&&v.mode==='ai'&&v.drv!=null&&RIDE_T.has(v.ti)&&v!==car)ej.push([v,-nx,-nz,Math.min(14,dv2*1.3),0,-rvn]);
+   const f1=dmgDv(dv1)*(fixed?.5:1),f2=fixed?0:dmgDv(dv2);if(f1>0||f2>0){dmgHit(car,f1);if(!fixed)dmgHit(v,f2);if(car.driving)accScare(car.x,car.z,Math.max(f1,f2),fixed);
     dmgSpark(car.x-nx*rc+fx*q*bk,heightAt(car.x,car.z)+.7,car.z-nz*rc+fz*q*bk,Math.min(16,(-rvn)|0));if(car.driving)DMG.shake=Math.max(DMG.shake,Math.min(.5,-rvn*.03))}}
   else if(fixed||v.mode==='ai'&&!v.sl)wa=1;
   car.x+=bo[0]*wa;car.z+=bo[1]*wa;if(wa<1){dmgMove(v,-bo[0]*(1-wa),-bo[1]*(1-wa));dmgPlace(v)}}
- for(const e of ej)if(VEH.indexOf(e[0])>=0){if(e[4])dmgTip(e[0],e[1],e[2],e[3]);else dmgEject(e[0],e[1],e[2],e[3])}
+ for(const e of ej)if(VEH.indexOf(e[0])>=0){if(e[4])dmgTip(e[0],e[1],e[2],e[3]);else dmgEject(e[0],e[1],e[2],e[3],e[5])}
 }
 // ---- people and dogs in the way
 function dmgRun(){
@@ -7845,7 +7880,7 @@ var PRAG={on:false,arm:false,ts:1,sdt:0,T:0,H:2.7,k:null,bx:0,bz:0,bt:-1e9,fq:nu
   for(const key in PL3D.v){const M=PL3D.v[key];M.man.rotation.order='XYZ';M.man.position.set(0,0,0)}},
  phys(dt){const k=this.k,Rn=Math.random;if(k.rest>1.2)return;k.T+=dt;
   k.vy-=24*dt;let nx=k.x+k.vx*dt,nz=k.z+k.vz*dt;
-  if(blocked(nx,nz)){k.vx*=-.3;k.vz*=-.3;k.wy+=(Rn()-.5)*6;nx=k.x;nz=k.z;splat(k.x,k.z,.15,.5)}
+  if(blocked(nx,nz)){k.vx*=-.3;k.vz*=-.3;k.wy+=(Rn()-.5)*6;nx=k.x;nz=k.z;if(!(k.a&&k.a.surv))splat(k.x,k.z,.15,.5)}
   k.x=nx;k.z=nz;k.y+=k.vy*dt;k.yaw+=k.wy*dt;k.pit+=k.wx*dt;k.rol+=k.wz*dt;
   const g=gy(k.x,k.z),ext=.15+.8*Math.abs(Math.cos(k.pit))*Math.abs(Math.cos(k.rol));k.ground=k.y-ext<=g+.02;
   if(k.ground){k.y=g+ext;
@@ -7928,12 +7963,12 @@ const RAG={list:[],max:6,pool:{},
    k.T+=dt;const R=Math.random;
    // body: gravity, spin, a bounce on the ground, sliding friction, walls
    k.vy-=24*dt;let nx=k.x+k.vx*dt,nz=k.z+k.vz*dt;
-   if(blocked(nx,nz)){k.vx*=-.3;k.vz*=-.3;k.wy+=(R()-.5)*6;nx=k.x;nz=k.z;splat(k.x,k.z,.15,.5)}
+   if(blocked(nx,nz)){k.vx*=-.3;k.vz*=-.3;k.wy+=(R()-.5)*6;nx=k.x;nz=k.z;if(!(k.a&&k.a.surv))splat(k.x,k.z,.15,.5)}
    k.x=nx;k.z=nz;k.y+=k.vy*dt;k.yaw+=k.wy*dt;k.pit+=k.wx*dt;k.rol+=k.wz*dt;
    const g=gy(k.x,k.z),ext=.15+.8*Math.abs(Math.cos(k.pit))*Math.abs(Math.cos(k.rol));
    k.ground=k.y-ext<=g+.02;
    if(k.ground){k.y=g+ext;
-    if(k.vy<-1.5){k.vy=-k.vy*.32;k.wx*=.6;k.wz*=.6;k.wy*=.7;splat(k.x,k.z,.12+R()*.12,.6);for(const l of k.L){l.vx+=(R()-.5)*14;l.vz+=(R()-.5)*14}}
+    if(k.vy<-1.5){k.vy=-k.vy*.32;k.wx*=.6;k.wz*=.6;k.wy*=.7;if(!(k.a&&k.a.surv))splat(k.x,k.z,.12+R()*.12,.6);for(const l of k.L){l.vx+=(R()-.5)*14;l.vz+=(R()-.5)*14}}
     else k.vy=0;
     const f=Math.exp(-5*dt);k.vx*=f;k.vz*=f;k.wy*=Math.exp(-4*dt);
     if(k.vy===0){                                            // sliding to a stop: fall flat on the back or the front
@@ -7944,7 +7979,7 @@ const RAG={list:[],max:6,pool:{},
    if((k.retgt-=dt)<=0&&!k.ground){k.retgt=.09+R()*.1;for(const l of k.L){l.tx=(R()-.5)*4.4;l.tz=(R()-.5)*3}}
    for(let i=0;i<4;i++){const l=k.L[i],tx=k.ground&&k.vy===0?k.sprx[i]:l.tx,tz=k.ground&&k.vy===0?k.spr[i]:l.tz;
     l.vx+=((tx-l.x)*70-l.vx*7)*dt;l.vz+=((tz-l.z)*70-l.vz*7)*dt;l.x+=l.vx*dt;l.z+=l.vz*dt}
-   if(k.rest>1.2){k.a.x=k.x;k.a.z=k.z;splat(k.x,k.z,.3,.9+R()*.3)}
+   if(k.rest>1.2){k.a.x=k.x;k.a.z=k.z;if(!k.a.surv&&!k.bled){k.bled=1;splat(k.x,k.z,.3,.9+R()*.3)}}
    k.a.x=k.x;k.a.z=k.z;RAG.pose(k);if(k.rest>1.2&&k.cop&&k.a.dead)RAG.end(k)}}
 };
 function dmgDogDown(d,ux,uz){d.dead=1;d.pet=false;d.atk=null;d.st='side';d.t=1e9;d.sd=Math.random()<.5?1:-1;d.v=0;d.buddy=null;spray(d.x,d.y+.5,d.z,ux,uz,10,1.2);splat(d.x,d.z,.2,.6);DMG.stats.dogs++}
@@ -9172,8 +9207,9 @@ function wiresKill(){
   if(typeof RIDES!=='undefined'&&RIDES.ready)for(const h of RIDES.horses){if(h.dead||h.st==='ridden')continue;if(Math.abs(h.x-cx)>rad||Math.abs(h.z-cz)>rad)continue;
    if(wireNear(s,h.x,h.z,wireR(h.x,h.z)+.5))horseZap(h)}
   /* 2.11 (Kareem): a car on a live wire is electrocuted too, yours included: it smokes, the driver jumps out on fire, runs and drops */
-  if(car.driving&&car.spawned&&!POLES.cz&&!POLES.pz&&where==='island'&&car.P&&Math.abs(car.x-cx)<rad+4&&Math.abs(car.z-cz)<rad+4&&wireNear(s,car.x,car.z,wireR(car.x,car.z)+car.P.wid/2))carZap();
-  if(typeof VEH!=='undefined'&&(s.vk|0)<8)for(let i=VEH.length-1;i>=0;i--){const v=VEH[i];if(!v||v===car||v.mode!=='ai'||v.drv==null||v.zapd)continue;if(Math.abs(v.x-cx)>rad+3||Math.abs(v.z-cz)>rad+3)continue;
+  /* 2.17 (Kareem): rubber tyres: nobody in or on a vehicle is electrocuted any more (POLES.tyreZap=1 brings the 2.11 car zaps back) */
+  if(POLES.tyreZap&&car.driving&&car.spawned&&!POLES.cz&&!POLES.pz&&where==='island'&&car.P&&Math.abs(car.x-cx)<rad+4&&Math.abs(car.z-cz)<rad+4&&wireNear(s,car.x,car.z,wireR(car.x,car.z)+car.P.wid/2))carZap();
+  if(POLES.tyreZap&&typeof VEH!=='undefined'&&(s.vk|0)<8)for(let i=VEH.length-1;i>=0;i--){const v=VEH[i];if(!v||v===car||v.mode!=='ai'||v.drv==null||v.zapd)continue;if(Math.abs(v.x-cx)>rad+3||Math.abs(v.z-cz)>rad+3)continue;
    const T=VT[v.ti];if(T&&wireNear(s,v.x,v.z,wireR(v.x,v.z)+T.wid/2)){vehZap(v);s.vk=(s.vk|0)+1}}
   if(t>=s.scT){s.scT=t+4;if(typeof scare==='function')scare(cx,cz,rad+12,12,6)}}}
 /* a horse on a live wire: down on its side; its handler lets go and is gone */
@@ -11689,7 +11725,7 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
   if(e.type==='pointerup'&&!s.moved&&performance.now()-s.t0<300)tapCar(s.x0,s.y0)};   // a quick tap still gets into a car under the thumb
  zone.addEventListener('pointerup',sup);zone.addEventListener('pointercancel',sup);
  /* 2.11: REV and a down arrow over the wheel while the car is rolling backwards */
- setInterval(()=>{try{const fv=car.driving?car.vx*Math.cos(car.yaw)-car.vz*Math.sin(car.yaw):0;base.classList.toggle('rev',car.driving&&fv<-.4)}catch(e){}},120);
+ setInterval(()=>{try{const fv=car.driving?car.vx*Math.cos(car.yaw)-car.vz*Math.sin(car.yaw):0;const hb=car.driving&&HB.on;base.classList.toggle('rev',car.driving&&(fv<-.4||hb));const rb=document.getElementById('revB');if(rb){const tx=hb?'HANDBRAKE':'REV ⬇';if(rb.textContent!==tx)rb.textContent=tx}}catch(e){}},120);   /* 2.17: the same tag says HANDBRAKE while it is on */
  /* 2.10 (Kareem): driving, a thumb ANYWHERE on the screen is the stick, right side too. A touch on open screen (the game view or
     the tap zone, never a button, the map or a card) is handed to the stick zone, so the ring jumps under that thumb */
  /* 2.13: two fingers put down together are a pinch (zoom), not walking + looking: the first finger is handed to the view */
@@ -11835,10 +11871,15 @@ function blocked(x,z){
 }
 
 // ---------- car physics ----------
+var HB={on:0};   /* 2.17: handbrake held (thumb pulled back at speed); the wheel shows a HANDBRAKE tag */
 function driveInput(){
  const I={acc:(K.w||K.arrowup)?1:0,brk:(K.s||K.arrowdown)?1:0,steer:((K.d||K.arrowright)?1:0)-((K.a||K.arrowleft)?1:0),hand:false};   /* no handbrake on any vehicle */
  if(touch&&!APP){if(touch.y<-0.3)I.acc=Math.min(1,-touch.y);if(touch.y>0.3)I.brk=Math.min(1,touch.y);I.steer=Math.max(-1,Math.min(1,touch.x))}
- if(pad.x||pad.y){if(pad.y<-0.25)I.acc=Math.min(1,-pad.y*1.3);if(pad.y>0.25)I.brk=Math.min(1,pad.y*1.3);I.steer=Math.abs(pad.x)>0.15?Math.max(-1,Math.min(1,pad.x*1.25)):0}
+ if(pad.x||pad.y){if(pad.y<-0.25)I.acc=Math.min(1,-pad.y*1.3);if(pad.y>0.25)I.brk=Math.min(1,pad.y*1.3);I.steer=Math.abs(pad.x)>0.15?Math.max(-1,Math.min(1,pad.x*1.25)):0;
+  /* 2.17 (Kareem): pull your thumb back hard while you are going forward at speed and it is the handbrake: the back end lets go and
+     slides round. Slow down below ~13 mph (or pull back gently) and pulling back brakes and reverses as before */
+  try{if(car.driving&&pad.y>0.55&&car.vx*Math.cos(car.yaw)-car.vz*Math.sin(car.yaw)>6&&!(typeof MODE!=='undefined'&&MODE)){I.hand=true;I.brk=0;HB.on=1}else HB.on=0}catch(e){}}
+ else if(typeof HB!=='undefined')HB.on=0;
  return I;
 }
 /* ROADAS: a gentle road-keeping assist for the player's car or bike. On a road, with little steering input, the car is
@@ -13521,6 +13562,15 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
    for(let k=0;k<6;k++){const m=new THREE.Mesh(new THREE.PlaneGeometry(2.1,2.6),new THREE.MeshBasicMaterial({map:k===0||k===5?tx:dark,alphaTest:.5,side:THREE.DoubleSide}));m.position.set(x,1.75,.3-k*.12);sg.add(m)}}
   for(let i=-7;i<=7;i+=1.4){const c=Math.cos(sx),s=Math.sin(sx);addCirc(S0[0]+c*i,S0[1]-s*i,.7,0)}
   this.sign={x:S0[0],z:S0[1],yaw:sx};
+  /* 2.17 (Kareem): people walk round the BORACAY letters, not through them: crowd walkers whose beat crosses the sign are taken off it */
+  {const ax=Math.cos(sx),az=-Math.sin(sx),cx=S0[0],cz=S0[1];let tries=0;const clr=()=>{const C=ISL.crowd;if(!C||!C.walkers){if(++tries<40)setTimeout(clr,500);return}let n=0;
+    for(let i=0;i<C.walkers.length;i++){const w=C.walkers[i],q=w[0],q2=w[1];if(Math.min(q[0],q2[0])>cx+10||Math.max(q[0],q2[0])<cx-10||Math.min(q[2],q2[2])>cz+10||Math.max(q[2],q2[2])<cz-10)continue;
+     const L=Math.hypot(q2[0]-q[0],q2[2]-q[2]),N=Math.max(2,Math.ceil(L/.4));for(let k=0;k<=N;k++){const f=k/N,x=q[0]+(q2[0]-q[0])*f-cx,z=q[2]+(q2[2]-q[2])*f-cz,u=x*ax+z*az,v=-x*az+z*ax;
+      if(Math.abs(u)<8.2&&Math.abs(v)<1.4){C.wAttr.array[i*4+3]=0;n++;break}}}if(n)C.wAttr.needsUpdate=true;STORY.signCleared=n};clr()}
+  /* and a guard every half second: anyone in the crowd who wanders into the letters (or stands in them) steps off the street; promoted people are pushed out like any wall */
+  {const ax=Math.cos(sx),az=-Math.sin(sx),cx=S0[0],cz=S0[1];setInterval(()=>{try{const C=ISL.crowd;if(!C||document.hidden||Math.hypot(focus.x-cx,focus.z-cz)>150)return;
+    let w=0,l=0;for(const c of crowdNear(cx,cz,10)){const x=c.x-cx,z=c.z-cz;if(Math.abs(x*ax+z*az)>8.4||Math.abs(-x*az+z*ax)>1.3)continue;
+     if(c.kind==='w'){C.wAttr.array[c.i*4+3]=0;w++}else{C.lie.C.array[c.i*3+1]=-1000;l++}}if(w)C.wAttr.needsUpdate=true;if(l)C.lie.C.needsUpdate=true;STORY.signGuard=(STORY.signGuard|0)+w+l}catch(e){}},500)}
   scene.add(g);this.portG=g},
  /* Nigi Nigi Nu Noos: a Balinese-style garden resort. The map already has its footprint (a 6 m block): dress it as two
     storeys of dark timber and white render under a tall, steep thatched roof, with a carved entrance gate and its name board */
@@ -13632,13 +13682,16 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   const J=this.J,S=this.sign,fx=Math.sin(S.yaw),fz=Math.cos(S.yaw),p=[S.x+fx*11,S.z+fz*11];DEMO._put(p[0],p[1],Math.atan2(-fx,-fz));player.visible=false;
   /* Shannon (blonde, long hair) and Tox (tricorn hat) side by side, facing the camera with the BORACAY letters behind */
   try{this.duoP={x:p[0],z:p[1]};this.duo=[];const ux=-fx,uz=-fz,px=-uz,pz=ux;let i=0;for(const k of['sharon','tox']){const M=personModel(this.C[k].look),sd=i++?.55:-.55,x=p[0]+px*sd,z=p[1]+pz*sd;M.g.position.set(x,Math.max(0,heightAt(x,z)),z);M.g.rotation.y=Math.atan2(fx,fz);M.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noCut=1}});scene.add(M.g);this.duo.push(M.g)}}catch(e){console.warn('duo',e)}
-  this.card('Welcome to Boracay!','',0)},
+  /* 2.17 (Kareem): WELCOME TO BORACAY! sits exactly where SELECT CHARACTER will be: the same overlay, with the cards laid out but invisible */
+  this.card(null);try{const w=document.createElement('div');w.id='storyPick';w.className='welc';w.style.pointerEvents='none';w.style.background='none';
+   w.innerHTML='<h2>WELCOME TO BORACAY!</h2><div class="duo2" style="visibility:hidden"><button><img src="'+TOX_CARD+'" alt=""><b>TOX</b></button><button><img src="'+SHARON_CARD+'" alt=""><b>SHANNON</b></button></div>';
+   (document.getElementById('frame')||document.body).appendChild(w)}catch(e){this.card('Welcome to Boracay!','',0)}},
  signStep(){if(this.t>3.4&&this.st==='sign'){this.st='pick';this.picker()}},
- picker(){const o=document.createElement('div');o.id='storyPick';
+ picker(){{const w=document.querySelector('#storyPick.welc');if(w)w.remove()}const o=document.createElement('div');o.id='storyPick';
   const bust=(fem)=>'<svg viewBox="0 0 120 130" width="120" height="130"><path d="M20 128 C20 96 40 86 60 86 C80 86 100 96 100 128 Z" fill="none" stroke="#1b1622" stroke-width="5"/>'+
    '<ellipse cx="60" cy="52" rx="24" ry="29" fill="none" stroke="#1b1622" stroke-width="5"/>'+(fem?'<path d="M34 50 C30 20 90 20 86 50 C92 72 96 92 86 104 M34 50 C28 72 24 92 34 104" fill="none" stroke="#1b1622" stroke-width="5" stroke-linecap="round"/>':
    '<path d="M36 44 C36 22 84 22 84 44 C76 36 50 34 36 44 Z" fill="none" stroke="#1b1622" stroke-width="5" stroke-linejoin="round"/>')+'</svg>';
-  o.innerHTML='<h2>SELECT CHARACTER</h2><div class="duo2"><button data-k="tox"><img src="'+TOX_CARD+'" alt="Tox"><b>TOX</b></button><button data-k="sharon"><img src="'+SHARON_CARD+'" alt="Shannon"><b>SHANNON</b></button></div><small>Tap who you want to play. The other one comes along with you</small>';
+  o.innerHTML='<h2>SELECT CHARACTER</h2><div class="duo2"><button data-k="tox"><img src="'+TOX_CARD+'" alt="Tox"><b>TOX</b></button><button data-k="sharon"><img src="'+SHARON_CARD+'" alt="Shannon"><b>SHANNON</b></button></div>';
   (document.getElementById('frame')||document.body).appendChild(o);this.card(null);
   try{const D=this.duo,v=new THREE.Vector3();if(D&&D.length===2){pcam.updateMatrixWorld();const sx=g=>v.setFromMatrixPosition(g.matrixWorld).project(pcam).x,w=o.querySelector('.duo2');if(sx(D[1])<sx(D[0]))w.insertBefore(w.querySelector('[data-k=tox]'),w.firstChild);else w.insertBefore(w.querySelector('[data-k=sharon]'),w.firstChild)}}catch(e){}   /* 2.16: cards in the same order as the 3D pair (left one first) */
   o.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();o.remove();this.pick(b.dataset.k)})},
