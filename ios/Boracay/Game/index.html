@@ -440,7 +440,7 @@ html.desk #deskKeys{display:block;position:absolute;left:14px;top:50%;transform:
 #deskKeys.min{width:auto;padding:6px 10px}
 #deskKeys.min section{display:none}
 #deskKeys.hide{opacity:0;pointer-events:none}
-html[data-ctx="foot"] #stk,html[data-ctx="swim"] #stk{display:none!important}html[data-ctx="foot"] #stz,html[data-ctx="swim"] #stz{display:block!important}   /* 2.13 (Kareem): on foot you walk by dragging a thumb anywhere, like driving, with nothing drawn (no tap-to-walk) */
+html[data-ctx="foot"] #stk,html[data-ctx="swim"] #stk,html[data-ctx="none"] #stk{display:none!important}html[data-ctx="foot"] #stz,html[data-ctx="swim"] #stz{display:block!important}   /* 2.13 (Kareem): on foot you walk by dragging a thumb anywhere, like driving, with nothing drawn (no tap-to-walk) */
 /* the red cross where you tap to shoot */
 .tapx{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;z-index:40;filter:drop-shadow(0 0 1.5px #000);animation:tapx .6s ease-out forwards}
 .tapx:before,.tapx:after{content:'';position:absolute;left:2px;top:14px;width:30px;height:6px;background:#ff2b2b;border-radius:3px}
@@ -600,7 +600,10 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.14',d:'28 Dec 2026',notes:[
+var BUILD={v:'Beta 2.15',d:'28 Dec 2026',notes:[
+  ['Knock someone off a motorbike, scooter or trike at low speed and they live: they hit the ground, then get up and come at you, or run off','drive'],
+  ['Run someone over and drive or walk through the blood: you leave red tyre tracks or footprints behind you for a while','drive'],
+  ['Electrocuted in Level 1: you start again just before the spot (the wires are gone), not back at the last checkpoint, and Heat goes back to 0','level1'],
   ['Electrocution: the victim stands rigid, shaking hard for two or three seconds, then explodes. In Level 1 it stays in colour until the pieces land, then goes grey with a different funny line each time','drive'],
   ['After a fallen wire electrocutes you, it is cleared away: the wires there go dead and vanish, so you can get past on the next try','level1'],
   ['Walking now works like driving: put your thumb down anywhere and drag the way you want to go, further to run. Nothing to see on screen, and no more tap-to-walk. Tap a car or bike (the yellow marker) to get on. Put two fingers down together to zoom; a second finger while walking turns the view','walk'],
@@ -2999,6 +3002,18 @@ function splat(x,z,r,grow){
  BLOOD.dec.setMatrixAt(i,_m4.compose(_v,_q,_s));BLOOD.dec.count=Math.min(400,Math.max(BLOOD.dec.count,i+1));BLOOD.dec.instanceMatrix.needsUpdate=true;
  BLOOD.grow=BLOOD.grow.filter(q=>q.i!==i);if(grow)BLOOD.grow.push({i,x,z,y:_v.y,r,max:grow,rot:Math.random()*6.28});
 }
+/* 2.15 BTRK (Kareem): drive or walk through a pool of blood and you leave a red track behind you for a while:
+   two tyre lines from a car or bike, footprints on foot, fading out over the next 15-25 m */
+var BTRK={pools:[],car:0,foot:0,d:0,lx:0,lz:0,side:0,
+ pool(x,z){this.pools.push({x,z,t:t});if(this.pools.length>30)this.pools.shift()},
+ step(dt){if(!this.pools.length||!STARTED)return;const drv=car.driving,x=drv?car.x:player.position.x,z=drv?car.z:player.position.z;
+  for(const q of this.pools){if(t-q.t>240)continue;if(Math.hypot(q.x-x,q.z-z)<(drv?1.7:1.1)){if(drv)this.car=22;else this.foot=14}}
+  const m=Math.hypot(x-this.lx,z-this.lz);if(m>6){this.lx=x;this.lz=z;return}this.d+=m;this.lx=x;this.lz=z;
+  if(drv&&this.car>0){if(this.d<.22)return;this.car-=this.d;this.d=0;const y=car.yaw,rx=Math.sin(y),rz=Math.cos(y),w=.62,r=.07+.09*Math.min(1,this.car/12);
+   splat(x+rx*w,z+rz*w,r,0);splat(x-rx*w,z-rz*w,r,0)}
+  else if(!drv&&this.foot>0){if(this.d<.55)return;this.foot-=this.d;this.d=0;const y=pAnim&&pAnim.head!=null?pAnim.head:0,rx=Math.cos(y),rz=-Math.sin(y),sd=(this.side^=1)?.13:-.13;
+   splat(x+rx*sd,z+rz*sd,.045+.035*Math.min(1,this.foot/8),0)}
+  else this.d=0}};
 function stepBlood(dt){
  const P=BLOOD.pos,Vv=BLOOD.vel,L=BLOOD.life;
  for(let j=0;j<BLOOD.n;j++){
@@ -3056,9 +3071,9 @@ function knockDown(a,fx,fz){
  FIGHT.bodies.push(a);
  FIGHT.bodies.forEach((b,i)=>{B.C.array.set([b.x,b.y+.24,b.z],i*3);B.Y.array.set([b.bodyYaw??(b.bodyYaw=Math.atan2(-fx,-fz)+(Math.random()-.5)),2*C.V+b.look],i*2)});
  B.C.needsUpdate=B.Y.needsUpdate=true;B.geo.instanceCount=FIGHT.bodies.length;if(typeof RAG!=='undefined'&&RAG.list.length)RAG.sync();
- splat(a.x,a.z,.25,.85+Math.random()*.4);
-}
-function hitActor(a,W,fx,fz){
+  if(!a.surv){splat(a.x,a.z,.25,.85+Math.random()*.4);BTRK.pool(a.x,a.z)}   /* 2.15: a death leaves a pool you can drive or walk through */
+ }
+ function hitActor(a,W,fx,fz){
  if(!(typeof GANG!=='undefined'&&GANG._hit))a.provT=t;   /* you started it: your gang may now join in */
  a.hp-=W.k==='knife'&&a.hp0?a.hp0*.55:W.dmg*(.85+Math.random()*.3)*(1-(a.arm||0));   /* a tourist always takes exactly two knife slices */   // a vest takes the edge off
  const gun=W.k==='gun',kn=W.k==='knife';
@@ -3165,8 +3180,8 @@ function stepFight(dt){sepActors();ARMS.step(dt);
  }
  AM.instanceCount=n;AM.attributes.iA.needsUpdate=AM.attributes.iB.needsUpdate=AM.attributes.iP.needsUpdate=true;
  FM.instanceCount=nf;FM.attributes.iA.needsUpdate=FM.attributes.iB.needsUpdate=FM.attributes.iP.needsUpdate=true;
- stepBlood(dt);
- // HUD
+  stepBlood(dt);try{survStep(dt);BTRK.step(dt)}catch(e){console.warn('surv/btrk',e)}
+// HUD
  const hp=document.getElementById('hpBar');if(hp){hp.style.width=Math.round(FIGHT.hp)+'%';hp.style.background=FIGHT.hp<30?'#e8372c':'#3fbf5a'}
  const fl=document.getElementById('hurt');if(fl)fl.style.opacity=(FIGHT.flash/.35*.5).toFixed(2);
 }
@@ -7743,8 +7758,18 @@ function dmgPost(dt){
 /* RIDERS: hit someone riding a tricycle, scooter, motorbike or bicycle hard and they are thrown off (a ragdoll), and the ride is
    left stopped in a cloud of smoke (smoke only, never fire) */
 const RIDE_T=new Set([1,2,5,6,7,8,14,18,19]);
+/* 2.15 SURV: riders who come off at low speed. After about 2.5 s on the ground they get up, angry: most come at you
+   with their fists, the rest run off. A second hit while they are down still counts */
+const SURV=[];function survStep(dt){for(let i=SURV.length-1;i>=0;i--){const a=SURV[i],k=a.surv;if(!k||!FIGHT.actors.includes(a)){SURV.splice(i,1);continue}
+  k.t+=dt;if(k.t<2.4||(a.rag&&a.rag.rest<.4&&k.t<4.5))continue;
+  if(a.rag)RAG.end(a.rag);const bi=FIGHT.bodies.indexOf(a);if(bi>=0){FIGHT.bodies.splice(bi,1);const C=ISL.crowd,B=C.bodies;
+   FIGHT.bodies.forEach((b,j)=>{B.C.array.set([b.x,b.y+.24,b.z],j*3);B.Y.array.set([b.bodyYaw||0,2*C.V+b.look],j*2)});B.C.needsUpdate=B.Y.needsUpdate=true;B.geo.instanceCount=FIGHT.bodies.length;RAG.sync()}
+  a.surv=null;a.hp=65;a.y=gy(a.x,a.z);a.provT=t;a.stun=.4;SURV.splice(i,1);
+  if(Math.random()<.7){a.st='fight';a.t=20;a.cool=.5;try{toast(['"Hoy! You crazy?!"','"You knocked me off my bike!"','"Come here, you!"','"My scooter! You\'re dead!"'][Math.random()*4|0],1.6)}catch(e){}}
+  else{a.st='flee';a.t=10+Math.random()*5}}}
 function dmgEject(v,ax,az,sp){try{const T=VT[v.ti],g=gy(v.x,v.z),a={x:v.x+ax*(T.wid/2+.4),z:v.z+az*(T.wid/2+.4),y:g,dx:ax,dz:az,hp:100,st:'calm',look:Math.abs(v.drv|0)%LOOKS.length,src:null,ph:Math.random(),spd:0,stun:0};
-  FIGHT.actors.push(a);knockDown(a,ax,az);RAG.start(a,ax*sp,az*sp,sp,3.8);CRIME.emit('hit',a,DMG.W);DMG.stats.runKill++;scare(a.x,a.z,20,10,8);
+   const surv=sp<9;   /* 2.15 (Kareem): knocked off at low speed, they live: down for a moment, then up to fight you or run */
+   if(surv)a.surv={t:0};FIGHT.actors.push(a);knockDown(a,ax,az);RAG.start(a,ax*sp,az*sp,sp,surv?2.4:3.8);if(surv){SURV.push(a);scare(a.x,a.z,10,6,6)}else{CRIME.emit('hit',a,DMG.W);DMG.stats.runKill++;scare(a.x,a.z,20,10,8)}
   const nv=addVeh(v.ti,v.ci,v.x,v.z,v.yaw,'parked');if(nv){nv.hp=Math.max(v.hp||0,dmgMax(nv)*.3);if(nv.hp<dmgMax(nv)*.5)nv.smk=14;nv.noFire=1;ABAND.push(nv);if(T.wid<=.7){nv.tipped=1;nv.hy=T.wid*.35;nv.mesh.rotation.x=(Math.random()<.5?1:-1)*1.45;dmgPlace(nv);dmgSetVel(nv,ax*sp*.3,az*sp*.3,dmgRnd(1))}}   /* 2.12 (bug #35): a bike or scooter is left lying on its side, apart from its rider */   /* 2.11: only smokes if the hit really hurt it */removeVeh(v)}catch(e){console.warn('eject',e)}}
 function dmgCarVeh(){
  const P=car.P,fx=Math.cos(car.yaw),fz=-Math.sin(car.yaw),q=Math.max(0,P.len/2-P.wid/2),rc=P.wid/2,m1=DMG_M[car.type],ej=[];
@@ -9114,7 +9139,7 @@ function playerZapStep(dt){const Z=POLES.pz,p=player.position,R=Math.random;Z.t+
   p.x=Z.x;p.z=Z.z;pAnim.pose=undefined;pAnim.walk=true;pAnim.head=Math.atan2(Z.run[0],Z.run[1]);if(POLES.cin){POLES.cin.x=p.x;POLES.cin.z=p.z}}
  if(POLES.slow&&!Z.grey&&Z.t>=(Z.burst?4.2:3.7)){Z.grey=1;document.documentElement.classList.add('zapBW')}   /* grey (and the funny line) once the limbs are down */
  if(Z.t>=3.7+(Z.ex||0)&&!Z.dead){Z.dead=true;try{POLES.clearNear(Z.x,Z.z,60)}catch(e){}pAnim.pose=undefined;FIGHT.downT=0;if(!die('electrocuted'))FIGHT.downT=3;DMG.shake=Math.max(DMG.shake,.5)}
- if(Z.retry&&Z.t>=6.2+(Z.ex||0)){POLES.endZap();if(STORY.st!=='done')STORY.retry('electrocuted');return}
+  if(Z.retry&&Z.t>=6.2+(Z.ex||0)){POLES.lastZ=[Z.x,Z.z];POLES.endZap();if(STORY.st!=='done')STORY.retry('electrocuted');return}
  if(Z.t>=5+(Z.ex||0)&&POLES.cin)POLES.cin.tw=0;
  if(Z.t>=8+(Z.ex||0)){POLES.pz=null}}
 CRIME.on('respawn',()=>{try{if(POLES.burstHid){POLES.burstHid=0;player.visible=true}}catch(e){}});
@@ -13819,7 +13844,12 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
    scene.add(g);try{addCirc(side[0],side[1],.55,0)}catch(e){}this.mi.push({k,x,z,ux,uz,sx:side[0],sz:side[1],g,ring,hit:false})}},
  mileStep(){if(!this.mi)this.miles();if(!this.mi)return;const p=car.driving&&car.spawned?{x:car.x,z:car.z}:player.position,t=this.t;
   for(const m of this.mi){m.ring.rotation.z=t*2;m.ring.position.y=2.4+Math.sin(t*3+m.k)*.15;if(m.hit)continue;if(Math.hypot(p.x-m.x,p.z-m.z)<14){m.hit=true;this.cp=m;m.ring.material.color.set('#5fd38a');try{SFX.P.way()}catch(e){}toast('✅ Checkpoint: '+m.k+' km to Nigi Nigi',2.4)}}},
- retry(cause){try{NET.lvRetry(1)}catch(e){}if(this.les&&cause)this.les['die_'+cause]=1;if(this.cp){this.retryCp(cause);return}this.why=cause;this.nRetry=(this.nRetry||0)+1;try{if(car.driving)exitCar()}catch(e){}FIGHT.hp=100;FIGHT.downT=0;try{setHeat(0)}catch(e){}
+  retry(cause){try{NET.lvRetry(1)}catch(e){}if(this.les&&cause)this.les['die_'+cause]=1;
+   /* 2.15 (Kareem): electrocuted, you start again a little way back down the road from where it happened, not at the last checkpoint, with no Heat */
+   if(cause==='electrocuted'&&POLES.lastZ&&this.pts&&this.pts.length>2){const [zx,zz]=POLES.lastZ;POLES.lastZ=null;try{setHeat(0)}catch(e){}const P=this.pts;let bi=0,bd=1e9;
+    for(let i=0;i<P.length;i++){const d=Math.hypot(P[i][0]-zx,P[i][1]-zz);if(d<bd){bd=d;bi=i}}let j=bi,acc=0;while(j>0&&acc<14){acc+=Math.hypot(P[j][0]-P[j-1][0],P[j][1]-P[j-1][1]);j--}
+    const k=Math.min(P.length-1,j+1),L=Math.hypot(P[k][0]-P[j][0],P[k][1]-P[j][1])||1;this.retryCp(cause,{sx:P[j][0],sz:P[j][1],ux:(P[k][0]-P[j][0])/L,uz:(P[k][1]-P[j][1])/L,near:1});return}
+   if(this.cp){this.retryCp(cause);return}this.why=cause;this.nRetry=(this.nRetry||0)+1;try{if(car.driving)exitCar()}catch(e){}FIGHT.hp=100;FIGHT.downT=0;try{setHeat(0)}catch(e){}
   const L=this.lot,J=this.J;let x,z;if(L){x=L.x-Math.sin(L.yaw)*(L.d/2+3);z=L.z-Math.cos(L.yaw)*(L.d/2+3)}else{x=J.land[0]-J.ux*20;z=J.land[1]-J.uz*20}
   DEMO._put(x,z,0);player.visible=true;if(this.mate){this.mate.x=x+1;this.mate.z=z}this.ok=[x,z];this.st='toride';this.smokeOn=null;this.goal();
   this.clean();this.card(cause==='arrested'?'Caught by the police':'Dead on arrival','Try again from the jetty port.',1,5)},
@@ -13835,7 +13865,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   const out=Object.keys(T).filter(k=>L[k]).map(k=>'<li>'+T[k]+'</li>');
   return '<div class="les"><b>LESSONS LEARNED</b><ul>'+(out.length?out.join(''):'<li>😎 A clean ride: no crimes, no trouble. Nice one!</li>')+'</ul></div>'},
  howDied(c){return ({electrocuted:'You were electrocuted! ',shot:'You were shot! ',blast:'You were blown up! ',hit:'You were run over! ',drown:'You drowned! ',fall:'You fell! ',beaten:'You were beaten up! '})[c]||(c?'You were badly hurt! ':'')},
- retryCp(cause){if(this.les&&cause)this.les['die_'+cause]=1;const m=this.cp;this.why=cause;this.nRetry=(this.nRetry||0)+1;try{if(car.driving)exitCar()}catch(e){}FIGHT.hp=100;FIGHT.downT=0;try{setHeat(0)}catch(e){}
+ retryCp(cause,m0){if(this.les&&cause)this.les['die_'+cause]=1;const m=m0||this.cp;this.why=cause;this.nRetry=(this.nRetry||0)+1;try{if(car.driving)exitCar()}catch(e){}FIGHT.hp=100;FIGHT.downT=0;try{setHeat(0)}catch(e){}
   let bx=m.sx+m.ux*3,bz=m.sz+m.uz*3,px=m.sx-m.ux*2,pz=m.sz-m.uz*2,ux=m.ux,uz=m.uz;
   /* park the tricycle on the route itself (it could land on grass behind a wall), pointing the way to go, with you at the roadside beside it */
   try{const P=this.pts;let bi=0,bd=1e9;for(let i=0;i<P.length-1;i++){const d=Math.hypot(P[i][0]-m.sx,P[i][1]-m.sz);if(d<bd){bd=d;bi=i}}
@@ -13844,7 +13874,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{if(this.cpV)removeVeh(this.cpV)}catch(e){}
   try{this.cpV=addVeh(2,vehCi(2,Math.random(),2),bx,bz,Math.atan2(-uz,ux),'parked');this.cpU=[ux,uz]}catch(e){}
   DEMO._put(px,pz,Math.atan2(ux,uz));player.visible=true;if(this.mate){this.mate.x=px+1;this.mate.z=pz}this.ok=[px,pz];this.st='toride';this.smokeOn=null;this.goal();
-  this.clean();this.card(cause==='arrested'?'Caught by the police':'Dead on arrival','Try again from the '+m.k+' km checkpoint. Your tricycle is right here.',1,5)},
+  this.clean();this.card(cause==='arrested'?'Caught by the police':'Dead on arrival',m.near?'Back on the road just before the wires, which are gone now. Your tricycle is right here.':'Try again from the '+m.k+' km checkpoint. Your tricycle is right here.',1,5)},
  /* a fresh start: burnt-out cars, scorch and oil marks, burning cars and building fires from the run before are all cleared */
  clean(){try{for(const v of DMG.wrecks)try{removeVeh(v)}catch(e){}DMG.wrecks.length=0;DMG.sc.count=0;DMG.scN=0;DMG.sc.instanceMatrix.needsUpdate=true}catch(e){}
   try{for(const v of VEH)if(v){v.burnT=null;if(v.broke&&v!==this.cpV){v.broke=0;v.hp=dmgMax(v)}}}catch(e){}
