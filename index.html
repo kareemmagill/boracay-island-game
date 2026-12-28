@@ -600,7 +600,10 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.18',d:'28 Dec 2026',notes:[
+var BUILD={v:'Beta 2.19',d:'28 Dec 2026',notes:[
+  ['Level 1: the first tip at the jetty now says Drag your thumb to walk (it still said Tap to move)','level1'],
+  ['Level 1: after you respawn, the arrows lead to the tricycle parked right beside you (they used to point back to the jetty), with the big yellow cone over it and a Tap to get in tip','level1'],
+  ['Police on foot are electrocuted by fallen power lines too, like everyone else (inside their cars the rubber tyres still keep them safe)','drive'],
   ['Fixed the freeze (bugs #38 and #41): the picture could stop while the sound and buttons kept working, some time after you knocked someone off a bike. The cause is fixed, and the game now keeps running even if something else goes wrong in a frame','drive'],
   ['The jetty crowd can be run over now, like everyone else (they no longer sidestep your moving car)','level1'],
   ['People no longer walk through the BORACAY letters','level1'],
@@ -7169,6 +7172,7 @@ let grab=0,pull=false,seen=false;
  const AM=S.mesh.geometry,IA=AM.attributes.iA.array,IB=AM.attributes.iB.array,IP=AM.attributes.iP.array;let n=0;
  for(const c of S.cops.slice()){
   if(c.st==='down'||c.hp<=0){if(PEACE){copRevive(c,dt);continue}killCop(c);continue}
+  if(c.zap){{const h=heightAt(c.x,c.z);c.y=(h<0?islandElev(c.x,c.z):h)+.02}c.fr=9;c.gun=false;if(n<24){IA.set([c.x,c.y,c.z],n*3);IB.set([c.dx,0,c.dz],n*3);IP.set([c.ph,9,c.vk||0,1],n*4);n++}continue}   /* 2.19: on a live wire (zapStep holds him rigid and shaking): no walking, shooting or grabbing */
   c.st='cop';if(c.barT>0)c.barT-=dt;c.asT-=dt;let sp=0,fr=-1;
   const dx=px-c.x,dz=pz-c.z,d=Math.hypot(dx,dz)||1;
   if((c.sT-=dt)<=0){c.sT=.25;const swm=!car.driving&&typeof SEA!=='undefined'&&SEA.sw;c.sees=d<(swm?25:heat?55:40)*(typeof CLOTHES!=='undefined'?CLOTHES.spotK:1)&&polLos(c.x,c.z,px,pz)}
@@ -9123,7 +9127,7 @@ var LIMBS={list:[],geo:null,mat:null,
    else if(p.t<6&&Math.random()<dt*1.5)dmgSmoke(m.position.x,m.position.y+.1,m.position.z,true,.35);
    if(p.t>25){m.position.y-=dt*.2;if(p.t>27){scene.remove(m);L.splice(i,1)}}}}};
 /* a person (FIGHT actor) blown apart: gone from the street, pieces everywhere */
-function zapBurst(a){try{LIMBS.burst(a.x,gy(a.x,a.z),a.z)}catch(e){console.warn('limbs',e)}a.st='down';a.hp=0;a.gone=1;
+function zapBurst(a){try{LIMBS.burst(a.x,gy(a.x,a.z),a.z)}catch(e){console.warn('limbs',e)}a.st='down';a.hp=0;a.gone=1;if(a.cop)a.dead=true;
  if(a.cop&&typeof dropCop==='function')dropCop(a);else{const i=FIGHT.actors.indexOf(a);if(i>=0)FIGHT.actors.splice(i,1)}CRIME.emit('hit',a,POLES.W)}
 function zapStep(dt){const Z=POLES.zap,R=Math.random;
  for(let i=Z.length-1;i>=0;i--){const e=Z[i];e.t+=dt;
@@ -9212,7 +9216,7 @@ function wiresKill(){
  const pl=!POLES.pz&&!car.driving&&where==='island'&&!CRIME.state&&player.visible!==false&&(!MODE||MODE.name==='horse'||MODE.name==='skate');let px=0,pz=0;if(pl)[px,pz]=selfXZ();
  for(const s of POLES.live){if(!s.live||!s.pts.length)continue;const b=s.box,cx=(b[0]+b[2])/2,cz=(b[1]+b[3])/2,rad=Math.hypot(b[2]-b[0],b[3]-b[1])/2+4;
   if(pl&&!POLES.pz&&wireNear(s,px,pz,wireR(px,pz)))zapPlayer();
-  for(let i=FIGHT.actors.length-1;i>=0;i--){const a=FIGHT.actors[i];if(!a||a.st==='down'||a.zap||a.rag||a.car)continue;if(Math.abs(a.x-cx)>rad||Math.abs(a.z-cz)>rad)continue;if(wireNear(s,a.x,a.z,wireR(a.x,a.z)))zapActor(a)}
+  for(let i=FIGHT.actors.length-1;i>=0;i--){const a=FIGHT.actors[i];if(!a||a.st==='down'||a.zap||a.rag||a.car&&!a.cop)continue;if(Math.abs(a.x-cx)>rad||Math.abs(a.z-cz)>rad)continue;if(wireNear(s,a.x,a.z,wireR(a.x,a.z)))zapActor(a)}   /* 2.19 (Kareem): police on foot are electrocuted too (an officer's .car is the patrol car he got out of; officers sitting in a car are not in this list) */
   if(ISL.crowd&&s.kills<10&&t>=s.kc){for(const c of crowdNear(cx,cz,rad)){if(!wireNear(s,c.x,c.z,wireR(c.x,c.z)))continue;const a=promote(c);if(a){zapActor(a);s.kills++;s.kc=t+.6}break}}
   if(typeof DOG!=='undefined'&&DOG.ready)for(const d of DOG.list){if(!d.on||d.far||d.dead)continue;if(Math.abs(d.x-cx)>rad||Math.abs(d.z-cz)>rad)continue;
    if(wireNear(s,d.x,d.z,wireR(d.x,d.z))){dmgDogDown(d,dmgRnd(1),dmgRnd(1));POLES.zap.push({t:0,x:d.x,z:d.z,dog:1});POLES.stats.zapped++;poleSfx('zap',d.x,d.z,.8)}}
@@ -13713,7 +13717,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   /* 2.04: the bangka lesson's pinch also zoomed the game camera right out (straight down from high up); start the walk close behind the two of them,
      facing the tricycle rank */
   try{chase.zoom=.55;chase.off=0;CAMX.aR=0;CAMX.aY=0;CAMX.aOut=CAMX.aIn=0;CAMX.d=0;const J=this.J,T=J&&J.trikes&&J.trikes.find(v=>v&&!v.dead);if(T){const h=Math.atan2(T.x-p.x,T.z-p.z);pAnim.head=h;player.rotation.y=h}}catch(e){}
-  this.hint('tap','Tap to move')},
+  this.hint('tap','Drag your thumb to walk')},   /* 2.19: walking is thumb-drag since 2.13 (there is no tap to walk) */
  /* ---- the companion: walks a step behind, rides along in the sidecar or on the back ---- */
  OKV:[1,2],L2V:[1,2,5,6,7,8,18,19],TWO:[5,6,7,18,19],okv(){return typeof LV2!=='undefined'&&LV2.on?this.L2V:this.OKV},BIKE:[],   /* Level 1 rides: tricycles and e-trikes only */
  /* on a motorbike the partner follows on a second bike along the lead's own track, 7 m back; it never takes damage */
@@ -13859,13 +13863,15 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
     /* on foot again: an approaching tricycle (one heading your way) counts as closer, so the cone picks it up as it comes */
     if(coneOnly&&v.mode==='ai'){const sp=v.v||0,hx=Math.cos(v.yaw),hz=-Math.sin(v.yaw),toward=((p.x-v.x)*hx+(p.z-v.z)*hz)/(d||1);if(d>45||toward<.2&&d>8)continue;d*=.7}
     if(d<bd){bd=d;best=v}}
-   if(coneOnly&&best&&best!==L.v&&!this.coneTip){this.coneTip=1;try{this.hint('tap',best.mode==='ai'?'A tricycle is coming! Tap it to get in':'Tap the tricycle under the cone to get in',5)}catch(e){}}if(!coneOnly&&this.rec&&this.rec.mode==='parked'&&live.has(this.rec)&&!this.rec.broke)best=this.rec;L.v=best;
+   if(coneOnly&&best&&best!==L.v&&!this.coneTip){this.coneTip=1;try{this.hint('tap',best.mode==='ai'?'A tricycle is coming! Tap it to get in':'Tap the tricycle under the cone to get in',5)}catch(e){}}if(!coneOnly){let rv=this.rec&&this.rec.mode==='parked'&&live.has(this.rec)&&!this.rec.broke?this.rec:null;const cv=this.cpV&&this.cpV.mode==='parked'&&live.has(this.cpV)&&!this.cpV.broke?this.cpV:null;
+     if(cv&&(!rv||Math.hypot(cv.x-p.x,cv.z-p.z)<Math.hypot(rv.x-p.x,rv.z-p.z)))rv=cv;if(rv)best=rv}   /* 2.19 (Kareem): after a respawn the arrows lead to the tricycle parked beside you, not back to the jetty */
+    L.v=best;
    if(best){const dx=best.x-p.x,dz=best.z-p.z,len=Math.max(.01,Math.hypot(dx,dz)-1.6),ux=dx/(Math.hypot(dx,dz)||1),uz=dz/(Math.hypot(dx,dz)||1),nx=-uz*.8,nz=ux*.8,N=Math.max(2,Math.ceil(len/1.2)),pos=[],uv=[],idx=[];
     const ty=(()=>{try{return heightAt(best.x,best.z)}catch(_){return p.y}})();
     for(let i=0;i<=N;i++){const f=i/N,x=p.x+ux*(.8+len*f*(1-.8/Math.max(len,.8))),z=p.z+uz*(.8+len*f*(1-.8/Math.max(len,.8)));let gy=p.y+(ty-p.y)*f;try{gy=Math.max(gy,heightAt(x,z))}catch(_){}gy+=.09;
      pos.push(x+nx,gy,z+nz,x-nx,gy,z-nz);const v=f*len/1.2;uv.push(0,v,1,v);if(i<N){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}}
     const g=L.mesh.geometry;g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeBoundingSphere()}}
-  const v=L.v;L.mesh.visible=!!v&&!coneOnly;L.cone.visible=!!v;if(v){let y=p.y;try{y=heightAt(v.x,v.z)}catch(_){}L.cone.scale.setScalar(coneOnly?1.6:1);L.cone.position.set(v.x,y+(coneOnly?3.2:2.6)+Math.sin(L.t*5)*.3,v.z);L.cone.rotation.y+=dt*2}},
+  const v=L.v;L.mesh.visible=!!v&&!coneOnly;L.cone.visible=!!v;if(v){let y=p.y;try{y=heightAt(v.x,v.z)}catch(_){}const big=coneOnly||v===this.cpV;L.cone.scale.setScalar(big?1.6:1);L.cone.position.set(v.x,y+(big?3.2:2.6)+Math.sin(L.t*5)*.3,v.z);L.cone.rotation.y+=dt*2}},
  /* minimalist hints: a bouncing red thumb (tap) or two red fingertips pinching, with a short label; gone at the first touch */
  hint(kind,txt,sec){let h=document.getElementById('gHint');if(h)h.remove();if(!kind)return;h=document.createElement('div');h.id='gHint';h.className='h'+kind;
   const tip=(c)=>'<svg viewBox="0 0 60 80" class="'+c+'"><path d="M22 76 C14 60 8 52 12 46 C16 41 22 46 24 50 L24 14 C24 6 36 6 36 14 L36 38 C44 36 52 40 50 50 L46 76 Z" fill="#e8372c" stroke="#1b1622" stroke-width="4" stroke-linejoin="round"/></svg>';
@@ -13948,7 +13954,8 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{if(this.cpV)removeVeh(this.cpV)}catch(e){}
   try{this.cpV=addVeh(2,vehCi(2,Math.random(),2),bx,bz,Math.atan2(-uz,ux),'parked');this.cpU=[ux,uz]}catch(e){}
   DEMO._put(px,pz,Math.atan2(ux,uz));player.visible=true;this.mateBeside(px,pz);this.ok=[px,pz];this.st='toride';this.smokeOn=null;this.goal();
-  this.clean();this.card(cause==='arrested'?'Caught by the police':m.near?'⚡ Be careful next time!':'Dead on arrival',m.near?'Back on the road just before the wires, which are gone now. Your tricycle is right here.':'Try again from the '+m.k+' km checkpoint. Your tricycle is right here.',1,5)},
+  this.clean();this.card(cause==='arrested'?'Caught by the police':m.near?'⚡ Be careful next time!':'Dead on arrival',m.near?'Back on the road just before the wires, which are gone now. Your tricycle is right here.':'Try again from the '+m.k+' km checkpoint. Your tricycle is right here.',1,5);
+  {const n=this.nRetry;let k=0;const tip=()=>{try{if(!this.on||this.nRetry!==n||this.st!=='toride'||car.driving)return;if(document.getElementById('gHint')&&++k<12){setTimeout(tip,1000);return}this.hint('tap','Tap the tricycle under the cone to get in',5)}catch(e){}};setTimeout(tip,5300)}},   /* 2.19: the tip once the card has gone (after any other tip on screen) */
  /* a fresh start: burnt-out cars, scorch and oil marks, burning cars and building fires from the run before are all cleared */
  clean(){try{for(const v of DMG.wrecks)try{removeVeh(v)}catch(e){}DMG.wrecks.length=0;DMG.sc.count=0;DMG.scN=0;DMG.sc.instanceMatrix.needsUpdate=true}catch(e){}
   try{for(const v of VEH)if(v){v.burnT=null;if(v.broke&&v!==this.cpV){v.broke=0;v.hp=dmgMax(v)}}}catch(e){}
