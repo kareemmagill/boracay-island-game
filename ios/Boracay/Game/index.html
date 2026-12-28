@@ -569,7 +569,7 @@ html[data-ctx="drive"] #stk.rev,html[data-ctx="boat"] #stk.rev{opacity:1}
 <script>
 {
 /* DEATH WORD: whenever the screen goes grey (you died or got caught), a big red funny word pops up */
-(()=>{const W={electrocuted:[['ELECTROCUTION<br>THERAPY','Stay away from fallen wires']],
+(()=>{const W={electrocuted:[['ELECTROCUTION<br>THERAPY','Stay away from fallen wires'],['DON\'T PLAY WITH<br>ELECTRICITY','Mum was right all along'],['SHOCKING!','Absolutely shocking behaviour'],['LIGHTS OUT','That wire was live. You were not'],['ZAPPED!','Now in 240 volts'],['WATT HAPPENED?','Ohm my god'],['FRIED!','Extra crispy, no sauce'],['CURRENT AFFAIRS','You were the news tonight'],['NO REFUNDS','Boracay Electric thanks you'],['RE-WIRED','Assembly required']],
   arrested:[['NICKED!','The police got you'],['CUFFED!','Should have lost them sooner'],['GOTCHA!','Those cops were quick']],
   any:[['THAT SUCKED','Well, that didn\'t go to plan'],['OUCH!','That\'s gonna leave a mark'],['OOF.','Holiday insurance, anyone?'],['NOPE!','Let\'s pretend that never happened'],['YIKES!','Try that again, but better']]};
  let el=null;const show=on=>{if(!el){el=document.createElement('div');el.id='deathW';document.body.appendChild(el)}
@@ -600,7 +600,9 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.13',d:'28 Dec 2026',notes:[
+var BUILD={v:'Beta 2.14',d:'28 Dec 2026',notes:[
+  ['Electrocution: the victim stands rigid, shaking hard for two or three seconds, then explodes. In Level 1 it stays in colour until the pieces land, then goes grey with a different funny line each time','drive'],
+  ['After a fallen wire electrocutes you, it is cleared away: the wires there go dead and vanish, so you can get past on the next try','level1'],
   ['Walking now works like driving: put your thumb down anywhere and drag the way you want to go, further to run. Nothing to see on screen, and no more tap-to-walk. Tap a car or bike (the yellow marker) to get on. Put two fingers down together to zoom; a second finger while walking turns the view','walk'],
   ['Electrocution now blows people apart: a crack, a flash, and charred limbs thrown everywhere (you too)','drive'],
   ['Hit someone on a motorbike, scooter or bicycle and they fly off as a ragdoll, and the bike lands on its side away from them','drive'],
@@ -8948,7 +8950,7 @@ function spanDown(s){const P=POLES;
  if(!s.L0){const A=[0,0,0],B=[0,0,0];s.L0=[];for(let k=0;k<5;k++){P.end(s.a,k,A,true);P.end(s.b,k,B,true);s.L0.push(Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2])*1.004)}}
  if(!s.line){spanHide(s,true);if(!P.wm)P.wm=P.wires?P.wires.material:new THREE.LineBasicMaterial({color:'#17141c'});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(5*12*6),3));s.line=new THREE.LineSegments(g,P.wm);scene.add(s.line)}
- s.live=true;s.until=Math.max(s.until,t+60+Math.random()*30);s.kills=0;if(P.live.indexOf(s)<0)P.live.push(s);spanShape(s)}
+ s.live=true;s.line.visible=true;s.until=Math.max(s.until,t+60+Math.random()*30);s.kills=0;if(P.live.indexOf(s)<0)P.live.push(s);spanShape(s)}
 function poleFallPose(p){const f=p.f;POLES._a.set(f.ax,0,f.az);f.q.setFromAxisAngle(POLES._a,f.th);POLES._q.setFromAxisAngle(_up,p.yaw);f.m.quaternion.multiplyQuaternions(f.q,POLES._q)}
 /* blue-white sparks */
 function poleSparks(x,y,z,n,up){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=1+Math.random()*(up?4:2.5);dmgFx(x,y,z,Math.cos(a)*s,(up||1)*(1+Math.random()*2.5),Math.sin(a)*s,.2+Math.random()*.35,.12,.03,.95,.98,1,.4,.65,1,1)}}
@@ -9013,7 +9015,7 @@ const poleSfx=(n,...a)=>{if(typeof SFX!=='undefined'&&SFX.P&&SFX.P[n])try{SFX.P[
    flames and run zig-zagging and screaming for 4-6 s, trailing fire and smoke, then drop as a charred body. Past 6 they jolt and drop. */
 function zapActor(a){if(!a||a.zap||a.rag||a.st==='down')return;a.zap=1;a.spd=0;
  const full=POLES.zap.filter(e=>e.full&&e.ph<2).length<6;
- POLES.zap.push({a,t:0,x:a.x,z:a.z,full,ph:0,jt:full?1.5+Math.random()*.5:.6,ft:.7+Math.random()*.4,dx:0,dz:0,turn:0,scr:0,zt:0,ct:0});POLES.stats.zapped++;
+ POLES.zap.push({a,t:0,x:a.x,z:a.z,full:true,fx:a.dx||0,fz:a.dz||1,ph:0,jt:2.2+Math.random()*.6,ft:.7+Math.random()*.4,dx:0,dz:0,turn:0,scr:0,zt:0,ct:0});POLES.stats.zapped++;
  crime(a.cop?'copmurder':'murder',a.x,a.z,{victim:a});poleSfx('zap',a.x,a.z,1.4)}
 /* charred: the ragdoll figure in a dark copy of its material (put back when the figure goes back to the pool) */
 if(typeof RAG!=='undefined'&&RAG.free){const f0=RAG.free;RAG.free=function(r){if(r&&r.__mat){r.rig.mesh.material=r.__mat;r.__mat=null}return f0.apply(this,arguments)}}
@@ -9051,7 +9053,7 @@ function zapStep(dt){const Z=POLES.zap,R=Math.random;
  for(let i=Z.length-1;i>=0;i--){const e=Z[i];e.t+=dt;
   if(e.a){const a=e.a,y0=gy(e.x,e.z);
    if(e.ph<2&&(a.st==='down'||a.rag)){e.burnt=e.ph===1;e.k=a.rag||1;e.ph=2;e.t=0;if(e.burnt)poleChar(e.k)}
-   if(e.ph===0){a.x=e.x+dmgRnd(.14);a.z=e.z+dmgRnd(.14);a.spd=0;a.dx=Math.sin(e.t*40);a.dz=Math.cos(e.t*40);
+   if(e.ph===0){a.x=e.x+dmgRnd(.16);a.z=e.z+dmgRnd(.16);a.spd=0;a.st='calm';{const w=dmgRnd(.35),c=Math.cos(w),sn=Math.sin(w);a.dx=e.fx*c-e.fz*sn;a.dz=e.fx*sn+e.fz*c}   /* 2.14 (Kareem): rigid on the spot, shaking hard, then the burst */
     if(R()<.9)poleSparks(a.x,y0+.3+R()*1.5,a.z,e.full?3:2);
     if(e.full){POLES.arcQ.push(a.x,y0,a.z);if((e.zt-=dt)<=0){e.zt=.15+R()*.25;poleSfx('zap',a.x,a.z,1.1)}}
     if(e.t>=e.jt){if(!/[?&]nolimbs\b/.test(location.search)){zapBurst(a);Z.splice(i,1);continue}   /* 2.12: blown apart */
@@ -9084,7 +9086,7 @@ function zapPlayer(){if(POLES.pz)return;if(MODE&&MODE.exit)MODE.exit(true);const
  if(!POLES.ov){const o=POLES.ov=document.createElement('div');o.style.cssText='position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;z-index:3';frame.appendChild(o)}
  poleSfx('zap',p.x,p.z,2);poleSparks(p.x,p.y+1,p.z,20,1.5);
  /* Level 1: the whole thing plays in slow motion, in black and white */
- if(PEACE&&typeof STORY!=='undefined'&&STORY.on){POLES.slow=true;document.documentElement.classList.add('zapBW')}}
+ if(PEACE&&typeof STORY!=='undefined'&&STORY.on){POLES.slow=true}}   /* 2.14 (Kareem): in colour until the pieces have landed; grey comes later */
 /* the pose (from the 3D player model's update): stiff, arms flung out, shaking */
 function zapPose(body,legs,arms,man){const Z=POLES.pz,k=Z&&Z.lit?.55:1,r=()=>Math.random()-.5;
  man.position.y=(Z&&Z.lit?.04:.14)+Math.random()*.1*k;man.rotation.y+=r()*.3*k;
@@ -9110,12 +9112,17 @@ function playerZapStep(dt){const Z=POLES.pz,p=player.position,R=Math.random;Z.t+
  if(Z.run&&Z.lit&&!Z.dead){const sp=3.4,nx=Z.x+Z.run[0]*sp*dt,nz=Z.z+Z.run[1]*sp*dt;if(!blocked(nx,nz)){Z.x=nx;Z.z=nz}else Z.run=[-Z.run[1],Z.run[0]];   /* 2.11: out of the electrocuted car, running on fire */
   if(Math.random()<dt*2.5){const r=(Math.random()-.5)*1.2,c=Math.cos(r),sn=Math.sin(r);Z.run=[Z.run[0]*c-Z.run[1]*sn,Z.run[0]*sn+Z.run[1]*c]}
   p.x=Z.x;p.z=Z.z;pAnim.pose=undefined;pAnim.walk=true;pAnim.head=Math.atan2(Z.run[0],Z.run[1]);if(POLES.cin){POLES.cin.x=p.x;POLES.cin.z=p.z}}
- if(Z.t>=3.7+(Z.ex||0)&&!Z.dead){Z.dead=true;pAnim.pose=undefined;FIGHT.downT=0;if(!die('electrocuted'))FIGHT.downT=3;DMG.shake=Math.max(DMG.shake,.5)}
+ if(POLES.slow&&!Z.grey&&Z.t>=(Z.burst?4.2:3.7)){Z.grey=1;document.documentElement.classList.add('zapBW')}   /* grey (and the funny line) once the limbs are down */
+ if(Z.t>=3.7+(Z.ex||0)&&!Z.dead){Z.dead=true;try{POLES.clearNear(Z.x,Z.z,60)}catch(e){}pAnim.pose=undefined;FIGHT.downT=0;if(!die('electrocuted'))FIGHT.downT=3;DMG.shake=Math.max(DMG.shake,.5)}
  if(Z.retry&&Z.t>=6.2+(Z.ex||0)){POLES.endZap();if(STORY.st!=='done')STORY.retry('electrocuted');return}
  if(Z.t>=5+(Z.ex||0)&&POLES.cin)POLES.cin.tw=0;
  if(Z.t>=8+(Z.ex||0)){POLES.pz=null}}
 CRIME.on('respawn',()=>{try{if(POLES.burstHid){POLES.burstHid=0;player.visible=true}}catch(e){}});
-POLES.endZap=function(){if(this.pz&&this.pz.burst){player.visible=true;this.burstHid=0}this.slow=false;document.documentElement.classList.remove('zapBW');if(this.pz&&pAnim.pose==='zap')pAnim.pose=undefined;if(this.pz&&!this.pz.dead&&FIGHT.downT>50)FIGHT.downT=0;this.pz=null;if(this.cin)this.cin.tw=0;if(this.ov)this.ov.style.opacity='0'};
+/* 2.14 (Kareem): once a fallen wire has electrocuted you, it is gone: every live wire within 60 m of the spot goes dead and is
+   cleared from the road, so you can get through there on the next try */
+POLES.clearNear=function(x,z,r){for(let i=this.live.length-1;i>=0;i--){const s=this.live[i];if(s.pts.length&&!wireNear(s,x,z,r))continue;
+  s.live=false;s.until=0;s.pts.length=0;if(s.line)s.line.visible=false;this.live.splice(i,1)}};
+POLES.endZap=function(){if(this.pz)try{this.clearNear(this.pz.x,this.pz.z,60)}catch(e){}if(this.pz&&this.pz.burst){player.visible=true;this.burstHid=0}this.slow=false;document.documentElement.classList.remove('zapBW');if(this.pz&&pAnim.pose==='zap')pAnim.pose=undefined;if(this.pz&&!this.pz.dead&&FIGHT.downT>50)FIGHT.downT=0;this.pz=null;if(this.cin)this.cin.tw=0;if(this.ov)this.ov.style.opacity='0'};
 /* the close camera: blended in over the current view, circling the victim slowly (called just before the frame is drawn) */
 function poleCam(c){const C=POLES.cin;if(!C||C.w<.01||!c.isPerspectiveCamera)return;if(PEACE){C.sp=0;DMG.shake=0}const w=C.w,tx=C.x,ty=C.y+1.05,tz=C.z,P=c.position;
  const dir=c.getWorldDirection(POLES._a),d0=Math.hypot(tx-P.x,ty-P.y,tz-P.z),ox=P.x+dir.x*d0,oy=P.y+dir.y*d0,oz=P.z+dir.z*d0;
@@ -9161,7 +9168,7 @@ function carZapStep(dt){const C=POLES.cz,R=Math.random;C.t+=dt;const y=heightAt(
   for(let q=0;q<3;q++)poleSparks(C.x+dmgRnd(1.4),y+.3+R()*1.6,C.z+dmgRnd(1.4),2,1.3);POLES.arcQ.push(C.x,y,C.z,C.x,y+.8,C.z);DMG.shake=Math.max(DMG.shake,.3);
   if((C.bz-=dt)<=0){C.bz=.18;poleSfx(R()<.5?'buzz':'zap',C.x,C.z,1.8)}
   if(C.t>=1.3||!car.driving){C.out=true;if(car.driving){exitCar();zapPlayer();const Z=POLES.pz;
-    if(Z){Z.t=2.6;Z.ex=.4;const p=player.position;let dx=p.x-C.x,dz=p.z-C.z,l=Math.hypot(dx,dz);if(l<.3){dx=Math.sin(car.yaw);dz=Math.cos(car.yaw);l=1}/* 2.12 (bug #29): no running on fire, he drops beside the car */}}}}
+    if(Z){Z.t=0;Z.ex=0;   /* 2.14: shakes beside the car before the burst */const p=player.position;let dx=p.x-C.x,dz=p.z-C.z,l=Math.hypot(dx,dz);if(l<.3){dx=Math.sin(car.yaw);dz=Math.cos(car.yaw);l=1}/* 2.12 (bug #29): no running on fire, he drops beside the car */}}}}
  if(C.t>12)POLES.cz=null}
 /* arcs: crawling over the bodies of the jolting (POLES.arcQ, filled this frame) and along the live wire nearest the camera */
 function poleArcs(near,nd){const A=POLES.arc;if(!A)return;const Q=POLES.arcQ,p=A.geometry.attributes.position.array,R=Math.random;let w=0,n=0;
@@ -9177,6 +9184,7 @@ function polesStep(dt){
  if(POLES.pz)playerZapStep(dt);
  if(POLES.cz)carZapStep(dt);
  if(LIMBS.list.length)LIMBS.step(dt);
+ if(POLES.burstHid&&!POLES.pz){POLES.burstHid=0;player.visible=true}   /* back in one piece once the zap is over */
  {const C=POLES.cin;if(C){C.w+=(C.tw-C.w)*Math.min(1,dt*(C.tw?5:2.5));C.t+=dt;if(C.tw===0&&C.w<.01)POLES.cin=null}}
  if(POLES.zap.length)zapStep(dt);
  if(!POLES.down.length){POLES.arcQ.length=0;if(POLES.light&&POLES.light.visible)POLES.light.visible=false;return}
