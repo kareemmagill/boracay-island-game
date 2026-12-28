@@ -452,6 +452,21 @@ html.zapBW #hint,html.zapBW #toast,html.zapBW #gHint,html.zapBW #mbt,html.zapBW 
 #navPanel.goalOnly .na,#navPanel.goalOnly .nt{display:none!important}#navPanel.goalOnly{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}#navPanel.goalOnly em{text-align:center;line-height:1.05}#navPanel.goalOnly .gtm{font-size:.85em}
 #deathW.yel{color:#ffd21a;text-shadow:0 4px 0 #6b4a00,0 0 24px rgba(0,0,0,.6);font-size:clamp(36px,11vw,84px)}
 #deathW.on{transform:scale(1) rotate(-6deg);opacity:1}#deathW small{display:block;margin-top:10px;font-size:clamp(16px,4.6vw,26px);color:#fff;text-shadow:0 2px 6px #000;letter-spacing:0}
+/* 2.11 (Kareem): portrait only. A phone or tablet held sideways gets a 'turn it upright' screen and the game waits */
+#turnUp{display:none;position:fixed;inset:0;z-index:2147483000;background:#1b1622;color:#fff8e8;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:800 20px system-ui;text-align:center;padding:20px}
+#turnUp small{font:600 14px system-ui;opacity:.75}
+#turnUp i{display:block;width:46px;height:80px;border:5px solid #ffd54a;border-radius:10px;animation:turnUp 1.8s ease-in-out infinite}
+@keyframes turnUp{0%,20%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
+@media (orientation:landscape) and (pointer:coarse){#turnUp{display:flex}}
+/* 2.11 (Kareem): driving, the thumb stick is a steering wheel that turns as you steer, with REV and an arrow when you go backwards */
+#whl,#revB{display:none}
+html[data-ctx="drive"] #stk,html[data-ctx="boat"] #stk{background:none;border-color:transparent}
+html[data-ctx="drive"] #stk #knob,html[data-ctx="boat"] #stk #knob{display:none}
+html[data-ctx="drive"] #whl,html[data-ctx="boat"] #whl{display:block;position:absolute;inset:-4px;transition:transform .08s linear}
+html[data-ctx="drive"] #whl svg,html[data-ctx="boat"] #whl svg{width:100%;height:100%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+html[data-ctx="drive"] #stk.rev #revB,html[data-ctx="boat"] #stk.rev #revB{display:block;position:absolute;left:50%;top:-40px;transform:translateX(-50%);background:#e8402e;color:#fff;border:3px solid #1b1622;border-radius:9px;padding:2px 9px;font:900 16px/1.2 system-ui;white-space:nowrap;box-shadow:2px 2px 0 #1b1622;animation:revB .8s ease-in-out infinite alternate}
+@keyframes revB{from{transform:translateX(-50%) translateY(0)}to{transform:translateX(-50%) translateY(4px)}}
+html[data-ctx="drive"] #stk.rev,html[data-ctx="boat"] #stk.rev{opacity:1}
 </style>
 <script>/* choose the full-screen game layout before the first paint (the same test as APP below), so the old page with the keyboard keys never flashes up while the 3D library downloads */
 (function(){var q=location.search,lo=matchMedia('(pointer:coarse)').matches||innerHeight<520||innerWidth<640;document.documentElement.classList.add(lo||/[?&]app\b/.test(q)||!/[?&]keys\b/.test(q)?'app':'desk')})();</script>
@@ -516,7 +531,7 @@ html.zapBW #hint,html.zapBW #toast,html.zapBW #gHint,html.zapBW #mbt,html.zapBW 
  <div id="ebars"></div>
  <div id="hud"><span id="wIcon"></span><b id="wName">Unarmed</b><em class="heart">♥</em><i><s id="hpBar"></s></i><i class="ar" style="display:none"><s id="arBar"></s></i></div>
  <div id="hurt"></div><div id="pops"></div><div id="opps"></div><div id="fate" hidden><b></b><div id="tally" hidden></div><small></small></div><div id="gover" hidden></div>
- <div id="mob"><div id="stz" aria-label="Move stick"></div><div id="tz" aria-label="Tap to act"><div id="tzr"></div><div id="tzb"></div></div><div id="wico"></div><div id="stk"><div id="knob"></div></div>
+ <div id="mob"><div id="stz" aria-label="Move stick"></div><div id="tz" aria-label="Tap to act"><div id="tzr"></div><div id="tzb"></div></div><div id="wico"></div><div id="stk"><div id="knob"></div><div id="whl"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#2a2236" stroke-width="13"/><circle cx="60" cy="60" r="50" fill="none" stroke="#fffaf0" stroke-width="6"/><path d="M60 60 L14 66 M60 60 L106 66 M60 60 L60 108" stroke="#2a2236" stroke-width="11" stroke-linecap="round"/><path d="M60 60 L14 66 M60 60 L106 66 M60 60 L60 108" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="60" r="15" fill="#fffaf0" stroke="#2a2236" stroke-width="4"/><rect x="54" y="5" width="12" height="11" rx="3" fill="#ffd54a" stroke="#2a2236" stroke-width="2.5"/></svg></div><div id="revB">REV ⬇</div></div>
   <div id="mbt"><button id="tHit" type="button"></button><button id="tRob" type="button"></button><button id="tSnp" type="button"></button><button id="tBrb" type="button"></button><button id="tGet" type="button"></button><button id="tArm" type="button"></button><button id="tHol" type="button"></button><button id="tRun" type="button"></button><button id="tGas" type="button"></button><button id="tBrake" type="button"></button><button id="tHand" type="button"></button><button id="tUp" type="button"></button><button id="tDn" type="button"></button><button id="tCam" type="button"><i>◉</i><b>CHANGE<br>VIEWS</b><span>AUTO</span></button></div></div>
  <div id="leftHud"><b id="cash">₱100</b><button id="lives" type="button" title="Days · tap or press L for high scores"></button></div>
  <div id="crimeHud"><span id="heat" title="Heat: how hard the police are looking for you"><em>HEAT</em><i></i><i></i><i></i><i></i><i></i></span></div>
@@ -585,7 +600,12 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.10',d:'27 Dec 2026',notes:[
+var BUILD={v:'Beta 2.11',d:'28 Dec 2026',notes:[
+  ['Portrait only: hold your phone upright. Turn it sideways and the game waits with a turn-upright screen','walk'],
+  ['Level 1: swirling wormholes on the long empty stretches of road to Nigi Nigi. Drive through one and you pop out further along the route, same speed, same direction','level1'],
+  ['Crashes follow Newton now: both vehicles get the same push, so the lighter one is jolted more. Bumping another small car slowly does nothing; damage and smoke only come with a real smack. A heavy truck or bus can knock a tricycle or scooter over on its side even at low speed','drive'],
+  ['Fallen power lines now electrocute cars and tricycles too, yours included: sparks, the engine dies and smokes, and the driver jumps out on fire, runs and drops. Horses on a live wire go down as before','drive'],
+  ['Driving, the thumb control is now a steering wheel that turns as you steer. Going backwards shows a red REV ⬇ over it','drive'],
   ['Thumb drag steering: in any car, tricycle or boat, put your thumb down ANYWHERE on the screen and drag. Up to go, down to brake and reverse, sideways to steer. To look around while driving, drag a second finger; let go and the camera swings back behind you','drive'],
   ['On foot there is no thumb stick any more: tap where you want to go and you walk there, tap far off and you run','walk'],
  ['Driving: put your thumb down anywhere on the left side of the screen and drag. Up to go, down to brake and reverse, sideways to steer. The stick jumps to your thumb, so there is no ring to aim for','drive'],
@@ -7582,7 +7602,18 @@ const DMG={ready:false,N:420,n:0,skipVeh:false,v0x:0,v0z:0,shake:0,flash:0,flSho
  _m:new THREE.Matrix4(),_p:new THREE.Vector3(),_q:new THREE.Quaternion(),_q2:new THREE.Quaternion(),_s:new THREE.Vector3(),_a:new THREE.Vector3(),_ax:new THREE.Vector3(.35,1,.2).normalize(),_c:new THREE.Color()};
 const dmgMax=o=>DMG_HP[o===car?car.type:o.ti]||100;
 const dmgHP=o=>o.hp==null?dmgMax(o):o.hp;
-const dmgF=v=>v>2.5?1.7*Math.pow(v-2.5,1.5):0;   // damage from an impact at v m/s
+const dmgF=v=>v>2.5?1.7*Math.pow(v-2.5,1.5):0;
+/* 2.11 (Kareem): crashes between vehicles go by Newton. The impulse J = (1+e)·v_closing / (1/m1 + 1/m2) (e = 0.2) changes each one's
+   speed by Δv = J/m, the same push both ways (F = m·a), so the lighter one feels the bigger jolt. Over the ~0.08 s crunch that is a
+   deceleration of Δv/0.08: below Δv 4 m/s (about 5 g) nothing breaks, above it the damage climbs steeply. A heavy vehicle that gives a
+   light one (a third of its mass or less) a jolt of 3.8 m/s or more knocks it over on its side */
+const dmgDv=dv=>dv>4?2.2*Math.pow(dv-4,1.5):0,dmgTippy=v=>v&&!v.wk&&!v.tipped&&v.mode!=='wreck'&&DMG_M[v.ti]<=.5;
+function dmgTip(v,ux,uz,sp){try{const T=VT[v.ti],fx=Math.cos(v.yaw),fz=-Math.sin(v.yaw),side=(-ux*fz+uz*fx)>0?1:-1;let nv=v;
+  if(v.mode==='ai'){if(v.drv!=null){const g=gy(v.x,v.z),a={x:v.x+ux*(T.wid/2+.5),z:v.z+uz*(T.wid/2+.5),y:g,dx:ux,dz:uz,hp:100,st:'calm',look:Math.abs(v.drv|0)%LOOKS.length,src:null,ph:Math.random(),spd:0,stun:0};
+    FIGHT.actors.push(a);knockDown(a,ux,uz);RAG.start(a,ux*sp*.8,uz*sp*.8,sp*.6,3);CRIME.emit('hit',a,DMG.W)}
+   nv=addVeh(v.ti,v.ci,v.x,v.z,v.yaw,'parked');if(!nv)return;nv.hp=v.hp;nv.noFire=1;ABAND.push(nv);removeVeh(v)}
+  nv.tipped=1;nv.hy=T.wid*.4;nv.mesh.rotation.x=side*1.45;dmgPlace(nv);dmgSetVel(nv,ux*sp*.35,uz*sp*.35,dmgRnd(.6));
+  dmgSpark(nv.x,gy(nv.x,nv.z)+.4,nv.z,10);DMG.stats.topple++}catch(e){console.warn('tip',e)}}   // damage from an impact at v m/s
 function initDmg(){
  const N=DMG.N;
  DMG.P=new Float32Array(N*3);DMG.V=new Float32Array(N*3);DMG.L=new Float32Array(N);DMG.ML=new Float32Array(N);DMG.S0=new Float32Array(N);DMG.S1=new Float32Array(N);
@@ -7659,7 +7690,8 @@ function dmgPair(a,b,o){
  const L=Math.hypot(o[0],o[1])||1,nx=o[0]/L,nz=o[1]/L,fb=!!b.wk,ma=DMG_M[a.ti]*(a.mode==='wreck'?1.5:1),mb=fb?1e3:DMG_M[b.ti]*(b.mode==='wreck'?1.5:1),wa=mb/(ma+mb);
  dmgVel(b);const bx=DMG.tvx,bz=DMG.tvz;dmgVel(a);const ax=DMG.tvx,az=DMG.tvz,rvn=(ax-bx)*nx+(az-bz)*nz;
  if(rvn<0){const J=-1.2*rvn/(1/ma+1/mb);dmgSetVel(a,ax+J/ma*nx,az+J/ma*nz,dmgRnd(J/ma*.3));if(!fb)dmgSetVel(b,bx-J/mb*nx,bz-J/mb*nz,dmgRnd(J/mb*.3));
-  const f=dmgF(-rvn);if(f>0){dmgHit(a,f*2*mb/(ma+mb)*(fb?.5:1));if(!fb)dmgHit(b,f*2*ma/(ma+mb))}}
+  const dva=J/ma,dvb=J/mb;dmgHit(a,dmgDv(dva)*(fb?.5:1));if(!fb)dmgHit(b,dmgDv(dvb));   /* 2.11: damage by the jolt each one feels (Newton) */
+  if(!fb&&dvb>=3.8&&ma>=3*mb&&dmgTippy(b))dmgTip(b,-nx,-nz,dvb);else if(!fb&&dva>=3.8&&mb>=3*ma&&dmgTippy(a))dmgTip(a,nx,nz,dva)}
  dmgMove(a,o[0]*wa,o[1]*wa);if(!fb)dmgMove(b,-o[0]*(1-wa),-o[1]*(1-wa));
 }
 // sliding vehicles: friction, spin, walls, and shoving whatever they run into
@@ -7703,7 +7735,7 @@ function dmgPost(dt){
 const RIDE_T=new Set([1,2,5,6,7,8,14,18,19]);
 function dmgEject(v,ax,az,sp){try{const T=VT[v.ti],g=gy(v.x,v.z),a={x:v.x+ax*(T.wid/2+.4),z:v.z+az*(T.wid/2+.4),y:g,dx:ax,dz:az,hp:100,st:'calm',look:Math.abs(v.drv|0)%LOOKS.length,src:null,ph:Math.random(),spd:0,stun:0};
   FIGHT.actors.push(a);knockDown(a,ax,az);RAG.start(a,ax*sp,az*sp,sp,3.8);CRIME.emit('hit',a,DMG.W);DMG.stats.runKill++;scare(a.x,a.z,20,10,8);
-  const nv=addVeh(v.ti,v.ci,v.x,v.z,v.yaw,'parked');if(nv){nv.hp=Math.max(v.hp||0,dmgMax(nv)*.3);nv.smk=14;nv.noFire=1;ABAND.push(nv)}removeVeh(v)}catch(e){console.warn('eject',e)}}
+  const nv=addVeh(v.ti,v.ci,v.x,v.z,v.yaw,'parked');if(nv){nv.hp=Math.max(v.hp||0,dmgMax(nv)*.3);if(nv.hp<dmgMax(nv)*.5)nv.smk=14;nv.noFire=1;ABAND.push(nv)}   /* 2.11: only smokes if the hit really hurt it */removeVeh(v)}catch(e){console.warn('eject',e)}}
 function dmgCarVeh(){
  const P=car.P,fx=Math.cos(car.yaw),fz=-Math.sin(car.yaw),q=Math.max(0,P.len/2-P.wid/2),rc=P.wid/2,m1=DMG_M[car.type],ej=[];
  for(const v of VEH){const T=VT[v.ti],R=P.len/2+T.len/2+1;if(Math.abs(v.x-car.x)>R||Math.abs(v.z-car.z)>R)continue;
@@ -7715,12 +7747,14 @@ function dmgCarVeh(){
   if(rvn<0){if(PEACE&&-rvn>5.5&&car.driving)STORY.crash(v.x,v.z);   /* Level 1: a gentle bump at a junction is not a crash */const J=-1.2*rvn/(1/m1+1/m2);car.vx+=J/m1*nx;car.vz+=J/m1*nz;
    if(!fixed){const cx=car.x+fx*q*bk-nx*rc-v.x,cz=car.z+fz*q*bk-nz*rc-v.z,I=m2*(T.len*T.len+T.wid*T.wid)/12;
     dmgSetVel(v,ox-J/m2*nx,oz-J/m2*nz,Math.max(-3,Math.min(3,(cz*(-J*nx)-cx*(-J*nz))/I*.6)))}
-   if(!fixed&&-rvn>4.5&&v.mode==='ai'&&v.drv!=null&&RIDE_T.has(v.ti)&&v!==car)ej.push([v,-nx,-nz,Math.min(14,-rvn*1.1)]);
-   const f=dmgF(-rvn);if(f>0){dmgHit(car,f*2*m2/(m1+m2)*(fixed?.5:1));if(!fixed)dmgHit(v,f*2*m1/(m1+m2));
+   const dv1=J/m1,dv2=J/m2;   /* 2.11: Newton: the same impulse J on both, each jolted by Δv = J/m */
+   if(!fixed&&dv2>=3.8&&m1>=3*m2&&dmgTippy(v)&&v!==car)ej.push([v,-nx,-nz,dv2,1]);
+   else if(!fixed&&dv2>6&&v.mode==='ai'&&v.drv!=null&&RIDE_T.has(v.ti)&&v!==car)ej.push([v,-nx,-nz,Math.min(14,dv2*1.3)]);
+   const f1=dmgDv(dv1)*(fixed?.5:1),f2=fixed?0:dmgDv(dv2);if(f1>0||f2>0){dmgHit(car,f1);if(!fixed)dmgHit(v,f2);
     dmgSpark(car.x-nx*rc+fx*q*bk,heightAt(car.x,car.z)+.7,car.z-nz*rc+fz*q*bk,Math.min(16,(-rvn)|0));if(car.driving)DMG.shake=Math.max(DMG.shake,Math.min(.5,-rvn*.03))}}
   else if(fixed||v.mode==='ai'&&!v.sl)wa=1;
   car.x+=bo[0]*wa;car.z+=bo[1]*wa;if(wa<1){dmgMove(v,-bo[0]*(1-wa),-bo[1]*(1-wa));dmgPlace(v)}}
- for(const e of ej)if(VEH.indexOf(e[0])>=0)dmgEject(e[0],e[1],e[2],e[3])
+ for(const e of ej)if(VEH.indexOf(e[0])>=0){if(e[4])dmgTip(e[0],e[1],e[2],e[3]);else dmgEject(e[0],e[1],e[2],e[3])}
 }
 // ---- people and dogs in the way
 function dmgRun(){
@@ -9042,10 +9076,13 @@ function playerZapStep(dt){const Z=POLES.pz,p=player.position,R=Math.random;Z.t+
   for(let q=0;q<n;q++){const f=Z.dead?R()*1.8:0;dmgFire(p.x+hx*f+dmgRnd(.45),y+(Z.dead?.15:.2+R()*1.6),p.z+hz*f+dmgRnd(.45),Z.t<5?1:.6)}
   if((Z.ct-=dt)<=0){Z.ct=.12;dmgSmoke(p.x+dmgRnd(.5),y+(Z.dead?.5:1.9),p.z+dmgRnd(.5),true,.7)}
   if((Z.zt-=dt)<=0&&Z.t<6){Z.zt=.5;poleSfx('burn',p.x,p.z)}}
- if(Z.t>=3.7&&!Z.dead){Z.dead=true;pAnim.pose=undefined;FIGHT.downT=0;if(!die('electrocuted'))FIGHT.downT=3;DMG.shake=Math.max(DMG.shake,.5)}
- if(Z.retry&&Z.t>=6.2){POLES.endZap();if(STORY.st!=='done')STORY.retry('electrocuted');return}
- if(Z.t>=5&&POLES.cin)POLES.cin.tw=0;
- if(Z.t>=8)POLES.pz=null}
+ if(Z.run&&Z.lit&&!Z.dead){const sp=3.4,nx=Z.x+Z.run[0]*sp*dt,nz=Z.z+Z.run[1]*sp*dt;if(!blocked(nx,nz)){Z.x=nx;Z.z=nz}else Z.run=[-Z.run[1],Z.run[0]];   /* 2.11: out of the electrocuted car, running on fire */
+  if(Math.random()<dt*2.5){const r=(Math.random()-.5)*1.2,c=Math.cos(r),sn=Math.sin(r);Z.run=[Z.run[0]*c-Z.run[1]*sn,Z.run[0]*sn+Z.run[1]*c]}
+  p.x=Z.x;p.z=Z.z;pAnim.pose=undefined;pAnim.walk=true;pAnim.head=Math.atan2(Z.run[0],Z.run[1]);if(POLES.cin){POLES.cin.x=p.x;POLES.cin.z=p.z}}
+ if(Z.t>=3.7+(Z.ex||0)&&!Z.dead){Z.dead=true;pAnim.pose=undefined;FIGHT.downT=0;if(!die('electrocuted'))FIGHT.downT=3;DMG.shake=Math.max(DMG.shake,.5)}
+ if(Z.retry&&Z.t>=6.2+(Z.ex||0)){POLES.endZap();if(STORY.st!=='done')STORY.retry('electrocuted');return}
+ if(Z.t>=5+(Z.ex||0)&&POLES.cin)POLES.cin.tw=0;
+ if(Z.t>=8+(Z.ex||0))POLES.pz=null}
 POLES.endZap=function(){this.slow=false;document.documentElement.classList.remove('zapBW');if(this.pz&&pAnim.pose==='zap')pAnim.pose=undefined;if(this.pz&&!this.pz.dead&&FIGHT.downT>50)FIGHT.downT=0;this.pz=null;if(this.cin)this.cin.tw=0;if(this.ov)this.ov.style.opacity='0'};
 /* the close camera: blended in over the current view, circling the victim slowly (called just before the frame is drawn) */
 function poleCam(c){const C=POLES.cin;if(!C||C.w<.01||!c.isPerspectiveCamera)return;if(PEACE){C.sp=0;DMG.shake=0}const w=C.w,tx=C.x,ty=C.y+1.05,tz=C.z,P=c.position;
@@ -9066,12 +9103,34 @@ function wiresKill(){
    if(wireNear(s,d.x,d.z,wireR(d.x,d.z))){dmgDogDown(d,dmgRnd(1),dmgRnd(1));POLES.zap.push({t:0,x:d.x,z:d.z,dog:1});POLES.stats.zapped++;poleSfx('zap',d.x,d.z,.8)}}
   if(typeof RIDES!=='undefined'&&RIDES.ready)for(const h of RIDES.horses){if(h.dead||h.st==='ridden')continue;if(Math.abs(h.x-cx)>rad||Math.abs(h.z-cz)>rad)continue;
    if(wireNear(s,h.x,h.z,wireR(h.x,h.z)+.5))horseZap(h)}
+  /* 2.11 (Kareem): a car on a live wire is electrocuted too, yours included: it smokes, the driver jumps out on fire, runs and drops */
+  if(car.driving&&car.spawned&&!POLES.cz&&!POLES.pz&&where==='island'&&car.P&&Math.abs(car.x-cx)<rad+4&&Math.abs(car.z-cz)<rad+4&&wireNear(s,car.x,car.z,wireR(car.x,car.z)+car.P.wid/2))carZap();
+  if(typeof VEH!=='undefined'&&(s.vk|0)<8)for(let i=VEH.length-1;i>=0;i--){const v=VEH[i];if(!v||v===car||v.mode!=='ai'||v.drv==null||v.zapd)continue;if(Math.abs(v.x-cx)>rad+3||Math.abs(v.z-cz)>rad+3)continue;
+   const T=VT[v.ti];if(T&&wireNear(s,v.x,v.z,wireR(v.x,v.z)+T.wid/2)){vehZap(v);s.vk=(s.vk|0)+1}}
   if(t>=s.scT){s.scT=t+4;if(typeof scare==='function')scare(cx,cz,rad+12,12,6)}}}
 /* a horse on a live wire: down on its side; its handler lets go and is gone */
 function horseZap(h){h.dead=1;h.v=0;h.st='dead';const m=h.M.mesh,fx=Math.cos(h.yaw),fz=-Math.sin(h.yaw),y=horseGround(h.x,h.z);
  POLES._a.set(fx,0,fz);POLES._q.setFromAxisAngle(POLES._a,(h.id&1?1:-1)*1.4);m.position.set(h.x,y,h.z);m.rotation.set(0,Math.atan2(Math.cos(h.yaw),-Math.sin(h.yaw)),0);m.quaternion.premultiply(POLES._q);
  if(h.walker&&!h.wGone){h.wGone=true;h.walker.mesh.visible=false;poleSparks(h.wx||h.x,gy(h.x,h.z)+1,h.wz||h.z,10)}
  POLES.zap.push({t:0,x:h.x,z:h.z,dog:1,y:1.2});POLES.stats.zapped++;poleSfx('zap',h.x,h.z,1.3)}
+/* 2.11: a traffic car on a live wire: sparks, it stops dead and smokes, and the driver jumps out already on fire, runs and drops */
+function vehZap(v){try{v.zapd=1;const T=VT[v.ti],sd=Math.random()<.5?1:-1,ax=Math.sin(v.yaw)*sd,az=Math.cos(v.yaw)*sd,g=gy(v.x,v.z);
+  poleSparks(v.x,g+1,v.z,26,1.6);poleSfx('zap',v.x,v.z,1.6);for(let q=0;q<6;q++)dmgSmoke(v.x+dmgRnd(T.len*.4),g+1.2,v.z+dmgRnd(T.wid*.4),true,1.2);
+  const a={x:v.x+ax*(T.wid/2+.6),z:v.z+az*(T.wid/2+.6),y:g,dx:ax,dz:az,hp:100,st:'calm',look:Math.abs(v.drv|0)%LOOKS.length,src:null,ph:Math.random(),spd:0,stun:0};
+  FIGHT.actors.push(a);
+  const nv=addVeh(v.ti,v.ci,v.x,v.z,v.yaw,'parked');if(nv){try{nv.hp=dmgMax(nv)*.2}catch(e){}nv.smk=45;nv.noFire=1;nv.zapd=1;ABAND.push(nv)}removeVeh(v);
+  zapActor(a);const e=POLES.zap[POLES.zap.length-1];if(e&&e.a===a){e.full=true;e.jt=.7}}catch(err){console.warn('vehZap',err)}}
+/* 2.11: your own car on a live wire: 1.3 s of arcs and sparks over it, dead engine and smoke, then you jump out on fire and run */
+function carZap(){const x=car.x,z=car.z;POLES.cz={t:0,x,z,out:false,bz:0};car.vx=car.vz=0;try{car.hp=Math.min(car.hp==null?dmgMax(car):car.hp,dmgMax(car)*.2)}catch(e){}
+ poleSfx('zap',x,z,2);poleSparks(x,heightAt(x,z)+1,z,30,1.6);DMG.shake=Math.max(DMG.shake,.45);POLES.stats.zapped++;}
+function carZapStep(dt){const C=POLES.cz,R=Math.random;C.t+=dt;const y=heightAt(C.x,C.z);
+ if(C.t<6&&(C.sm=(C.sm||0)-dt)<=0){C.sm=.1;dmgSmoke(car.spawned?car.x+dmgRnd(1):C.x,y+1.3,car.spawned?car.z+dmgRnd(1):C.z,true,1.3)}
+ if(!C.out){if(car.driving){car.vx=car.vz=0;car.x=C.x;car.z=C.z}
+  for(let q=0;q<3;q++)poleSparks(C.x+dmgRnd(1.4),y+.3+R()*1.6,C.z+dmgRnd(1.4),2,1.3);POLES.arcQ.push(C.x,y,C.z,C.x,y+.8,C.z);DMG.shake=Math.max(DMG.shake,.3);
+  if((C.bz-=dt)<=0){C.bz=.18;poleSfx(R()<.5?'buzz':'zap',C.x,C.z,1.8)}
+  if(C.t>=1.3||!car.driving){C.out=true;if(car.driving){exitCar();zapPlayer();const Z=POLES.pz;
+    if(Z){Z.t=2.6;Z.ex=2.5;const p=player.position;let dx=p.x-C.x,dz=p.z-C.z,l=Math.hypot(dx,dz);if(l<.3){dx=Math.sin(car.yaw);dz=Math.cos(car.yaw);l=1}Z.run=[dx/l,dz/l];pAnim.pose=undefined}}}}
+ if(C.t>12)POLES.cz=null}
 /* arcs: crawling over the bodies of the jolting (POLES.arcQ, filled this frame) and along the live wire nearest the camera */
 function poleArcs(near,nd){const A=POLES.arc;if(!A)return;const Q=POLES.arcQ,p=A.geometry.attributes.position.array,R=Math.random;let w=0,n=0;
  const arc=(x,y,z,ex,ey,ez)=>{let px=x,py=y,pz=z;for(let q=1;q<=5;q++){const f=q/5,nx=x+(ex-x)*f+(q<5?dmgRnd(.28):0),ny=y+(ey-y)*f+(q<5?dmgRnd(.25):0),nz=z+(ez-z)*f+(q<5?dmgRnd(.28):0);p[w++]=px;p[w++]=py;p[w++]=pz;p[w++]=nx;p[w++]=ny;p[w++]=nz;px=nx;py=ny;pz=nz}n++};
@@ -9084,6 +9143,7 @@ function polesStep(dt){
  if((POLES.fireT-=dt)<=0){POLES.fireT=1;polesFire()}
  if(BLACKOUT.areas.length)BLACKOUT.step();
  if(POLES.pz)playerZapStep(dt);
+ if(POLES.cz)carZapStep(dt);
  {const C=POLES.cin;if(C){C.w+=(C.tw-C.w)*Math.min(1,dt*(C.tw?5:2.5));C.t+=dt;if(C.tw===0&&C.w<.01)POLES.cin=null}}
  if(POLES.zap.length)zapStep(dt);
  if(!POLES.down.length){POLES.arcQ.length=0;if(POLES.light&&POLES.light.visible)POLES.light.visible=false;return}
@@ -11538,8 +11598,9 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  const smove=e=>{const s=MOB.stick;if(typeof TAP1!=='undefined'&&TAP1.pinch){pad.x=pad.y=0;return}let dx=e.clientX-s.x,dy=e.clientY-s.y,l=Math.hypot(dx,dy);
   if(Math.hypot(e.clientX-s.x0,e.clientY-s.y0)>10)s.moved=true;
   const c=Math.min(1,l/SR),ux=l?dx/l:0,uy=l?dy/l:0,m=c<.14?0:(c-.14)/.86;MOB.rim=s.moved&&l>Math.max(SR*1.45,(s.R||SR)+22);
-  pad.x=ux*m;pad.y=uy*m;kn.style.transform=`translate(${ux*c*SR}px,${uy*c*SR}px)`};
- const rest=()=>{MOB.stick=null;MOB.rim=false;base.classList.remove('on');kn.style.transform='';base.style.translate='';pad.x=pad.y=0};
+  pad.x=ux*m;pad.y=uy*m;kn.style.transform=`translate(${ux*c*SR}px,${uy*c*SR}px)`;if(WHL)WHL.style.transform=`translateY(${uy*c*10}px) rotate(${pad.x*120}deg)`};
+ const WHL=document.getElementById('whl');
+ const rest=()=>{MOB.stick=null;MOB.rim=false;base.classList.remove('on');kn.style.transform='';if(WHL)WHL.style.transform='';base.style.translate='';pad.x=pad.y=0};
  zone.addEventListener('pointerdown',e=>{if(MOB.stick){   /* 2.10: driving, a second finger on the steering side turns the view */
    if(e.pointerType!=='mouse'&&e.pointerId!==MOB.stick.id&&(car.driving||(typeof MODE!=='undefined'&&MODE&&MODE.name==='boat'))){e.preventDefault();cv.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY,isPrimary:false,button:0,buttons:1}))}return}usedTouch=true;fs();const r=frame.getBoundingClientRect(),m=SR+6;
   let C0=ctr();
@@ -11555,6 +11616,8 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  const sup=e=>{const s=MOB.stick;if(!s||s.id!==e.pointerId)return;rest();
   if(e.type==='pointerup'&&!s.moved&&performance.now()-s.t0<300)tapCar(s.x0,s.y0)};   // a quick tap still gets into a car under the thumb
  zone.addEventListener('pointerup',sup);zone.addEventListener('pointercancel',sup);
+ /* 2.11: REV and a down arrow over the wheel while the car is rolling backwards */
+ setInterval(()=>{try{const fv=car.driving?car.vx*Math.cos(car.yaw)-car.vz*Math.sin(car.yaw):0;base.classList.toggle('rev',car.driving&&fv<-.4)}catch(e){}},120);
  /* 2.10 (Kareem): driving, a thumb ANYWHERE on the screen is the stick, right side too. A touch on open screen (the game view or
     the tap zone, never a button, the map or a card) is handed to the stick zone, so the ring jumps under that thumb */
  addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||MOB.stick||!e.isTrusted&&e.__stk)return;
@@ -13611,11 +13674,11 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{this.rideLine(dt,(this.st==='walk'||this.st==='toride'||this.st==='drive')&&!car.driving&&!this.lock&&!this.dying&&!(typeof POLES!=='undefined'&&POLES.pz),this.st==='drive')}catch(e){console.warn('ride line',e)}
   if(this.st==='walk'){if(!this.p0)this.p0=[p.x,p.z];if(Math.hypot(p.x-this.p0[0],p.z-this.p0[1])>4){this.st='toride';
     this.hint('tap','Follow the arrows to your tricycle',7)}}
-  if(this.st==='toride'&&car.driving){this.st='drive';this.t=0;this.goal();faceRoute();
+  if(this.st==='toride'&&car.driving){this.st='drive';this.t=0;this.goal();faceRoute();try{setTimeout(()=>WORM.setup(),400)}catch(e){}
    if(this.seen.drive||usedTouch||APP){this.seen.drive=1;this.card(null)}else if(this.seen.drive=1)this.card('Driving',(usedTouch||APP?'Push the thumb stick (bottom left) to steer and go. ':'Use W A S D or the arrow keys to steer and go. ')+'Follow the arrows on the road to Nigi Nigi. '+(usedTouch||APP?'Tap EXIT (bottom right)':'Press E')+' to get off.',1,9)}
   /* as soon as you get on a ride, the thumb stick pulses with a STEER HERE tag until you touch it */
   {const inV=car.driving&&car.spawned;if(inV&&this.lastV!==car){this.lastV=car;this.stickHint=true}if(!inV)this.lastV=null;if(typeof MOB!=='undefined'&&MOB.stick)this.stickHint=false;document.body.classList.toggle('stickHint',!!(inV&&this.stickHint&&(usedTouch||APP)))}
-  if(this.st==='drive'){
+  if(this.st==='drive'){try{WORM.step(dt)}catch(e){}
    if(car.driving&&car.spawned&&car.broke){if(!this.brokeAt||this.brokeAt.c!==car)this.brokeAt={c:car,x:car.x,z:car.z};car.x=this.brokeAt.x;car.z=this.brokeAt.z;car.vx=car.vz=0;
     if(this.smokeOn!==car){this.smokeOn=car;this.smokeT=t;this.nBroke=(this.nBroke||0)+1;if(this.nBroke<=1)this.card('Your ride broke down!',(usedTouch||APP?'Tap EXIT':'Press E')+' to get out, then get in another tricycle.',1,8);else this.card(null)}}
     document.body.classList.toggle('exitHint',!!(this.nBroke>1&&car.driving&&car.spawned&&car.broke&&(usedTouch||APP)));   /* from the second breakdown on: no card, just a finger on EXIT */   /* the full card only the first two times */
@@ -13632,7 +13695,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
    let conf='';const CC=['#ff3b6b','#ffd34d','#3bd1ff','#7dff8a','#ff9a3b','#c77dff'];for(let i=0;i<36;i++)conf+=`<i style="left:${(i*37)%100}%;background:${CC[i%6]};animation-delay:${(i%9)*.22}s;animation-duration:${2.2+(i%5)*.35}s"></i>`;
    w.innerHTML=`<div class="nnConf">${conf}</div><div class="nnW">WELCOME TO</div><img alt="Nigi Nigi Nu Noos" src="${c.toDataURL()}">`;f.insertBefore(w,f.firstChild)}catch(e){}},
  /* arriving at the gate: Mike welcomes them and checks them in (big portrait), then the congratulations scene */
- win(){if(this.st==='done'||this.mikeT)return;try{NET.lvDone(1)}catch(e){}try{CRIME.heat=0;CRIME.seen=0;calmDown()}catch(e){}   /* 2.04: made it to Mike: the police give up, sirens off */this.finT=this.runT||0;this.runOn=false;try{CASES.clear()}catch(e){}this.st='done';this.mikeT=1;this.card(null);this.lock=true;try{wpClear()}catch(e){}try{TAPGO.stop()}catch(e){}if(car.driving)try{exitCar()}catch(e){}
+ win(){if(this.st==='done'||this.mikeT)return;try{WORM.clear()}catch(e){}try{NET.lvDone(1)}catch(e){}try{CRIME.heat=0;CRIME.seen=0;calmDown()}catch(e){}   /* 2.04: made it to Mike: the police give up, sirens off */this.finT=this.runT||0;this.runOn=false;try{CASES.clear()}catch(e){}this.st='done';this.mikeT=1;this.card(null);this.lock=true;try{wpClear()}catch(e){}try{TAPGO.stop()}catch(e){}if(car.driving)try{exitCar()}catch(e){}
   const pick=this.lead||'sharon';(async()=>{try{if(typeof DLG==='undefined')throw 0;DLG.big=true;
    await DLG.line('mike','Howzit! You made it! I\'m Mike. I look after everybody here at Nigi Nigi Nu Noos.');
    await DLG.line('mike','Welcome, my brother from another mother! And welcome to Boracay!');
@@ -13740,7 +13803,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{for(const o of BFIRE.on)bfxEnd(o);BFIRE.on.length=0;BFIRE.heat.clear()}catch(e){}try{DMG.n=0;DMG.mesh.count=0}catch(e){}},
  fail(why){if(!this.on||this.st==='done')return;this.st='done';this.card(null);setTimeout(()=>{const f=document.getElementById('fate');if(!f)return;const sm=f.querySelector('small');if(sm)sm.innerHTML=(sm.innerHTML||'')+'<br><span class="sBtns"><button id="sAgain">TRY AGAIN</button></span>';
   const b=document.getElementById('sAgain');if(b)b.onclick=e=>{e.stopPropagation();location.search='?level1'}},600)},
- free(){try{navGraph('veh').blockCh=null}catch(e){}try{NET.fr=true;NET.event('ffa')}catch(e){}const f=document.getElementById('fate');if(f)f.hidden=true;this.on=false;PEACE=false;this.lock=false;document.body.classList.remove('story','stickHint');
+ free(){try{WORM.clear()}catch(e){}try{navGraph('veh').blockCh=null}catch(e){}try{NET.fr=true;NET.event('ffa')}catch(e){}const f=document.getElementById('fate');if(f)f.hidden=true;this.on=false;PEACE=false;this.lock=false;document.body.classList.remove('story','stickHint');
   for(const g of this.bars||[])scene.remove(g);for(const r of this.closedR||[])r.closed=0;this.pts=null;if(this.mate){if(this.mate.ride&&this.mate.ride!==1&&this.mate.rideOn)this.mate.rideOn.remove(this.mate.ride);scene.remove(this.mate.R.mesh)}this.mate=null;toast('Free roam: the whole island is open',2.5)},
  /* ---- HUD: a tutorial card (title, text, OK) and a corner button ---- */
  card(h,txt,ok,sec,cls){let c=document.getElementById('storyCard');if(!h){if(c)c.remove();return}
@@ -14497,6 +14560,43 @@ function faceRoute(){try{if(!car.driving||!car.spawned||Math.hypot(car.vx,car.vz
   const q=navAt(rt,Math.min(rt.len,18));let dx=q[0]-car.x,dz=q[1]-car.z;if(Math.hypot(dx,dz)<1){dx=WP.goal.x-car.x;dz=WP.goal.z-car.z}if(Math.hypot(dx,dz)<1)return;
   const T={y0:car.yaw,y1:car.yaw+wrapA(Math.atan2(-dz,dx)-car.yaw),t:0};if(Math.abs(T.y1-T.y0)<.15)return;
   const spin=()=>{if(!car.driving||!car.spawned)return;T.t=Math.min(1,T.t+.12);const k=T.t*T.t*(3-2*T.t);if(Math.hypot(car.vx,car.vz)<2.5){car.yaw=T.y0+(T.y1-T.y0)*k;car.yr=0}if(T.t<1)requestAnimationFrame(spin)};spin()}catch(e){console.warn('faceRoute',e)}}
+/* 2.11 WORMHOLES (Kareem: players take too long on the long empty roads to Nigi Nigi). When the Level 1 ride starts, the route is
+   sampled every 10 m. Long straights (no turn sharper than ~30 degrees) get swirling portals across the road, each skipping up to
+   500 m (never into or past the busy town centre, never the first 120 m or the last 200 m). Drive (or walk) through and you come
+   out further along the route, facing on, at the same speed. The 3 longest skips are used. The map itself is unchanged.  WORM.dbg: the route length, quiet stretches, gates */
+var WORM={g:[],dbg:null,tex:null,
+ dens(x,z){let n=0;const G=ISL.grid,B=ISL.bl;if(!G||!B)return 9;for(let i=Math.floor((x-40)/32);i<=Math.floor((x+40)/32);i++)for(let j=Math.floor((z-40)/32);j<=Math.floor((z+40)/32);j++){const L=G.get(i*100000+j);if(L)for(const b of L){const q=B[b],cx=(q.x0+q.x1)/2,cz=(q.z0+q.z1)/2;if((cx-x)*(cx-x)+(cz-z)*(cz-z)<1600)n++}}return n},
+ setup(){if(this.g.length||/[?&]noworm\b/.test(location.search))return;const rt=WP.rt;if(!rt||!rt.len||rt.line)return;const L=rt.len,st=10,n=Math.floor(L/st),busy=[];
+  for(let k=0;k<=n;k++){const q=navAt(rt,k*st);busy.push(this.dens(q[0],q[1]))}
+  /* the long straights are what drag: every 10 m, a turn sharper than ~30 degrees ends one */
+  const hd=k=>{const a=navAt(rt,k*st-st),b=navAt(rt,k*st+st);return Math.atan2(b[1]-a[1],b[0]-a[0])},turns=[0];
+  for(let k=2;k<n-1;k++){let d=Math.abs(hd(k+1)-hd(k-1));if(d>Math.PI)d=2*Math.PI-d;if(d>.5)turns.push(k*st)}turns.push(L);
+  const cand=[];for(let q=0;q+1<turns.length;q++){const s0=Math.max(turns[q]+80,120),s1=Math.min(turns[q+1]-120,L-200);let c=s0;
+   while(c+200<=s1){while(c<s1&&busy[Math.round(c/st)]>=30)c+=st;let e=Math.min(c+500,s1);   /* never skip the busy town centre */
+    for(let x=c;x<=e;x+=st)if(busy[Math.round(x/st)]>=30){e=x-20;break}
+    if(e-c>=200){cand.push([c,e]);c=e+180}else c+=st*5}}
+  cand.sort((p,q)=>(q[1]-q[0])-(p[1]-p[0]));for(const r of cand.slice(0,3).sort((p,q)=>p[0]-q[0]))this.make(rt,r[0],r[1]);
+  const runs=cand;
+  this.dbg={L:Math.round(L),busy,runs,gates:this.g.map(g=>[Math.round(g.sa),Math.round(g.sb)])}},
+ swirl(){if(this.tex)return this.tex;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,4,64,64,64);
+  g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.35,'rgba(140,110,255,.75)');g.addColorStop(.8,'rgba(40,200,255,.45)');g.addColorStop(1,'rgba(40,200,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
+  x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=5;for(let k=0;k<5;k++){x.beginPath();for(let a=0;a<5.5;a+=.1){const r=6+a*10.5,ang=a+k*1.2566;x.lineTo(64+Math.cos(ang)*r,64+Math.sin(ang)*r)}x.stroke()}
+  return this.tex=new THREE.CanvasTexture(c)},
+ ring(x,z,dx,dz,exit){const G=new THREE.Group(),R=4.3,y=gy(x,z);
+  const tor=new THREE.Mesh(new THREE.TorusGeometry(R,.42,10,40),new THREE.MeshBasicMaterial({color:exit?0x7fe8ff:0xb48cff,transparent:true,opacity:exit?.45:1}));
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(R-.2,40),new THREE.MeshBasicMaterial({map:this.swirl(),transparent:true,opacity:exit?.3:.85,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+  G.add(tor);G.add(disc);G.position.set(x,y+R-.3,z);G.rotation.y=Math.atan2(dx,dz);scene.add(G);return {G,disc}},
+ make(rt,sa,sb){const A=navAt(rt,sa),A2=navAt(rt,sa+5),B=navAt(rt,sb),B2=navAt(rt,sb+5);let ax=A2[0]-A[0],az=A2[1]-A[1],al=Math.hypot(ax,az)||1,bx=B2[0]-B[0],bz=B2[1]-B[1],bl=Math.hypot(bx,bz)||1;
+  const g={sa,sb,a:[A[0],A[1]],b:[B[0],B[1]],da:[ax/al,az/al],db:[bx/bl,bz/bl],cd:0};g.ra=this.ring(A[0],A[1],g.da[0],g.da[1],false);g.rb=this.ring(B[0],B[1],g.db[0],g.db[1],true);this.g.push(g)},
+ step(dt){if(!this.g.length)return;const veh=car.driving&&car.spawned,p=player.position,x=veh?car.x:p.x,z=veh?car.z:p.z;
+  for(const g of this.g){g.ra.disc.rotation.z-=dt*2.6;g.rb.disc.rotation.z+=dt*1.4;g.cd=Math.max(0,g.cd-dt);
+   if(g.cd>0)continue;const dx=x-g.a[0],dz=z-g.a[1];if(dx*dx+dz*dz<4.6*4.6)this.warp(g,veh)}},
+ warp(g,veh){g.cd=4;const [x,z]=g.b,[ux,uz]=g.db,ox=x+ux*6,oz=z+uz*6;
+  if(veh){const sp=Math.max(4,Math.hypot(car.vx,car.vz));car.x=ox;car.z=oz;car.yaw=Math.atan2(-uz,ux);car.yr=0;car.vx=ux*sp;car.vz=uz*sp}
+  else{player.position.x=ox;player.position.z=oz;try{TAPGO.stop()}catch(e){}}
+  try{const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none;background:radial-gradient(circle,#fff 0%,#c9b6ff 45%,#5fd3f0 100%);opacity:.95;transition:opacity .7s';document.body.appendChild(f);requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.opacity='0'}));setTimeout(()=>f.remove(),900)}catch(e){}
+  try{SFX.P.way()}catch(e){}toast('WORMHOLE! '+Math.round(g.sb-g.sa)+' m of empty road skipped',2.4)},
+ clear(){for(const g of this.g)for(const r of [g.ra,g.rb]){scene.remove(r.G);r.G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}this.g.length=0}};
 {const ev=enterVeh;enterVeh=function(v){const was=car.driving&&car.spawned?car:null,r=ev.apply(this,arguments);try{if(car.driving&&[1,2,8].includes(car.type)&&car!==was){if(chase.zoomFoot==null)chase.zoomFoot=chase.zoom;chase.zoom=1}}catch(e){}   /* 2.07 (bug #25): on a trike the camera starts at Kareem's ideal follow distance */try{if(car.driving&&car.spawned&&car!==was&&typeof LV2!=='undefined'&&LV2.on&&WP.goal)setTimeout(faceRoute,60)}catch(e){}return r}}
 try{BUGREP.flag()}catch(e){}setTimeout(()=>{try{BUGREP.init()}catch(e){console.warn('bugrep',e)}},0);
 /* HONK: sound the horn and the traffic just ahead pulls over out of your way */
@@ -16102,6 +16202,7 @@ CRIME.on('respawn',()=>{if(CLOTHES.piles.some(p=>p.cash>0||p.clothes))setTimeout
 const clock=new THREE.Clock();let t=0,bob=0;
 function loop(){
  if(FPSCAP&&!document.hidden){const n=performance.now();if(n-(loop.last||0)<FPSCAP-3){requestAnimationFrame(loop);return}loop.last=n}
+ if(window.__SIDE){clock.getDelta();requestAnimationFrame(loop);return}   /* 2.11: device held sideways: paused behind the turn-upright screen */
  if(typeof SVC!=='undefined'&&SVC.hold){clock.getDelta();requestAnimationFrame(loop);return}   /* a hotel / hospital / pharmacy card or the check-in fade is up: paused */
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);requestAnimationFrame(loop);return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0)*(typeof POLES!=='undefined'&&POLES.slow||typeof STORY!=='undefined'&&STORY.dying?.35:1);t+=dt;
@@ -16496,6 +16597,11 @@ loadIsland().catch(e=>{console.error('island',e);ISLAND_FAIL=1;const mem=LOADSTE
  const box=document.createElement('div');box.id='loadFail';box.innerHTML='<b>The island didn\'t load</b><p>'+(mem?'Your phone ran out of memory building Boracay. Close some other browser tabs and apps, then tap TRY AGAIN.':'The download dropped out. Check your Wi-Fi or mobile data, then tap TRY AGAIN.')+'</p><button>TRY AGAIN</button><small>'+String(e&&e.message||e).replace(/[<>&]/g,'').slice(0,160)+'</small>';
  box.querySelector('button').onclick=()=>location.reload();(loadEl||document.body).appendChild(box)});
 }
+</script>
+<div id="turnUp" aria-live="polite"><i></i>Turn your phone upright<small>The game plays in portrait</small></div>
+<script>/* 2.11: portrait only. window.__SIDE pauses the game while the device is sideways; Android in full screen also locks it upright */
+(function(){var q=matchMedia("(orientation:landscape) and (pointer:coarse)");var f=function(){window.__SIDE=q.matches};f();try{q.addEventListener("change",f)}catch(e){q.addListener(f)}
+ document.addEventListener("fullscreenchange",function(){try{if(document.fullscreenElement&&screen.orientation&&screen.orientation.lock)screen.orientation.lock("portrait").catch(function(){})}catch(e){}})})();
 </script>
 </body>
 </html>
