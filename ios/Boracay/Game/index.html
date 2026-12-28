@@ -398,7 +398,7 @@ html.app #fate{justify-content:flex-start;padding:calc(37vh + env(safe-area-inse
 html.app #bigmap .mhint{bottom:calc(8px + env(safe-area-inset-bottom))}
 @media (orientation:portrait){
  html.app #stz{top:46%}
-html[data-ctx="drive"] #stz,html[data-ctx="boat"] #stz{top:18%!important}   /* 2.09: driving, a thumb anywhere on the left side steers; 2.10: the rest of the screen too (JS) */
+html[data-ctx="drive"] #stz,html[data-ctx="boat"] #stz,html[data-ctx="foot"] #stz,html[data-ctx="swim"] #stz{top:18%!important}   /* 2.09: driving, a thumb anywhere on the left side steers; 2.10: the rest of the screen too (JS) */
  html.app #place{max-width:calc(100vw - 150px)}
  html.app #crimeHud{top:calc(190px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}
  html.app #hint,html.app #toast{max-width:calc(100vw - 40px)}
@@ -440,7 +440,7 @@ html.desk #deskKeys{display:block;position:absolute;left:14px;top:50%;transform:
 #deskKeys.min{width:auto;padding:6px 10px}
 #deskKeys.min section{display:none}
 #deskKeys.hide{opacity:0;pointer-events:none}
-html.tapgo[data-ctx="foot"] #stk,html.tapgo[data-ctx="swim"] #stk,html.tapgo[data-ctx="foot"] #stz,html.tapgo[data-ctx="swim"] #stz{display:none!important}   /* tap to go: no stick on foot */
+html[data-ctx="foot"] #stk,html[data-ctx="swim"] #stk{display:none!important}html[data-ctx="foot"] #stz,html[data-ctx="swim"] #stz{display:block!important}   /* 2.13 (Kareem): on foot you walk by dragging a thumb anywhere, like driving, with nothing drawn (no tap-to-walk) */
 /* the red cross where you tap to shoot */
 .tapx{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;z-index:40;filter:drop-shadow(0 0 1.5px #000);animation:tapx .6s ease-out forwards}
 .tapx:before,.tapx:after{content:'';position:absolute;left:2px;top:14px;width:30px;height:6px;background:#ff2b2b;border-radius:3px}
@@ -600,13 +600,14 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.12',d:'28 Dec 2026',notes:[
+var BUILD={v:'Beta 2.13',d:'28 Dec 2026',notes:[
+  ['Walking now works like driving: put your thumb down anywhere and drag the way you want to go, further to run. Nothing to see on screen, and no more tap-to-walk. Tap a car or bike (the yellow marker) to get on. Put two fingers down together to zoom; a second finger while walking turns the view','walk'],
+  ['Electrocution now blows people apart: a crack, a flash, and charred limbs thrown everywhere (you too)','drive'],
   ['Hit someone on a motorbike, scooter or bicycle and they fly off as a ragdoll, and the bike lands on its side away from them','drive'],
   ['The steering wheel now sits still at the bottom centre wherever your thumb is, and turns half as far (the steering itself is the same)','drive'],
   ['Fixed: after a bug report or a pop-up the steering could stay stuck. Now the next touch frees it','drive'],
   ['Level 1: the first wormhole is well away from the jetty; the three skip about a kilometre of the long straights','level1'],
   ['Messages (wormhole, police responding and the rest) now show at the top of the screen, not in the middle','level1'],
-  ['Electrocuted people no longer walk around on fire: they catch fire and fall down','drive'],
   ['Level 1: before you pick who leads, the camera is close on Shannon and Tox\'s faces','level1'],
   ['Portrait only: hold your phone upright. Turn it sideways and the game waits with a turn-upright screen','walk'],
   ['Level 1: swirling wormholes on the long empty stretches of road to Nigi Nigi. Drive through one and you pop out further along the route, same speed, same direction','level1'],
@@ -9024,6 +9025,28 @@ function zapDown(e,a,burnt){const ux=burnt?e.dx:dmgRnd(1),uz=burnt?e.dz:dmgRnd(1
  e.k=a.rag||1;e.ph=2;e.t=0;e.burnt=burnt;if(burnt)poleChar(e.k);
  poleSparks(a.x,gy(a.x,a.z)+.8,a.z,burnt?4:12,1.2);
  {const j=DMG.scN++%24;DMG._p.set(a.x,gy(a.x,a.z)+.04,a.z);DMG._q.setFromAxisAngle(_up,Math.random()*6.28);DMG._s.set(.9,1,.7);DMG.sc.setMatrixAt(j,DMG._m.compose(DMG._p,DMG._q,DMG._s));DMG.sc.count=Math.min(24,Math.max(DMG.sc.count,j+1));DMG.sc.instanceMatrix.needsUpdate=true}}
+/* 2.12 LIMBS (Kareem): electrocuted people burst into pieces. Six charred blocks (head, body, arms, legs) fly out with a crack
+   and a puff, spin, trail smoke and embers, bounce and skid to a stop on the ground, then sink away after ~25 s (up to 60 at once) */
+var LIMBS={list:[],geo:null,mat:null,
+ init(){if(this.geo)return;const B=(x,y,z)=>new THREE.BoxGeometry(x,y,z);this.geo=[B(.32,.32,.32),B(.44,.56,.26),B(.13,.5,.13),B(.13,.5,.13),B(.16,.58,.16),B(.16,.58,.16)];
+  this.mat=[new THREE.MeshLambertMaterial({color:0x2b2420,emissive:0x3a1404}),new THREE.MeshLambertMaterial({color:0x3b2c24,emissive:0x2a0c02}),new THREE.MeshLambertMaterial({color:0x1d1916})]},
+ burst(x,y,z){this.init();const R=Math.random;poleSfx('zap',x,z,1.8);poleSfx('thud',x,z,1);DMG.shake=Math.max(DMG.shake,.25*Math.max(0,1-Math.hypot(focus.x-x,focus.z-z)/40));
+  for(let q=0;q<14;q++)dmgFire(x+dmgRnd(.5),y+.4+R()*1.4,z+dmgRnd(.5),1.2);for(let q=0;q<6;q++)dmgSmoke(x+dmgRnd(.6),y+1,z+dmgRnd(.6),true,1.1);poleSparks(x,y+1,z,26,1.8);
+  const H=[1.55,1.05,1.1,1.1,.45,.45];
+  for(let k=0;k<6;k++){const m=new THREE.Mesh(this.geo[k],this.mat[k===1?1:k===0?0:2]);m.castShadow=true;const a=R()*6.283,sp=3.5+R()*5.5;
+   m.position.set(x+Math.sin(a)*.2,y+H[k],z+Math.cos(a)*.2);m.rotation.set(R()*6,R()*6,R()*6);scene.add(m);
+   this.list.push({m,vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,vy:4+R()*6+(k===0?2:0),wx:dmgRnd(14),wy:dmgRnd(14),wz:dmgRnd(14),t:0,rest:false,hh:k===1?.13:k===0?.16:.07,st:0});
+   if(this.list.length>60){const o=this.list.shift();scene.remove(o.m)}}},
+ step(dt){const L=this.list;for(let i=L.length-1;i>=0;i--){const p=L[i],m=p.m;p.t+=dt;
+   if(!p.rest){p.vy-=18*dt;let nx=m.position.x+p.vx*dt,nz=m.position.z+p.vz*dt;if(blocked(nx,nz)){p.vx*=-.4;p.vz*=-.4;nx=m.position.x;nz=m.position.z}m.position.x=nx;m.position.z=nz;m.position.y+=p.vy*dt;
+    m.rotation.x+=p.wx*dt;m.rotation.y+=p.wy*dt;m.rotation.z+=p.wz*dt;const g=gy(nx,nz)+p.hh;
+    if(m.position.y<g){m.position.y=g;if(Math.abs(p.vy)>2.2){p.vy=-p.vy*.32;p.vx*=.6;p.vz*=.6;p.wx*=.5;p.wy*=.5;p.wz*=.5}else{p.rest=true;m.rotation.x=Math.round(m.rotation.x/1.5708)*1.5708;m.rotation.z=Math.round(m.rotation.z/1.5708)*1.5708}}
+    if(p.t<2&&(p.st-=dt)<=0){p.st=.12;dmgSmoke(m.position.x,m.position.y,m.position.z,true,.4)}}
+   else if(p.t<6&&Math.random()<dt*1.5)dmgSmoke(m.position.x,m.position.y+.1,m.position.z,true,.35);
+   if(p.t>25){m.position.y-=dt*.2;if(p.t>27){scene.remove(m);L.splice(i,1)}}}}};
+/* a person (FIGHT actor) blown apart: gone from the street, pieces everywhere */
+function zapBurst(a){try{LIMBS.burst(a.x,gy(a.x,a.z),a.z)}catch(e){console.warn('limbs',e)}a.st='down';a.hp=0;a.gone=1;
+ if(a.cop&&typeof dropCop==='function')dropCop(a);else{const i=FIGHT.actors.indexOf(a);if(i>=0)FIGHT.actors.splice(i,1)}CRIME.emit('hit',a,POLES.W)}
 function zapStep(dt){const Z=POLES.zap,R=Math.random;
  for(let i=Z.length-1;i>=0;i--){const e=Z[i];e.t+=dt;
   if(e.a){const a=e.a,y0=gy(e.x,e.z);
@@ -9031,7 +9054,8 @@ function zapStep(dt){const Z=POLES.zap,R=Math.random;
    if(e.ph===0){a.x=e.x+dmgRnd(.14);a.z=e.z+dmgRnd(.14);a.spd=0;a.dx=Math.sin(e.t*40);a.dz=Math.cos(e.t*40);
     if(R()<.9)poleSparks(a.x,y0+.3+R()*1.5,a.z,e.full?3:2);
     if(e.full){POLES.arcQ.push(a.x,y0,a.z);if((e.zt-=dt)<=0){e.zt=.15+R()*.25;poleSfx('zap',a.x,a.z,1.1)}}
-    if(e.t>=e.jt){if(e.full){e.ph=1;e.t=0;
+    if(e.t>=e.jt){if(!/[?&]nolimbs\b/.test(location.search)){zapBurst(a);Z.splice(i,1);continue}   /* 2.12: blown apart */
+     if(e.full){e.ph=1;e.t=0;
       /* run away from the wire: away from the middle of the nearest live span */
       let bx=e.x+dmgRnd(2),bz=e.z+dmgRnd(2),bd=1e9;for(const s of POLES.live){const b=s.box,cx=(b[0]+b[2])/2,cz=(b[1]+b[3])/2,d=Math.hypot(cx-e.x,cz-e.z);if(d<bd){bd=d;bx=cx;bz=cz}}
       let dx=e.x-bx,dz=e.z-bz,l=Math.hypot(dx,dz)||1;e.dx=dx/l;e.dz=dz/l;
@@ -9077,7 +9101,7 @@ function playerZapStep(dt){const Z=POLES.pz,p=player.position,R=Math.random;Z.t+
   if((Z.bz-=dt)<=0){Z.bz=.2;poleSfx('buzz',p.x,p.z,2.2)}
   if((Z.zt-=dt)<=0){Z.zt=.08+R()*.2;poleSfx('zap',p.x,p.z,1.6+R())}
   if(Z.sc.length&&Z.t>=Z.sc[0]){Z.sc.shift();poleSfx('scream',p.x,p.z,1.6)}}
- else if(!Z.lit){Z.lit=true;if(o)o.style.opacity='0';for(let q=0;q<40;q++)dmgFire(p.x+dmgRnd(.8),y+.1+R()*2,p.z+dmgRnd(.8),1.5);poleSparks(p.x,y+1,p.z,24,1.6);DMG.shake=Math.max(DMG.shake,.6);
+ else if(!Z.lit){Z.lit=true;if(o)o.style.opacity='0';if(!/[?&]nolimbs\b/.test(location.search)){Z.burst=1;POLES.burstHid=1;player.visible=false;try{LIMBS.burst(p.x,y,p.z)}catch(e){}}   /* 2.12: you are blown apart too */for(let q=0;q<40;q++)dmgFire(p.x+dmgRnd(.8),y+.1+R()*2,p.z+dmgRnd(.8),1.5);poleSparks(p.x,y+1,p.z,24,1.6);DMG.shake=Math.max(DMG.shake,.6);
   poleSfx('ignite',p.x,p.z,1.6);poleSfx('scream',p.x,p.z,1.8)}
  if(Z.lit&&Z.t<8){const hx=Math.sin(pAnim.head||0),hz=Math.cos(pAnim.head||0),n=Z.t<5?3:1;
   for(let q=0;q<n;q++){const f=Z.dead?R()*1.8:0;dmgFire(p.x+hx*f+dmgRnd(.45),y+(Z.dead?.15:.2+R()*1.6),p.z+hz*f+dmgRnd(.45),Z.t<5?1:.6)}
@@ -9089,8 +9113,9 @@ function playerZapStep(dt){const Z=POLES.pz,p=player.position,R=Math.random;Z.t+
  if(Z.t>=3.7+(Z.ex||0)&&!Z.dead){Z.dead=true;pAnim.pose=undefined;FIGHT.downT=0;if(!die('electrocuted'))FIGHT.downT=3;DMG.shake=Math.max(DMG.shake,.5)}
  if(Z.retry&&Z.t>=6.2+(Z.ex||0)){POLES.endZap();if(STORY.st!=='done')STORY.retry('electrocuted');return}
  if(Z.t>=5+(Z.ex||0)&&POLES.cin)POLES.cin.tw=0;
- if(Z.t>=8+(Z.ex||0))POLES.pz=null}
-POLES.endZap=function(){this.slow=false;document.documentElement.classList.remove('zapBW');if(this.pz&&pAnim.pose==='zap')pAnim.pose=undefined;if(this.pz&&!this.pz.dead&&FIGHT.downT>50)FIGHT.downT=0;this.pz=null;if(this.cin)this.cin.tw=0;if(this.ov)this.ov.style.opacity='0'};
+ if(Z.t>=8+(Z.ex||0)){POLES.pz=null}}
+CRIME.on('respawn',()=>{try{if(POLES.burstHid){POLES.burstHid=0;player.visible=true}}catch(e){}});
+POLES.endZap=function(){if(this.pz&&this.pz.burst){player.visible=true;this.burstHid=0}this.slow=false;document.documentElement.classList.remove('zapBW');if(this.pz&&pAnim.pose==='zap')pAnim.pose=undefined;if(this.pz&&!this.pz.dead&&FIGHT.downT>50)FIGHT.downT=0;this.pz=null;if(this.cin)this.cin.tw=0;if(this.ov)this.ov.style.opacity='0'};
 /* the close camera: blended in over the current view, circling the victim slowly (called just before the frame is drawn) */
 function poleCam(c){const C=POLES.cin;if(!C||C.w<.01||!c.isPerspectiveCamera)return;if(PEACE){C.sp=0;DMG.shake=0}const w=C.w,tx=C.x,ty=C.y+1.05,tz=C.z,P=c.position;
  const dir=c.getWorldDirection(POLES._a),d0=Math.hypot(tx-P.x,ty-P.y,tz-P.z),ox=P.x+dir.x*d0,oy=P.y+dir.y*d0,oz=P.z+dir.z*d0;
@@ -9151,6 +9176,7 @@ function polesStep(dt){
  if(BLACKOUT.areas.length)BLACKOUT.step();
  if(POLES.pz)playerZapStep(dt);
  if(POLES.cz)carZapStep(dt);
+ if(LIMBS.list.length)LIMBS.step(dt);
  {const C=POLES.cin;if(C){C.w+=(C.tw-C.w)*Math.min(1,dt*(C.tw?5:2.5));C.t+=dt;if(C.tw===0&&C.w<.01)POLES.cin=null}}
  if(POLES.zap.length)zapStep(dt);
  if(!POLES.down.length){POLES.arcQ.length=0;if(POLES.light&&POLES.light.visible)POLES.light.visible=false;return}
@@ -11602,18 +11628,20 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
   document.addEventListener('dblclick',e=>e.preventDefault())}
  // the stick: the base sits where the thumb lands and follows it if it slides past the rim
  const place=()=>{};const ctr=()=>{const b=base.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2}};
+ /* 2.13: where the floating thumb control works: driving, boats, and on foot or swimming (not with a gun out on foot: a tap there aims and shoots) */
+ const FLT=(cvTap)=>car.driving||(typeof MODE!=='undefined'&&MODE&&MODE.name==='boat')||((MOB.ctx==='foot'||MOB.ctx==='swim')&&!(cvTap&&FIGHT.w>0&&WEAPONS[FIGHT.w].k==='gun'));
  const smove=e=>{const s=MOB.stick;if(typeof TAP1!=='undefined'&&TAP1.pinch){pad.x=pad.y=0;return}let dx=e.clientX-s.x,dy=e.clientY-s.y,l=Math.hypot(dx,dy);
   if(Math.hypot(e.clientX-s.x0,e.clientY-s.y0)>10)s.moved=true;
   const c=Math.min(1,l/SR),ux=l?dx/l:0,uy=l?dy/l:0,m=c<.14?0:(c-.14)/.86;MOB.rim=s.moved&&l>Math.max(SR*1.45,(s.R||SR)+22);
-  pad.x=ux*m;pad.y=uy*m;kn.style.transform=`translate(${ux*c*SR}px,${uy*c*SR}px)`;if(WHL)WHL.style.transform=`translateY(${uy*c*6}px) rotate(${pad.x*60}deg)`};   /* 2.12 (bug #33): turns half as far (the car steers the same) */
+  s.lx=e.clientX;s.ly=e.clientY;pad.x=ux*m;pad.y=uy*m;kn.style.transform=`translate(${ux*c*SR}px,${uy*c*SR}px)`;if(WHL)WHL.style.transform=`translateY(${uy*c*6}px) rotate(${pad.x*60}deg)`};   /* 2.12 (bug #33): turns half as far (the car steers the same) */
  const WHL=document.getElementById('whl');
  const rest=()=>{MOB.stick=null;MOB.rim=false;base.classList.remove('on');kn.style.transform='';if(WHL)WHL.style.transform='';base.style.translate='';pad.x=pad.y=0};
  zone.addEventListener('pointerdown',e=>{if(MOB.stick){   /* 2.10: driving, a second finger on the steering side turns the view */
-   if(e.pointerType!=='mouse'&&e.pointerId!==MOB.stick.id&&(car.driving||(typeof MODE!=='undefined'&&MODE&&MODE.name==='boat'))){e.preventDefault();cv.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY,isPrimary:false,button:0,buttons:1}))}return}usedTouch=true;fs();const r=frame.getBoundingClientRect(),m=SR+6;
+   if(e.pointerType!=='mouse'&&e.pointerId!==MOB.stick.id&&FLT(false)){e.preventDefault();pinchConv();cv.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY,isPrimary:false,button:0,buttons:1}))}return}usedTouch=true;fs();const r=frame.getBoundingClientRect(),m=SR+6;
   let C0=ctr();
   /* 2.09 (Kareem watching players): driving, the stick floats. Put a thumb down anywhere on the left side and that spot is the
      centre: drag up to go, down to brake and reverse, sideways to steer. The ring jumps to the thumb and goes home on release */
-  const drv=car.driving||(typeof MODE!=='undefined'&&MODE&&MODE.name==='boat');
+  const drv=FLT(false);
   if(drv){C0={x:e.clientX,y:e.clientY}}   /* 2.12 (bug #33): the wheel itself stays put at the bottom centre */
   /* 2.06 (bugs #14, #17): the stick only answers a thumb that lands on the ring itself. A touch outside it is a camera
      swipe or a tap, passed on to whatever is underneath (it used to grab the stick and jump straight to SPRINT) */
@@ -11627,11 +11655,15 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  setInterval(()=>{try{const fv=car.driving?car.vx*Math.cos(car.yaw)-car.vz*Math.sin(car.yaw):0;base.classList.toggle('rev',car.driving&&fv<-.4)}catch(e){}},120);
  /* 2.10 (Kareem): driving, a thumb ANYWHERE on the screen is the stick, right side too. A touch on open screen (the game view or
     the tap zone, never a button, the map or a card) is handed to the stick zone, so the ring jumps under that thumb */
- addEventListener('pointerdown',e=>{if(e.isPrimary&&!e.__stk&&MOB.stick&&e.pointerId!==MOB.stick.id)rest();   /* 2.12 (bugs #27, #32): a stick left held by a lost touch (a bug report, a pop-up) is let go */
+ /* 2.13: two fingers put down together are a pinch (zoom), not walking + looking: the first finger is handed to the view */
+ function pinchConv(){const s=MOB.stick;if(!s||s.moved||performance.now()-s.t0>400)return false;const id=s.id,x=s.lx??s.x0,y=s.ly??s.y0;rest();try{zone.releasePointerCapture(id)}catch(_){}
+  const pe=new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:id,pointerType:'touch',clientX:x,clientY:y,isPrimary:true,button:0,buttons:1});pe.__pin=1;cv.dispatchEvent(pe);try{cv.setPointerCapture(id)}catch(_){}return true}
+ addEventListener('pointerdown',e=>{if(e.__pin)return;if(e.isPrimary&&!e.__stk&&MOB.stick&&e.pointerId!==MOB.stick.id)rest();
+  if(MOB.stick&&!e.__stk&&e.pointerType!=='mouse'&&e.pointerId!==MOB.stick.id&&e.target===cv&&pinchConv())return;   /* this finger goes on to the view: a pinch */   /* 2.12 (bugs #27, #32): a stick left held by a lost touch (a bug report, a pop-up) is let go */
   if(e.pointerType==='mouse'||MOB.stick||!e.isTrusted&&e.__stk)return;
-  if(!(car.driving||(typeof MODE!=='undefined'&&MODE&&MODE.name==='boat')))return;if(!zone.offsetParent)return;
+  if(!FLT(true))return;if(!zone.offsetParent)return;
   const t=e.target;if(!(t===cv||t.id==='mob'||t.closest&&t.closest('#tz')))return;
-  e.stopImmediatePropagation();e.preventDefault();try{OPENP.delete(e.pointerId)}catch(_){}   /* a second finger on the screen still turns the view */
+  e.stopPropagation();e.preventDefault();try{OPENP.delete(e.pointerId)}catch(_){}   /* a second finger on the screen still turns the view */
   const f=new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY,isPrimary:e.isPrimary,button:0,buttons:1});f.__stk=1;zone.dispatchEvent(f)},true);
  // buttons: hold ones press a key while held, tap ones act on the press
  const HOLD={tGas:'w',tBrake:'s',tHand:' ',tUp:'heliup',tDn:'helidn'};/* heli2: UP and DOWN hold buttons */
@@ -13233,10 +13265,10 @@ var TAPGO={c:null,g:null,v:new THREE.Vector3(),
  /* a red cross where your finger fired */
  cross(cx,cy){const e=document.createElement('div');e.className='tapx';e.style.left=cx+'px';e.style.top=cy+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),650)},
  /* a stick still held as you step out of a ride: let it go, the stick is hidden on foot */
- unstick(){if(document.documentElement.classList.contains('footstick')&&MOB.ctx==='foot'){if(MOB.stick&&this.g)this.stop();return}   /* the stick walks too once it is on screen: a push on it cancels a tap-walk */
+ unstick(){if(MOB.ctx==='foot'||MOB.ctx==='swim'){if(MOB.stick&&this.g)this.stop();return}   /* 2.13: the thumb walks you; it is never cut off on foot */   /* the stick walks too once it is on screen: a push on it cancels a tap-walk */
   if(MOB.stick&&(MOB.ctx==='foot'||MOB.ctx==='swim')){MOB.stick=null;MOB.rim=false;pad.x=pad.y=0;const b=document.getElementById('stk'),k=document.getElementById('knob');if(b)b.classList.remove('on','sprint');if(k)k.style.transform=''}},
  tipStep(dt){if(this.tip||!STARTED||MOB.ctx!=='foot'||(typeof ATTRACT!=='undefined'&&ATTRACT.on)||(typeof INTRO!=='undefined'&&INTRO.t>=0&&INTRO.t<INTRO.dur))return;
-  if((this.tipT=(this.tipT||0)+dt)>4){this.tip=1;if(!PEACE&&!(typeof LV2!=='undefined'&&LV2.on))toast('Tap anywhere to walk there. Tap someone right beside you to punch them. Drag a finger to turn the view',5)}},
+  if((this.tipT=(this.tipT||0)+dt)>4){this.tip=1;if(!PEACE&&!(typeof LV2!=='undefined'&&LV2.on))toast('Drag your thumb anywhere to walk, further to run. Tap a car or bike to get on. A second finger turns the view',5)}},
  pos(c){if(c.kind==='w'&&ISL.crowd){const w=crowdWalker(c.i);c.x=w.x;c.z=w.z;c.dx=w.dx;c.dz=w.dz}if(c.a){c.x=c.a.x;c.z=c.a.z}return c},
  face(c){if(c.kind==='w')return [c.dx||0,c.dz||1];if(c.kind==='l'&&ISL.crowd){const y=ISL.crowd.lie.Y.array[c.i*2];return [Math.sin(y),Math.cos(y)]}if(c.a&&c.a.dx!=null)return [c.a.dx,c.a.dz];return null},
  pick(cx,cy,rad){const r=R.domElement.getBoundingClientRect(),[px,pz]=selfXZ(),L=[];for(const c of crowdNear(px,pz,40))L.push(c);
