@@ -72,7 +72,7 @@ body.story.lv2clock #crimeHud{display:flex!important}body.story.lv2clock #heat{d
 html.tapgo.footstick[data-ctx="foot"] #stk,html.tapgo.footstick[data-ctx="foot"] #stz{display:block!important}
 #nnWel{position:relative;text-align:center;margin:0 auto 10px;pointer-events:none}#nnWel .nnW{font:900 clamp(30px,9vw,64px)/1 system-ui;letter-spacing:2px;background:linear-gradient(90deg,#ff3b6b,#ffd34d,#3bd1ff,#7dff8a,#ff3b6b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #1b1622;filter:drop-shadow(3px 4px 0 #1b1622);animation:nnShine 2.4s linear infinite,nnPop .7s cubic-bezier(.2,1.6,.4,1) both}#nnWel img{display:block;width:min(86vw,460px);margin:8px auto 0;border-radius:10px;box-shadow:0 0 0 4px #ffd34d,0 0 34px 8px rgba(255,211,77,.75);animation:nnSwing 2.6s ease-in-out infinite,nnPop .8s .15s cubic-bezier(.2,1.6,.4,1) both;transform-origin:50% 0}#nnWel .nnConf{position:absolute;inset:-40px -20px auto;height:260px;overflow:hidden}#nnWel .nnConf i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:nnFall linear infinite}@keyframes nnShine{to{background-position:300% 0}}@keyframes nnPop{from{transform:scale(.2) rotate(-8deg);opacity:0}}@keyframes nnSwing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}@keyframes nnFall{to{transform:translateY(280px) rotate(540deg)}}
 #lvlBtn{display:none}#attract #lvlBtn{display:block;position:absolute;left:50%;bottom:calc(9% + 78px);transform:translateX(-50%);margin:0;font:900 22px system-ui;padding:10px 26px;border:3px solid #1b1622;border-radius:12px;background:#5fd38a;color:#1b1622;cursor:pointer;box-shadow:3px 3px 0 #1b1622;white-space:nowrap}
-#storyCard{position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:45;width:min(86%,420px);background:#fff8e8;border:3px solid #1b1622;border-radius:14px;box-shadow:4px 4px 0 #1b1622;padding:12px 14px;font:600 15px system-ui;color:#1b1622;text-align:center;pointer-events:auto}#storyCard{top:auto!important;bottom:calc(19% + env(safe-area-inset-bottom))!important;padding:8px 30px 8px 12px!important;font-size:13px!important;width:min(80%,380px)!important}#storyCard b{font-size:16px!important}#storyCard button{margin-top:6px!important;padding:4px 14px!important;font-size:13px!important}html.zapBW #c{filter:grayscale(1) contrast(1.15)!important}html #toast,html.app #toast,html.app.tipBoth #toast{top:auto!important;bottom:calc(38% + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;left:50%!important;right:auto!important;width:max-content!important;max-width:calc(100vw - 40px)!important}html #hint,html.app #hint{top:auto!important;bottom:calc(52% + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;left:50%!important;right:auto!important;width:max-content!important;max-width:calc(100vw - 40px)!important}   /* tips, warnings and story cards sit in the lower half, out of the way of play */html.cutscene.cutscene[data-ctx][class] #stk,html.cutscene.cutscene[data-ctx][class] #stz,html.cutscene.cutscene[class] #stk,html.cutscene.cutscene[class] #stz,html.cutscene #stickHint{display:none!important}#storyCard .scX{position:absolute;top:4px;right:8px;font:900 18px/1 system-ui;font-style:normal;color:#1b1622;padding:6px;cursor:pointer;pointer-events:auto}
+#storyCard{position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:45;width:min(86%,420px);background:#fff8e8;border:3px solid #1b1622;border-radius:14px;box-shadow:4px 4px 0 #1b1622;padding:12px 14px;font:600 15px system-ui;color:#1b1622;text-align:center;pointer-events:auto}#storyCard{top:auto!important;bottom:calc(19% + env(safe-area-inset-bottom))!important;padding:8px 30px 8px 12px!important;font-size:13px!important;width:min(80%,380px)!important}#storyCard b{font-size:16px!important}#storyCard button{margin-top:6px!important;padding:4px 14px!important;font-size:13px!important}html.zapBW #c{filter:grayscale(1) contrast(1.15)!important}html #toast,html.app #toast,html.app.tipBoth #toast{bottom:auto!important;top:calc(184px + env(safe-area-inset-top))!important;transform:translateX(-50%)!important;left:50%!important;right:auto!important;width:max-content!important;max-width:calc(100vw - 40px)!important}html #hint,html.app #hint{top:auto!important;bottom:calc(52% + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;left:50%!important;right:auto!important;width:max-content!important;max-width:calc(100vw - 40px)!important}   /* tips, warnings and story cards sit in the lower half, out of the way of play */html.cutscene.cutscene[data-ctx][class] #stk,html.cutscene.cutscene[data-ctx][class] #stz,html.cutscene.cutscene[class] #stk,html.cutscene.cutscene[class] #stz,html.cutscene #stickHint{display:none!important}#storyCard .scX{position:absolute;top:4px;right:8px;font:900 18px/1 system-ui;font-style:normal;color:#1b1622;padding:6px;cursor:pointer;pointer-events:auto}
 #busy{position:absolute;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(27,22,34,.45);pointer-events:none}#busy i{width:54px;height:54px;border-radius:50%;border:7px solid rgba(255,255,255,.25);border-top-color:#ffd34d;animation:bzSpin .8s linear infinite}#busy b{font:900 20px system-ui;color:#fff;text-shadow:2px 2px 0 #1b1622}@keyframes bzSpin{to{transform:rotate(360deg)}}
 #storyCard b{display:block;font:900 20px system-ui;margin-bottom:4px;color:#d8372c}#storyCard span{display:block;line-height:1.35}#storyCard button{margin-top:10px;font:900 15px system-ui;padding:6px 18px;border:3px solid #1b1622;border-radius:10px;background:#ffd34d;cursor:pointer}
 #storyPick{position:absolute;inset:0;z-index:46;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:calc(8vh + env(safe-area-inset-bottom));box-sizing:border-box;background:linear-gradient(transparent 45%,rgba(27,22,34,.7));pointer-events:auto;font:600 14px system-ui;color:#fff}#storyPick h2{font:900 clamp(24px,6vw,40px) system-ui;letter-spacing:2px;text-shadow:3px 3px 0 #1b1622;margin:0 0 14px}#storyPick .row{display:flex;gap:16px}#storyPick button{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff8e8;border:4px solid #1b1622;border-radius:16px;box-shadow:4px 4px 0 #1b1622;padding:12px 16px;cursor:pointer}#storyPick button:active{transform:translate(2px,2px)}#storyPick b{font:900 20px system-ui;color:#1b1622}#storyPick small{margin-top:12px}
@@ -460,7 +460,7 @@ html.zapBW #hint,html.zapBW #toast,html.zapBW #gHint,html.zapBW #mbt,html.zapBW 
 @media (orientation:landscape) and (pointer:coarse){#turnUp{display:flex}}
 /* 2.11 (Kareem): driving, the thumb stick is a steering wheel that turns as you steer, with REV and an arrow when you go backwards */
 #whl,#revB{display:none}
-html[data-ctx="drive"] #stk,html[data-ctx="boat"] #stk{background:none;border-color:transparent}
+html[data-ctx="drive"] #stk,html[data-ctx="boat"] #stk{background:none;border-color:transparent;left:calc(50% - 58px)!important;right:auto!important}
 html[data-ctx="drive"] #stk #knob,html[data-ctx="boat"] #stk #knob{display:none}
 html[data-ctx="drive"] #whl,html[data-ctx="boat"] #whl{display:block;position:absolute;inset:-4px;transition:transform .08s linear}
 html[data-ctx="drive"] #whl svg,html[data-ctx="boat"] #whl svg{width:100%;height:100%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
@@ -600,7 +600,14 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.11',d:'28 Dec 2026',notes:[
+var BUILD={v:'Beta 2.12',d:'28 Dec 2026',notes:[
+  ['Hit someone on a motorbike, scooter or bicycle and they fly off as a ragdoll, and the bike lands on its side away from them','drive'],
+  ['The steering wheel now sits still at the bottom centre wherever your thumb is, and turns half as far (the steering itself is the same)','drive'],
+  ['Fixed: after a bug report or a pop-up the steering could stay stuck. Now the next touch frees it','drive'],
+  ['Level 1: the first wormhole is well away from the jetty; the three skip about a kilometre of the long straights','level1'],
+  ['Messages (wormhole, police responding and the rest) now show at the top of the screen, not in the middle','level1'],
+  ['Electrocuted people no longer walk around on fire: they catch fire and fall down','drive'],
+  ['Level 1: before you pick who leads, the camera is close on Shannon and Tox\'s faces','level1'],
   ['Portrait only: hold your phone upright. Turn it sideways and the game waits with a turn-upright screen','walk'],
   ['Level 1: swirling wormholes on the long empty stretches of road to Nigi Nigi. Drive through one and you pop out further along the route, same speed, same direction','level1'],
   ['Crashes follow Newton now: both vehicles get the same push, so the lighter one is jolted more. Bumping another small car slowly does nothing; damage and smoke only come with a real smack. A heavy truck or bus can knock a tricycle or scooter over on its side even at low speed','drive'],
@@ -7735,7 +7742,7 @@ function dmgPost(dt){
 const RIDE_T=new Set([1,2,5,6,7,8,14,18,19]);
 function dmgEject(v,ax,az,sp){try{const T=VT[v.ti],g=gy(v.x,v.z),a={x:v.x+ax*(T.wid/2+.4),z:v.z+az*(T.wid/2+.4),y:g,dx:ax,dz:az,hp:100,st:'calm',look:Math.abs(v.drv|0)%LOOKS.length,src:null,ph:Math.random(),spd:0,stun:0};
   FIGHT.actors.push(a);knockDown(a,ax,az);RAG.start(a,ax*sp,az*sp,sp,3.8);CRIME.emit('hit',a,DMG.W);DMG.stats.runKill++;scare(a.x,a.z,20,10,8);
-  const nv=addVeh(v.ti,v.ci,v.x,v.z,v.yaw,'parked');if(nv){nv.hp=Math.max(v.hp||0,dmgMax(nv)*.3);if(nv.hp<dmgMax(nv)*.5)nv.smk=14;nv.noFire=1;ABAND.push(nv)}   /* 2.11: only smokes if the hit really hurt it */removeVeh(v)}catch(e){console.warn('eject',e)}}
+  const nv=addVeh(v.ti,v.ci,v.x,v.z,v.yaw,'parked');if(nv){nv.hp=Math.max(v.hp||0,dmgMax(nv)*.3);if(nv.hp<dmgMax(nv)*.5)nv.smk=14;nv.noFire=1;ABAND.push(nv);if(T.wid<=.7){nv.tipped=1;nv.hy=T.wid*.35;nv.mesh.rotation.x=(Math.random()<.5?1:-1)*1.45;dmgPlace(nv);dmgSetVel(nv,ax*sp*.3,az*sp*.3,dmgRnd(1))}}   /* 2.12 (bug #35): a bike or scooter is left lying on its side, apart from its rider */   /* 2.11: only smokes if the hit really hurt it */removeVeh(v)}catch(e){console.warn('eject',e)}}
 function dmgCarVeh(){
  const P=car.P,fx=Math.cos(car.yaw),fz=-Math.sin(car.yaw),q=Math.max(0,P.len/2-P.wid/2),rc=P.wid/2,m1=DMG_M[car.type],ej=[];
  for(const v of VEH){const T=VT[v.ti],R=P.len/2+T.len/2+1;if(Math.abs(v.x-car.x)>R||Math.abs(v.z-car.z)>R)continue;
@@ -7749,7 +7756,7 @@ function dmgCarVeh(){
     dmgSetVel(v,ox-J/m2*nx,oz-J/m2*nz,Math.max(-3,Math.min(3,(cz*(-J*nx)-cx*(-J*nz))/I*.6)))}
    const dv1=J/m1,dv2=J/m2;   /* 2.11: Newton: the same impulse J on both, each jolted by Δv = J/m */
    if(!fixed&&dv2>=3.8&&m1>=3*m2&&dmgTippy(v)&&v!==car)ej.push([v,-nx,-nz,dv2,1]);
-   else if(!fixed&&dv2>6&&v.mode==='ai'&&v.drv!=null&&RIDE_T.has(v.ti)&&v!==car)ej.push([v,-nx,-nz,Math.min(14,dv2*1.3)]);
+   else if(!fixed&&(dv2>6||VT[v.ti].wid<=.7&&dv2>2.2)&&v.mode==='ai'&&v.drv!=null&&RIDE_T.has(v.ti)&&v!==car)ej.push([v,-nx,-nz,Math.min(14,dv2*1.3)]);
    const f1=dmgDv(dv1)*(fixed?.5:1),f2=fixed?0:dmgDv(dv2);if(f1>0||f2>0){dmgHit(car,f1);if(!fixed)dmgHit(v,f2);
     dmgSpark(car.x-nx*rc+fx*q*bk,heightAt(car.x,car.z)+.7,car.z-nz*rc+fz*q*bk,Math.min(16,(-rvn)|0));if(car.driving)DMG.shake=Math.max(DMG.shake,Math.min(.5,-rvn*.03))}}
   else if(fixed||v.mode==='ai'&&!v.sl)wa=1;
@@ -9005,7 +9012,7 @@ const poleSfx=(n,...a)=>{if(typeof SFX!=='undefined'&&SFX.P&&SFX.P[n])try{SFX.P[
    flames and run zig-zagging and screaming for 4-6 s, trailing fire and smoke, then drop as a charred body. Past 6 they jolt and drop. */
 function zapActor(a){if(!a||a.zap||a.rag||a.st==='down')return;a.zap=1;a.spd=0;
  const full=POLES.zap.filter(e=>e.full&&e.ph<2).length<6;
- POLES.zap.push({a,t:0,x:a.x,z:a.z,full,ph:0,jt:full?1.5+Math.random()*.5:.6,ft:4+Math.random()*2,dx:0,dz:0,turn:0,scr:0,zt:0,ct:0});POLES.stats.zapped++;
+ POLES.zap.push({a,t:0,x:a.x,z:a.z,full,ph:0,jt:full?1.5+Math.random()*.5:.6,ft:.7+Math.random()*.4,dx:0,dz:0,turn:0,scr:0,zt:0,ct:0});POLES.stats.zapped++;
  crime(a.cop?'copmurder':'murder',a.x,a.z,{victim:a});poleSfx('zap',a.x,a.z,1.4)}
 /* charred: the ragdoll figure in a dark copy of its material (put back when the figure goes back to the pool) */
 if(typeof RAG!=='undefined'&&RAG.free){const f0=RAG.free;RAG.free=function(r){if(r&&r.__mat){r.rig.mesh.material=r.__mat;r.__mat=null}return f0.apply(this,arguments)}}
@@ -9033,7 +9040,7 @@ function zapStep(dt){const Z=POLES.zap,R=Math.random;
      else zapDown(e,a,false)}}
    else if(e.ph===1){
     if((e.turn-=dt)<=0){e.turn=.3+R()*.5;const r=(R()<.5?-1:1)*(.5+R()*.9),c=Math.cos(r),s=Math.sin(r),dx=e.dx*c-e.dz*s,dz=e.dx*s+e.dz*c;e.dx=dx;e.dz=dz}
-    const sp=5.4,nx=e.x+e.dx*sp*dt,nz=e.z+e.dz*sp*dt;
+    const sp=0,nx=e.x,nz=e.z;   /* 2.12 (bug #29): burning, they sway on the spot and fall: no walking */
     if(blocked(nx,nz)||islandElev(nx,nz)<-.5){e.dx=-e.dx;e.dz=-e.dz;e.turn=.4}else{e.x=nx;e.z=nz}
     a.x=e.x;a.z=e.z;a.dx=e.dx;a.dz=e.dz;a.st='flee';a.t=8;a.spd=sp;
     const y=gy(e.x,e.z);for(let q=0;q<(e.full?3:1);q++)dmgFire(e.x+dmgRnd(.35)-e.dx*.3,y+.25+R()*1.55,e.z+dmgRnd(.35)-e.dz*.3,.7);
@@ -9129,7 +9136,7 @@ function carZapStep(dt){const C=POLES.cz,R=Math.random;C.t+=dt;const y=heightAt(
   for(let q=0;q<3;q++)poleSparks(C.x+dmgRnd(1.4),y+.3+R()*1.6,C.z+dmgRnd(1.4),2,1.3);POLES.arcQ.push(C.x,y,C.z,C.x,y+.8,C.z);DMG.shake=Math.max(DMG.shake,.3);
   if((C.bz-=dt)<=0){C.bz=.18;poleSfx(R()<.5?'buzz':'zap',C.x,C.z,1.8)}
   if(C.t>=1.3||!car.driving){C.out=true;if(car.driving){exitCar();zapPlayer();const Z=POLES.pz;
-    if(Z){Z.t=2.6;Z.ex=2.5;const p=player.position;let dx=p.x-C.x,dz=p.z-C.z,l=Math.hypot(dx,dz);if(l<.3){dx=Math.sin(car.yaw);dz=Math.cos(car.yaw);l=1}Z.run=[dx/l,dz/l];pAnim.pose=undefined}}}}
+    if(Z){Z.t=2.6;Z.ex=.4;const p=player.position;let dx=p.x-C.x,dz=p.z-C.z,l=Math.hypot(dx,dz);if(l<.3){dx=Math.sin(car.yaw);dz=Math.cos(car.yaw);l=1}/* 2.12 (bug #29): no running on fire, he drops beside the car */}}}}
  if(C.t>12)POLES.cz=null}
 /* arcs: crawling over the bodies of the jolting (POLES.arcQ, filled this frame) and along the live wire nearest the camera */
 function poleArcs(near,nd){const A=POLES.arc;if(!A)return;const Q=POLES.arcQ,p=A.geometry.attributes.position.array,R=Math.random;let w=0,n=0;
@@ -11598,7 +11605,7 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  const smove=e=>{const s=MOB.stick;if(typeof TAP1!=='undefined'&&TAP1.pinch){pad.x=pad.y=0;return}let dx=e.clientX-s.x,dy=e.clientY-s.y,l=Math.hypot(dx,dy);
   if(Math.hypot(e.clientX-s.x0,e.clientY-s.y0)>10)s.moved=true;
   const c=Math.min(1,l/SR),ux=l?dx/l:0,uy=l?dy/l:0,m=c<.14?0:(c-.14)/.86;MOB.rim=s.moved&&l>Math.max(SR*1.45,(s.R||SR)+22);
-  pad.x=ux*m;pad.y=uy*m;kn.style.transform=`translate(${ux*c*SR}px,${uy*c*SR}px)`;if(WHL)WHL.style.transform=`translateY(${uy*c*10}px) rotate(${pad.x*120}deg)`};
+  pad.x=ux*m;pad.y=uy*m;kn.style.transform=`translate(${ux*c*SR}px,${uy*c*SR}px)`;if(WHL)WHL.style.transform=`translateY(${uy*c*6}px) rotate(${pad.x*60}deg)`};   /* 2.12 (bug #33): turns half as far (the car steers the same) */
  const WHL=document.getElementById('whl');
  const rest=()=>{MOB.stick=null;MOB.rim=false;base.classList.remove('on');kn.style.transform='';if(WHL)WHL.style.transform='';base.style.translate='';pad.x=pad.y=0};
  zone.addEventListener('pointerdown',e=>{if(MOB.stick){   /* 2.10: driving, a second finger on the steering side turns the view */
@@ -11607,7 +11614,7 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
   /* 2.09 (Kareem watching players): driving, the stick floats. Put a thumb down anywhere on the left side and that spot is the
      centre: drag up to go, down to brake and reverse, sideways to steer. The ring jumps to the thumb and goes home on release */
   const drv=car.driving||(typeof MODE!=='undefined'&&MODE&&MODE.name==='boat');
-  if(drv){const b=base.getBoundingClientRect(),zk=(b.width/(base.offsetWidth||b.width))||1;base.style.translate=((e.clientX-C0.x)/zk)+'px '+((e.clientY-C0.y)/zk)+'px';C0={x:e.clientX,y:e.clientY}}
+  if(drv){C0={x:e.clientX,y:e.clientY}}   /* 2.12 (bug #33): the wheel itself stays put at the bottom centre */
   /* 2.06 (bugs #14, #17): the stick only answers a thumb that lands on the ring itself. A touch outside it is a camera
      swipe or a tap, passed on to whatever is underneath (it used to grab the stick and jump straight to SPRINT) */
   {const R0=base.getBoundingClientRect().width/2;if(!drv&&R0>4&&Math.hypot(e.clientX-C0.x,e.clientY-C0.y)>R0+14){try{zone.style.pointerEvents='none';const u=document.elementFromPoint(e.clientX,e.clientY);zone.style.pointerEvents='';if(u&&u!==zone){try{zone.releasePointerCapture(e.pointerId)}catch(_){}u.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY,isPrimary:e.isPrimary,button:0,buttons:1}))}}catch(_){zone.style.pointerEvents=''}e.preventDefault();return}}MOB.stick={id:e.pointerId,x:C0.x,y:C0.y,x0:e.clientX,y0:e.clientY,t0:performance.now(),moved:false,R:base.getBoundingClientRect().width/2};
@@ -11620,7 +11627,8 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  setInterval(()=>{try{const fv=car.driving?car.vx*Math.cos(car.yaw)-car.vz*Math.sin(car.yaw):0;base.classList.toggle('rev',car.driving&&fv<-.4)}catch(e){}},120);
  /* 2.10 (Kareem): driving, a thumb ANYWHERE on the screen is the stick, right side too. A touch on open screen (the game view or
     the tap zone, never a button, the map or a card) is handed to the stick zone, so the ring jumps under that thumb */
- addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||MOB.stick||!e.isTrusted&&e.__stk)return;
+ addEventListener('pointerdown',e=>{if(e.isPrimary&&!e.__stk&&MOB.stick&&e.pointerId!==MOB.stick.id)rest();   /* 2.12 (bugs #27, #32): a stick left held by a lost touch (a bug report, a pop-up) is let go */
+  if(e.pointerType==='mouse'||MOB.stick||!e.isTrusted&&e.__stk)return;
   if(!(car.driving||(typeof MODE!=='undefined'&&MODE&&MODE.name==='boat')))return;if(!zone.offsetParent)return;
   const t=e.target;if(!(t===cv||t.id==='mob'||t.closest&&t.closest('#tz')))return;
   e.stopImmediatePropagation();e.preventDefault();try{OPENP.delete(e.pointerId)}catch(_){}   /* a second finger on the screen still turns the view */
@@ -11642,7 +11650,7 @@ const MOB={ctx:'',acts:[],stick:null,sprint:false,atk:false,lay:'',fix:h=>h,ui()
  const up=(b,now)=>{const id=b.id;if(id==='tCam')CAMX.release(b);if(id==='tGet'&&b.lp!=null){clearTimeout(b.lp);b.lp=null;if(b.lpOpen){b.lpOpen=0;b.classList.remove('on');if(WHEEL.open&&WHEEL.mode==='flick')closeWheel(true)}else useKey();return}if(id==='tArm'){b.classList.remove('on');if(WHEEL.open&&WHEEL.mode==='flick')closeWheel(true);return}if(HOLD[id]&&b.classList.contains('on')){const d=performance.now()-(b.t0||0);   // a quick tap still lasts a few frames
    if(d<90&&!now){setTimeout(()=>up(b,1),90-d);return}K[HOLD[id]]=false;b.classList.remove('on')}if(id==='tHit'){MOB.atk=false;b.classList.remove('on')}};
  for(const id in B){const b=B[id];b.addEventListener('pointerdown',e=>down(b,e));for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>up(b))}
- const releaseMob=()=>{for(const id in HOLD)up(B[id],1);up(B.tHit);if(MOB.stick)rest();if(MOB.sprint){MOB.sprint=false;K.shift=false;B.tRun.classList.remove('on')}};
+ window.__releaseMob=()=>releaseMob();const releaseMob=()=>{for(const id in HOLD)up(B[id],1);up(B.tHit);if(MOB.stick)rest();if(MOB.sprint){MOB.sprint=false;K.shift=false;B.tRun.classList.remove('on')}};
  addEventListener('blur',releaseMob);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseMob()});
  // what the buttons show: [button, slot, label, colour] per context; slot s1 is the big one under the right thumb
  const ATK=['ROB','PUNCH','STAB','SHOOT'];
@@ -13551,7 +13559,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   if(k<.97&&Math.random()<dt*6)try{seaFx(SEA_FX.disc,x-Math.cos(this.byaw)*7,.06,z+Math.sin(this.byaw)*7,0,0,0,.6,.5,3)}catch(e){}
   if(this.t>=T+1.2)this.land()},
  /* dropped off on the shore: the camera turns to the BORACAY letters, then you choose who leads */
- land(){if(this.st!=='boat')return;try{this.lesson(null)}catch(e){}this.tut=3;this.st='sign';this.t=0;if(this.bm){scene.remove(this.bm);this.bm=null}this.kill('storySkip');this.card(null);
+ land(){if(this.st!=='boat')return;try{ORB.z=1;ORB.a=0;ORB.d=null}catch(e){}try{this.lesson(null)}catch(e){}this.tut=3;this.st='sign';this.t=0;if(this.bm){scene.remove(this.bm);this.bm=null}this.kill('storySkip');this.card(null);
   const J=this.J,S=this.sign,fx=Math.sin(S.yaw),fz=Math.cos(S.yaw),p=[S.x+fx*11,S.z+fz*11];DEMO._put(p[0],p[1],Math.atan2(-fx,-fz));player.visible=false;
   /* Shannon (blonde, long hair) and Tox (tricorn hat) side by side, facing the camera with the BORACAY letters behind */
   try{this.duoP={x:p[0],z:p[1]};this.duo=[];const ux=-fx,uz=-fz,px=-uz,pz=ux;let i=0;for(const k of['sharon','tox']){const M=personModel(this.C[k].look),sd=i++?.55:-.55,x=p[0]+px*sd,z=p[1]+pz*sd;M.g.position.set(x,Math.max(0,heightAt(x,z)),z);M.g.rotation.y=Math.atan2(fx,fz);M.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noCut=1}});scene.add(M.g);this.duo.push(M.g)}}catch(e){console.warn('duo',e)}
@@ -13818,9 +13826,9 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   if(this.st==='boat'&&this.bm){const m=this.bm,c=Math.cos(this.byaw),s=-Math.sin(this.byaw),a=ORB.a,ox=(-c*4.5-s*7.5)*ORB.z,oz=(-s*4.5+c*7.5)*ORB.z,ca=Math.cos(a),sa=Math.sin(a),bx=m.position.x+c*4.65,bz=m.position.z+s*4.65;pcam.position.set(bx+ox*ca-oz*sa,1.4+ORB.z*.5+Math.max(0,ORB.z-1)*3,bz+ox*sa+oz*ca);pcam.lookAt(bx,1.9+Math.min(1,ORB.z)*.5,bz)}   /* 2.04: the orbit centres on Shannon and Tox at the bow */
   /* at the BORACAY letters: the two of them face the camera with the sign behind; swipe to look around */
   else if(this.st==='done'&&this.winT!=null){this.winT+=dt;const p=player.position,a=this.winT*.35+ORB.a,r=6.5*ORB.z,gy=Math.max(0,heightAt(p.x,p.z));pcam.position.set(p.x+Math.sin(a)*r,gy+2.6,p.z+Math.cos(a)*r);pcam.lookAt(p.x,gy+1.2,p.z)}   /* the win: the camera circles the two of them at the gate */
-  else if((this.st==='sign'||this.st==='pick')&&this.sign){const S=this.sign,p=this.duoP||player.position,tx=S.x-p.x,tz=S.z-p.z,tl=Math.hypot(tx,tz)||1,ux=tx/tl,uz=tz/tl,a=ORB.a,ox=(-ux*6.2-uz*1.2)*ORB.z,oz=(-uz*6.2+ux*1.2)*ORB.z,ca=Math.cos(a),sa=Math.sin(a),gy=Math.max(0,heightAt(p.x,p.z));
+  else if((this.st==='sign'||this.st==='pick')&&this.sign){const S=this.sign,p=this.duoP||player.position,tx=S.x-p.x,tz=S.z-p.z,tl=Math.hypot(tx,tz)||1,ux=tx/tl,uz=tz/tl,a=ORB.a,CD=this.st==='pick'?3.3:2.9,ox=(-ux*CD-uz*.25)*ORB.z,oz=(-uz*CD+ux*.25)*ORB.z,   /* 2.12 (bug #28): close on the two faces */ca=Math.cos(a),sa=Math.sin(a),gy=Math.max(0,heightAt(p.x,p.z));
    if(this.st==='pick'&&!this.pickA&&this.pickA!==0){let best=0;for(const da of[0,.5,-.5,1,-1,1.5,-1.5,2,-2,2.6,-2.6,3.14]){const c2=Math.cos(da),s2=Math.sin(da),cx=p.x+ox*c2-oz*s2,cz=p.z+ox*s2+oz*c2;if(CAMX.roofAt(cx,cz)<gy+1.5&&CAMX.roofAt((cx+p.x)/2,(cz+p.z)/2)<gy+1.5){best=da;break}}this.pickA=best;ORB.a=best}   /* swing round until the camera is out in the open */
-   const pk=this.st==='pick';pcam.position.set(p.x+ox*ca-oz*sa,gy+(pk?1.15:1.9),p.z+ox*sa+oz*ca);pcam.lookAt(p.x+ux*2,gy+(pk?-.15-.9*Math.max(0,Math.min(1,(1/ASPECT-1.3)/.9)):1.4),p.z+uz*2)}}};   /* picking: the pair stand in the top half, the cards sit low */
+   const pk=this.st==='pick';pcam.position.set(p.x+ox*ca-oz*sa,gy+(pk?1.75:1.6),p.z+ox*sa+oz*ca);pcam.lookAt(p.x,gy+(pk?.75-.35*Math.max(0,Math.min(1,(1/ASPECT-1.3)/.9)):1.4),p.z)}   /* sign: the faces fill the middle; pick: the faces in the top half, the cards below */}};   /* picking: the pair stand in the top half, the cards sit low */
 /* ORB: swipe a finger (or drag the mouse) across the picture to turn the camera in the cut-scenes and conversations */
 var ORB={a:0,z:1,on:false,d:null,ZMAX:4,
  init(){const cv=document.getElementById('c');if(!cv||this.ok)return;this.ok=1;
@@ -14469,7 +14477,7 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
   try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:'Boracay bug reports'}).then(()=>say('📤 Shared '+L.length+' report'+(L.length>1?'s':'')+'. Tell Claude they\'re on the way'),e=>say(e&&e.name==='AbortError'?'Not shared':'Could not share ('+(e&&e.name)+')'))}catch(e){}
   if(navigator.share)return navigator.share({title:'Boracay bug reports',text:plain()}).then(()=>say('📤 Shared (words only)'),()=>say('Not shared'));
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>say('📋 Copied: paste it to Claude'),()=>say('Could not share or copy'))},
- box(s){const d=document.createElement('div');d.id='bugBox';
+ box(s){try{window.__releaseMob&&window.__releaseMob()}catch(e){}const d=document.createElement('div');d.id='bugBox';
   d.style.cssText='position:absolute;inset:0;z-index:70;background:#1b1622cc;display:flex;align-items:center;justify-content:center;font:600 14px system-ui;color:#1b1622';
   d.innerHTML='<div style="background:#fff8e7;color:#1b1622;border:3px solid #1b1622;border-radius:14px;padding:12px;width:min(88vw,360px);max-height:88vh;overflow:auto;box-sizing:border-box;box-shadow:4px 4px 0 #1b1622"><b style="font:900 22px system-ui;color:#e8372c">🐞 Report a bug</b>'+
    (this.shotURL?'<img src="'+this.shotURL+'" style="display:block;width:100%;max-height:28vh;object-fit:cover;margin:8px 0;border-radius:8px;border:2px solid #1b1622">':'')+
@@ -14571,7 +14579,7 @@ var WORM={g:[],dbg:null,tex:null,
   /* the long straights are what drag: every 10 m, a turn sharper than ~30 degrees ends one */
   const hd=k=>{const a=navAt(rt,k*st-st),b=navAt(rt,k*st+st);return Math.atan2(b[1]-a[1],b[0]-a[0])},turns=[0];
   for(let k=2;k<n-1;k++){let d=Math.abs(hd(k+1)-hd(k-1));if(d>Math.PI)d=2*Math.PI-d;if(d>.5)turns.push(k*st)}turns.push(L);
-  const cand=[];for(let q=0;q+1<turns.length;q++){const s0=Math.max(turns[q]+80,120),s1=Math.min(turns[q+1]-120,L-200);let c=s0;
+  const cand=[];for(let q=0;q+1<turns.length;q++){const s0=Math.max(turns[q]+80,450),s1=Math.min(turns[q+1]-120,L-200);   /* 2.12 (bug #34): none near the jetty */let c=s0;
    while(c+200<=s1){while(c<s1&&busy[Math.round(c/st)]>=30)c+=st;let e=Math.min(c+500,s1);   /* never skip the busy town centre */
     for(let x=c;x<=e;x+=st)if(busy[Math.round(x/st)]>=30){e=x-20;break}
     if(e-c>=200){cand.push([c,e]);c=e+180}else c+=st*5}}
