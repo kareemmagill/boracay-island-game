@@ -600,7 +600,10 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.19',d:'28 Dec 2026',notes:[
+var BUILD={v:'Beta 2.20',d:'28 Dec 2026',notes:[
+  ['Electrocuted? You still start again near the spot, and now the line crew has been: the wire that got you (and any old dead wires there) is gone and the fallen pole stands again, so nothing is left lying on the road','level1'],
+  ['Knock trees down with any car: a tricycle fells small trees (bananas, young palms), a car trees up to about 10 m (rain, flame and mango trees), a van, pickup, jeepney or truck any tree. The heavier and faster you are, the bigger the tree, and felling one slows you down. Crashed traffic and police cars fell trees too, and felled trees grow back once you are far away. On your holiday score a tree pays by its size: ₱200 small, ₱500 medium, ₱800 big','drive'],
+  ['Smash the little roadside sari-sari stores: hit one hard enough (a tricycle at about 21 mph, a car at about 13 mph, a van, jeepney or truck at 10 mph or less) and it bursts into dust, tin sheets, planks and goods. It slows you down, scatters people and counts as vandalism; a crew rebuilds it once you are far away','drive'],
   ['Level 1: the first tip at the jetty now says Drag your thumb to walk (it still said Tap to move)','level1'],
   ['Level 1: after you respawn, the arrows lead to the tricycle parked right beside you (they used to point back to the jetty), with the big yellow cone over it and a Tap to get in tip','level1'],
   ['Police on foot are electrocuted by fallen power lines too, like everyone else (inside their cars the rubber tyres still keep them safe)','drive'],
@@ -1936,7 +1939,7 @@ M.paraws=[paraw(['#e8372c','#f6d34a','#2f7fd1']),paraw(['#ffffff','#e8372c','#ff
 const life={traffic:[],boats:[],sails:[],kites:[]};
 function buildDetails(D,H){
  const rr=new Array(64);let rs=11;const R=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
- const L={pole:[],poleT:[],palms:PALM.T.map(()=>[]),trees:[[],[]],lamp:[],stores:[[],[],[],[]],boards:[[],[],[],[]],pot:[],umbs:[[],[],[],[]]};
+ ISL.shops=[];const L={pole:[],poleT:[],palms:PALM.T.map(()=>[]),trees:[[],[]],lamp:[],stores:[[],[],[],[]],boards:[[],[],[],[]],pot:[],umbs:[[],[],[],[]]};
  const circ=ISL.circ=new Map(),addC=(x,z,r)=>{const m=r+3;for(let i=Math.floor((x-m)/32);i<=Math.floor((x+m)/32);i++)for(let j=Math.floor((z-m)/32);j<=Math.floor((z+m)/32);j++){const k=i*100000+j;(circ.get(k)||circ.set(k,[]).get(k)).push([x,z,r])}};
  const free=(x,z,r)=>!pushOutB(x,z,r)&&islandElev(x,z)>0.3;
  const onIsland=y=>y>-3600;
@@ -1970,11 +1973,11 @@ function buildDetails(D,H){
   }
   if(c==='residential'||c==='unclassified'||c==='service'){
    walk(r,55,(x,z,dx,dz,hw)=>{if(R()>.4)return;const s=R()<.5?1:-1,px=x-dz*(hw+2.2)*s,pz=z+dx*(hw+2.2)*s;
-    if(free(px,pz,2.4)){L.stores[Math.floor(R()*4)].push([px,G(px,pz),pz,Math.atan2(-dz,dx)-Math.PI/2*s]);
+    if(free(px,pz,2.4)){const sk=Math.floor(R()*4);L.stores[sk].push([px,G(px,pz),pz,Math.atan2(-dz,dx)-Math.PI/2*s]);
      // the shop collides like a building
      const yaw=Math.atan2(-dz,dx)-Math.PI/2*s,c0=Math.cos(yaw),s0=Math.sin(yaw),pts=[[1.6,1.4],[-1.6,1.4],[-1.6,-1.4],[1.6,-1.4]].map(([a,b])=>[px+a*c0+b*s0,pz-a*s0+b*c0]);
      const poly=pts.flat();ISL.bl.push({p:poly,x0:Math.min(...pts.map(q=>q[0])),x1:Math.max(...pts.map(q=>q[0])),z0:Math.min(...pts.map(q=>q[1])),z1:Math.max(...pts.map(q=>q[1]))});
-     const id=ISL.bl.length-1,k=Math.floor(px/32)*100000+Math.floor(pz/32);(ISL.grid.get(k)||ISL.grid.set(k,[]).get(k)).push(id)}});
+     const id=ISL.bl.length-1,k=Math.floor(px/32)*100000+Math.floor(pz/32);(ISL.grid.get(k)||ISL.grid.set(k,[]).get(k)).push(id);ISL.shops.push({i:sk,j:L.stores[sk].length-1,x:px,z:pz,yaw,bl:id,down:0})}});   /* 2.20: each shop knows its instance and its collision box, so it can be smashed (SARI) */
    walk(r,30,(x,z,dx,dz,hw)=>{if(R()>.3)return;const s=R()<.5?1:-1,px=x-dz*(hw+2.5)*s,pz=z+dx*(hw+2.5)*s;if(free(px,pz,1.6)){L.trees[Math.floor(R()*2)].push([px,G(px,pz),pz,R()*6.3,.7+R()*.4]);addC(px,pz,.35)}});
   }
   if(c==='pedestrian'&&Math.hypot(r.p[0]+470,r.p[1]+1200)>=380)walk(r,7,(x,z,dx,dz,hw)=>{for(const s of [1,-1]){const px=x-dz*(hw+.5)*s,pz=z+dx*(hw+.5)*s;if(free(px,pz,.4))L.pot.push([px,G(px,pz),pz,R()*6])}});
@@ -2021,7 +2024,7 @@ function buildDetails(D,H){
  {const a=place(M.pole,L.pole),b=place(M.poleT,L.poleT);if(typeof POLES!=='undefined'){POLES.im=[a,b];POLES.geo=[M.pole,M.poleT]}}
  L.palms.forEach((l,i)=>l.forEach(a=>TREES.push([PALM.T[i],a[0],a[1],a[2],a[4]||1,a[3]])));L.trees.forEach((l,i)=>l.forEach(a=>TREES.push([4+i,a[0],a[1],a[2],a[4]||1])));
  {const T=ISL.roofs;M.tanks.forEach((g,i)=>place(g,T.tanks[i]));place(M.ac,T.acs);place(M.hut,T.huts);ISL.counts&&0}
- ISL.L=L;place(M.lamp,L.lamp);M.stores.forEach((g,i)=>place(g,L.stores[i]));M.boards.forEach((g,i)=>place(g,L.boards[i]));place(M.pot,L.pot);M.umbs.forEach((g,i)=>place(g,L.umbs[i]));
+ ISL.L=L;place(M.lamp,L.lamp);ISL.storeIm=M.stores.map((g,i)=>place(g,L.stores[i]));M.boards.forEach((g,i)=>place(g,L.boards[i]));place(M.pot,L.pot);M.umbs.forEach((g,i)=>place(g,L.umbs[i]));
  if(wires.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(wires,3));const ws=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#17141c'}));scene.add(ws);if(typeof POLES!=='undefined')POLES.wires=ws}
 
  // boats: bangkas moored off White Beach and the boat stations, paraws sailing, a few off Bulabog
@@ -7265,6 +7268,7 @@ function polSteer(v,tx,tz,vmax,dt,stopD){
   if(P.stk>1.4){P.stk=0;P.rev=1.1+Math.random()*.6;P.revS=e>0?1:-1}}
  const fx=Math.cos(v.yaw),fz=-Math.sin(v.yaw);{/* never drive off the shore: stop at the water's edge (the crew get out and go on foot) */const nx=v.x+fx*P.spd*dt,nz=v.z+fz*P.spd*dt,h=Math.sign(P.spd)*(T.len/2+.5);
   if(islandElev(nx+fx*h,nz+fz*h)<.3&&islandElev(v.x,v.z)>=.3){P.spd=0}else{v.x=nx;v.z=nz}}
+ if(Math.abs(P.spd)>4&&where==='island')polTrees(v,T,P,fx,fz,dt);   /* 2.20: a patrol car fells a tree in its way if it is big enough to */
  // buildings and other vehicles push back
  const q=Math.max(0,T.len/2-T.wid/2);for(const k of [1,-1]){const ox=v.x;v.x=1e7;const o=pushOutB(ox+fx*q*k,v.z+fz*q*k,T.wid/2);v.x=ox;if(o){v.x+=o[0];v.z+=o[1];if(P.spd*k>0)P.spd*=.6}}
  P.yr=wrapA(v.yaw-y0)/Math.max(dt,1e-3);return d}
@@ -7680,7 +7684,7 @@ function dmgTip(v,ux,uz,sp){try{const T=VT[v.ti],fx=Math.cos(v.yaw),fz=-Math.sin
     FIGHT.actors.push(a);knockDown(a,ux,uz);RAG.start(a,ux*sp*.8,uz*sp*.8,sp*.6,3);CRIME.emit('hit',a,DMG.W)}
    nv=addVeh(v.ti,v.ci,v.x,v.z,v.yaw,'parked');if(!nv)return;nv.hp=v.hp;nv.noFire=1;ABAND.push(nv);removeVeh(v)}
   nv.tipped=1;nv.hy=T.wid*.4;nv.mesh.rotation.x=side*1.45;dmgPlace(nv);dmgSetVel(nv,ux*sp*.35,uz*sp*.35,dmgRnd(.6));
-  dmgSpark(nv.x,gy(nv.x,nv.z)+.4,nv.z,10);DMG.stats.topple++}catch(e){console.warn('tip',e)}}   // damage from an impact at v m/s
+  dmgSpark(nv.x,gy(nv.x,nv.z)+.4,nv.z,10);DMG.stats.topple++;DMG.stats.tip=(DMG.stats.tip||0)+1}catch(e){console.warn('tip',e)}}   // damage from an impact at v m/s
 function initDmg(){
  const N=DMG.N;
  DMG.P=new Float32Array(N*3);DMG.V=new Float32Array(N*3);DMG.L=new Float32Array(N);DMG.ML=new Float32Array(N);DMG.S0=new Float32Array(N);DMG.S1=new Float32Array(N);
@@ -7770,6 +7774,7 @@ function dmgSlide(dt){
   if(sp<.05&&Math.abs(v.sw)<.02&&!(v.hvy||v.hy)){v.sx=v.sz=v.sw=0;v.sl=0;S.splice(i,1);dmgPlace(v);continue}
   if(sp>0){const dec=Math.min(sp,(v.mode==='wreck'?9:6.5)*dt);v.sx-=v.sx/sp*dec;v.sz-=v.sz/sp*dec}
   v.sw*=Math.max(0,1-3*dt);dmgMove(v,v.sx*dt,v.sz*dt);v.yaw+=v.sw*dt;
+  if(sp>3&&where==='island'){dmgSlideTrees(v,T,sp);if(typeof sariSlide==='function')sariSlide(v,T,sp)}   /* 2.20: crashed traffic fells trees and smashes shops too */
   const fx=Math.cos(v.yaw),fz=-Math.sin(v.yaw),q=Math.max(0,T.len/2-T.wid/2),c=ISL.circ;
   // buildings (with the details switched off: they include this very vehicle)
   ISL.circ=null;
@@ -7789,7 +7794,7 @@ function dmgHold(v,dt){   // called by the traffic for each AI vehicle: true = d
 function dmgPre(dt){
  if(!DMG.ready)return;DMG.skipVeh=true;
  if(car.burnT!=null){const k=Math.max(0,1-1.4*dt);car.vx*=k;car.vz*=k}   // a burning engine dies
- if(where==='island'){dmgTrees(dt);if(typeof poleCar==='function')poleCar(dt)}
+ if(where==='island'){dmgTrees(dt);if(typeof poleCar==='function')poleCar(dt);if(typeof sariCar==='function')sariCar(dt)}
  DMG.v0x=car.vx;DMG.v0z=car.vz}
 function dmgPost(dt){
  if(!DMG.ready)return;DMG.skipVeh=false;
@@ -7999,34 +8004,61 @@ const RAG={list:[],max:6,pool:{},
    k.a.x=k.x;k.a.z=k.z;RAG.pose(k);if(k.rest>1.2&&k.cop&&k.a.dead)RAG.end(k)}}
 };
 function dmgDogDown(d,ux,uz){d.dead=1;d.pet=false;d.atk=null;d.st='side';d.t=1e9;d.sd=Math.random()<.5?1:-1;d.v=0;d.buddy=null;spray(d.x,d.y+.5,d.z,ux,uz,10,1.2);splat(d.x,d.z,.2,.6);DMG.stats.dogs++}
-// ---- trees: big vehicles at speed push them over (the sprite hides, a 3D copy falls the way it was pushed)
+// ---- trees: vehicles at speed push them over (the sprite hides, a 3D copy falls the way it was pushed)
 function dmgTreeAt(x,z){
  if(DMG.tmN!==TREES.length){DMG.tmN=TREES.length;const M=DMG.tmap=new Map();for(const q of TREES){const k=Math.floor(q[1]/2)*100000+Math.floor(q[3]/2);(M.get(k)||M.set(k,[]).get(k)).push(q)}}
  const L=DMG.tmap.get(Math.floor(x/2)*100000+Math.floor(z/2));if(L)for(const q of L)if(!q.down&&Math.abs(q[1]-x)<.01&&Math.abs(q[3]-z)<.01)return q;return null}
+/* 2.20 (Kareem): every vehicle can fell trees, by size. The energy of the hit (half m v squared: tonnes and m/s, in kJ) has to beat
+   the tree's (0.3 x its height squared, with a quarter to spare), and the size of tree is capped by the vehicle: a tricycle,
+   e-trike, golf cart or ATV fells only small trees (bananas, young palms: under 5.5 m), a multicab or hatchback trees up to 10 m
+   (rain, flame and mango trees), a van, pickup, SUV, jeepney, shuttle or truck any tree. Felling one takes that energy out of the
+   vehicle (speed x the square root of 1 - tree/hit). Bikes, scooters and pedicabs never fell a tree, and a trunk you cannot fell
+   stops you, with damage. treeFell gives the speed factor, or 0 for no. */
+function treeH(tr){if(!DMG.tH)DMG.tH=treeModels().map(g=>{if(!g.boundingBox)g.computeBoundingBox();return g.boundingBox.max.y-g.boundingBox.min.y});return (DMG.tH[tr[0]]||8)*(tr[4]||1)}
+function treeFell(M,sp,tr){if(!(M>=.3))return 0;const H=treeH(tr);if(H>(M>=1.6?99:M>=.8?10:5.5))return 0;const need=.3*H*H,E=.5*M*sp*sp;return E<need*1.25?0:Math.sqrt(Math.max(.1,1-need/E))}
+/* how far ahead of its middle your vehicle's bumpers reach in stepCar this frame: the end probes (0.3 m or more in from each end, up to
+   1.1 m round), and while it moves over half a metre a frame the in-between probes too (1.4 m out, 1.1 m round). Trees, shops and
+   poles have to be dealt with before that reach meets them */
+function carReach(dt,sp){const P=car.P,fin=Math.max(.3,P.len/2-.95)+Math.min(1.1,P.wid/2);return Math.max(P.len/2,Math.ceil(sp*dt/.5)>1?Math.max(2.5,fin):fin)}
 function dmgTrees(dt){
- if(!ISL.circ)return;const sp=Math.hypot(car.vx,car.vz);if(DMG.treeT>0)DMG.treeT-=dt;
- // any vehicle hitting a standing trunk takes damage by speed (heavy ones at speed knock it over instead, below)
- if(car.driving&&sp>2.5&&!(DMG.treeT>0)&&!(DMG_M[car.type]>=1.6&&sp>=7)){const P=car.P,fx=sp?car.vx/sp:0,fz=sp?car.vz/sp:0,R=P.len/2+.6,L=ISL.circ.get(Math.floor(car.x/32)*100000+Math.floor(car.z/32));
-  if(L)for(const c of L){if(c[2]>.6||c[2]<0||c[3])continue;const dx=c[0]-car.x,dz=c[1]-car.z,al=dx*fx+dz*fz,lt=Math.abs(-dx*fz+dz*fx);
-   if(al>0&&al<R&&lt<P.wid/2+c[2]+.1){const tr=dmgTreeAt(c[0],c[1]);if(!tr)continue;DMG.treeT=.8;dmgHit(car,dmgF?dmgF(sp*1.1):sp*6);
-    dmgSpark(car.x+fx*P.len/2,heightAt(car.x,car.z)+.7,car.z+fz*P.len/2,Math.min(12,sp|0));DMG.shake=Math.max(DMG.shake,Math.min(.4,sp*.03));
-    if(typeof SFX!=='undefined'&&SFX.play)try{SFX.play('crash')}catch(_){}break}}}
- if(DMG_M[car.type]<1.6||sp<7)return;
- const P=car.P,fx=Math.cos(car.yaw),fz=-Math.sin(car.yaw),ahead=P.len/2+sp*dt+.7,cx=car.x+fx*P.len/2,cz=car.z+fz*P.len/2;
- const L=ISL.circ.get(Math.floor(cx/32)*100000+Math.floor(cz/32));if(!L)return;
- for(const c of L){if(c[2]>.6||c[2]<0||c[3])continue;const dx=c[0]-car.x,dz=c[1]-car.z,al=dx*fx+dz*fz,lt=-dx*fz+dz*fx;
-  if(al<P.len/2-1.6||al>ahead||Math.abs(lt)>P.wid/2+c[2]+.15)continue;
-  const tr=dmgTreeAt(c[0],c[1]);if(!tr)continue;
-  dmgTopple(tr,car.vx/sp,car.vz/sp);car.vx*=.72;car.vz*=.72;dmgHit(car,5+Math.random()*4);if(car.driving)DMG.shake=Math.max(DMG.shake,.25)}
+ if(!ISL.circ)return;const sp=Math.hypot(car.vx,car.vz);if(DMG.treeT>0)DMG.treeT-=dt;if(!car.driving||sp<2.5)return;
+ const P=car.P,M=DMG_M[car.type],fwd=car.vx*Math.cos(car.yaw)-car.vz*Math.sin(car.yaw)>0,fx=car.vx/sp,fz=car.vz/sp,a0=Math.max(0,P.len/2-1.6),rc=carReach(dt,sp),a1=Math.max(P.len/2+.7,rc+.75)+sp*dt,lw=Math.max(P.wid/2,1.1);
+ const k0=Math.floor(car.x/32)*100000+Math.floor(car.z/32),k1=Math.floor((car.x+fx*a1)/32)*100000+Math.floor((car.z+fz*a1)/32);
+ for(const key of k1===k0?[k0]:[k0,k1]){const L=ISL.circ.get(key);if(!L)continue;
+  for(const c of L){if(c[2]>.6||c[2]<0||c[3])continue;const dx=c[0]-car.x,dz=c[1]-car.z,al=dx*fx+dz*fz,lt=Math.abs(-dx*fz+dz*fx);
+   if(al<=0||al>a1||lt>lw+c[2]+.1)continue;const tr=dmgTreeAt(c[0],c[1]);if(!tr)continue;
+   const k=fwd&&al>a0?treeFell(M,sp,tr):0;
+   if(k){dmgTopple(tr,fx,fz,true);car.vx*=k;car.vz*=k;dmgHit(car,(M>=1.6?4:8)+Math.random()*5);DMG.shake=Math.max(DMG.shake,M>=1.6?.25:.35);
+    if(typeof SFX!=='undefined'&&SFX.play)try{SFX.play('crash')}catch(_){}if(typeof scare==='function')scare(c[0],c[1],16,6,5);return}
+   if(DMG.treeT>0||al>rc+c[2]+.4)return;DMG.treeT=.8;dmgHit(car,dmgF?dmgF(sp*1.1):sp*6);   // too big for this vehicle, or too slow: the trunk stops it
+   dmgSpark(car.x+fx*P.len/2,heightAt(car.x,car.z)+.7,car.z+fz*P.len/2,Math.min(12,sp|0));DMG.shake=Math.max(DMG.shake,Math.min(.4,sp*.03));
+   if(typeof SFX!=='undefined'&&SFX.play)try{SFX.play('crash')}catch(_){}return}}
 }
-function dmgTopple(tr,dx,dz){
- tr.down=1;DMG.stats.topple++;
+/* 2.20: crashed traffic sliding into a tree fells it by the same rule, or bounces off it (it used to slide through trunks) */
+function dmgSlideTrees(v,T,sp){if(!ISL.circ)return;const L=ISL.circ.get(Math.floor(v.x/32)*100000+Math.floor(v.z/32));if(!L)return;
+ const fx=Math.cos(v.yaw),fz=-Math.sin(v.yaw),q=Math.max(0,T.len/2-T.wid/2),M=DMG_M[v.ti]*(v.mode==='wreck'?1.5:1);
+ for(const c of L){if(c[2]>.6||c[2]<0||c[3])continue;const dx=c[0]-v.x,dz=c[1]-v.z;if(Math.abs(dx)>T.len||Math.abs(dz)>T.len)continue;
+  let s=dx*fx+dz*fz;s=s<-q?-q:s>q?q:s;const ex=dx-fx*s,ez=dz-fz*s,d=Math.hypot(ex,ez),rr=T.wid/2+c[2];if(d>=rr)continue;
+  const nx=ex/(d||1),nz=ez/(d||1),vn=v.sx*nx+v.sz*nz;if(vn<=.5)continue;const tr=dmgTreeAt(c[0],c[1]);if(!tr)continue;
+  const k=treeFell(M,vn,tr);if(k){dmgTopple(tr,v.sx/sp,v.sz/sp);v.sx*=k;v.sz*=k;dmgHit(v,5+Math.random()*5);return}
+  dmgMove(v,-nx*(rr-d),-nz*(rr-d));v.sx-=1.4*vn*nx;v.sz-=1.4*vn*nz;if(vn>3)dmgHit(v,dmgF(vn));return}}
+/* 2.20: a patrol car at speed fells a tree in its way if it is big enough to (from polSteer, after the move) */
+function polTrees(v,T,P,fx,fz,dt){if(!ISL.circ)return;const sp=Math.abs(P.spd),sg=P.spd<0?-1:1,ax=fx*sg,az=fz*sg,a1=T.len/2+sp*dt+.6,a0=Math.max(0,T.len/2-1.6),L=ISL.circ.get(Math.floor(v.x/32)*100000+Math.floor(v.z/32));if(!L)return;
+ for(const c of L){if(c[2]>.6||c[2]<0||c[3])continue;const dx=c[0]-v.x,dz=c[1]-v.z,al=dx*ax+dz*az;if(al<=a0||al>a1||Math.abs(-dx*az+dz*ax)>T.wid/2+c[2]+.1)continue;
+  const tr=dmgTreeAt(c[0],c[1]);if(!tr)continue;const k=treeFell(DMG_M[v.ti],sp,tr);if(!k)continue;dmgTopple(tr,ax,az);P.spd*=k;return}}
+/* 2.20: a felled tree grows back once you are 230 m away and it has been down a minute and a half (its fallen trunk goes) */
+function treesReplant(){const F=DMG.felled;if(!F||!F.length)return;let ch=false;
+ for(let i=F.length-1;i>=0;i--){const tr=F[i];if(t-tr.ft<90||Math.hypot(focus.x-tr[1],focus.z-tr[3])<230)continue;F.splice(i,1);
+  tr.down=0;if(tr.cc)for(const q of tr.cc)q[0][2]=q[1];tr.cc=null;for(const f of DMG.fall)if(f.tr===tr){f.tr=null;f.m.visible=false;f.done=true}ch=true}
+ if(ch&&typeof TREES3D!=='undefined')TREES3D.dirty=true}
+function dmgTopple(tr,dx,dz,me){
+ tr.down=1;DMG.stats.topple++;tr.ft=t;if(me){const h=treeH(tr);DMG.stats.trees=(DMG.stats.trees||0)+1;DMG.stats.treeV=(DMG.stats.treeV||0)+(h<5.5?200:h<10?500:800)}   /* 2.20: your holiday score pays by the size of tree */(DMG.felled||(DMG.felled=[])).push(tr);
  if(tr.sg){const a=tr.sg.attributes.iSize;a.array[tr.si*3]=0;a.array[tr.si*3+1]=0;a.needsUpdate=true}
- const C=ISL.circ;for(let i=Math.floor((tr[1]-4)/32);i<=Math.floor((tr[1]+4)/32);i++)for(let j=Math.floor((tr[3]-4)/32);j<=Math.floor((tr[3]+4)/32);j++){const L=C.get(i*100000+j);if(L)for(const c of L)if(c[0]===tr[1]&&c[1]===tr[3])c[2]=-100}
+ const C=ISL.circ;for(let i=Math.floor((tr[1]-4)/32);i<=Math.floor((tr[1]+4)/32);i++)for(let j=Math.floor((tr[3]-4)/32);j<=Math.floor((tr[3]+4)/32);j++){const L=C.get(i*100000+j);if(L)for(const c of L)if(c[0]===tr[1]&&c[1]===tr[3]&&c[2]>=0){(tr.cc||(tr.cc=[])).push([c,c[2]]);c[2]=-100}}
  if(!DMG.tm)DMG.tm=treeModels();
  let f=DMG.fall.length>=14?DMG.fall.shift():null;
  if(!f){f={m:new THREE.Mesh(DMG.tm[tr[0]],kitMat)};f.m.castShadow=true;scene.add(f.m)}else f.m.geometry=DMG.tm[tr[0]];
- f.ax=dz;f.az=-dx;f.th=.06;f.w=.9;f.yaw=tr[5]||0;f.done=false;f.m.visible=true;f.m.position.set(tr[1],tr[2]-.05,tr[3]);f.m.scale.setScalar(tr[4]);DMG.fall.push(f);dmgFallPose(f);
+ f.tr=tr;f.ax=dz;f.az=-dx;f.th=.06;f.w=.9;f.yaw=tr[5]||0;f.done=false;f.m.visible=true;f.m.position.set(tr[1],tr[2]-.05,tr[3]);f.m.scale.setScalar(tr[4]);DMG.fall.push(f);dmgFallPose(f);
  const y=tr[2]+.6;for(let i=0;i<8;i++)dmgFx(tr[1]+dmgRnd(1),y+Math.random()*2,tr[3]+dmgRnd(1),dmgRnd(2),1+Math.random(),dmgRnd(2),.9+Math.random()*.6,.25,.7,.62,.55,.4,.78,.72,.6,-.5);
 }
 function dmgFallPose(f){DMG._a.set(f.ax,0,f.az);DMG._q.setFromAxisAngle(DMG._a,f.th);DMG._q2.setFromAxisAngle(_up,f.yaw);f.m.quaternion.multiplyQuaternions(DMG._q,DMG._q2)}
@@ -8608,7 +8640,7 @@ const PL3D={ok:null,v:{},cur:null,
 };
 // ---------- the rap sheet: on every arrest or death, tally this life's damage one line at a time, multiply by Heat, give a title ----------
 const SCORE={dur:0,best:+(localStorage.getItem('boracay.best')||0),reset(){Object.assign(SCORE,{cash:0,cars:0,carV:0,kills:0,cops:0,copHit:0,prop:0,trees:0,dogs:0,heat:0,sold:0,soldV:0,
-  t0:(typeof DMG!=='undefined'&&DMG.stats)?DMG.stats.topple:0,d0:(typeof DMG!=='undefined'&&DMG.stats)?DMG.stats.dogs:0,b0:(typeof TREES3D!=='undefined'&&TREES3D.burned)||0,p0:(typeof POLES!=='undefined'&&POLES.stats)?POLES.stats.down:0})}};
+  t0:(typeof DMG!=='undefined'&&DMG.stats)?DMG.stats.topple:0,tr0:(typeof DMG!=='undefined'&&DMG.stats)?DMG.stats.trees||0:0,tv0:(typeof DMG!=='undefined'&&DMG.stats)?DMG.stats.treeV||0:0,tp0:(typeof DMG!=='undefined'&&DMG.stats)?DMG.stats.tip||0:0,d0:(typeof DMG!=='undefined'&&DMG.stats)?DMG.stats.dogs:0,b0:(typeof TREES3D!=='undefined'&&TREES3D.burned)||0,p0:(typeof POLES!=='undefined'&&POLES.stats)?POLES.stats.down:0})}};
 SCORE.reset();
 {const ac=addCash;addCash=function(n,x,z){if(n>0&&!CRIME.state)SCORE.cash+=Math.round(n);return ac(n,x,z)}}
 CRIME.on('crime',k=>{if(k==='murder')SCORE.kills++;else if(k==='copmurder'){SCORE.kills++;SCORE.cops++}else if(k==='copassault')SCORE.copHit++;else if(k==='vandal'||k==='explosion'||k==='till')SCORE.prop++});
@@ -8624,7 +8656,7 @@ const SCORE_RANKS=[[0,'Sunburnt Nobody','Go back to your sun lounger.'],[5000,'B
  [80000,'Bulabog Bad News','The kitesurfers are talking about you.'],[200000,'Scourge of D\'Mall','Every shopkeeper knows your face.'],[600000,'Boracay\'s Most Wanted','Your face is on every jeepney.'],
  [1500000,'Legend of the Island','They\'ll be telling this story at sunset for years. Notorious.']];
 function scoreShow(){scoreHook();const S=SCORE,D=(typeof DMG!=='undefined'&&DMG.stats)?DMG.stats:{topple:0,dogs:0};
- S.trees=(D.topple-S.t0)+(((typeof TREES3D!=='undefined'&&TREES3D.burned)||0)-S.b0);S.dogs=D.dogs-S.d0;
+ const bn=((typeof TREES3D!=='undefined'&&TREES3D.burned)||0)-S.b0;S.trees=((D.trees||0)-(S.tr0||0))+bn;S.treeV=((D.treeV||0)-(S.tv0||0))+bn*800;S.tips=(D.tip||0)-(S.tp0||0);   /* 2.20: trees you felled (by size) and burned, and rides you tipped over, apart */S.dogs=D.dogs-S.d0;
  const P=n=>'₱'+Math.round(n).toLocaleString('en-US'),L=[];
  if(S.cash)L.push(['Cash stolen','',P(S.cash),S.cash]);
  if(S.sold)L.push(['Cars sold to mechanics',S.sold+' × '+P(S.soldV/S.sold),P(S.soldV),S.soldV]);if(S.cars)L.push(['Vehicles destroyed',S.cars+' × '+P(S.carV/S.cars),P(S.carV),S.carV]);
@@ -8632,7 +8664,7 @@ function scoreShow(){scoreHook();const S=SCORE,D=(typeof DMG!=='undefined'&&DMG.
  if(S.cops)L.push(['Police taken out',S.cops+' × ₱10,000',P(S.cops*10000),S.cops*10000]);
  if(S.copHit)L.push(['Police assaulted',S.copHit+' × ₱1,000',P(S.copHit*1000),S.copHit*1000]);
  if(S.prop)L.push(['Property trashed',S.prop+' × ₱1,500',P(S.prop*1500),S.prop*1500]);
- if(S.trees)L.push(['Palm trees felled',S.trees+' × ₱800',P(S.trees*800),S.trees*800]);
+ if(S.trees)L.push(['Trees felled',S.trees+' × '+P(S.treeV/S.trees),P(S.treeV),S.treeV]);if(S.tips>0)L.push(['Rides tipped over',S.tips+' × ₱800',P(S.tips*800),S.tips*800]);
  {const pn=((typeof POLES!=='undefined'&&POLES.stats)?POLES.stats.down:0)-(S.p0||0);if(pn>0)L.push(['Power poles downed',pn+' × ₱2,000',P(pn*2000),pn*2000])}
  if(S.dogs)L.push(['Dogs',S.dogs+' × ₱300',P(S.dogs*300),S.dogs*300]);
 
@@ -8937,7 +8969,7 @@ function bfireStep(dt){if(!ISL.ready||typeof DMG==='undefined'||!DMG.ready)retur
    const pp=player.position;if(!car.driving&&pp.x>B.x0-1.5&&pp.x<B.x1+1.5&&pp.z>B.z0-1.5&&pp.z<B.z1+1.5&&typeof hurtPlayer==='function')hurtPlayer(8,'Burnt');
    if(inten>.9&&Math.random()<.1&&F.on.length<F.max)bfireNear(o.x,o.z,Math.max(B.x1-B.x0,B.z1-B.z0)/2+3,(i,C)=>{if(C!==B&&!F.on.some(q=>q.i===i)&&!F.heat.has(i))F.heat.set(i,5.5)})}}}
 // a new life starts clean: every fire out, burning cars turned to cold wrecks, no reports or calls left over from the last life
-function cleanSlate(){CRIME.graceT=t+6;if(typeof POLES!=='undefined'&&POLES.reset)try{POLES.reset()}catch(e){console.error(e)}CRIME.calls.length=0;CRIME.seen=false;
+function cleanSlate(){CRIME.graceT=t+6;try{if(typeof SARI!=='undefined')SARI.fixAll()}catch(e){}if(typeof POLES!=='undefined'&&POLES.reset)try{POLES.reset()}catch(e){console.error(e)}CRIME.calls.length=0;CRIME.seen=false;
  if(typeof POLICE!=='undefined'&&POLICE.sunCalls){POLICE.sunCalls.length=0;POLICE.disc.length=0}
  bfxClear();BFIRE.on.length=0;BFIRE.heat.clear();
  if(car.burnT!=null){car.burnT=null;car.hp=Math.max(1,car.hp||1)}
@@ -9201,7 +9233,17 @@ CRIME.on('respawn',()=>{try{if(POLES.burstHid){POLES.burstHid=0;player.visible=t
 /* 2.14 (Kareem): once a fallen wire has electrocuted you, it is gone: every live wire within 60 m of the spot goes dead and is
    cleared from the road, so you can get through there on the next try */
 POLES.clearNear=function(x,z,r){for(let i=this.live.length-1;i>=0;i--){const s=this.live[i];if(s.pts.length&&!wireNear(s,x,z,r))continue;
-  s.live=false;s.until=0;s.pts.length=0;if(s.line)s.line.visible=false;this.live.splice(i,1)}};
+  s.live=false;s.until=0;s.pts.length=0;if(s.line)s.line.visible=false;this.live.splice(i,1)}
+ /* 2.20: and wires there that have gone dead but still lie on the ground */
+ for(const p of this.down)for(const s of p.sp)if(s.line&&s.line.visible&&(!s.pts.length||wireNear(s,x,z,r))){s.live=false;s.until=0;s.pts.length=0;s.line.visible=false}};
+/* 2.20 (Kareem): after an electrocution you start again close to the spot, so the line crew has already been: the poles that came
+   down there stand again with their cables strung (as the crew does once you are far away), and nothing is left on the road */
+function poleFix(p){if(!p||!p.down)return;let i=POLES.down.indexOf(p);if(i>=0)POLES.down.splice(i,1);i=POLES.fall.indexOf(p);if(i>=0)POLES.fall.splice(i,1);
+ if(p.f){scene.remove(p.f.m);p.f=null}p.down=0;p.heat=0;const a=p.area;p.area=null;poleInst(p,true);poleCollider(p,true);
+ for(const s of p.sp){if(!s.line)continue;if(s.a.down||s.b.down){if(s.line.visible)spanShape(s);continue}
+  const k=POLES.live.indexOf(s);if(k>=0)POLES.live.splice(k,1);s.live=false;scene.remove(s.line);s.line.geometry.dispose();s.line=null;s.pts.length=0;spanHide(s,false)}
+ if(a&&!POLES.down.some(q=>q.area===a)){const k=BLACKOUT.areas.indexOf(a);if(k>=0){BLACKOUT.areas.splice(k,1);BLACKOUT.emit()}}}
+POLES.fixNear=function(x,z,r){for(const p of this.down.slice())if(Math.hypot(p.x-x,p.z-z)<r)poleFix(p)};
 POLES.endZap=function(){if(this.pz)try{this.clearNear(this.pz.x,this.pz.z,60)}catch(e){}if(this.pz&&this.pz.burst){player.visible=true;this.burstHid=0}this.slow=false;document.documentElement.classList.remove('zapBW');if(this.pz&&pAnim.pose==='zap')pAnim.pose=undefined;if(this.pz&&!this.pz.dead&&FIGHT.downT>50)FIGHT.downT=0;this.pz=null;if(this.cin)this.cin.tw=0;if(this.ov)this.ov.style.opacity='0'};
 /* the close camera: blended in over the current view, circling the victim slowly (called just before the frame is drawn) */
 function poleCam(c){const C=POLES.cin;if(!C||C.w<.01||!c.isPerspectiveCamera)return;if(PEACE){C.sp=0;DMG.shake=0}const w=C.w,tx=C.x,ty=C.y+1.05,tz=C.z,P=c.position;
@@ -9301,7 +9343,86 @@ function polesStep(dt){
    POLES.down.splice(i,1);scene.remove(p.f.m);p.f=null;p.down=0;p.heat=0;p.area=null;poleInst(p,true);poleCollider(p,true);
    for(const s of p.sp){if(!s.line)continue;if(s.a.down||s.b.down){spanShape(s);continue}scene.remove(s.line);s.line.geometry.dispose();s.line=null;s.pts.length=0;spanHide(s,false)}}}}
 /* a new life: the line crews have isolated the wires and the power is back on */
-POLES.reset=function(){for(const s of this.live)s.live=false;this.live.length=0;BLACKOUT.clear();this.endZap();this.cin=null;if(this.light){this.light.intensity=0;this.light.visible=false}if(this.arc)this.arc.visible=false};
+POLES.reset=function(){for(const s of this.live)s.live=false;this.live.length=0;for(const p of this.down.slice())poleFix(p);BLACKOUT.clear();   /* 2.20: and the fallen poles stand again */this.endZap();this.cin=null;if(this.light){this.light.intensity=0;this.light.visible=false}if(this.arc)this.arc.visible=false};
+
+/* ---------- 2.20 (Kareem): the little roadside sari-sari stores can be smashed. The energy of the hit (half m v squared of the speed
+   in towards the shop: tonnes and m/s, in kJ) has to beat the shop's 20 kJ: a tricycle at about 21 mph, a car at about 13 mph, a
+   van, pickup, jeepney or truck at 10 mph or less. Bikes, scooters and pedicabs just bounce off. The shop vanishes in a burst of
+   dust and splinters; its tin roof, walls, awning, sign, counter, door and goods fly out and settle as rubble (one instanced mesh
+   of up to 120 pieces: one draw); the hit takes the shop's 20 kJ out of the vehicle and does some damage, people nearby scatter,
+   and it counts as vandalism. Crashed traffic sliding into a shop smashes it too. A crew rebuilds it once you are 220 m away
+   (after at least 40 s), or on a fresh start. Nothing runs per frame until a shop is down. ---------- */
+var SARI={E:20,N:120,down:[],bits:[],grid:null,im:null,chkT:0,trT:0,stats:{smashed:0,rebuilt:0},
+ WALL:['#f2d6a2','#cfe6d8','#f3c1c6','#e9e4da'],SIGN:['#f6d34a','#2f7fd1','#e8372c','#3aa655'],GOODS:['#e8372c','#f6d34a','#2f7fd1','#3aa655','#ffffff','#f28c28','#7a3fb0'],
+ _m:new THREE.Matrix4(),_p:new THREE.Vector3(),_q:new THREE.Quaternion(),_q2:new THREE.Quaternion(),_s:new THREE.Vector3(),_e:new THREE.Euler(),_c:new THREE.Color(),
+ _up:new THREE.Vector3(0,1,0),_ax:new THREE.Vector3(1,0,0),_az:new THREE.Vector3(0,0,1),
+ /* the debris mesh exists from the start, drawn once far below while the island loads, so its shader is ready (no stall on the first smash) */
+ init(){if(this.im||typeof scene==='undefined')return;const im=this.im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),toon({color:'#ffffff'}),this.N);
+  im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.frustumCulled=false;im.castShadow=false;im.receiveShadow=true;
+  for(let i=0;i<this.N;i++)im.setColorAt(i,this._c.set('#ffffff'));this._p.set(0,-60,0);this._q.identity();this._s.set(.01,.01,.01);im.setMatrixAt(0,this._m.compose(this._p,this._q,this._s));im.count=1;scene.add(im);
+  im.onAfterRender=function(){this.onAfterRender=function(){};if(!SARI.bits.length)this.count=0}},
+ prep(){if(this.grid||!ISL.shops)return;const G=this.grid=new Map();for(const s of ISL.shops){const k=Math.floor(s.x/32)*100000+Math.floor(s.z/32);(G.get(k)||G.set(k,[]).get(k)).push(s)}},
+ /* the first standing shop near (x,z) for which fn returns true */
+ near(x,z,r,fn){this.prep();const G=this.grid;if(!G)return null;for(let a=Math.floor((x-r)/32);a<=Math.floor((x+r)/32);a++)for(let b=Math.floor((z-r)/32);b<=Math.floor((z+r)/32);b++){const L=G.get(a*100000+b);if(L)for(const s of L)if(!s.down&&Math.abs(s.x-x)<r&&Math.abs(s.z-z)<r&&fn(s))return s}return null},
+ /* does a box (centre x,z, heading hx,hz, half length hl, half width hw) touch the shop (3.2 x 2.8 m) within m? (separating axes) */
+ hits(s,x,z,hx,hz,hl,hw,m){const c=Math.cos(s.yaw),n=Math.sin(s.yaw),dx=s.x-x,dz=s.z-z,A=[hx,hz,-hz,hx,c,-n,n,c];
+  for(let i=0;i<8;i+=2){const ax=A[i],az=A[i+1],ra=hl*Math.abs(hx*ax+hz*az)+hw*Math.abs(-hz*ax+hx*az),rb=1.6*Math.abs(c*ax-n*az)+1.4*Math.abs(n*ax+c*az);if(Math.abs(dx*ax+dz*az)>ra+rb+m)return false}return true},
+ inst(s,show){const im=ISL.storeIm&&ISL.storeIm[s.i];if(!im)return;const e=im.userData.pc,A=e?e.src:im.instanceMatrix.array,o=s.j*16;if(!A||o+16>A.length)return;
+  if(!s.m0)s.m0=Array.from(A.slice(o,o+16));if(show)for(let k=0;k<16;k++)A[o+k]=s.m0[k];else for(const k of [0,1,2,4,5,6,8,9,10])A[o+k]=0;
+  if(e)PROPCULL.lx=1e9;else im.instanceMatrix.needsUpdate=true},
+ /* its collision box out of (and back into) the building grid */
+ col(s,on){const G=ISL.grid;if(!G)return;if(!on){s.cells=[];const cx=Math.floor(s.x/32),cz=Math.floor(s.z/32);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=(cx+a)*100000+(cz+b),L=G.get(k);if(!L)continue;const i=L.indexOf(s.bl);if(i>=0){L.splice(i,1);s.cells.push(k)}}}
+  else{for(const k of s.cells||[]){const L=G.get(k)||G.set(k,[]).get(k);if(L.indexOf(s.bl)<0)L.push(s.bl)}s.cells=null}},
+ smash(s,fx,fz,sp,me){if(s.down)return;s.down=1;s.t0=t;this.down.push(s);this.stats.smashed++;this.inst(s,false);this.col(s,false);
+  const y=gy(s.x,s.z),R=Math.random;
+  for(let i=0;i<18;i++)dmgFx(s.x+dmgRnd(3),y+.3+R()*2.2,s.z+dmgRnd(3),dmgRnd(2.5)+fx*sp*.12,.5+R()*1.4,dmgRnd(2.5)+fz*sp*.12,1.3+R()*.9,.5,1.8,.64,.6,.53,.8,.76,.7,-.35);   // dust
+  for(let i=0;i<16;i++)dmgFx(s.x+dmgRnd(2),y+.4+R()*2,s.z+dmgRnd(2),dmgRnd(5)+fx*sp*.4,2+R()*4,dmgRnd(5)+fz*sp*.4,1+R()*.7,.09,.07,.56,.41,.26,.44,.31,.19,1);   // splinters
+  this.burst(s,fx,fz,sp);
+  if(typeof SFX!=='undefined'&&SFX.play)try{SFX.play('crash')}catch(_){}poleSfx('thud',s.x,s.z,1.2);
+  if(typeof scare==='function')scare(s.x,s.z,26,10,8);
+  if(me){DMG.shake=Math.max(DMG.shake,.45);try{crime('vandal',s.x,s.z)}catch(e){}}},
+ /* the pieces: tin roof sheets, walls, awning, sign, counter, door and the goods, thrown the way the vehicle was going */
+ burst(s,fx,fz,sp){this.init();if(!this.im)return;const R=Math.random,W=this.WALL[s.i]||'#e9e4da',S=this.SIGN[s.i]||'#f6d34a',c=Math.cos(s.yaw),n=Math.sin(s.yaw),y=gy(s.x,s.z);
+  const P=[[1.7,.06,1.5,'#9aa3ab',.8,2.7,.7],[1.7,.06,1.5,'#9aa3ab',-.8,2.7,-.7],[1.5,1.2,.08,W,0,1.6,1.3],[1.5,1.2,.08,W,-.7,.8,-1.3],[.08,1.2,1.3,W,-1.5,1.3,.4],[.08,1.1,1.2,W,-1.5,.7,-.6],
+   [1,.05,1.3,'#c8322b',1.9,2,.6],[1,.05,1.3,'#c8322b',1.9,2,-.6],[.1,.6,1.6,S,1.56,2.35,0],[.5,.9,1,'#c4a473',1.75,.45,.5],[.5,.9,1,'#c4a473',1.75,.45,-.6],[.05,.9,.9,'#30303a',1.51,1.3,0]];
+  for(let k=0;k<6;k++)P.push([.22,.3,.18,this.GOODS[R()*this.GOODS.length|0],1.6+dmgRnd(.5),.9+R()*.6,dmgRnd(2)]);
+  for(const q of P){if(this.bits.length>=this.N){this.bits.shift();this.redo=1}   /* the oldest go first (and every piece moves up one slot) */
+   const a=q[4],b=q[6],x=s.x+a*c+b*n,z=s.z-a*n+b*c,ox=x-s.x,oz=z-s.z,ol=Math.hypot(ox,oz)||1,f=sp*(.25+R()*.45),sm=Math.min(q[0],q[1],q[2]);
+   this.bits.push({s,x,y:y+q[5],z,vx:fx*f+ox/ol*(1+R()*2.5),vy:2+R()*4.5,vz:fz*f+oz/ol*(1+R()*2.5),rx:R()*6,ry:R()*6,rz:R()*6,wx:dmgRnd(12),wy:dmgRnd(12),wz:dmgRnd(12),
+    sx:q[0],sy:q[1],sz:q[2],h:sm/2,flat:q[1]===sm?1:q[0]===sm?0:2,col:q[3],t:0,rest:false,yaw:0,mv:1})}
+  this.paint()},
+ /* colours go in once per change (the list only changes on a burst or when pieces go) */
+ paint(){const im=this.im,c=this._c;if(!im)return;for(let i=0;i<this.bits.length;i++)im.setColorAt(i,c.set(this.bits[i].col));if(im.instanceColor)im.instanceColor.needsUpdate=true},
+ /* only pieces that move are drawn again: flying ones, the sinking ones at the end, and those whose slot changed when others went */
+ stepBits(dt){const L=this.bits,im=this.im;if(!im)return;let from=this.redo?0:L.length,ch=false;this.redo=0;
+  for(let i=L.length-1;i>=0;i--){const p=L[i];p.t+=dt;if(p.dead||p.t>47){L.splice(i,1);from=Math.min(from,i);continue}
+   if(!p.rest){p.mv=1;p.vy-=18*dt;let nx=p.x+p.vx*dt,nz=p.z+p.vz*dt;const cx=Math.floor(nx*2),cz=Math.floor(nz*2);if((cx!==p.cx||cz!==p.cz)&&blocked(nx,nz)){p.vx*=-.35;p.vz*=-.35;nx=p.x;nz=p.z}else{p.cx=cx;p.cz=cz}p.x=nx;p.z=nz;   /* walls: checked as a piece crosses into each new half-metre square */p.y+=p.vy*dt;p.rx+=p.wx*dt;p.ry+=p.wy*dt;p.rz+=p.wz*dt;
+    const g=gy(p.x,p.z)+p.h;if(p.y<g){p.y=g;if(p.vy<-2.4){p.vy=-p.vy*.3;p.vx*=.55;p.vz*=.55;p.wx*=.5;p.wy*=.5;p.wz*=.5}else{p.rest=true;p.yaw=p.ry}}}
+   else if(p.t>45){p.y-=dt*.25;p.mv=1}}   /* the rubble sinks away at the end */
+  for(let i=0;i<L.length;i++){const p=L[i];if(!p.mv&&i<from)continue;p.mv=0;ch=true;this._p.set(p.x,p.y,p.z);
+   if(p.rest){this._q.setFromAxisAngle(this._up,p.yaw);if(p.flat===0)this._q.multiply(this._q2.setFromAxisAngle(this._az,Math.PI/2));else if(p.flat===2)this._q.multiply(this._q2.setFromAxisAngle(this._ax,-Math.PI/2))}   /* lying flat */
+   else this._q.setFromEuler(this._e.set(p.rx,p.ry,p.rz));
+   this._s.set(p.sx,p.sy,p.sz);im.setMatrixAt(i,this._m.compose(this._p,this._q,this._s))}
+  im.count=L.length;if(ch)im.instanceMatrix.needsUpdate=true;if(from<L.length)this.paint()},
+ fix(s){if(!s.down)return;s.down=0;this.inst(s,true);this.col(s,true);const i=this.down.indexOf(s);if(i>=0)this.down.splice(i,1);for(const p of this.bits)if(p.s===s)p.dead=1;this.stats.rebuilt++},
+ fixAll(){for(const s of this.down.slice())this.fix(s);for(const p of this.bits)p.dead=1},
+ step(dt){if(this.bits.length)this.stepBits(dt);
+  if(this.down.length&&(this.chkT-=dt)<=0){this.chkT=2;for(let i=this.down.length-1;i>=0;i--){const s=this.down[i];if(t-s.t0>40&&Math.hypot(focus.x-s.x,focus.z-s.z)>220)this.fix(s)}}
+  if((this.trT-=dt)<=0){this.trT=2;treesReplant()}}
+};
+/* your vehicle at a shop (from dmgPre, before the move): hard enough and the shop goes, and you carry on through it, slower.
+   The box tested runs from the back of the vehicle to as far ahead as stepCar's bumpers reach (carReach) plus this frame's move */
+function sariCar(dt){if(!car.driving||!ISL.shops||!DMG.ready)return;const sp=Math.hypot(car.vx,car.vz);if(sp<3)return;const M=DMG_M[car.type];if(!(M>=.3)||.5*M*sp*sp<SARI.E)return;
+ const P=car.P,fwd=car.vx*Math.cos(car.yaw)-car.vz*Math.sin(car.yaw)>=0?1:-1,hx=Math.cos(car.yaw)*fwd,hz=-Math.sin(car.yaw)*fwd,fx=car.vx/sp,fz=car.vz/sp,
+  F=carReach(dt,sp)+sp*dt*1.5+.2,B=P.len/2,hl=(F+B)/2,o=(F-B)/2,x=car.x+hx*o,z=car.z+hz*o;
+ SARI.near(x,z,hl+3,s=>{if(!SARI.hits(s,x,z,hx,hz,hl,Math.max(P.wid/2,1),.1))return false;const ex=s.x-car.x,ez=s.z-car.z,el=Math.hypot(ex,ez)||1,vn=(car.vx*ex+car.vz*ez)/el;
+  if(vn<=0||.5*M*vn*vn<SARI.E)return false;   /* a glancing scrape, or too slow: the wall stops you as before */
+  const k=Math.sqrt(Math.max(.05,1-SARI.E/(.5*M*sp*sp)));SARI.smash(s,fx,fz,sp,true);car.vx*=k;car.vz*=k;dmgHit(car,M>=1.6?5+Math.random()*5:10+Math.random()*6);return true})}
+/* crashed traffic sliding into a shop (from dmgSlide) */
+function sariSlide(v,T,sp){if(!ISL.shops)return;const M=DMG_M[v.ti]*(v.mode==='wreck'?1.5:1);if(!(M>=.3)||.5*M*sp*sp<SARI.E)return;const hx=Math.cos(v.yaw),hz=-Math.sin(v.yaw);
+ SARI.near(v.x,v.z,T.len/2+3,s=>{if(!SARI.hits(s,v.x,v.z,hx,hz,T.len/2,T.wid/2,.2))return false;const ex=s.x-v.x,ez=s.z-v.z,el=Math.hypot(ex,ez)||1,vn=(v.sx*ex+v.sz*ez)/el;
+  if(vn<=0||.5*M*vn*vn<SARI.E)return false;const k=Math.sqrt(Math.max(.05,1-SARI.E/(.5*M*sp*sp)));SARI.smash(s,v.sx/sp,v.sz/sp,sp,false);v.sx*=k;v.sz*=k;dmgHit(v,6+Math.random()*6);return true})}
+try{SARI.init()}catch(e){console.warn('sari',e)}
 
 /* ---------- ambient occlusion for the ground and the buildings, worked out on the GPU while the loading screen is up ----------
    1. a top-down height map of everything that stands on the island (buildings, walls, landmarks, props, every tree) is drawn
@@ -13922,7 +14043,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   for(const m of this.mi){m.ring.rotation.z=t*2;m.ring.position.y=2.4+Math.sin(t*3+m.k)*.15;if(m.hit)continue;if(Math.hypot(p.x-m.x,p.z-m.z)<14){m.hit=true;this.cp=m;m.ring.material.color.set('#5fd38a');try{SFX.P.way()}catch(e){}toast('✅ Checkpoint: '+m.k+' km to Nigi Nigi',2.4)}}},
   retry(cause){try{NET.lvRetry(1)}catch(e){}if(this.les&&cause)this.les['die_'+cause]=1;
    /* 2.15 (Kareem): electrocuted, you start again a little way back down the road from where it happened, not at the last checkpoint, with no Heat */
-   if(cause==='electrocuted'&&POLES.lastZ&&this.pts&&this.pts.length>2){const [zx,zz]=POLES.lastZ;POLES.lastZ=null;try{setHeat(0)}catch(e){}const P=this.pts;let bi=0,bd=1e9;
+   if(cause==='electrocuted'&&POLES.lastZ&&this.pts&&this.pts.length>2){const [zx,zz]=POLES.lastZ;POLES.lastZ=null;try{setHeat(0)}catch(e){}try{POLES.clearNear(zx,zz,60);POLES.fixNear(zx,zz,110)}catch(e){console.warn('fix',e)}   /* 2.20 (Kareem): the wire that got you is gone and the pole stands again: nothing is left on the road */const P=this.pts;let bi=0,bd=1e9;
     for(let i=0;i<P.length;i++){const d=Math.hypot(P[i][0]-zx,P[i][1]-zz);if(d<bd){bd=d;bi=i}}let j=bi,acc=0;while(j>0&&acc<14){acc+=Math.hypot(P[j][0]-P[j-1][0],P[j][1]-P[j-1][1]);j--}
     const k=Math.min(P.length-1,j+1),L=Math.hypot(P[k][0]-P[j][0],P[k][1]-P[j][1])||1;this.retryCp(cause,{sx:P[j][0],sz:P[j][1],ux:(P[k][0]-P[j][0])/L,uz:(P[k][1]-P[j][1])/L,near:1});return}
    if(this.cp){this.retryCp(cause);return}this.why=cause;this.nRetry=(this.nRetry||0)+1;try{if(car.driving)exitCar()}catch(e){}FIGHT.hp=100;FIGHT.downT=0;try{setHeat(0)}catch(e){}
@@ -13954,12 +14075,12 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{if(this.cpV)removeVeh(this.cpV)}catch(e){}
   try{this.cpV=addVeh(2,vehCi(2,Math.random(),2),bx,bz,Math.atan2(-uz,ux),'parked');this.cpU=[ux,uz]}catch(e){}
   DEMO._put(px,pz,Math.atan2(ux,uz));player.visible=true;this.mateBeside(px,pz);this.ok=[px,pz];this.st='toride';this.smokeOn=null;this.goal();
-  this.clean();this.card(cause==='arrested'?'Caught by the police':m.near?'⚡ Be careful next time!':'Dead on arrival',m.near?'Back on the road just before the wires, which are gone now. Your tricycle is right here.':'Try again from the '+m.k+' km checkpoint. Your tricycle is right here.',1,5);
+  this.clean();this.card(cause==='arrested'?'Caught by the police':m.near?'⚡ Be careful next time!':'Dead on arrival',m.near?'Back on the road just before the spot. The line crew has cleared the fallen wire. Your tricycle is right here.':'Try again from the '+m.k+' km checkpoint. Your tricycle is right here.',1,5);
   {const n=this.nRetry;let k=0;const tip=()=>{try{if(!this.on||this.nRetry!==n||this.st!=='toride'||car.driving)return;if(document.getElementById('gHint')&&++k<12){setTimeout(tip,1000);return}this.hint('tap','Tap the tricycle under the cone to get in',5)}catch(e){}};setTimeout(tip,5300)}},   /* 2.19: the tip once the card has gone (after any other tip on screen) */
  /* a fresh start: burnt-out cars, scorch and oil marks, burning cars and building fires from the run before are all cleared */
  clean(){try{for(const v of DMG.wrecks)try{removeVeh(v)}catch(e){}DMG.wrecks.length=0;DMG.sc.count=0;DMG.scN=0;DMG.sc.instanceMatrix.needsUpdate=true}catch(e){}
   try{for(const v of VEH)if(v){v.burnT=null;if(v.broke&&v!==this.cpV){v.broke=0;v.hp=dmgMax(v)}}}catch(e){}
-  try{for(const o of BFIRE.on)bfxEnd(o);BFIRE.on.length=0;BFIRE.heat.clear()}catch(e){}try{DMG.n=0;DMG.mesh.count=0}catch(e){}},
+  try{for(const o of BFIRE.on)bfxEnd(o);BFIRE.on.length=0;BFIRE.heat.clear()}catch(e){}try{DMG.n=0;DMG.mesh.count=0}catch(e){}try{SARI.fixAll()}catch(e){}},
  fail(why){if(!this.on||this.st==='done')return;this.st='done';this.card(null);setTimeout(()=>{const f=document.getElementById('fate');if(!f)return;const sm=f.querySelector('small');if(sm)sm.innerHTML=(sm.innerHTML||'')+'<br><span class="sBtns"><button id="sAgain">TRY AGAIN</button></span>';
   const b=document.getElementById('sAgain');if(b)b.onclick=e=>{e.stopPropagation();location.search='?level1'}},600)},
  free(){try{WORM.clear()}catch(e){}try{navGraph('veh').blockCh=null}catch(e){}try{NET.fr=true;NET.event('ffa')}catch(e){}const f=document.getElementById('fate');if(f)f.hidden=true;this.on=false;PEACE=false;this.lock=false;document.body.classList.remove('story','stickHint');
@@ -16416,7 +16537,7 @@ function loopBody(){
  btnPress=Math.max(0,btnPress-dt*2.5);btnCap.position.y=0.65-Math.min(btnPress,0.5)*0.5;
 
  let vF=0;if(car.spawned)try{vF=stepCar(dt)}catch(e){SAFE.e('car',e)}
- try{stepProps(dt)}catch(e){SAFE.e('props',e)}try{stepLife(dt)}catch(e){SAFE.e('life',e)}try{stepVehicles(dt)}catch(e){SAFE.e('veh',e)}try{PEOPLE_T.value=t;PEOPLE_DODGE.value.set(player.position.x,player.position.z,(typeof car!=='undefined'&&car.driving)||MODE?0:1.7,0)}catch(e){SAFE.e('dodge',e)}try{stepFight(dt)}catch(e){SAFE.e('fight',e)}try{stepCrime(dt)}catch(e){SAFE.e('crime',e)}try{if(MODE&&MODE.step)MODE.step(dt)}catch(e){SAFE.e('mode',e)}try{if(typeof ridesStep==='function')ridesStep(dt)}catch(e){SAFE.e('rides',e)}try{stepHeli(dt)}catch(e){SAFE.e('heli',e)}try{stepDogs(dt)}catch(e){SAFE.e('dogs',e)}try{seaStep(dt)}catch(e){SAFE.e('sea',e)}try{treesStep(dt)}catch(e){SAFE.e('trees',e)}try{stepPeople3D(dt)}catch(e){SAFE.e('people3d',e)}try{MOB.step(dt)}catch(e){SAFE.e('mob',e)}try{dmgStep(dt)}catch(e){SAFE.e('dmg',e)}try{if(typeof polesStep==='function')polesStep(dt)}catch(e){SAFE.e('poles',e)}try{RAG.step(dt)}catch(e){SAFE.e('rag',e)}try{policeStep(dt)}catch(e){SAFE.e('police',e)}try{if(typeof SHOPS!=='undefined')SHOPS.step(dt)}catch(e){SAFE.e('shops',e)}try{if(typeof SVC!=='undefined')SVC.step(dt)}catch(e){SAFE.e('svc',e)}
+ try{stepProps(dt)}catch(e){SAFE.e('props',e)}try{stepLife(dt)}catch(e){SAFE.e('life',e)}try{stepVehicles(dt)}catch(e){SAFE.e('veh',e)}try{PEOPLE_T.value=t;PEOPLE_DODGE.value.set(player.position.x,player.position.z,(typeof car!=='undefined'&&car.driving)||MODE?0:1.7,0)}catch(e){SAFE.e('dodge',e)}try{stepFight(dt)}catch(e){SAFE.e('fight',e)}try{stepCrime(dt)}catch(e){SAFE.e('crime',e)}try{if(MODE&&MODE.step)MODE.step(dt)}catch(e){SAFE.e('mode',e)}try{if(typeof ridesStep==='function')ridesStep(dt)}catch(e){SAFE.e('rides',e)}try{stepHeli(dt)}catch(e){SAFE.e('heli',e)}try{stepDogs(dt)}catch(e){SAFE.e('dogs',e)}try{seaStep(dt)}catch(e){SAFE.e('sea',e)}try{treesStep(dt)}catch(e){SAFE.e('trees',e)}try{stepPeople3D(dt)}catch(e){SAFE.e('people3d',e)}try{MOB.step(dt)}catch(e){SAFE.e('mob',e)}try{dmgStep(dt)}catch(e){SAFE.e('dmg',e)}try{if(typeof polesStep==='function')polesStep(dt)}catch(e){SAFE.e('poles',e)}try{if(typeof SARI!=='undefined')SARI.step(dt)}catch(e){SAFE.e('sari',e)}try{RAG.step(dt)}catch(e){SAFE.e('rag',e)}try{policeStep(dt)}catch(e){SAFE.e('police',e)}try{if(typeof SHOPS!=='undefined')SHOPS.step(dt)}catch(e){SAFE.e('shops',e)}try{if(typeof SVC!=='undefined')SVC.step(dt)}catch(e){SAFE.e('svc',e)}
 
  try{ // hints (2.18: on their own, so a failing hint can never stop the camera)
  let h='';
