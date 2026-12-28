@@ -600,7 +600,11 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.15',d:'28 Dec 2026',notes:[
+var BUILD={v:'Beta 2.16',d:'28 Dec 2026',notes:[
+  ['Pick screen: the Shannon and Tox cards are in the same order as the two of them standing in 3D, and the camera is pulled back so both and the whole BORACAY sign are in view','level1'],
+  ['Blood tracks are shorter: about 7 m from a car, 5 m on foot','drive'],
+  ['Bug #37: starting again at the jetty port no longer puts Shannon and Tox on opposite sides of a wall','level1'],
+  ['Bug #36: electrocuted in Level 1, you start again right by the spot with a "Be careful next time!" sign','level1'],
   ['Knock someone off a motorbike, scooter or trike at low speed and they live: they hit the ground, then get up and come at you, or run off','drive'],
   ['Run someone over and drive or walk through the blood: you leave red tyre tracks or footprints behind you for a while','drive'],
   ['Electrocuted in Level 1: you start again just before the spot (the wires are gone), not back at the last checkpoint, and Heat goes back to 0','level1'],
@@ -3002,17 +3006,17 @@ function splat(x,z,r,grow){
  BLOOD.dec.setMatrixAt(i,_m4.compose(_v,_q,_s));BLOOD.dec.count=Math.min(400,Math.max(BLOOD.dec.count,i+1));BLOOD.dec.instanceMatrix.needsUpdate=true;
  BLOOD.grow=BLOOD.grow.filter(q=>q.i!==i);if(grow)BLOOD.grow.push({i,x,z,y:_v.y,r,max:grow,rot:Math.random()*6.28});
 }
-/* 2.15 BTRK (Kareem): drive or walk through a pool of blood and you leave a red track behind you for a while:
-   two tyre lines from a car or bike, footprints on foot, fading out over the next 15-25 m */
+/* 2.15 BTRK (Kareem): drive or walk through a pool of blood and you leave a short red track behind you:
+   two tyre lines from a car or bike (about 7 m), footprints on foot (about 5 m), fading as they go */
 var BTRK={pools:[],car:0,foot:0,d:0,lx:0,lz:0,side:0,
  pool(x,z){this.pools.push({x,z,t:t});if(this.pools.length>30)this.pools.shift()},
  step(dt){if(!this.pools.length||!STARTED)return;const drv=car.driving,x=drv?car.x:player.position.x,z=drv?car.z:player.position.z;
-  for(const q of this.pools){if(t-q.t>240)continue;if(Math.hypot(q.x-x,q.z-z)<(drv?1.7:1.1)){if(drv)this.car=22;else this.foot=14}}
+  for(const q of this.pools){if(t-q.t>240)continue;if(Math.hypot(q.x-x,q.z-z)<(drv?1.7:1.1)){if(drv)this.car=7;else this.foot=5}}
   const m=Math.hypot(x-this.lx,z-this.lz);if(m>6){this.lx=x;this.lz=z;return}this.d+=m;this.lx=x;this.lz=z;
-  if(drv&&this.car>0){if(this.d<.22)return;this.car-=this.d;this.d=0;const y=car.yaw,rx=Math.sin(y),rz=Math.cos(y),w=.62,r=.07+.09*Math.min(1,this.car/12);
+  if(drv&&this.car>0){if(this.d<.22)return;this.car-=this.d;this.d=0;const y=car.yaw,rx=Math.sin(y),rz=Math.cos(y),w=.62,r=.06+.08*Math.min(1,this.car/5);
    splat(x+rx*w,z+rz*w,r,0);splat(x-rx*w,z-rz*w,r,0)}
   else if(!drv&&this.foot>0){if(this.d<.55)return;this.foot-=this.d;this.d=0;const y=pAnim&&pAnim.head!=null?pAnim.head:0,rx=Math.cos(y),rz=-Math.sin(y),sd=(this.side^=1)?.13:-.13;
-   splat(x+rx*sd,z+rz*sd,.045+.035*Math.min(1,this.foot/8),0)}
+   splat(x+rx*sd,z+rz*sd,.045+.035*Math.min(1,this.foot/3),0)}
   else this.d=0}};
 function stepBlood(dt){
  const P=BLOOD.pos,Vv=BLOOD.vel,L=BLOOD.life;
@@ -13636,6 +13640,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
    '<path d="M36 44 C36 22 84 22 84 44 C76 36 50 34 36 44 Z" fill="none" stroke="#1b1622" stroke-width="5" stroke-linejoin="round"/>')+'</svg>';
   o.innerHTML='<h2>SELECT CHARACTER</h2><div class="duo2"><button data-k="tox"><img src="'+TOX_CARD+'" alt="Tox"><b>TOX</b></button><button data-k="sharon"><img src="'+SHARON_CARD+'" alt="Shannon"><b>SHANNON</b></button></div><small>Tap who you want to play. The other one comes along with you</small>';
   (document.getElementById('frame')||document.body).appendChild(o);this.card(null);
+  try{const D=this.duo,v=new THREE.Vector3();if(D&&D.length===2){pcam.updateMatrixWorld();const sx=g=>v.setFromMatrixPosition(g.matrixWorld).project(pcam).x,w=o.querySelector('.duo2');if(sx(D[1])<sx(D[0]))w.insertBefore(w.querySelector('[data-k=tox]'),w.firstChild);else w.insertBefore(w.querySelector('[data-k=sharon]'),w.firstChild)}}catch(e){}   /* 2.16: cards in the same order as the 3D pair (left one first) */
   o.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();o.remove();this.pick(b.dataset.k)})},
  pick(k){this.runT=0;this.runOn=true;this.runL=performance.now();for(const g of this.duo||[])scene.remove(g);this.duo=null;this.duoP=null;player.visible=true;this.lead=k;try{localStorage.setItem('boracay.lead',k)}catch(e){}const mk=k==='sharon'?'tox':'sharon';try{PL3D.look=Object.assign({},this.C[k].pl);PL3D.rebuild?PL3D.rebuild():(()=>{for(const q in PL3D.v){const v=PL3D.v[q];player.remove(v.g);v.rig.mesh.geometry.dispose()}PL3D.v={};PL3D.cur=null;PL3D.ok=null})()}catch(e){console.warn('story look',e)}
   this.mate=sbPerson(this.C[mk].look,null);const p=player.position;Object.assign(this.mate,{x:p.x+1.2,z:p.z+1,st:'walk',hd:0,mk});this.mate.R.mesh.visible=true;try{CASES.couple(this.mate)}catch(e){}
@@ -13851,7 +13856,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
     const k=Math.min(P.length-1,j+1),L=Math.hypot(P[k][0]-P[j][0],P[k][1]-P[j][1])||1;this.retryCp(cause,{sx:P[j][0],sz:P[j][1],ux:(P[k][0]-P[j][0])/L,uz:(P[k][1]-P[j][1])/L,near:1});return}
    if(this.cp){this.retryCp(cause);return}this.why=cause;this.nRetry=(this.nRetry||0)+1;try{if(car.driving)exitCar()}catch(e){}FIGHT.hp=100;FIGHT.downT=0;try{setHeat(0)}catch(e){}
   const L=this.lot,J=this.J;let x,z;if(L){x=L.x-Math.sin(L.yaw)*(L.d/2+3);z=L.z-Math.cos(L.yaw)*(L.d/2+3)}else{x=J.land[0]-J.ux*20;z=J.land[1]-J.uz*20}
-  DEMO._put(x,z,0);player.visible=true;if(this.mate){this.mate.x=x+1;this.mate.z=z}this.ok=[x,z];this.st='toride';this.smokeOn=null;this.goal();
+  {const o=pushOutB(x,z,.5);if(o){x+=o[0];z+=o[1]}}DEMO._put(x,z,0);player.visible=true;this.mateBeside(x,z);this.ok=[x,z];this.st='toride';this.smokeOn=null;this.goal();
   this.clean();this.card(cause==='arrested'?'Caught by the police':'Dead on arrival','Try again from the jetty port.',1,5)},
  /* LESSONS LEARNED (end of Level 1): everything that would have raised Heat, or hurt, on the way */
  lesHook(){if(this.lesOn)return;this.lesOn=1;const on=()=>this.on&&this.les&&this.st!=='done';
@@ -13865,6 +13870,10 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   const out=Object.keys(T).filter(k=>L[k]).map(k=>'<li>'+T[k]+'</li>');
   return '<div class="les"><b>LESSONS LEARNED</b><ul>'+(out.length?out.join(''):'<li>😎 A clean ride: no crimes, no trouble. Nice one!</li>')+'</ul></div>'},
  howDied(c){return ({electrocuted:'You were electrocuted! ',shot:'You were shot! ',blast:'You were blown up! ',hit:'You were run over! ',drown:'You drowned! ',fall:'You fell! ',beaten:'You were beaten up! '})[c]||(c?'You were badly hurt! ':'')},
+ /* 2.16 (bug #37): your mate is put down beside you on open ground, on the same side of any wall (it used to be 1 m east, even inside a building) */
+ mateBeside(x,z){if(!this.mate)return;let best=null;ring:for(const r of[1.1,1.6,2.2,3])for(let k=0;k<12;k++){const a=k*.5236,mx=x+Math.cos(a)*r,mz=z+Math.sin(a)*r;
+   if(blocked(mx,mz)||blocked((x+mx)/2,(z+mz)/2)||blocked(mx+.35,mz)||blocked(mx-.35,mz)||blocked(mx,mz+.35)||blocked(mx,mz-.35))continue;best=[mx,mz];break ring}
+  const m=best||[x,z];this.mate.x=m[0];this.mate.z=m[1]},
  retryCp(cause,m0){if(this.les&&cause)this.les['die_'+cause]=1;const m=m0||this.cp;this.why=cause;this.nRetry=(this.nRetry||0)+1;try{if(car.driving)exitCar()}catch(e){}FIGHT.hp=100;FIGHT.downT=0;try{setHeat(0)}catch(e){}
   let bx=m.sx+m.ux*3,bz=m.sz+m.uz*3,px=m.sx-m.ux*2,pz=m.sz-m.uz*2,ux=m.ux,uz=m.uz;
   /* park the tricycle on the route itself (it could land on grass behind a wall), pointing the way to go, with you at the roadside beside it */
@@ -13873,8 +13882,8 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
    ux=(a1[0]-a0[0])/L;uz=(a1[1]-a0[1])/L;bx=a0[0]+ux*2;bz=a0[1]+uz*2;px=bx-ux*1.5+uz*2.6;pz=bz-uz*1.5-ux*2.6;const o=pushOutB(px,pz,.4);if(o){px+=o[0];pz+=o[1]}}catch(e){}
   try{if(this.cpV)removeVeh(this.cpV)}catch(e){}
   try{this.cpV=addVeh(2,vehCi(2,Math.random(),2),bx,bz,Math.atan2(-uz,ux),'parked');this.cpU=[ux,uz]}catch(e){}
-  DEMO._put(px,pz,Math.atan2(ux,uz));player.visible=true;if(this.mate){this.mate.x=px+1;this.mate.z=pz}this.ok=[px,pz];this.st='toride';this.smokeOn=null;this.goal();
-  this.clean();this.card(cause==='arrested'?'Caught by the police':'Dead on arrival',m.near?'Back on the road just before the wires, which are gone now. Your tricycle is right here.':'Try again from the '+m.k+' km checkpoint. Your tricycle is right here.',1,5)},
+  DEMO._put(px,pz,Math.atan2(ux,uz));player.visible=true;this.mateBeside(px,pz);this.ok=[px,pz];this.st='toride';this.smokeOn=null;this.goal();
+  this.clean();this.card(cause==='arrested'?'Caught by the police':m.near?'⚡ Be careful next time!':'Dead on arrival',m.near?'Back on the road just before the wires, which are gone now. Your tricycle is right here.':'Try again from the '+m.k+' km checkpoint. Your tricycle is right here.',1,5)},
  /* a fresh start: burnt-out cars, scorch and oil marks, burning cars and building fires from the run before are all cleared */
  clean(){try{for(const v of DMG.wrecks)try{removeVeh(v)}catch(e){}DMG.wrecks.length=0;DMG.sc.count=0;DMG.scN=0;DMG.sc.instanceMatrix.needsUpdate=true}catch(e){}
   try{for(const v of VEH)if(v){v.burnT=null;if(v.broke&&v!==this.cpV){v.broke=0;v.hp=dmgMax(v)}}}catch(e){}
@@ -13896,10 +13905,14 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   if(this.st==='boat'&&this.bm){const m=this.bm,c=Math.cos(this.byaw),s=-Math.sin(this.byaw),a=ORB.a,ox=(-c*4.5-s*7.5)*ORB.z,oz=(-s*4.5+c*7.5)*ORB.z,ca=Math.cos(a),sa=Math.sin(a),bx=m.position.x+c*4.65,bz=m.position.z+s*4.65;pcam.position.set(bx+ox*ca-oz*sa,1.4+ORB.z*.5+Math.max(0,ORB.z-1)*3,bz+ox*sa+oz*ca);pcam.lookAt(bx,1.9+Math.min(1,ORB.z)*.5,bz)}   /* 2.04: the orbit centres on Shannon and Tox at the bow */
   /* at the BORACAY letters: the two of them face the camera with the sign behind; swipe to look around */
   else if(this.st==='done'&&this.winT!=null){this.winT+=dt;const p=player.position,a=this.winT*.35+ORB.a,r=6.5*ORB.z,gy=Math.max(0,heightAt(p.x,p.z));pcam.position.set(p.x+Math.sin(a)*r,gy+2.6,p.z+Math.cos(a)*r);pcam.lookAt(p.x,gy+1.2,p.z)}   /* the win: the camera circles the two of them at the gate */
-  else if((this.st==='sign'||this.st==='pick')&&this.sign){const S=this.sign,p=this.duoP||player.position,tx=S.x-p.x,tz=S.z-p.z,tl=Math.hypot(tx,tz)||1,ux=tx/tl,uz=tz/tl,a=ORB.a,CD=this.st==='pick'?3.3:2.9,ox=(-ux*CD-uz*.25)*ORB.z,oz=(-uz*CD+ux*.25)*ORB.z,   /* 2.12 (bug #28): close on the two faces */ca=Math.cos(a),sa=Math.sin(a),gy=Math.max(0,heightAt(p.x,p.z));
+  else if((this.st==='sign'||this.st==='pick')&&this.sign){const S=this.sign,p=this.duoP||player.position,tx=S.x-p.x,tz=S.z-p.z,tl=Math.hypot(tx,tz)||1,ux=tx/tl,uz=tz/tl,a=ORB.a,CD=this.st==='pick'?PKC.cd:2.9,ox=(-ux*CD-uz*.25)*ORB.z,oz=(-uz*CD+ux*.25)*ORB.z,   /* 2.12 (bug #28): close on the two faces */ca=Math.cos(a),sa=Math.sin(a),gy=Math.max(0,heightAt(p.x,p.z));
    if(this.st==='pick'&&!this.pickA&&this.pickA!==0){let best=0;for(const da of[0,.5,-.5,1,-1,1.5,-1.5,2,-2,2.6,-2.6,3.14]){const c2=Math.cos(da),s2=Math.sin(da),cx=p.x+ox*c2-oz*s2,cz=p.z+ox*s2+oz*c2;if(CAMX.roofAt(cx,cz)<gy+1.5&&CAMX.roofAt((cx+p.x)/2,(cz+p.z)/2)<gy+1.5){best=da;break}}this.pickA=best;ORB.a=best}   /* swing round until the camera is out in the open */
-   const pk=this.st==='pick';pcam.position.set(p.x+ox*ca-oz*sa,gy+(pk?1.75:1.6),p.z+ox*sa+oz*ca);pcam.lookAt(p.x,gy+(pk?.75-.35*Math.max(0,Math.min(1,(1/ASPECT-1.3)/.9)):1.4),p.z)}   /* sign: the faces fill the middle; pick: the faces in the top half, the cards below */}};   /* picking: the pair stand in the top half, the cards sit low */
+   const pk=this.st==='pick';pcam.position.set(p.x+ox*ca-oz*sa,gy+(pk?PKC.h:1.6),p.z+ox*sa+oz*ca);if(pk){const lx=p.x+ux*PKC.f,lz=p.z+uz*PKC.f;pcam.lookAt(lx,gy+PKC.ly-PKC.tall*Math.max(0,Math.min(1,(1/ASPECT-1.3)/.9)),lz);
+    /* 2.16 (Kareem): the two of them turn to face the camera, and the cards follow the order they stand in on screen */
+    for(const g of this.duo||[])g.rotation.y=Math.atan2(pcam.position.x-g.position.x,pcam.position.z-g.position.z)+PKC.rot}else pcam.lookAt(p.x,gy+1.4,p.z)}   /* sign: the faces fill the middle; pick: the faces in the top half, the cards below */}};   /* picking: the pair stand in the top half, the cards sit low */
 /* ORB: swipe a finger (or drag the mouse) across the picture to turn the camera in the cut-scenes and conversations */
+/* 2.16: pick-screen framing: camera distance, height, how far towards the sign it looks, look height (and how much lower on a tall phone) */
+var PKC={cd:7,h:2.7,f:4,ly:-1.7,tall:1,rot:0};   /* 2.16 (Kareem): pulled back so the pair and the whole BORACAY sign are in view above the cards */
 var ORB={a:0,z:1,on:false,d:null,ZMAX:4,
  init(){const cv=document.getElementById('c');if(!cv||this.ok)return;this.ok=1;
   /* one finger swipes left/right to turn; two fingers pinch to zoom (zoom only, no turning). swept and zLo/zHi tell the bangka lesson how far you went */
