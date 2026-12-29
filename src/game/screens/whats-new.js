@@ -4,7 +4,9 @@
 //@@ 0040 BUILD, DEMO, newsRender
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.30',d:'29 Dec 2026',notes:[
+var BUILD={v:'Beta 2.31',d:'29 Dec 2026',notes:[
+  ['The woods have a floor now: patches of ferns, gabi with its big leaves, tall cogon grass, red ginger, young coconuts sprouting, and fallen palm fronds with coconuts. Walk or ride straight through them','grove'],
+  ['The hedges in front of the beach resorts are leafy instead of plain green boxes','drive'],
   ['The ground between the buildings is real now, not lawn: concrete alleys in the packed villages, bare earth and weeds in the yards, brick paving and clipped gardens at the resorts, sand behind the beaches, fallen leaves in the woods','drive'],
   ['Roads and paths are made of the right thing: concrete, bricks, gravel, dirt or sand, from the open street map. Brick pavements along the main road','drive'],
   ["Eleven new kinds of tree: papaya, bamboo, langka, ipil-ipil, narra, mast trees, traveller\'s palms, anahaw, white and pink kalachuchi and Manila palms. Bushes are bougainvillea, hibiscus and croton",'drive'],

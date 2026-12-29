@@ -20,6 +20,9 @@ function buildBeachfront(D){ISL.deckG=new Map();
  const THA='#b08a50',WOOD='#9a6b43',POST='#6b4b2e';
  const deck=[[B(4,.25,W),WOOD,[2,.12,0]],[B(.2,2.9,.2),POST,[3.9,1.45,-W/2+.25]],[B(.2,2.9,.2),POST,[3.9,1.45,W/2-.25]],[B(.2,2.9,.2),POST,[3.9,1.45,0]]];
  const frontWall=c=>[[B(.1,2.5,W-.8),'#2f3a4f',[.06,1.35,0]],[B(.26,3,.35),c,[.12,1.5,-W/2+.2]],[B(.26,3,.35),c,[.12,1.5,W/2-.2]]];
+ /* 2.31: a clipped hedge the same size as before: a dark core with sprays of small leaves, lighter towards the top, a few red flowers */
+ const hedge=(x,z,w,h,l)=>{const o=[[B(w*.9,h*.92,l*.97),'#2c5f2b',[x,h*.46,z]]],g=new THREE.PlaneGeometry(.17,.11),C=['#2f6a2f','#3f8038','#549a42','#74b352'];let q=5;const r=()=>{q=(q*16807)%2147483647;return q/2147483647};
+  for(let i=0;i<78;i++){const top=i%3===0,sd=i%2?1:-1,u=r()-.5,v=r(),c=C[Math.min(3,Math.floor((top?2.2:v*2.6)+r()))];o.push(top?[g,c,[x+u*w*.92,h*.96,z+(v-.5)*l*.97],[-1.2+r()*.8,r()*6.3,0]]:[g,i%26===1?'#d8382f':c,[x+sd*w*.47,.06+v*h*.88,z+u*l*.97],[(r()-.5)*1.1,sd*1.57+(r()-.5)*.9,(r()-.5)*2]])}return o};
  const styles=[
   // thatched terrace
   kit([...deck,...frontWall('#7b5236'),[B(4.6,.18,W+.3),THA,[2.1,3.05,0],[0,0,-.2]],[B(.25,.5,W+.3),'#8a6a3c',[4.3,2.6,0]]]),
@@ -28,7 +31,7 @@ function buildBeachfront(D){ISL.deckG=new Map();
   // bamboo bar with stools under a steep thatch
   kit([...deck,...frontWall('#c9a57a'),[B(.8,1.1,W*.8),'#c9a57a',[3.2,.8,0]],[B(1,.08,W*.85),'#7b5236',[3.2,1.38,0]],...[-2,-1,0,1,2].map(z=>[CY(.2,.2,.08,8),'#7b5236',[4.2,.85,z*.9]]),...[-2,-1,0,1,2].map(z=>[CY(.04,.04,.75,4),'#3b2f2a',[4.2,.45,z*.9]]),[prism(W+.4,4.8,1.7),THA,[2.1,2.95,0],[0,Math.PI/2,0]]]),
   // resort lobby: glass front, low hedge, white canopy
-  kit([[B(.1,2.8,W-.6),'#4a6a8a',[.06,1.5,0]],[B(.1,.3,W),'#f4efe4',[.08,3,0]],[B(1.2,.12,W),'#f4efe4',[.6,3.1,0]],[B(.8,.8,W*.42),'#3f7f36',[3.4,.4,-W*.28]],[B(.8,.8,W*.42),'#3f7f36',[3.4,.4,W*.28]],[B(3,.12,1.6),'#cfc6b4',[1.8,.06,0]]])];
+  kit([[B(.1,2.8,W-.6),'#4a6a8a',[.06,1.5,0]],[B(.1,.3,W),'#f4efe4',[.08,3,0]],[B(1.2,.12,W),'#f4efe4',[.6,3.1,0]],...hedge(3.4,-W*.28,.8,.8,W*.42),...hedge(3.4,W*.28,.8,.8,W*.42),[B(3,.12,1.6),'#cfc6b4',[1.8,.06,0]]])];
  const sL=styles.map(()=>[]),signQ=[],lights=[],tables=[],umbs=[[],[],[]],bags=[];
  const tableG=kit([[CY(.5,.5,.06,10),'#f4efe4',[0,.75,0]],[CY(.06,.06,.75,6),'#3b2f2a',[0,.37,0]],...[0,1,2,3].map(k=>[B(.45,.08,.45),'#7b5236',[Math.cos(k*1.57)*.95,.45,Math.sin(k*1.57)*.95]]),...[0,1,2,3].map(k=>[B(.08,.45,.45),'#7b5236',[Math.cos(k*1.57)*1.18,.7,Math.sin(k*1.57)*1.18],[0,-k*1.57,0]])]);
  const umb=c=>kit([[CY(.04,.04,2.5),'#f4efe4',[0,1.25,0]],[new THREE.ConeGeometry(1.7,.6,8),c,[0,2.5,0]]]);

@@ -133,7 +133,7 @@ PROPCULL.init=function(){const S=this,C=S.cell,ex=new Set();
    e=im.userData.pc={im,src,n:0,ns:0,cap:n,r:r*(sm||1),rng:0,sh:im.castShadow};
    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.frustumCulled=false;
    im.onBeforeRender=function(){this.count=this.userData.pc.n};im.onAfterRender=function(){const e=this.userData.pc;this.count=e.sh?e.ns:e.n}}
-  e.rng=Math.max(60,e.r*250);e.k=E.push(e)-1}
+  e.rng=im.userData.far||Math.max(60,e.r*250);e.k=E.push(e)-1}
  const cells=new Map();
  for(const e of E){const src=e.src;for(let i=0;i<e.cap;i++){const x=src[i*16+12],y=src[i*16+13],z=src[i*16+14],a=Math.floor(x/C),b=Math.floor(z/C),ck=a*100000+b;
   let c=cells.get(ck);if(!c){c={a,b,y0:1e9,y1:-1e9,r:0,L:[]};cells.set(ck,c)}c.L.push(e.k,i);if(y<c.y0)c.y0=y;if(y>c.y1)c.y1=y;if(e.r>c.r)c.r=e.r}}

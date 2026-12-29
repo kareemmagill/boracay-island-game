@@ -167,6 +167,15 @@ const LEAF=(()=>{
  /* flowering bushes for walls and hedges: 0 bougainvillea, 1 hibiscus, 2 croton with red and yellow leaves */
  kinds.bush=(k,lo)=>{const T=start(167+k*9,lo),mid=new V(0,.1,0),o=[{cols:['#2f6a30','#4a8f3c','#86bb52'],spot:['#d6338a',.72,-.3],ln:.24,wd:.34},{cols:['#23582a','#3a7d34','#74ad48'],spot:['#e2382c',.16,-.2],ln:.28,wd:.32},{cols:['#33481f','#5f7a2e','#a3a63c'],spot:['#c23f2c',.42,-.6],ln:.34,wd:.17}][k];
   for(const [x,y,z,q] of [[0,.52,0,.55],[.42,.38,.16,.38],[-.36,.36,-.14,.36]].slice(0,lo?1:3))T.clump(Object.assign({c:new V(x,y,z),r:q,h:q*1.02,mid,n:lo?0:q>.5?40:20},o));return T.done()};
+ /* 2.31 what grows on the ground in the woods: 0 fern, 1 gabi (taro), 2 cogon grass, 3 coconut seedling, 4 red ginger, 5 a dead palm frond with coconuts */
+ kinds.under=k=>{const T=start(211+k*7,0),O=new V(0,-.03,0);
+  if(k===0)for(let i=0;i<13;i++)blade(T,O,i*2.4,1.15-.055*i,1.5,.85+.15*(i%3),.11,3,i%3?'#2f7030':'#437f35',i%2?'#7db84f':'#96c95e');
+  if(k===1)for(let i=0;i<7;i++){const a=i*2.4,h=.42+.09*(i%4),t=new V(Math.cos(a)*(.18+.05*i),h,Math.sin(a)*(.18+.05*i));T.limb(O,t,.018,.012,3,'#6f8f45',0,1);blade(T,t,a,-.15-.05*(i%3),.55,.52,.21,2,'#2c6a34',i%2?'#5fa348':'#7ab957')}
+  if(k===2)for(let i=0;i<16;i++)blade(T,new V(Math.cos(i*2.4)*.1,-.03,Math.sin(i*2.4)*.1),i*2.4,1.45-.03*i,.75,.7+.12*(i%4),.022,2,i%4?'#6d8f3c':'#9a8f4a',i%3?'#b9c96a':'#d8c67c');
+  if(k===3){T.ball(new V(0,.06,0),.14,'#8a6a42',.9);for(let i=0;i<6;i++)blade(T,new V(0,.1,0),i*2.4,1.42-.13*i,.7,1.15-.06*i,.12,3,'#4c8a34','#a2cc58')}
+  if(k===4)for(let i=0;i<6;i++){const a=i*2.4,q=.12+.03*i,b=new V(Math.cos(a)*q,-.03,Math.sin(a)*q),t=new V(Math.cos(a)*q*2,.95+.08*(i%3),Math.sin(a)*q*2);T.limb(b,t,.02,.014,3,'#5f8a3c',0,1);for(let j=1;j<5;j++)blade(T,b.clone().lerp(t,j/5+.1),a+j*2.7,.6,.8,.5,.12,2,'#2a6a30','#69aa48');if(i<3)for(let j=0;j<5;j++)blade(T,t.clone().add(new V(0,j*.035,0)),j*2.4,.9+.1*j,.3,.16,.045,1,'#a81f2a','#ee4a3c')}
+  if(k===5){T.limb(new V(-1.1,.04,0),new V(1.0,.07,.12),.035,.012,3,'#a58653',.1,2);for(let i=0;i<9;i++)for(const sd of [1,-1])blade(T,new V(-.7+i*.2,.06,.01*i),sd*(1.25-.05*i),.12,.35,.5-.03*Math.abs(i-4),.035,1,'#8a6a3c',i%2?'#c2a468':'#ab8d55');for(const [x,z,c] of [[.2,.62,'#8a6440'],[-.35,.72,'#7a8a3c'],[.75,-.5,'#94704a']])T.ball(new V(x,.1,z),.125,c,.95)}
+  return T.done()};
  kinds.putBanyan=()=>{const b=ISL.banyan;if(!b||kinds.up||!TREES3D.ready)return;kinds.up=1;const g=kinds.banyan(),o=new THREE.Object3D();g.setAttribute('iChar',new THREE.InstancedBufferAttribute(new Float32Array(1),1));const im=new THREE.InstancedMesh(g,TREES3D.mat,1);o.position.set(b[0],b[1],b[2]);o.updateMatrix();im.setMatrixAt(0,o.matrix);im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array([1,1,1]),3);im.customDepthMaterial=TREES3D.depthMat;im.frustumCulled=false;im.castShadow=im.receiveShadow=true;scene.add(im)};
  return kinds})();
 M.trees=[LEAF.rain(),LEAF.rainBig()];
@@ -203,6 +212,7 @@ function plantForest(D,image){
   for(let gx=Math.floor((Math.min(a[0],b[0])-hw)/32);gx<=Math.floor((Math.max(a[0],b[0])+hw)/32);gx++)for(let gz=Math.floor((Math.min(a[1],b[1])-hw)/32);gz<=Math.floor((Math.max(a[1],b[1])+hw)/32);gz++){const k=gx*100000+gz;(RG.get(k)||RG.set(k,[]).get(k)).push([a[0],a[1],b[0],b[1],hw])}}}
  const onRoad=(x,z)=>{const L=RG.get(Math.floor(x/32)*100000+Math.floor(z/32));if(!L)return false;for(const [ax,az,bx,bz,hw] of L){const ex=bx-ax,ez=bz-az,l2=ex*ex+ez*ez||1;let t=((x-ax)*ex+(z-az)*ez)/l2;t=t<0?0:t>1?1:t;if(Math.hypot(ax+ex*t-x,az+ez*t-z)<hw)return true}return false};
  let rs=29;const Rn=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+ ISL.onRoad=onRoad;
  const pick=coast=>{const r=Rn();return coast?(r<.55?PALM.T[PALM.pick(PALM.mix.coast,Rn())]:r<.7?8:r<.85?10:r<.92?11:9):(r<.28?PALM.T[PALM.pick(PALM.mix.wood,Rn())]:r<.42?4+Math.floor(Rn()*2):r<.54?7:r<.58?6:r<.62?8:r<.7?9:r<.9?10:11)};
  const cw=SX/W,ch=SY/Hh;let n=0;
  for(let row=0;row<Hh;row++)for(let col=0;col<W;col++){const i=(row*W+col)*4,r=px[i],g=px[i+1],b=px[i+2];
@@ -219,8 +229,18 @@ function plantForest(D,image){
 function buildTreeSprites(){   // (name kept for the loader) the trees are 3D instances now: see TREES3D
  // no bushes anywhere: drop the two bush kinds wherever they were planted
  for(let i=TREES.length-1;i>=0;i--)if(TREES[i][0]===10||TREES[i][0]===11)TREES.splice(i,1);
- buildTrees3D();
+ buildTrees3D();try{buildUnder()}catch(e){console.warn(e)}
 }
+/* 2.31: ferns, gabi, cogon grass, coconut seedlings, ginger and fallen fronds under the trees, away from walls, roads, decks and beaches.
+   You walk and drive straight through them; only what is near the camera is drawn (PROPCULL) */
+function buildUnder(){if(typeof LITE!=='undefined'&&LITE>1||!ISL.onRoad)return;const K=[0,1,2,3,4,5].map(LEAF.under),L=K.map(()=>[]);let rs=733,n=0;const R=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+ for(const t of TREES){if(n>=60000)break;const x0=t[1],z0=t[3],pal=PALM.T.includes(t[0]);if(z0>3600||islandElev(x0,z0)<1.2||ISL.wbSand&&ISL.wbSand(x0,z0))continue;
+  /* in patches: a few plants of mostly one kind together, then bare ground, as it is in real woods */
+  const m=R(),c=m<.38?4+Math.floor(R()*4):m<.7?1:0,a0=R()*6.283,d0=1+R()*2.6,cx=x0+Math.cos(a0)*d0,cz=z0+Math.sin(a0)*d0,q0=R(),k0=q0<.42?0:q0<.62?1:q0<.9?2:4;
+  for(let i=0;i<c;i++){const a=i*2.4+a0,d=i?.55+.42*Math.sqrt(i)+R()*.5:0,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d,q=R();
+   if(pushOutB(x,z,1.5)||ISL.onRoad(x,z)||inDeck(x,z,1)||ISL.wbSand&&ISL.wbSand(x,z))continue;
+   const k=pal&&!i&&q<.45?(q<.27?5:3):q<.8?k0:q<.9?0:2;L[k].push([x,islandH(x,z),z,R()*6.3,k===5?.9+R()*.4:.95+R()*.8]);n++}}
+ K.forEach((g,i)=>{const im=place(g,L[i],false);if(im)im.userData.far=[70,75,60,85,80,55][i]});ISL.counts.under=L.map(l=>l.length)}
 //@@ 0610 PALM
 
 // ---------- palms: kinds, planting mixes and facing (the models are palm() and M.palms in the street-detail kit) ----------
