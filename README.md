@@ -41,7 +41,9 @@ Your high scores are kept in your own browser only.
 
 ## How it's made
 
-One HTML file plus the island data (boracay.json) and a tree map (boracay_trees.png, drawn from the OpenStreetMap land use by `tools/make_tree_map.py`), written in plain JavaScript with [three.js](https://threejs.org/) (r128). There's no build step: to run it locally, serve the folder with any static web server, for example `python3 -m http.server`, and open `index.html`.
+One HTML file plus the island data (boracay.json) and a tree map (boracay_trees.png, drawn from the OpenStreetMap land use by `tools/make_tree_map.py`), written in plain JavaScript with [three.js](https://threejs.org/) (r128). To run it locally, serve the folder with any static web server, for example `python3 -m http.server`, and open `index.html`.
+
+To change the game, edit the files in [`src/`](src/README.md), one for each part of the game (the island, the police, the traffic and so on). Then run `python3 tools/build.py`, which joins them into `index.html`.
 
 ## Credits
 

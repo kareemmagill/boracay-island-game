@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Gangsters, Tourists &amp; Alcohol: Boracay</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gangsters, Tourists &amp; Alcohol: Boracay">
+<meta property="og:description" content="Open-world Boracay sandbox: take over cars, tricycles, boats, helicopters and the cruise liner. Preview, best on phone or tablet.">
+<meta property="og:url" content="https://kareemmagill.github.io/boracay-island-game/">
+<meta property="og:image" content="https://kareemmagill.github.io/boracay-island-game/cover.jpg">
+<meta property="og:image:width" content="1005">
+<meta property="og:image:height" content="1100">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kareemmagill.github.io/boracay-island-game/cover.jpg">
+<meta name="claude:search" content="A retro, pixelated open-world driving prototype set on a real-scale 3D Boracay Island built from open map data: terrain, roads, beaches, palm woods and thousands of buildings. Walk or drive a 70s-style pickup with bouncy suspension around the island, or jump to a test track with a ramp, bumps, pins and a big red button. It renders at 640 by 360 with flat three-tone lighting, purple shadows and black outlines, like a top-down sandbox crime game.">
+<style>
+@@text:page/style.css@@
+</style>
+<script>@@text:page/layout.js@@</script>
+</head>
+<body>
+<main>
+<h1>Gangsters, Tourists &amp; Alcohol: Boracay</h1>
+<div class="frame" id="frame"><canvas id="c"></canvas>
+ <div id="load"><canvas id="loadC" width="320" height="180"></canvas><img id="loadPoster" alt="Gangsters, Tourists &amp; Alcohol: Boracay" src="data:image/jpeg;base64,@@b64:images/poster.jpg@@"><div id="news"></div><div id="loadVer"></div><div id="loadUI"><div id="betaCall"><b>🧪 BETA TESTING</b>Found a bug? Hold the <i>🐞 HOLD</i> button for a second and tell us what went wrong.</div><div id="loadMsg">Loading Boracay…</div><div id="loadBar"><s></s></div><div id="loadTip"></div><button id="startBtn">▶ FREE ROAM</button><button id="lvlBtn">▶ LEVEL 1 · INTRO</button><button id="lvl2Btn">▶ LEVEL 2 · DAY 1</button></div></div>
+ <script>
+@@text:page/loading.js@@
+ </script>
+ <div id="place"></div>
+ <div class="tag" id="hint" style="opacity:0"></div>
+ <div id="speed" hidden>0 mph</div>
+ <div class="tag" id="tag">Pixel filter · 640 × 360</div>
+ <div id="ebars"></div>
+ <div id="hud"><span id="wIcon"></span><b id="wName">Unarmed</b><em class="heart">♥</em><i><s id="hpBar"></s></i><i class="ar" style="display:none"><s id="arBar"></s></i></div>
+ <div id="hurt"></div><div id="pops"></div><div id="opps"></div><div id="fate" hidden><b></b><div id="tally" hidden></div><small></small></div><div id="gover" hidden></div>
+ <div id="mob"><div id="stz" aria-label="Move stick"></div><div id="tz" aria-label="Tap to act"><div id="tzr"></div><div id="tzb"></div></div><div id="wico"></div><div id="stk"><div id="knob"></div><div id="whl"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#2a2236" stroke-width="13"/><circle cx="60" cy="60" r="50" fill="none" stroke="#fffaf0" stroke-width="6"/><path d="M60 60 L14 66 M60 60 L106 66 M60 60 L60 108" stroke="#2a2236" stroke-width="11" stroke-linecap="round"/><path d="M60 60 L14 66 M60 60 L106 66 M60 60 L60 108" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="60" r="15" fill="#fffaf0" stroke="#2a2236" stroke-width="4"/><rect x="54" y="5" width="12" height="11" rx="3" fill="#ffd54a" stroke="#2a2236" stroke-width="2.5"/></svg></div><div id="revB">REV ⬇</div></div>
+  <div id="mbt"><button id="tHit" type="button"></button><button id="tRob" type="button"></button><button id="tSnp" type="button"></button><button id="tBrb" type="button"></button><button id="tGet" type="button"></button><button id="tArm" type="button"></button><button id="tHol" type="button"></button><button id="tRun" type="button"></button><button id="tGas" type="button"></button><button id="tBrake" type="button"></button><button id="tHand" type="button"></button><button id="tUp" type="button"></button><button id="tDn" type="button"></button><button id="tCam" type="button"><i>◉</i><b>CHANGE<br>VIEWS</b><span>AUTO</span></button></div></div>
+ <div id="leftHud"><b id="cash">₱100</b><button id="lives" type="button" title="Days · tap or press L for high scores"></button></div>
+ <div id="crimeHud"><span id="heat" title="Heat: how hard the police are looking for you"><em>HEAT</em><i></i><i></i><i></i><i></i><i></i></span></div>
+ <div class="tag" id="toast" style="opacity:0"></div>
+ <div id="mmap" title="Map (M)"><canvas id="mmapC"></canvas></div>
+ <div id="wheel" hidden></div>
+ <div id="bigmap" hidden><canvas id="bigmapC"></canvas><div class="wptitle">PAUSED · MAP<small>Tap the map to set your goal</small></div><div class="wpbar"><button type="button" class="x" title="Close the map (M)">✕</button><button type="button" class="zin" title="Zoom in (+)">+</button><button type="button" class="zout" title="Zoom out (−)">−</button><button type="button" class="me" title="Zoom to you">◎</button><button type="button" class="fit" title="Whole island">⤢</button><button type="button" class="clr" title="Remove the goal">✕<br>GOAL</button></div><div class="mhint">Tap: set goal</div></div>
+ <div id="navPanel"><i class="na"></i><div class="nt"><b></b><span></span><small></small></div><em></em></div>
+</div>
+<div class="keys">
+ <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk / drive</span>
+ <span><kbd>Space</kbd> handbrake</span>
+ <span><kbd>E</kbd> get in / out</span>
+ <span><kbd>T</kbd> test track</span>
+ <span><kbd>-</kbd><kbd>=</kbd> zoom</span>
+ <span><kbd>Q</kbd><kbd>Z</kbd> rotate camera</span>
+ <span><kbd>P</kbd> pixel filter</span>
+ <span><kbd>M</kbd> island map: pauses the game · zoom, tap to set your goal</span>
+ <span><kbd>Tab</kbd> or right mouse: armed / unarmed, click or <kbd>F</kbd> attack</span>
+ <span><kbd>C</kbd> camera: follow / top-down when driving, map on foot</span> <span><kbd>V</kbd> camera presets</span> <span><kbd>L</kbd> high scores</span>
+ <span>On a phone it opens full screen (best held sideways): put a thumb down anywhere in the lower left to get a stick for walking and steering; the buttons on the right change with what you are doing (attack, get in, take a kite or boat, sprint and weapons on foot; gas, brake, handbrake and exit in a car; throttle in a boat; jump on a kite); drag the rest of the screen to look around, pinch to zoom</span>
+</div>
+<div class="keys btns">
+ <button id="enter" type="button">Get in / out</button>
+ <button id="reset" type="button">Reset</button>
+ <button id="travel" type="button">Go to test track</button>
+ <button id="zout" type="button">Zoom out</button>
+ <button id="zin" type="button">Zoom in</button>
+ <button id="pix" type="button">Toggle pixel filter</button>
+</div>
+<p class="note">Boracay at real scale on a hand-drawn ground (clean sand with wet sand and lapping foam at the waterline, grass, woods and town in a small palette, with fine grain up close): every mapped road and building (orange hotels, pink shops, yellow food and drink, white houses, purple public buildings), plus street detail modelled from what lines the roads in Street View: concrete power poles and their sagging cables, small corner shops, billboards, shade trees, potted plants on the promenades, lamps and leaning coconut palms on the White Beach path, umbrellas on the sand, bangkas moored offshore, paraws sailing. Every building facing White Beach has a beachfront front from Street View: thatched or canvas terraces, bamboo bars and glass resort lobbies, signs, string lights, and tables, umbrellas and bean bags on the sand. D'Mall is rebuilt shop by shop from Street View: steep thatched gables with red bargeboards, glass shopfronts, signs and awnings, grey paved lanes with long stone planters, palms and acacias, twin-lantern lamp posts, benches, menu boards, round thatched kiosks and a white tent, and the lake beside it has a brick promenade with a white railing, lamps, potted plants and an info board. Other landmarks modelled from Street View and photos: Willy's Rock with its Virgin Mary niche, the Holy Rosary church in Balabag with its star-shaped mosaic gable, CityMall with its angled canopy, the thatched D'Mall entrance arch and tree planters down its lanes, and the cream Henann resorts with terracotta roofs and poolside cabanas. Pavements, painted kerbs, compound walls with posters and murals, shop signs, awnings and planters follow Street View of the main road; buildings keep at least 2 m of walking space between them. Buildings wear facades painted after Street View (louvred windows, roll-up shutters, balconies over glass shopfronts, plank houses with teal trim, grey hollow block, resort wood shutters, glass offices, window grilles). Sixteen kinds of vehicle seen on Boracay's streets (e-trikes, tricycles with sidecars, multicabs, vans, scooters, motorbikes, bicycles, pedicabs, hatchbacks, SUVs, resort shuttles, golf carts, box trucks, ATVs, jeepneys and the pickup) are parked along the kerbs or driven around with people inside; each handles differently, and you can get into any of them, pulling the driver out if it is moving. Shop and restaurant signs carry the real names of the places mapped there. Tab (or right mouse) draws or holsters your pistol: bystanders you hit run off or fight back, and they bleed; get knocked out and you come round back on White Beach. The island is flattened to a low plain a metre or so above the sea. The game starts on White Beach, where 2.5D people walk the beach path and the wet sand, sunbathe on towels (seen from every side) and swim off the shore, while about fifty paraws sail up and down and island-hopping bangkas motor past further out. Roads have pixel textures: concrete main roads with wheel tracks, joints, white edge lines and dashed yellow or white centre lines, patched and cracked side streets, brick pavers in D'Mall, sandy footpaths, rutted dirt tracks and plank piers. Trees are 2.5D pixel sprites of twelve kinds (coconut palms, young palms, rain trees, flame trees, mangos, agoho pines, and bananas) planted across the woods and open land in the map data, each still casting a shadow. Other buildings have windows floor by floor, tin roofs on the small houses and shops, steep thatched roofs around D'Mall, and water tanks and air-con units on the flat roofs. Buildings, poles, trees and deep water stop the car. Press T for the test track from the video. The chase view has a banded tropical sky with drifting pixel clouds, a sun on the same bearing as the shadows, and a pixelated lens flare when you face it.</p>
+<p class="note">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL), places from Overture Maps (CDLA-Permissive-2.0), terrain from AWS Open Data Terrain Tiles. Heights and depths are approximate.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+@@game@@
+}
+</script>
+<div id="turnUp" aria-live="polite"><i></i>Turn your phone upright<small>The game plays in portrait</small></div>
+<script>@@text:page/upright.js@@
+</script>
+</body>
+</html>
