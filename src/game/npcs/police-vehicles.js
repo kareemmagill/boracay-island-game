@@ -14,7 +14,7 @@ function addPolCar(at,st,bike){const S=POLICE;if(S.cars.filter(v=>!v.fleet).leng
  VEH.push(v);S.cars.push(v);v.blip=polBlip(v);polPose(v,0);return v}
 function dropPolCar(v){const S=POLICE,i=S.cars.indexOf(v);if(i>=0)S.cars.splice(i,1);polUnblip(v.blip);
  if(v.mode==='police'){const j=VEH.indexOf(v);if(j>=0)VEH.splice(j,1);scene.remove(v.mesh)}}
-function polPose(v,dt){const T=VT[v.ti];v.mesh.position.set(v.x,Math.max(heightAt(v.x,v.z),.2),v.z);v.mesh.rotation.set(T.bike?Math.max(-.3,Math.min(.3,-(v.pol.yr||0)*v.pol.spd*.05)):0,v.yaw,0)}
+function polPose(v,dt){const T=VT[v.ti];v.mesh.position.set(v.x,Math.max(heightAt(v.x,v.z),.2),v.z);hillTilt(v.mesh,v.x,v.z,v.yaw,T.len,T.bike?Math.max(-.3,Math.min(.3,-(v.pol.yr||0)*v.pol.spd*.05)):0,T.bike)}
 function polCrewOut(v,hostile){const P=v.pol,T=VT[v.ti],lx=Math.sin(v.yaw),lz=Math.cos(v.yaw);
  for(let i=0;i<P.crewIn;i++){const sd=i?-1:1,x=v.x+lx*sd*(T.wid/2+.55),z=v.z+lz*sd*(T.wid/2+.55),c=addCop(blocked(x,z)?v.x-lx*sd*(T.wid/2+.55):x,blocked(x,z)?v.z-lz*sd*(T.wid/2+.55):z,'resp',{car:v});if(c){P.crew.push(c);if(hostile)c.gun=true}}
  P.crewIn=0;v.mesh.geometry=polGeo(v.ti,false)}

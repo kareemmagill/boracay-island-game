@@ -12,6 +12,7 @@ var TAPGO={c:null,g:null,v:new THREE.Vector3(),
  ground(cx,cy){const r=R.domElement.getBoundingClientRect(),ray=this.ray||(this.ray=new THREE.Raycaster());ray.setFromCamera({x:(cx-r.left)/r.width*2-1,y:-(cy-r.top)/r.height*2+1},pcam);
   const o=ray.ray.origin,d=ray.ray.direction,p=player.position,far=()=>{const l=Math.hypot(d.x,d.z)||1;return {x:p.x+d.x/l*60,z:p.z+d.z/l*60}};
   if(typeof ROCKW!=='undefined'){const kc=(ROCKW.X-o.x)*d.x+(ROCKW.Z-o.z)*d.z;if(kc>0&&kc<260)for(let k=Math.max(0,kc-30);k<kc+30;k+=.2){const x=o.x+d.x*k,z=o.z+d.z*k,h=ROCKW.h(x,z);if(h!=null&&o.y+d.y*k<=h+.05)return {x,z}}}   /* a tap on Willy's Rock */
+  if(ISL.hill&&(ISL.hill(p.x,p.z)||ISL.hill(o.x+d.x*60,o.z+d.z*60)||ISL.hill(o.x+d.x*30,o.z+d.z*30))){const k=hillRay(o,d);if(k==null)return far();const x=o.x+d.x*k,z=o.z+d.z*k,dx=x-p.x,dz=z-p.z,L=Math.hypot(dx,dz);return L>70?{x:p.x+dx/L*70,z:p.z+dz/L*70}:{x,z}}   /* hills: follow the finger's line to the slope */
   if(d.y>-.02)return far();let y=p.y,x=p.x,z=p.z;   /* the sky or the far horizon: walk off that way */
   for(let i=0;i<3;i++){const k=(y-o.y)/d.y;if(k<0)return far();x=o.x+d.x*k;z=o.z+d.z*k;y=Math.max(heightAt(x,z),0)}
   const dx=x-p.x,dz=z-p.z,L=Math.hypot(dx,dz);if(L>70){x=p.x+dx/L*70;z=p.z+dz/L*70}return {x,z}},

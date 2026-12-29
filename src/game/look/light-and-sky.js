@@ -18,6 +18,13 @@ THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_f
   c=min(c,.85)+.15*(1.-exp(-max(c-.85,0.)/.15));return mix(c,c*c*(3.-2.*c),.2);}`);
 R.toneMapping=THREE.CustomToneMapping;
 /* haze: besides the fog far off, things further away pick up a little of the sky's colour, which gives depth */
+/* 2.25: what stands high (the hills) fades to a blue-green haze, not to white, so Mount Luho stays on the skyline. hillFar in hills.js uses the same colour */
+const HILLHAZE='mix(vec3(1.0),vec3(.50,.68,.74),smoothstep(10.0,38.0,fogUp))';
+THREE.ShaderChunk.fog_pars_vertex=THREE.ShaderChunk.fog_pars_vertex.replace('varying float fogDepth;','varying float fogDepth;varying float fogUp;');
+THREE.ShaderChunk.fog_vertex=THREE.ShaderChunk.fog_vertex.replace('fogDepth = - mvPosition.z;','fogDepth = - mvPosition.z;fogUp=cameraPosition.y+dot(mvPosition.xyz,viewMatrix[1].xyz);');
+THREE.ShaderChunk.fog_pars_fragment=THREE.ShaderChunk.fog_pars_fragment.replace('varying float fogDepth;','varying float fogDepth;varying float fogUp;');
+THREE.ShaderChunk.fog_fragment=THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb, fogColor, fogFactor','gl_FragColor.rgb, fogColor*'+HILLHAZE+', fogFactor');
+if(THREE.ShaderChunk.fog_fragment.indexOf('fogUp')<0||THREE.ShaderChunk.fog_vertex.indexOf('fogUp')<0)console.warn('hill haze not applied');
 THREE.ShaderChunk.fog_fragment=THREE.ShaderChunk.fog_fragment.replace('float fogFactor = smoothstep( fogNear, fogFar, fogDepth );','float fogFactor=max(smoothstep(fogNear,fogFar,fogDepth),.2*smoothstep(fogNear*.12,fogNear*1.3,fogDepth));');
 sun.castShadow=true; sun.shadow.mapSize.set(LITE?512:LOWQ?1024:2048,LITE?512:LOWQ?1024:2048);
 Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:140});

@@ -11,6 +11,7 @@ var SAFE={n:{},e(k,e){const n=this.n[k]=(this.n[k]||0)+1;if(n<=3||n%300===0)try{
 
 function loopBody(){
  if(FPSCAP&&!document.hidden){const n=performance.now();if(n-(loop.last||0)<FPSCAP-3){loop.capped=1;(loop.q=1,requestAnimationFrame(loop));return}loop.last=n}
+ if(AO.busy){clock.getDelta();(loop.q=1,requestAnimationFrame(loop));return}   /* 2.25: the shading is being worked out behind the loading screen: drawing the game as well made that ten times slower */
  if(window.__SIDE){clock.getDelta();(loop.q=1,requestAnimationFrame(loop));return}   /* 2.11: device held sideways: paused behind the turn-upright screen */
  if(typeof SVC!=='undefined'&&SVC.hold){clock.getDelta();(loop.q=1,requestAnimationFrame(loop));return}   /* a hotel / hospital / pharmacy card or the check-in fade is up: paused */
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);(loop.q=1,requestAnimationFrame(loop));return}   /* paused: only the map runs */
@@ -82,7 +83,7 @@ function loopBody(){
   else{const p=player.position;tx=p.x;tz=p.z;ty=p.y+1.5;behind=chase.walkBehind;D=9;Hh=3.4}
   try{CAMX.place(dt,tx,ty,tz,behind)}catch(e){SAFE.e('camx',e)}   // camera presets (V): see CAMX
   try{introCam(dt,tx,ty,tz)}catch(e){SAFE.e('intro',e)}try{TOPV.cam(dt,tx,ty,tz)}catch(e){}try{ATTRACT.cam(dt)}catch(e){console.warn('attract',e);ATTRACT.end()}try{STORY.cam(dt)}catch(e){}try{LV2.cam(dt)}catch(e){}try{PRAG.cam(pcam)}catch(e){SAFE.e('pragcam',e)}
-  {const sx=tx-Math.sin(az)*40,sz=tz-Math.cos(az)*40;sun.position.set(sx-120,200,sz+72);sun.target.position.set(sx,ty,sz)}
+  {const sx=tx-Math.sin(az)*40,sz=tz-Math.cos(az)*40;sun.position.set(sx-120,ty+200,sz+72);sun.target.position.set(sx,ty,sz)}
   try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(pcam)}catch(e){SAFE.e('polecam',e)}try{if(typeof SNIPE!=='undefined')SNIPE.cam()}catch(e){SAFE.e('snipecam',e)}try{PROPCULL.refresh(pcam)}catch(e){SAFE.e('cull',e)}R.render(scene,pcam);FMETER.draw();if(BUGREP.want)BUGREP.shot(R.domElement);drawFlare();(loop.q=1,requestAnimationFrame(loop));return;
  }
  const ox=Math.sin(az)*Math.cos(EL),oy=Math.sin(EL),oz=Math.cos(az)*Math.cos(EL);
@@ -94,7 +95,7 @@ function loopBody(){
   fx=rx*A+ux*B-ox*c;fy=uy*B-oy*c;fz=rz*A+uz*B-oz*c;
  }
  cam.position.set(fx+ox*DIST,fy+oy*DIST,fz+oz*DIST);dmgShake(cam);cam.lookAt(fx,fy,fz);
- sun.position.set(focus.x-120,200,focus.z+72);sun.target.position.set(focus.x,focus.y,focus.z);
+ sun.position.set(focus.x-120,focus.y+200,focus.z+72);sun.target.position.set(focus.x,focus.y,focus.z);
  try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(cam)}catch(e){SAFE.e('polecam',e)}try{PROPCULL.refresh(cam)}catch(e){SAFE.e('cull',e)}R.render(scene,cam);FMETER.draw();if(BUGREP.want)BUGREP.shot(R.domElement);
  (loop.q=1,requestAnimationFrame(loop));
 }

@@ -159,7 +159,7 @@ const TRAF=(()=>{
   // face along the road, slanted by any drift across it; motorbikes lean into turns
   const y0=v.yaw;if(v.v>.05||sl)v.yaw+=wrapA(Math.atan2(-TZ*v.dir,TX*v.dir)-sl-v.yaw)*Math.min(1,dt*6);
   const yr=wrapA(v.yaw-y0)/dt,lean=T.bike?Math.max(-.4,Math.min(.4,-yr*v.v*.06))+Math.sin(t*.7+v.ph)*.03:0;
-  v.mesh.position.set(v.x,Math.max(islandH(v.x,v.z),.2)+v.r.lift+Math.sin(t*9+v.s)*.015*Math.min(1,v.v),v.z);v.mesh.rotation.set(lean,v.yaw,0)}
+  v.mesh.position.set(v.x,Math.max(islandH(v.x,v.z),.2)+v.r.lift+Math.sin(t*9+v.s)*.015*Math.min(1,v.v),v.z);hillTilt(v.mesh,v.x,v.z,v.yaw,VT[v.ti].len,lean,VT[v.ti].bike)}
  // gunfire, shootings and explosions send nearby traffic fleeing
  S.scare=(x,z,r)=>{for(const v of S.list){const d=Math.hypot(v.x-x,v.z-z);if(d<r){v.panic=6+Math.random()*4;if((VT[v.ti].bike||VT[v.ti].wid<1.45)&&d<r*.5&&v.v<2&&canTurn(v)&&Math.random()<.6)uturn(v)}}};
  S.step=dt=>{if(!(dt>0))return;S.tk-=dt;if(S.tk<=0){S.tk=.25;manage()}for(const v of S.list)if(!dmgHold(v,dt))drive(v,dt)};
@@ -171,7 +171,7 @@ if(typeof DMG!=='undefined'&&DMG.on)DMG.on('boom',(x,z)=>TRAF.scare&&TRAF.scare(
 // world vehicles: parked, or driven along the roads with people inside
 const VEH=[],PEDS=[],ABAND=[];   /* ABAND: rides you left behind, oldest first (only the last 10 are kept) */
 function addVeh(ti,ci,x,z,yaw,mode,extra){const ai=mode==='ai',drv=ai?(ti*3+ci)%LOOKS.length:null;
- const far=ISL.ready&&Math.hypot(x-focus.x,z-focus.z)>42,g=vehGeo(ti,ci,drv,ai,far),pl=TRAF.pool.get(g),m=pl&&pl.length?pl.pop():new THREE.Mesh(g,vehMat);m.rotation.order='YXZ';m.castShadow=true;m.receiveShadow=true;m.position.set(x,Math.max(islandH(x,z),.2),z);m.rotation.set(0,yaw,0);scene.add(m);
+ const far=ISL.ready&&Math.hypot(x-focus.x,z-focus.z)>42,g=vehGeo(ti,ci,drv,ai,far),pl=TRAF.pool.get(g),m=pl&&pl.length?pl.pop():new THREE.Mesh(g,vehMat);m.rotation.order='YXZ';m.castShadow=true;m.receiveShadow=true;m.position.set(x,Math.max(islandH(x,z),.2),z);hillTilt(m,x,z,yaw,VT[ti].len,0,VT[ti].bike);scene.add(m);
  const v=Object.assign({ti,ci,x,z,yaw,mode,mesh:m,drv0:drv,drv,v:0,far,gp:ai},extra||{});VEH.push(v);return v}
 //@@ 1710 removeVeh, buildVehicles, stepVehicles
 function removeVeh(v){const j=VEH.indexOf(v);if(j<0)return;scene.remove(v.mesh);VEH.splice(j,1);const g=v.mesh.geometry;(TRAF.pool.get(g)||TRAF.pool.set(g,[]).get(g)).push(v.mesh);const i=TRAF.list.indexOf(v);if(i>=0)TRAF.list.splice(i,1)}

@@ -46,3 +46,7 @@ The number is the part's place in the game. The build collects the parts from ev
 ## Making something look better
 
 The rules stay as they are: speeds, handling, sizes, hit areas, prices. A new model keeps the size of the one it replaces, so crashes and shots land the same. `game/vehicles/car-models.js` holds looks and handling numbers in one list, so take care there.
+
+- Vehicles: shapes are in `game/vehicles/vehicle-shapes.js` and `boat-shapes.js`, made with the tools in `game/look/shape-tools.js`. Riders must fit under the roof with a hat on.
+- Hills: `game/map/hills.js` has one line each for Mount Luho and Diniwid (place, size, height). Everything that stands on the ground asks `heightAt(x,z)`; everything that drives tilts with `hillTilt`.
+- Anything that searches the map while loading should start near its target and stop early: `blocked()` tests every wall and vehicle.

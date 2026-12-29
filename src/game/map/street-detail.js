@@ -189,7 +189,7 @@ function buildDetails(D,H){
   if(c==='pedestrian'&&Math.hypot(r.p[0]+470,r.p[1]+1200)>=380)walk(r,7,(x,z,dx,dz,hw)=>{for(const s of [1,-1]){const px=x-dz*(hw+.5)*s,pz=z+dx*(hw+.5)*s;if(free(px,pz,.4))L.pot.push([px,G(px,pz),pz,R()*6])}});
   if((c==='footway'||c==='path')&&r.p[0]<-300){
    // the White Beach path: tall lamps and leaning palms
-   walk(r,24,(x,z,dx,dz,hw)=>{const e=islandElev(x,z);if(e<.2||e>7)return;const px=x-dz*(hw+.4),pz=z+dx*(hw+.4);if(free(px,pz,.3)){L.lamp.push([px,G(px,pz),pz,Math.atan2(-dz,dx)+Math.PI/2]);addC(px,pz,.12)}});
+   walk(r,24,(x,z,dx,dz,hw)=>{const e=islandElev(x,z);if(e<.2)return;const px=x-dz*(hw+.4),pz=z+dx*(hw+.4);if(free(px,pz,.3)){L.lamp.push([px,G(px,pz),pz,Math.atan2(-dz,dx)+Math.PI/2]);addC(px,pz,.12)}});
   }
  }
  // palms and trees through the woods, palms thick along the beaches

@@ -13,11 +13,11 @@
    4. the ground, roads, buildings, landmarks and props multiply in the shade: the ground and anything near it take it as is, walls
       take it from 0.7 m out in front of them and fade it out with height (higher up in narrow alleys and courtyards).
    A 1 km window around the player at 1 m and the coarse map are the only textures. Trees knocked down or burnt keep their shade. */
-var AO={ver:'ao4',res:.5,out:1,blk:64,tile:512,rad:9,str:.85,ready:false,cached:false,ms:{},blocks:new Map(),nbx:0,nbz:0,x0:0,z0:0,
+var AO={ver:'ao5',res:.5,out:1,blk:64,tile:512,rad:9,str:.85,ready:false,cached:false,ms:{},blocks:new Map(),nbx:0,nbz:0,x0:0,z0:0,
  win:null,winN:1024,wx:1e9,wz:1e9,coarse:null,cN:8,abort:false,mats:new Set(),
  U:{uAOw:{value:null},uAOw0:{value:new THREE.Vector4(0,0,1/1024,0)},uAOc:{value:null},uAOc0:{value:new THREE.Vector4(0,0,1,1)},uAOs:{value:0}}};
 {const w=new THREE.DataTexture(new Uint8Array([255]),1,1,THREE.LuminanceFormat);w.needsUpdate=true;AO.U.uAOw.value=w;
- const c=new THREE.DataTexture(new Uint8Array([255,102]),1,1,THREE.LuminanceAlphaFormat);c.needsUpdate=true;AO.U.uAOc.value=c}
+ const c=new THREE.DataTexture(new Uint8Array([255,102,0,255]),1,1,THREE.RGBAFormat);c.needsUpdate=true;AO.U.uAOc.value=c}
 /* the shading itself, added to any lit material (chained with the see-through cut-out, which wraps the same hook) */
 function aoWrap(m){if(!m||AO.mats.has(m)||m.isShaderMaterial||m.transparent&&m.opacity<.99||!(m.isMeshToonMaterial||m.isMeshLambertMaterial||m.isMeshStandardMaterial||m.isMeshPhongMaterial))return;
  AO.mats.add(m);const prev=m.onBeforeCompile,pk=m.customProgramCacheKey.bind(m);
@@ -28,7 +28,7 @@ function aoWrap(m){if(!m||AO.mats.has(m)||m.isShaderMaterial||m.transparent&&m.o
   s.fragmentShader='varying vec3 vAOw;uniform sampler2D uAOw,uAOc;uniform vec4 uAOw0,uAOc0;uniform float uAOs;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',
    `#include <normal_fragment_maps>
    if(uAOs>0.0){vec3 nW=normalize((vec4(normal,0.0)*viewMatrix).xyz);
-    float gy=texture2D(uAOc,(vAOw.xz-uAOc0.xy)*uAOc0.zw).a*5.0-2.0;
+    vec4 gq=texture2D(uAOc,(vAOw.xz-uAOc0.xy)*uAOc0.zw);float gy=gq.g*5.0-2.0+gq.b*127.5;   /* the plain, plus the hill in half metres */
     vec2 sp=vAOw.xz+nW.xz*0.7,wq=(sp-uAOw0.xy)*uAOw0.z;
     float a=(wq.x>0.001&&wq.y>0.001&&wq.x<0.999&&wq.y<0.999)?texture2D(uAOw,wq).r:texture2D(uAOc,(sp-uAOc0.xy)*uAOc0.zw).r;
     float ao=mix(a,1.0,smoothstep(0.05,1.2+5.5*(1.0-a),vAOw.y-gy));
@@ -42,9 +42,9 @@ function aoStatics(){const out=[],flat=[],HX=ISL.SX/2,HZ=ISL.SY/2,skip=new Set()
   if(!g||!g.attributes||!g.attributes.position||Array.isArray(m)||!m||m.isShaderMaterial||m.transparent&&m.opacity<.6||m.depthWrite===false)return;
   if(!g.boundingBox)g.computeBoundingBox();o.updateMatrixWorld();bb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
   const cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,w=bb.max.x-bb.min.x,h=bb.max.y-bb.min.y;
-  if(Math.abs(cx)>HX||Math.abs(cz)>HZ||bb.min.y>15||w>5000||g.type==='PlaneGeometry'&&w>1000)return;
+  if(Math.abs(cx)>HX||Math.abs(cz)>HZ||bb.min.y-ISL.hill(cx,cz)>15||w>5000||g.type==='PlaneGeometry'&&w>1000)return;
   if(w<6&&Math.hypot(cx-px,cz-pz)<6)return;   /* the player and what they carry */
-  if(h<.9){if(bb.max.y<2.5)flat.push(o);return}
+  if(h<.9||o.userData.road){if(bb.max.y-ISL.hill(cx,cz)<2.5||w>300)flat.push(o);return}
   out.push(o)});
  return {out,flat}}
 function aoHash(st){let h=2166136261>>>0;const f=v=>{h=Math.imul(h^(Math.round(v*10)|0),16777619)>>>0};
@@ -56,6 +56,8 @@ function aoHash(st){let h=2166136261>>>0;const f=v=>{h=Math.imul(h^(Math.round(v
 function aoDB(mode,val){return new Promise(res=>{try{const q=indexedDB.open('boracay-ao',1);q.onupgradeneeded=()=>q.result.createObjectStore('ao');
   q.onerror=()=>res(null);q.onsuccess=()=>{const db=q.result;try{const tx=db.transaction('ao',mode==='get'?'readonly':'readwrite'),st=tx.objectStore('ao');
    if(mode==='get'){const r=st.get('cur');r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)}else{st.put(val,'cur');tx.oncomplete=()=>res(true);tx.onerror=()=>res(null)}}catch(e){res(null)}}}catch(e){res(null)}})}
+/* ground height in two bytes: hills in half metres, and what is left (the plain and the part of a half metre) in 2 cm steps */
+function aoGround(d,o,x,z){const h=islandH(x,z),k=Math.max(0,Math.min(255,Math.floor(ISL.hill(x,z)*2)));d[o+1]=k;d[o]=Math.max(0,Math.min(255,Math.round((h-k/2+2)/5*255)))}
 /* the GPU passes */
 function aoCompute(st,prog){
  const T=AO.tile,RES=AO.res,MG=10,NI=Math.round((T+2*MG)/RES),PADO=4,NO=Math.round(T/AO.out)+2*PADO,NA=Math.round((T+2*PADO*AO.out)/RES);
@@ -63,7 +65,7 @@ function aoCompute(st,prog){
  const rtA=new THREE.WebGLRenderTarget(NA,NA,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,generateMipmaps:false});
  const rtO=new THREE.WebGLRenderTarget(NO,NO,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false,generateMipmaps:false});
  const hm=new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:'varying float vH;void main(){vec4 p=vec4(position,1.0);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\nvec4 w=modelMatrix*p;vH=w.y;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader:'varying float vH;void main(){float v=clamp((vH+2.0)/64.0,0.0,1.0)*255.0;gl_FragColor=vec4(floor(v)/255.0,fract(v),0.0,1.0);}'});
+  fragmentShader:'varying float vH;void main(){float v=clamp((vH+2.0)/128.0,0.0,1.0)*255.0;gl_FragColor=vec4(floor(v)/255.0,fract(v),0.0,1.0);}'});
  const hs=new THREE.Scene();hs.autoUpdate=false;
  for(const o of st.out){const p=new THREE.Mesh(o.geometry,hm);p.matrixAutoUpdate=false;p.matrix.copy(o.matrixWorld);p.matrixWorld.copy(o.matrixWorld);hs.add(p)}
  /* instanced things (props, every tree) are refilled per tile with just what is in it */
@@ -75,12 +77,12 @@ function aoCompute(st,prog){
   for(let k=0;k<lo.length;k++){const ids=[];for(let i=0;i<TY.length;i++)if(TY[i]===k)ids.push(i);if(!ids.length)continue;const src=new Float32Array(ids.length*16);ids.forEach((i,j)=>src.set(MAT.subarray(i*16,i*16+16),j*16));addI(lo[k],src,ids.length)}}
  const cam=new THREE.OrthographicCamera(-1,1,1,-1,1,400);cam.up.set(0,0,-1);
  /* the horizon pass: ground height comes from a small per-tile texture of islandH */
- const GN=Math.round((T+2*MG)/4)+1,gData=new Uint8Array(GN*GN),gTex=new THREE.DataTexture(gData,GN,GN,THREE.LuminanceFormat);gTex.unpackAlignment=1;gTex.magFilter=gTex.minFilter=THREE.LinearFilter;
+ const GN=Math.round((T+2*MG)/4)+1,gData=new Uint8Array(GN*GN*2),gTex=new THREE.DataTexture(gData,GN,GN,THREE.LuminanceAlphaFormat);gTex.unpackAlignment=2;gTex.magFilter=gTex.minFilter=THREE.LinearFilter;
  const quad=(fs,u)=>{const m=new THREE.ShaderMaterial({uniforms:u,vertexShader:'void main(){gl_Position=vec4(position.xy,0.0,1.0);}',fragmentShader:fs,depthTest:false,depthWrite:false});const s=new THREE.Scene();s.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),m));return s};
  const uA={tH:{value:rtH.texture},tG:{value:gTex},NI:{value:NI},OFF:{value:(MG-PADO*AO.out)/RES},RES:{value:RES},RAD:{value:AO.rad},GN:{value:GN}};
  const sA=quad(`uniform sampler2D tH,tG;uniform float NI,OFF,RES,RAD,GN;
-  float gAt(vec2 c){return texture2D(tG,((c+0.5)*RES/4.0+0.5)/GN).r*5.0-2.0;}
-  float hAt(vec2 c){vec4 t=texture2D(tH,(floor(c)+0.5)/NI);return (t.r*255.0+t.g)/255.0*64.0-2.0;}
+  float gAt(vec2 c){vec4 g=texture2D(tG,((c+0.5)*RES/4.0+0.5)/GN);return g.r*5.0-2.0+g.a*127.5;}
+  float hAt(vec2 c){vec4 t=texture2D(tH,(floor(c)+0.5)/NI);return (t.r*255.0+t.g)/255.0*128.0-2.0;}
   void main(){vec2 c=floor(gl_FragCoord.xy)+OFF;float g=gAt(c);float h0=hAt(c);
    if(h0>g+0.7){gl_FragColor=vec4(0.6,0.0,0.0,1.0);return;}
    float occ=0.0;for(int d=0;d<12;d++){float an=float(d)*0.5236+0.13;vec2 dir=vec2(cos(an),sin(an));float m=0.0;
@@ -107,7 +109,7 @@ function aoCompute(st,prog){
   /* refill the instanced proxies with what stands in this tile */
   for(const I of inst){let n=0;const arr=I.im.instanceMatrix.array,cap=I.im.instanceMatrix.count;for(let i=0;i<I.cap&&n<cap;i++){const x=I.pts[i*2],z=I.pts[i*2+1];if(x<ax-8||x>ax+W+8||z<az-8||z>az+W+8)continue;arr.set(I.src.subarray(i*16,i*16+16),n*16);n++}
    I.im.count=n;I.im.visible=n>0;I.im.instanceMatrix.needsUpdate=true}
-  for(let j=0;j<GN;j++)for(let i=0;i<GN;i++)gData[j*GN+i]=Math.max(0,Math.min(255,Math.round((islandH(ax+i*4,az+j*4)+2)/5*255)));gTex.needsUpdate=true;
+  for(let j=0;j<GN;j++)for(let i=0;i<GN;i++)aoGround(gData,(j*GN+i)*2,ax+i*4,az+j*4);gTex.needsUpdate=true;
   cam.left=-W/2;cam.right=W/2;cam.top=-W/2;cam.bottom=W/2;cam.position.set(ax+W/2,300,az+W/2);cam.lookAt(ax+W/2,0,az+W/2);cam.updateProjectionMatrix();cam.updateMatrixWorld();
   R.setClearColor(0x000000,0);R.setRenderTarget(rtH);R.render(hs,cam);
   R.setRenderTarget(rtA);R.render(sA,qcam);R.setRenderTarget(rtO);R.render(sB,qcam);
@@ -118,14 +120,14 @@ function aoCompute(st,prog){
   return true};
  const done=()=>{R.setRenderTarget(prevRT);R.setClearColor(prevClr,prevA);R.autoClear=prevAuto;R.shadowMap.autoUpdate=prevSh;
   rtH.dispose();rtA.dispose();rtO.dispose();hm.dispose();gTex.dispose();for(const I of inst)I.im.dispose&&I.im.dispose();AO.ms.gpu=Math.round(performance.now()-t0)};
- return {step,done,n:()=>tiles.length,i:()=>ti}}
+ return {step,done,n:()=>tiles.length,i:()=>ti,from:v=>{ti=Math.min(v,tiles.length)}}}
 /* the coarse map: 8 m texels, R = shade (mean of the block), A = ground height (-2..3 m) */
-function aoCoarse(){const N=AO.cN,BN=AO.blk/AO.out,S=BN/N,W=AO.nbx*N,H=AO.nbz*N,c=new Uint8Array(W*H*2),k=AO.blk/N;
- for(let j=0;j<H;j++)for(let i=0;i<W;i++){const o=(j*W+i)*2;c[o]=255;c[o+1]=Math.max(0,Math.min(255,Math.round((islandH(AO.x0+(i+.5)*k,AO.z0+(j+.5)*k)+2)/5*255)))}
- for(const [key,d] of AO.blocks){const ga=key%AO.nbx,gb=(key/AO.nbx)|0;for(let j=0;j<N;j++)for(let i=0;i<N;i++){let s=0;for(let y=0;y<S;y++)for(let x=0;x<S;x++)s+=d[(j*S+y)*BN+i*S+x];c[((gb*N+j)*W+ga*N+i)*2]=Math.round(s/(S*S))}}
+function aoCoarse(){const N=AO.cN,BN=AO.blk/AO.out,S=BN/N,W=AO.nbx*N,H=AO.nbz*N,c=new Uint8Array(W*H*4),k=AO.blk/N;
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const o=(j*W+i)*4;c[o]=c[o+3]=255;aoGround(c,o+1,AO.x0+(i+.5)*k,AO.z0+(j+.5)*k)}
+ for(const [key,d] of AO.blocks){const ga=key%AO.nbx,gb=(key/AO.nbx)|0;for(let j=0;j<N;j++)for(let i=0;i<N;i++){let s=0;for(let y=0;y<S;y++)for(let x=0;x<S;x++)s+=d[(j*S+y)*BN+i*S+x];c[((gb*N+j)*W+ga*N+i)*4]=Math.round(s/(S*S))}}
  return c}
 function aoTextures(coarse){const W=AO.nbx*AO.cN,H=AO.nbz*AO.cN;
- const ct=new THREE.DataTexture(coarse,W,H,THREE.LuminanceAlphaFormat);ct.unpackAlignment=2;ct.magFilter=ct.minFilter=THREE.LinearFilter;ct.needsUpdate=true;AO.U.uAOc.value=ct;
+ const ct=new THREE.DataTexture(coarse,W,H,THREE.RGBAFormat);ct.magFilter=ct.minFilter=THREE.LinearFilter;ct.needsUpdate=true;AO.U.uAOc.value=ct;
  AO.U.uAOc0.value.set(AO.x0,AO.z0,1/(AO.nbx*AO.blk),1/(AO.nbz*AO.blk));
  const N=AO.winN,wt=new THREE.DataTexture(new Uint8Array(N*N).fill(255),N,N,THREE.LuminanceFormat);wt.unpackAlignment=1;wt.magFilter=wt.minFilter=THREE.LinearFilter;wt.needsUpdate=true;AO.win=wt;AO.U.uAOw.value=wt;
  AO.U.uAOw0.value.set(0,0,1/(N*AO.out),0)}
@@ -142,18 +144,21 @@ function aoRun(){const T0=performance.now(),bar=v=>{if(loadBarEl)loadBarEl.style
  const run=async()=>{if(!ISL.ready||/[?&]noao\b/.test(location.search))return;
   AO.x0=-ISL.SX/2;AO.z0=-ISL.SY/2;AO.nbx=Math.ceil(ISL.SX/AO.blk);AO.nbz=Math.ceil(ISL.SY/AO.blk);
   msg('Shading the streets…');bar(96.5);await tick();
-  const st=aoStatics(),key=aoHash(st);let coarse=null;
+  AO.busy=true;const st=aoStatics(),key=aoHash(st);let coarse=null;
   const rec=/[?&]aofresh\b/.test(location.search)?null:await aoDB('get');
-  if(rec&&rec.key===key&&rec.keys&&rec.data){msg('Loading saved shading…');bar(98);await tick();
-   const keys=new Int32Array(rec.keys),BS=(AO.blk/AO.out)**2,data=new Uint8Array(rec.data);for(let i=0;i<keys.length;i++)AO.blocks.set(keys[i],data.subarray(i*BS,i*BS+BS));
-   coarse=new Uint8Array(rec.coarse);AO.cached=true;AO.ms.read=Math.round(performance.now()-T0)}
+  const load=()=>{const keys=new Int32Array(rec.keys),BS=(AO.blk/AO.out)**2,data=new Uint8Array(rec.data);for(let i=0;i<keys.length;i++)AO.blocks.set(keys[i],data.subarray(i*BS,i*BS+BS))};
+  if(rec&&rec.key===key&&rec.keys&&rec.data&&!rec.part){msg('Loading saved shading…');bar(98);await tick();
+   load();coarse=new Uint8Array(rec.coarse);AO.cached=true;AO.ms.read=Math.round(performance.now()-T0)}
   else{const job=aoCompute(st,null);let last=performance.now();
+   const pack=()=>{const keys=[...AO.blocks.keys()],BS=(AO.blk/AO.out)**2,data=new Uint8Array(keys.length*BS);keys.forEach((k,i)=>data.set(AO.blocks.get(k),i*BS));return{key,keys:new Int32Array(keys).buffer,data:data.buffer,t:Date.now()}};
+   /* 2.25: a slow phone that ran out of its 20 s last time carries on from where it stopped */
+   if(rec&&rec.key===key&&rec.part&&rec.keys&&rec.data){load();job.from(rec.part);AO.ms.from=rec.part}
    while(!AO.abort&&job.step()){if(performance.now()-last>30){bar(96.5+2.5*job.i()/Math.max(1,job.n()));msg('Shading the streets… '+Math.round(100*job.i()/Math.max(1,job.n()))+'%');await tick();last=performance.now()}}
-   job.done();if(AO.abort)return;
+   job.done();if(AO.abort){aoDB('put',Object.assign(pack(),{part:job.i()}));AO.ms.part=job.i();return}
    msg('Shading the buildings…');bar(99.2);await tick();const t1=performance.now();coarse=aoCoarse();AO.ms.coarse=Math.round(performance.now()-t1);
-   const keys=[...AO.blocks.keys()],BS=(AO.blk/AO.out)**2,data=new Uint8Array(keys.length*BS);keys.forEach((k,i)=>data.set(AO.blocks.get(k),i*BS));
-   aoDB('put',{key,keys:new Int32Array(keys).buffer,data:data.buffer,coarse:coarse.buffer,t:Date.now()}).then(ok=>{AO.ms.saved=!!ok});
-   AO.ms.bytes=data.length+coarse.length}
+   const all=pack();
+   aoDB('put',Object.assign(all,{coarse:coarse.buffer})).then(ok=>{AO.ms.saved=!!ok});
+   AO.ms.bytes=all.data.byteLength+coarse.length}
   if(AO.abort)return;
   msg(AO.cached?'Loading saved shading…':'Shading the buildings…');bar(99.6);await tick();
   aoTextures(coarse);
@@ -161,4 +166,4 @@ function aoRun(){const T0=performance.now(),bar=v=>{if(loadBarEl)loadBarEl.style
   scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters&&Math.abs(o.geometry.parameters.width-ISL.SX)<1)aoWrap(o.material)});
   AO.ready=true;AO.U.uAOs.value=AO.str;aoTrack(true);AO.ms.blocks=AO.blocks.size};
  let tm;const to=new Promise(r=>{tm=setTimeout(()=>{AO.abort=true;console.warn('AO: gave up after 20 s, starting without shading');r()},20000)});
- return Promise.race([run().catch(e=>{console.warn('AO',e)}),to]).then(()=>{clearTimeout(tm);AO.ms.total=Math.round(performance.now()-T0);console.log('AO',JSON.stringify(AO.ms))})}
+ return Promise.race([run().catch(e=>{console.warn('AO',e)}),to]).then(()=>{clearTimeout(tm);AO.busy=false;AO.ms.total=Math.round(performance.now()-T0);console.log('AO',JSON.stringify(AO.ms))})}

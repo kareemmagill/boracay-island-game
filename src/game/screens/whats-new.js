@@ -4,7 +4,10 @@
 //@@ 0040 BUILD, DEMO, newsRender
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.24',d:'29 Dec 2026',notes:[
+var BUILD={v:'Beta 2.25',d:'29 Dec 2026',notes:[
+  ['Boracay has hills! Mount Luho is a real mountain now, about 60 m up at the view deck, and the headland rises straight behind Diniwid Beach. Both are shaped from the real height map. Roads climb them, houses step down the slopes, and you can see the ridge in the haze from the beaches. The rest of the island is as flat as before','drive'],
+  ['Cars, trikes and bikes tilt with the slope, and tapping the ground to walk works on hillsides too','drive'],
+  ['Much quicker loading: placing the bars and cafes by Willy\'s Rock made every load wait. They stand in the same spots, but finding them is now almost instant'],
   ['New look, part 2: every road vehicle is rebuilt from photos of the real ones. E-trikes in green and blue with the big sloping windscreen and the spare on the roof, motor tricycles with the steel sidecar, bent canopy and FOR HIRE board, jeepneys, vans, pickups, scooters. Shiny paint, real wheels, number plates. Like on the real island, most cars are now white','drive'],
   ['Nobody\'s head sticks out of the roof any more. Your partner used to sit half a metre too high in everything you drove; now you, your partner, the gang and all the passengers sit properly under the roof, hats and all','level1'],
   ['New bangkas and paraws: painted hulls that sweep up at the bow, bent arms, double bamboo floats, names on the side. The paraws carry the big blue sail with its long boom. The boat Shannon and Tox arrive on is new too','level1'],

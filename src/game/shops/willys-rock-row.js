@@ -35,13 +35,19 @@ var ROW={built:false,err:0,P:[],
   {id:'ambass',poi:[-1390.6,-94.9],w:30,name:'Al Fresco, Ambassador in Paradise',ic:'🦍',col:'#e0603a',K:'BUFFET',O:[['Breakfast buffet (6:30 to 10 am)',850,100,1],['Island-hopping trip from the activity desk',2500,0,2],['Seafood pasta under the bamboo',680,50,0],['Mango daiquiri at the stone bar',350,10,1],['Lounger and thatched umbrella for the day',600,0,1]]}],
  build(){if(this.built)return true;if(typeof JONY==='undefined'||!JONY.built||typeof RCX==='undefined'||!RCX.built||!SPA.w)return false;const F=FRONTS,sw=SPA.w;
   const taken=[WATS.w,TAPA.w,SPA.w,ASTO.w,JONY.w,WILLY&&WILLY.w,HAVA&&HAVA.w,PLAYA&&PLAYA.w].filter(Boolean).map(o=>({x:o.x,z:o.z,r:9}));
-  for(const sp of this.SPEC){let best=null,bd=1e9;const px0=sp.poi[0],pz0=-sp.poi[1],cands=[];
+  /* 2.25: this took 17 s of every load (each place tried the whole beach front against every wall and vehicle). A front lies within
+     32 m of its point on the path, so the tries go nearest first and stop once none left can be nearer than the best. Same places as before */
+  const veh0=DMG.skipVeh;DMG.skipVeh=true;try{
+  for(const sp of this.SPEC){let best=null,bd=1e9;const px0=sp.poi[0],pz0=-sp.poi[1],tries=[],add=(x,z,side)=>{const P=F.nearPath(x,z);if(P)tries.push([Math.hypot(P[0]-px0,P[1]-pz0)-32,x,z,side,P])};
    /* probe round the real spot itself: the shore curves towards Willy's Rock, so a front counts when it faces the sea there
       (the ground 20 m out along its normal is lower than 20 m behind it) */
-   for(let gx=-70;gx<=70;gx+=5)for(let gz=-70;gz<=70;gz+=5){const c=RCX.front(px0+gx,pz0+gz);if(!c||c.hit>=16)continue;const sea=islandElev(c.x+c.nx*20,c.z+c.nz*20)<islandElev(c.x-c.nx*20,c.z-c.nz*20)-.3;if(sea)cands.push([c,c.nx,c.nz])}
-   for(let off=-900;off<=900;off+=3)cands.push([RCX.front(sw.px+sw.tx*off-sw.nx*6,sw.pz+sw.tz*off-sw.nz*6),sw.nx,sw.nz]);
-   for(const [c,snx,snz] of cands){if(!c||c.hit>=16||c.nx*snx+c.nz*snz<.6)continue;if(taken.some(o=>Math.hypot(o.x-c.x,o.z-c.z)<o.r+sp.w/2))continue;const d=Math.hypot(c.x-sp.poi[0],c.z+sp.poi[1]);if(d<bd){bd=d;best=c}}
+   for(let gx=-70;gx<=70;gx+=5)for(let gz=-70;gz<=70;gz+=5)add(px0+gx,pz0+gz,0);
+   for(let off=-900;off<=900;off+=3)add(sw.px+sw.tx*off-sw.nx*6,sw.pz+sw.tz*off-sw.nz*6,1);
+   tries.sort((a,b)=>a[0]-b[0]);
+   for(const [lb,x,z,side,P] of tries){if(lb>=bd)break;const c=RCX.front(x,z,16,P);if(!c)continue;
+    if(side?c.nx*sw.nx+c.nz*sw.nz<.6:!(islandElev(c.x+c.nx*20,c.z+c.nz*20)<islandElev(c.x-c.nx*20,c.z-c.nz*20)-.3))continue;if(taken.some(o=>Math.hypot(o.x-c.x,o.z-c.z)<o.r+sp.w/2))continue;const d=Math.hypot(c.x-sp.poi[0],c.z+sp.poi[1]);if(d<bd){bd=d;best=c}}
    if(!best)continue;(this.dist=this.dist||{})[sp.id]=bd|0;taken.push({x:best.x,z:best.z,r:sp.w/2});try{this.one(sp,best,F)}catch(e){console.warn('row',sp.id,e)}}
+  }finally{DMG.skipVeh=veh0}
   HINTS.unshift(()=>{const k=this.at();if(!k)return '';const t=APP||usedTouch?'Tap':'Press E:';if(k.hide)return k.who+': empty and half-collapsed. '+t+' HIDE to lie low and shed Heat';const o=k.O[k.sel];return k.who+': '+o[0]+', ₱'+o[1].toLocaleString()+(o[2]?', +'+o[2]+' health':'')+(o[3]?', Status +'+o[3]:'')+'. '+t+' '+k.K+' for the next, double-tap to buy'});
   USES.unshift(()=>this.use());if(typeof MOB!=='undefined'&&MOB.acts)MOB.acts.unshift(()=>{const k=this.at();return k?k.hide?'HIDE':k.K:''});return this.built=true},
  one(sp,w,F){const g=RCX.grp(w.x+w.nx*1.6,w.z+w.nz*1.6,w.nx,w.nz);g.updateMatrixWorld(true);const b=(a,c,d,col,x,y,z)=>F.box(a,c,d,col,x,y,z,g),W=sp.w,h=W/2;

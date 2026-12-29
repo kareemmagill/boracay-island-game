@@ -76,7 +76,7 @@ function dmgSetVel(v,x,z,spin){
  v.sx=x;v.sz=z;v.sw=(v.sw||0)+(spin||0);
  if(!v.sl){v.sl=1;v.h0x=Math.cos(v.yaw);v.h0z=-Math.sin(v.yaw);DMG.slide.push(v)}
 }
-function dmgPlace(v){v.mesh.position.set(v.x,Math.max(islandH(v.x,v.z),.2)+(v.mode==='ai'&&v.r?v.r.lift:0)+(v.hy||0),v.z);v.mesh.rotation.y=v.yaw}
+function dmgPlace(v){v.mesh.position.set(v.x,Math.max(islandH(v.x,v.z),.2)+(v.mode==='ai'&&v.r?v.r.lift:0)+(v.hy||0),v.z);if(ISL.hill&&ISL.hill(v.x,v.z)&&!v.tipped&&!v.wk)hillTilt(v.mesh,v.x,v.z,v.yaw,VT[v.ti].len,0,VT[v.ti].bike);else v.mesh.rotation.y=v.yaw}
 // move a VEH by (dx,dz); traffic keeps its place on its road in step
 function dmgMove(v,dx,dz){v.x+=dx;v.z+=dz;if(v.mode==='ai'&&v.r&&v.h0x!=null){const d=v.dir;v.s+=d*(dx*v.h0x+dz*v.h0z);v.off+=d*(-dx*v.h0z+dz*v.h0x)}}
 // two VEH overlapping by o (pushes a out of b): separate, exchange momentum, damage both by the closing speed

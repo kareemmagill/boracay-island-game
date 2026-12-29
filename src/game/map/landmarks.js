@@ -205,9 +205,9 @@ function lmInit(){if(LM.on)return;LM.on=true;const t0=performance.now(),seaYaw=b
   lmPut("Cujo's Keyhole arch",P,x,z,yw,{col:[-9,-5,-1,3,7,10].map(u=>[u,0,3.2]).concat([[-9,3.6,2],[8.6,-3.4,2.2]]),moved:d,label:"Keyhole"});lmClearTrees(x,z,16)},40);
  // Mount Luho view deck: three stacked concrete decks with railings and a stair
  go('Mt Luho view deck',[-119,-486],0,8,'land',(x,z,d)=>{const P=[],cn='#a19b90',mt='#2a2d2d';for(const [w,y] of [[12,0],[10,4.5],[8,9]]){P.push(lmB(w,.4,w,cn,0,y+4,0));
-   for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]])P.push(lmC(.3,.3,4.4,cn,a*(w/2-.6),y-.4,b*(w/2-.6)));
+   for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]])P.push(lmC(.3,.3,y?4.4:13.4,cn,a*(w/2-.6),y?y-.4:-9.4,b*(w/2-.6)));   /* the lowest posts go down into the slope */
    for(let s=0;s<4;s++){const a=s*Math.PI/2;P.push(lmB(.08,.08,w,mt,Math.cos(a)*(w/2-.1),y+5.3,Math.sin(a)*(w/2-.1),a))}}
-  P.push([new THREE.BoxGeometry(2,.3,14),cn,[8.5,2.2,0],[.55,0,0]]);P.push(lmB(.15,3,2.2,'#2d5aa8',-6.5,0,6.5));
+  P.push([new THREE.BoxGeometry(2,.3,26),cn,[8.5,-.94,5.11],[.55,0,0]]);P.push(lmB(.15,3,2.2,'#2d5aa8',-6.5,0,6.5));
   lmPut('Mt Luho view deck',P,x,z,0,{col:[[0,0,6.5]],moved:d,label:'Luho View Deck'})},60);
  // Crocodile Island: a chain of grey rocks with a scrubby back, snout to the ENE
  go('Crocodile Island rocks',[2341,2500],0,1,'any',(x,z,d)=>{const P=[],ax=60*Math.PI/180,ux=Math.sin(ax),uz=-Math.cos(ax);

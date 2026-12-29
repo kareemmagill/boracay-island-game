@@ -45,6 +45,7 @@ function buildIsland(D){
  const G=D.grid,GW=G.w,GH=G.h,SX=G.sx,SY=G.sy;
  const bin=atob(G.z),zz=new Int16Array(bin.length/2);
  for(let i=0;i<zz.length;i++)zz[i]=(bin.charCodeAt(2*i)|bin.charCodeAt(2*i+1)<<8)<<16>>16;
+ const zzR=Int16Array.from(zz);   /* the real heights, before the coast is smoothed: the hills are made from these */
  shapeCoast(D,zz,GW,GH,SX,SY);
  // a flat island: everything above 0.6 m is squeezed into a low plain that tops out about 1.5 m above the sea.
  // The real heights are kept for choosing what grows where.
@@ -53,8 +54,11 @@ function buildIsland(D){
  const raw0=(c,r)=>zz0[Math.min(GH-1,Math.max(0,r))*GW+Math.min(GW-1,Math.max(0,c))]/10;
  ISL.elev0=(x,z)=>{const c=(x+SX/2)/SX*GW-.5,r=(SY/2+z)/SY*GH-.5;return raw0(Math.round(c),Math.round(r))};
  const raw=(c,r)=>zz[Math.min(GH-1,Math.max(0,r))*GW+Math.min(GW-1,Math.max(0,c))]/10;
- ISL.elev=(x,y)=>{const c=(x+SX/2)/SX*GW-.5,r=(SY/2-y)/SY*GH-.5,c0=Math.floor(c),r0=Math.floor(r),fc=c-c0,fr=r-r0;
+ const flat=(x,y)=>{const c=(x+SX/2)/SX*GW-.5,r=(SY/2-y)/SY*GH-.5,c0=Math.floor(c),r0=Math.floor(r),fc=c-c0,fr=r-r0;
   return raw(c0,r0)*(1-fc)*(1-fr)+raw(c0+1,r0)*fc*(1-fr)+raw(c0,r0+1)*(1-fc)*fr+raw(c0+1,r0+1)*fc*fr};
+ {const rawR=(c,r)=>zzR[Math.min(GH-1,Math.max(0,r))*GW+Math.min(GW-1,Math.max(0,c))]/10,HM=makeHills((x,y)=>{const c=(x+SX/2)/SX*GW-.5,r=(SY/2-y)/SY*GH-.5,c0=Math.floor(c),r0=Math.floor(r),fc=c-c0,fr=r-r0;
+   return rawR(c0,r0)*(1-fc)*(1-fr)+rawR(c0+1,r0)*fc*(1-fr)+rawR(c0,r0+1)*(1-fc)*fr+rawR(c0+1,r0+1)*fc*fr},flat,GW,GH,SX,SY,D.roads);
+  ISL.hill=HM.hill;ISL.hm=HM;ISL.elev=(x,y)=>flat(x,y)+HM.hill(x,-y)}
  Object.assign(ISL,{SX,SY,ready:true});
  const H=(x,y)=>islandH(x,-y);           // display height at data coordinates
 
@@ -99,12 +103,14 @@ function buildIsland(D){
  const tg=new THREE.PlaneGeometry(SX,SY,GW-1,GH-1);tg.rotateX(-Math.PI/2);
  const tpos=tg.attributes.position;for(let i=0;i<tpos.count;i++)tpos.setY(i,islandH(tpos.getX(i),tpos.getZ(i)));
  tg.computeVertexNormals();
+ /* the plain is lit as if it were level; only the hills have slopes that catch the light */
+ {const N=tg.attributes.normal,HM=ISL.hm;for(let i=0;i<N.count;i++)if(!(HM.F[i]>0||HM.ON[i]||HM.ON[i-1]||HM.ON[i-GW]||HM.ON[i-GW-1]))N.setXYZ(i,0,1,0)}
  // our own ground: the area map is read smoothly and snapped to a small palette, so edges are crisp curves instead of
  // 2.5 m blocks; half-metre grain, wet sand and a lapping foam line are drawn on top in the shader
  const groundMat=toon({map:tex});
  groundMat.onBeforeCompile=sh=>{sh.uniforms.uT=PEOPLE_T;sh.uniforms.uWv={value:WAVES};
-  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz);').replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform float uT;uniform sampler2D uWv;')
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying float vUp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvUp=normal.y;vWP=(modelMatrix*vec4(transformed,1.0)).xyz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying float vUp;uniform float uT;uniform sampler2D uWv;')
    .replace('#include <map_fragment>',`vec3 c=texture2D(map,vUv).rgb;float h=vWP.y,df=clamp(1.0-length(vWP-cameraPosition)/160.0,0.0,1.0);
     vec4 w=texture2D(uWv,vWP.xz*.19);float n=w.a+(texture2D(uWv,vWP.zx*.87).a-.5)*.75*df*df,n2=texture2D(uWv,vWP.zx*.017).a;   /* fine grain, and broad patches */
     if(h>-0.04){vec3 P[12];P[0]=vec3(.953,.890,.741);P[1]=vec3(.549,.753,.388);P[2]=vec3(.373,.604,.282);P[3]=vec3(.498,.639,.337);P[4]=vec3(.612,.796,.416);P[5]=vec3(.867,.816,.706);
@@ -122,7 +128,8 @@ function buildIsland(D){
      else if(h<wl&&h>wl-.11&&fn>.58)c=mix(c,vec3(.93,.98,1.0),.55);
      if(sand)c=mix(c,vec3(.915,.872,.790),.6)*(1.0+((n-.5)*.17+(w.g-.5)*.10)*df+(n2-.5)*.13);                   // sand: grain, wind ripples, paler and darker stretches
      else if(bi==5||bi==6||bi==7||bi==8)c*=1.0+(n-.5)*.16*df+(n2-.5)*.10;        // paving, rock, building plots
-     else{c*=vec3(.93,.90,.86)*(1.0+((n-.5)*.36+(w.r-.5)*.14)*df+(n2-.5)*.24);c=mix(c,c*vec3(1.20,1.02,.78),clamp((n2-.42)*1.4,0.0,.6));}   // grass: tufts, and drier patches
+     else{c*=vec3(.93,.90,.86)*(1.0+((n-.5)*.36+(w.r-.5)*.14)*df+(n2-.5)*.24);c=mix(c,c*vec3(1.20,1.02,.78),clamp((n2-.42)*1.4,0.0,.6));}
+     if(vUp<.965){float rk=smoothstep(.0,.10,.945-vUp+(n-.5)*.09+(n2-.5)*.05);c=mix(c,mix(vec3(.50,.43,.33),vec3(.66,.62,.54),clamp(n*1.3-.1,0.0,1.0))*(.86+.3*w.r),rk*.85);}   /* steep: bare earth and rock */   // grass: tufts, and drier patches
     }else{c=mix(c,vec3(.30,.70,.78),clamp(.45-h*.25,0.0,.75));
      /* 1.52: deeper than 1.2 m you swim, so that water is a deeper blue, with a pale lip along the drop-off: wade up to the line.
         The seabed mesh is drawn at half the depth (islandH), so 1.2 m deep is h = -0.6 here */
@@ -132,6 +139,7 @@ function buildIsland(D){
      float ca=1.0-abs(texture2D(uWv,vWP.xz*.12+uT*.015).b-texture2D(uWv,vWP.zx*.17-uT*.019).b)*3.2;ca=max(ca,0.0);ca*=ca*ca*ca;
      c*=1.0+(n-.5)*.14*df+(ca*.34-.06)*df*smoothstep(-1.3,-.12,h);}
     diffuseColor.rgb*=c;`)};
+ try{hillFar()}catch(e){console.warn('hillFar',e)}
  const terrain=new THREE.Mesh(tg,groundMat);terrain.receiveShadow=true;scene.add(terrain);
  /* the sea's surface (2.23): one sheet for the pale water near the island (it used to be a sheet of its own) and the deep blue that takes
     over where the map tile ends. On it: ripples in three sizes drifting with the wind, the sky mirrored more the flatter you look
@@ -198,6 +206,11 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
  });
  roadTex.wrapS=THREE.ClampToEdgeWrapping;roadTex.wrapT=THREE.RepeatWrapping;roadTex.minFilter=THREE.NearestMipmapLinearFilter;roadTex.anisotropy=4;
  const RP=[],RU=[];
+ /* on a hill a piece of road is cut along the triangles of the ground, so it lies on the slope exactly and nothing pokes through */
+ const HCX=ISL.hm.CX,HCZ=ISL.hm.CZ,clip=(P,a,b,c)=>{const o=[];for(let i=0;i<P.length;i++){const A=P[i],Bq=P[(i+1)%P.length],da=a*A[0]+b*A[1]+c,db=a*Bq[0]+b*Bq[1]+c;if(da>=0)o.push(A);if(da>=0!==db>=0){const t=da/(da-db);o.push(A.map((v,k)=>v+(Bq[k]-v)*t))}}return o};
+ const drape=(q,lift)=>{const P=[q[0],q[1],q[3],q[2]].map(v=>[(v[0]+SX/2)/HCX,(v[2]+SY/2)/HCZ,v[3],v[4]]);let i0=1e9,i1=-1e9,j0=1e9,j1=-1e9;for(const v of P){i0=Math.min(i0,v[0]);i1=Math.max(i1,v[0]);j0=Math.min(j0,v[1]);j1=Math.max(j1,v[1])}
+  for(let i=Math.floor(i0);i<=Math.floor(i1);i++)for(let j=Math.floor(j0);j<=Math.floor(j1);j++){let C=clip(clip(clip(clip(P,1,0,-i),-1,0,i+1),0,1,-j),0,-1,j+1);if(C.length<3)continue;
+   for(const s of [1,-1]){const T=clip(C,-s,-s,s*(i+j+1));if(T.length<3)continue;for(let k=1;k<T.length-1;k++)for(const v of [T[0],T[k],T[k+1]]){const x=v[0]*HCX-SX/2,z=v[1]*HCZ-SY/2;RP.push(x,Math.max(islandH(x,z),.2)+lift,z);RU.push(v[2],v[3])}}}};
  function ribbon(p,w,style,flat){
   const n=p.length/2,u0=(style*CW+.5)/(NC*CW),u1=(style*CW+CW-.5)/(NC*CW),lift=RLIFT[style]+(RP.length/18%3)*.0015;let d=0;
   const nr=j=>{const ex=p[2*j+2]-p[2*j],ey=p[2*j+3]-p[2*j+1],l=Math.hypot(ex,ey)||1;return[-ey/l,ex/l]},mit=j=>{const A=nr(Math.max(0,j-1)),Bn=nr(Math.min(n-2,j));let mx=A[0]+Bn[0],my=A[1]+Bn[1];const l=Math.hypot(mx,my);if(l<1e-6){mx=Bn[0];my=Bn[1]}else{mx/=l;my/=l}const k=w/2/Math.max(.35,mx*A[0]+my*A[1],mx*Bn[0]+my*Bn[1]);return[mx*k,my*k]};
@@ -206,12 +219,13 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
    for(let s=0;s<steps;s++){const a=s/steps,b=(s+1)/steps,ax=x1+(x2-x1)*a,ay=y1+(y2-y1)*a,bx=x1+(x2-x1)*b,by=y1+(y2-y1)*b;
     const ha=flat!=null?Math.max(flat,H(ax,ay)+.12):Math.max(H(ax,ay),0.2)+lift,hb=flat!=null?Math.max(flat,H(bx,by)+.12):Math.max(H(bx,by),0.2)+lift,va=d/REP,vb=(d+L/steps)/REP;d+=L/steps;
     const ox=oxa+(oxb-oxa)*a,oy=oya+(oyb-oya)*a,ox2=oxa+(oxb-oxa)*b,oy2=oya+(oyb-oya)*b,v=[[ax+ox,ha,-(ay+oy),u0,va],[ax-ox,ha,-(ay-oy),u1,va],[bx+ox2,hb,-(by+oy2),u0,vb],[bx-ox2,hb,-(by-oy2),u1,vb]];
+    if(flat==null&&v.some(q=>ISL.hill(q[0],q[2])>0)){drape(v,lift);continue}
     for(const k of [0,1,2,2,1,3]){RP.push(v[k][0],v[k][1],v[k][2]);RU.push(v[k][3],v[k][4])}}}
  }
  for(const r of D.roads){const dm=r.c==='pedestrian'&&Math.hypot(r.p[0]+470,r.p[1]+1200)<380,w=dm?7.5:(ROADW[r.c]||[3])[0];ribbon(r.p,w,dm?RS.dmall:RS[r.c]??RS.footway);roadSegs(r.p,w/2,RLIFT[dm?RS.dmall:RS[r.c]??RS.footway])}
  for(const p of D.piers)ribbon(p.p,4,RS.pier,.7);
  {const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(RP,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(RU,2));geo.computeVertexNormals();
-  const m=new THREE.Mesh(geo,toon({map:roadTex,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));m.receiveShadow=true;scene.add(m)}
+  const m=new THREE.Mesh(geo,toon({map:roadTex,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));m.receiveShadow=true;m.userData.road=1;scene.add(m)}
 
  // buildings, merged into one mesh with black outlines, plus a grid for collisions.
  // Walls carry a window texture (a floor every 3 m); small houses and shops get pitched tin roofs,
@@ -421,7 +435,8 @@ for(int i=0;i<6;i++){if(float(i)>=uChN)break;vec4 A=uChA[i],B=uChB[i],C=uChC[i];
  buildVehicles(D);
  // boracay_trees.png, drawn from the OpenStreetMap land use, tells the planter where the woods are
  // the loading screen stays up until the forest is planted and built, so the trees never pop in after everything else
- let treesUp=false;const treesDone=()=>{if(treesUp)return;treesUp=true;try{buildTreeSprites()}catch(e){console.warn(e)}try{randomStart()}catch(e){console.warn(e)}try{chunkStatic()}catch(e){console.warn('chunk',e)}/* the shading is worked out (or read back) while the loading screen is still up */aoRun().then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{startReady()})))};
+ let treesUp=false;const treesDone=()=>{if(treesUp)return;treesUp=true;try{buildTreeSprites()}catch(e){console.warn(e)}try{randomStart()}catch(e){console.warn(e)}try{chunkStatic()}catch(e){console.warn('chunk',e)}/* the shading is worked out (or read back) while the loading screen is still up */aoRun().then(()=>{/* 2.25: the first frames are slow (things set themselves up, the phone readies its drawing programs): they stay behind the loading screen too, for 3 s at most */
+   let n=0;const t0=performance.now(),go=()=>{if(++n<6||!ROW.built&&performance.now()-t0<3000)requestAnimationFrame(go);else startReady()};requestAnimationFrame(go)})};
  if(loadMsg)loadMsg.textContent='Planting the palm trees…';if(loadBarEl)loadBarEl.style.width='96%';
  new THREE.TextureLoader().load('boracay_trees.png',t=>{ISL.sat=true;try{plantForest(D,t.image)}catch(e){console.warn(e)}treesDone();t.dispose()},undefined,()=>treesDone());
  setTimeout(treesDone,15000);initFight();buildWheel();equip(0);buildMap(D);initHeli(D);initDogs(D);KITE_build(D);seaInit(D);initPeople3D();initDmg(D);initPolice(D);

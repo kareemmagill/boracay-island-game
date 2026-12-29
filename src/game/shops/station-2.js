@@ -204,8 +204,8 @@ var FRONTS={built:false,tries:0,list:[],touts:[],PTS:null,cool:0,
    crossed sticks, a tribal frieze, tall tiki statues at the hotel door and its carved sign), Exit Brew's coffee stall with its
    chalkboard, and the open bamboo beach bar with wooden benches next door */
 var RCX={built:false,err:0,shops:[],
- front(qx,qz){const P=FRONTS.nearPath(qx,qz);if(!P)return null;const [px,pz,tx,tz]=P;let lx=tz,lz=-tx;if(Math.hypot(qx-(px+lx),qz-(pz+lz))>Math.hypot(qx-(px-lx),qz-(pz-lz))){lx=-lx;lz=-lz}
-  let hit=null;for(let d=0;d<60;d+=.5)if(blocked(px+lx*d,pz+lz*d)){hit=d;break}if(hit==null)return null;
+ front(qx,qz,far=60,P=FRONTS.nearPath(qx,qz)){if(!P)return null;const [px,pz,tx,tz]=P;let lx=tz,lz=-tx;if(Math.hypot(qx-(px+lx),qz-(pz+lz))>Math.hypot(qx-(px-lx),qz-(pz-lz))){lx=-lx;lz=-lz}
+  let hit=null;for(let d=0;d<far;d+=.5)if(blocked(px+lx*d,pz+lz*d)){hit=d;break}if(hit==null)return null;
   const bx=px+lx*(hit+.5),bz=pz+lz*(hit+.5);let a=0,b=0;while(a<30&&blocked(bx+tx*a,bz+tz*a))a+=.5;while(b<30&&blocked(bx-tx*b,bz-tz*b))b+=.5;
   return {x:px+lx*hit+tx*(a-b)/2,z:pz+lz*hit+tz*(a-b)/2,nx:-lx,nz:-lz,len:a+b,px,pz,tx,tz,hit}},
  grp(x,z,nx,nz){const g=new THREE.Group();g.position.set(x+nx*.12,Math.max(0,heightAt(x+nx*2,z+nz*2)),z+nz*.12);g.rotation.y=Math.atan2(nx,nz);scene.add(g);return g},
