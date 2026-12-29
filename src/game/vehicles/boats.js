@@ -109,9 +109,7 @@ function seaPose(im,j,x,z,yaw,D,heel,nr){let y=0,p=0,q=heel;
  if(nr){const c=Math.cos(yaw),s=Math.sin(yaw),a=D.hl*.8,b=D.out,hB=seaWave(x+c*(D.cx+a),z-s*(D.cx+a)),hS=seaWave(x+c*(D.cx-a),z-s*(D.cx-a)),hP=seaWave(x-s*b,z-c*b),hR=seaWave(x+s*b,z+c*b);
   y=(hB+hS+hP+hR)*.25;p=(hB-hS)/(2*a)*.8;q-=(hR-hP)/(2*b)*.8}
  _so.position.set(x,D.ry+y,z);_so.rotation.set(q,yaw,p);_so.updateMatrix();im.setMatrixAt(j,_so.matrix)}
-function seaWakeAI(s,dt){const v=Math.hypot(s.vx,s.vz);if(v<1)return;s.wk=(s.wk||0)-dt*v*.8;if(s.wk>0)return;s.wk+=1;
- const D=s.motor?SEA_BD[s.mi|0]:SEA_PD,c=Math.cos(s.yaw),sn=Math.sin(s.yaw),a=D.cx-D.hl,j=(Math.random()-.5)*.8;
- seaFx(SEA_FX.disc,s.x+c*a+sn*j,.06,s.z-sn*a+c*j,sn*j*.8,0,c*j*.8,.4+Math.random()*.2,.4,2.6)}
+function seaWakeAI(s,dt){const v=Math.hypot(s.vx,s.vz);if(v<1)return;const D=s.motor?SEA_BD[s.mi|0]:SEA_PD;WAKE.boat(s,s.x,s.z,s.yaw,v,D,D.out)}
 // the nearest boat whose hull is within 3 m (from outside the floats): a moored or sailing instance ('m', 's') or a free boat ('f')
 function seaReach(x,z,o,src,bx,bz,yaw,D){const dx=x-bx,dz=z-bz;if(Math.abs(dx)>D.hl+3||Math.abs(dz)>D.hl+3)return;const c=Math.cos(yaw),s=Math.sin(yaw),q=D.hl*.9-D.hw;
  let a=dx*c-dz*s-D.cx;a=Math.max(-q,Math.min(q,a))+D.cx;const d=Math.hypot(dx-c*a,dz+s*a)-D.hw;if(d<SEA.nd){SEA.nd=d;SEA.nb.o=o;SEA.nb.src=src}}
@@ -141,7 +139,7 @@ function seaTake(o,src){let Bt=o;
  const p=player.position;seaSplash(p.x,p.z,6,1);
  /* boarding a boat that is sitting by the beach: she swings round to point out to sea, no 3-point turn */
  if(Math.hypot(Bt.vx||0,Bt.vz||0)<1){try{const sy=seaYaw(Bt.x,Bt.z);if(sy!=null){Bt.yaw=sy;Bt.r=0;Bt.g.rotation.y=sy}}catch(e){}}
- if(Bt.dg)dgLaunch(Bt);Bt.man=true;Bt.thr=Bt.k&&src==='s'?1:0;Bt.rud=0;Bt.hintT=6;Bt.idle=0;SEA.boat=Bt;SEA.sw=false;
+ if(Bt.dg)dgLaunch(Bt);Bt.man=true;if(Bt.g)Bt.g.visible=true;Bt.thr=Bt.k&&src==='s'?1:0;Bt.rud=0;Bt.hintT=6;Bt.idle=0;SEA.boat=Bt;SEA.sw=false;
  player.visible=true;pAnim.pose='boat';pAnim.walk=false;
  MODE={name:'boat',B:Bt,focus:new THREE.Vector3(Bt.x,.8,Bt.z),yaw:Bt.yaw,camD:Bt.k?12:14,camH:4.2,speed:0,hint:'',step:seaBoatStep,exit:seaBoatExit}}
 function seaBoatStep(dt){const Bt=this.B,D=Bt.D;seaSim(Bt,dt,true);
@@ -228,11 +226,7 @@ function seaSim(Bt,dt,man){
   let tg;if(Bt.thr>.05&&th>.7)tg=(as<0?-1:1)*Math.max(.2,Math.min(1.35,th*.5));else{tg=Math.atan2(-as,af);if(tg>Math.PI/2)tg-=Math.PI;else if(tg<-Math.PI/2)tg+=Math.PI;tg+=Math.sin(t*13)*.12}   // luffing: edge-on to the wind
   Bt.trim+=wrapA(tg-Bt.trim)*Math.min(1,dt*3);Bt.sail.rotation.y=Bt.trim;Bt.flag.rotation.y=Math.atan2(-as,af)+Math.sin(t*9)*.15}
  // foam wake from the stern (the bow going astern), a bow wave and spray when fast
- if(au>1.2){Bt.wk-=dt*au*2.2;while(Bt.wk<0){Bt.wk+=1;const a=Bt.u>0?D.cx-D.hl:D.cx+D.hl;
-  /* a catamaran (1.53): two wakes, one behind each hull's engine, spreading a little outward */
-  for(const sd of Bt.cat?[-1,1]:[0]){const r=(Math.random()-.5)*(Bt.cat?.5:1.2),j=sd*D.hw*.78+r,o=r*.6+sd*.3;
-   seaFx(SEA_FX.disc,Bt.x+c*a+s*j,.06,Bt.z-s*a+c*j,Bt.vx*.1+s*o,0,Bt.vz*.1+c*o,.35+Math.random()*.25,.45,2.8+Math.random())}}}
- if(au>4&&Math.random()<dt*au*1.5){const a=D.cx+D.hl*.85;for(const sd of [-1,1])seaFx(SEA_FX.disc,Bt.x+c*a+s*sd*D.hw,.06,Bt.z-s*a+c*sd*D.hw,s*sd*1.4+Bt.vx*.3,0,c*sd*1.4+Bt.vz*.3,.3,.5,1.6)}
+ if(au>.7)WAKE.boat(Bt,Bt.x,Bt.z,Bt.yaw,Bt.u,D,bcWood(Bt)?D.out:0,Bt.cat?D.hw*.78:0);   /* 2.34: see wakes.js; a catamaran (1.53) leaves two trails */
  if(au>6&&Math.random()<dt*au*.8){const a=D.cx+D.hl*.9,sd=Math.random()<.5?-1:1;seaFx(SEA_FX.drop,Bt.x+c*a+s*sd*D.hw,.3,Bt.z-s*a+c*sd*D.hw,Bt.vx*.7+s*sd*1.5,2+Math.random()*1.5,Bt.vz*.7+c*sd*1.5,1,0,1.2)}}
 // G: how far the keel (bow, middle, stern) sits below the seabed. Sliding friction grows with it, much weaker back down
 // the slope into deeper water, so a boat noses in a little way and then sticks, but can back off
@@ -363,7 +357,7 @@ function seaStep(dt){try{bcStep(dt)}catch(e){}
    if(d.y<-.8){scene.remove(d.m);SEA.divers.splice(i,1)}}
  }
  if(where==='island'&&ISL.ready&&typeof sbStep==='function')sbStep(dt);
- seaFxStep(SEA_FX.disc,dt,0);seaFxStep(SEA_FX.ring,dt,0);seaFxStep(SEA_FX.drop,dt,1);
+ WAKE.step(dt);seaFxStep(SEA_FX.disc,dt,0);seaFxStep(SEA_FX.ring,dt,0);seaFxStep(SEA_FX.drop,dt,1);
 }
 /* ---------- outboard dinghies: 3 m inflatables pulled up on the sand or at anchor in the shallows; take one with E / GET IN ----------
    Each is a free boat (sbNewBoat, so collisions, shots, fuel and the boat camera all work) with a light, nippy hull: ~12 knots, quick
@@ -427,7 +421,7 @@ function dgFast(b,dt){const D=b.D,au=Math.abs(b.u||0),c=Math.cos(b.yaw),s=Math.s
  if(b.u>5){const a=D.cx-D.hl-.25,sx=b.x+c*a,sz=b.z-s*a;b.rt=(b.rt||0)+dt*au*3;
   while(b.rt>1){b.rt-=1;const j=(Math.random()-.5)*.5,bk=(2+Math.random()*3)*k;
    seaFx(SEA_FX.drop,sx+s*j,.2,sz+c*j,b.vx*.35-c*bk+s*j*1.5,(2.5+Math.random()*3.5)*k+.8,b.vz*.35+s*bk+c*j*1.5,.9+Math.random()*.9,0,1+Math.random()*.4)}
-  b.wf=(b.wf||0)+dt*au*.9;while(b.wf>1){b.wf-=1;for(const sd of [-1,1])seaFx(SEA_FX.disc,sx+s*sd*.9,.06,sz+c*sd*.9,s*sd*2.2*k,0,c*sd*2.2*k,.5+k*.4,.8+k*.6,2.6)}}}
+  }}
 function dgStep(b,dt){if(b.dead){if(b.col){for(const e of b.col)dgUncirc(e);b.col=null}if(b.li!=null&&!b.gone){b.gone=1;dgSet(b,null)}return}
  if(b.man){if(b.anc){b.anc=null;b.sy=null;dgSet(b,null)}if(!b.camSet&&MODE&&MODE.B===b){b.camSet=1;MODE.camD=8.5;MODE.camH=3.2;toast('Dinghy: the fastest thing on the water (28 knots) · hold on!',2.2)}dgFast(b,dt);return}
  b.camSet=0;

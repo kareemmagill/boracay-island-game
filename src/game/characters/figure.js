@@ -312,7 +312,7 @@ const FIG=(()=>{
   const R=G;G=null;return R}
  /* finished shapes are kept: the partner, the driver and the character you play share them */
  const store=new Map();
- function parts(o,q){const k=q+JSON.stringify(o);let r=store.get(k);if(!r){r=q?build(Object.assign({},o),q):lite(Object.assign({},o));store.set(k,r);if(store.size>40)store.delete(store.keys().next().value)}return r}
+ function parts(o,q){const k=q+JSON.stringify(o);let r=store.get(k);if(!r){r=q?build(Object.assign({},o),q):lite(Object.assign({},o));for(const n in r){const p=r[n];if(p&&Array.isArray(p.P)){for(const a of ['P','N','C','F'])p[a]=new Float32Array(p[a]);for(const a of ['I','M'])p[a]=new Uint16Array(p[a])}}   /* 2.34: kept as small numbers, a quarter of the memory of ordinary lists */store.set(k,r);if(store.size>40)store.delete(store.keys().next().value)}return r}
  const geoOf=L=>{let n=0,m=0;for(const p of L){n+=p.P.length;m+=p.I.length}const g=new THREE.BufferGeometry(),P=new Float32Array(n),N=new Float32Array(n),C=new Float32Array(n),K=new Float32Array(n/3),I=new Uint16Array(m);let a=0,b=0;
   for(const p of L){P.set(p.P,a);N.set(p.N,a);C.set(p.C,a);K.set(p.F,a/3);for(let i=0;i<p.I.length;i++)I[b+i]=p.I[i]+a/3;a+=p.P.length;b+=p.I.length}
   g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setAttribute('aCl',new THREE.BufferAttribute(K,1));g.setIndex(new THREE.BufferAttribute(I,1));return g};

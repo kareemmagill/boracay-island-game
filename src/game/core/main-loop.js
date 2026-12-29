@@ -84,7 +84,7 @@ function loopBody(){
   try{CAMX.place(dt,tx,ty,tz,behind)}catch(e){SAFE.e('camx',e)}   // camera presets (V): see CAMX
   try{introCam(dt,tx,ty,tz)}catch(e){SAFE.e('intro',e)}try{TOPV.cam(dt,tx,ty,tz)}catch(e){}try{ATTRACT.cam(dt)}catch(e){console.warn('attract',e);ATTRACT.end()}try{STORY.cam(dt)}catch(e){}try{LV2.cam(dt)}catch(e){}try{PRAG.cam(pcam)}catch(e){SAFE.e('pragcam',e)}
   {const sx=tx-Math.sin(az)*40,sz=tz-Math.cos(az)*40;sunAt(sx,ty,sz)}
-  try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(pcam)}catch(e){SAFE.e('polecam',e)}try{if(typeof SNIPE!=='undefined')SNIPE.cam()}catch(e){SAFE.e('snipecam',e)}try{PROPCULL.refresh(pcam)}catch(e){SAFE.e('cull',e)}try{FIG.after()}catch(e){SAFE.e('figures',e)}R.render(scene,pcam);FMETER.draw();if(BUGREP.want)BUGREP.shot(R.domElement);drawFlare();(loop.q=1,requestAnimationFrame(loop));return;
+  try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}if(CASES.l.length&&(STORY.on||LV2.on))try{CASES.step(dt)}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(pcam)}catch(e){SAFE.e('polecam',e)}try{if(typeof SNIPE!=='undefined')SNIPE.cam()}catch(e){SAFE.e('snipecam',e)}try{PROPCULL.refresh(pcam)}catch(e){SAFE.e('cull',e)}try{FIG.after()}catch(e){SAFE.e('figures',e)}R.render(scene,pcam);FMETER.draw();if(BUGREP.want)BUGREP.shot(R.domElement);drawFlare();(loop.q=1,requestAnimationFrame(loop));return;
  }
  const ox=Math.sin(az)*Math.cos(EL),oy=Math.sin(EL),oz=Math.cos(az)*Math.cos(EL);
  const ux=rz*oy,uy=-rz*ox+rx*oz,uz=-rx*oy;
@@ -96,7 +96,7 @@ function loopBody(){
  }
  cam.position.set(fx+ox*DIST,fy+oy*DIST,fz+oz*DIST);dmgShake(cam);cam.lookAt(fx,fy,fz);
  sunAt(focus.x,focus.y,focus.z);
- try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(cam)}catch(e){SAFE.e('polecam',e)}try{PROPCULL.refresh(cam)}catch(e){SAFE.e('cull',e)}try{FIG.after()}catch(e){SAFE.e('figures',e)}R.render(scene,cam);FMETER.draw();if(BUGREP.want)BUGREP.shot(R.domElement);
+ try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}if(CASES.l.length&&(STORY.on||LV2.on))try{CASES.step(dt)}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(cam)}catch(e){SAFE.e('polecam',e)}try{PROPCULL.refresh(cam)}catch(e){SAFE.e('cull',e)}try{FIG.after()}catch(e){SAFE.e('figures',e)}R.render(scene,cam);FMETER.draw();if(BUGREP.want)BUGREP.shot(R.domElement);
  (loop.q=1,requestAnimationFrame(loop));
 }
 
@@ -106,7 +106,7 @@ function loop(){loop.q=loop.capped=FMETER.drew=0;const f0=performance.now();try{
 size();setView(48);loop();
 // warm-up, a vehicle type per idle moment once the island is up, so taking one later does not stall a frame
 setTimeout(function warm(){if(!ISL.ready){setTimeout(warm,2000);return}let ti=0;const idle=window.requestIdleCallback||(f=>setTimeout(f,120));
- const next=()=>idle(()=>{if(ti>=VT.length){try{R.compile(scene,pcam)}catch(_){}return}try{for(let ci=0;ci<VT[ti].cols.length;ci++){vehGeo(ti,ci,null,false);carGeo(ti,ci)}}catch(_){}ti++;next()});next()},12000);
+ const next=()=>idle(()=>{if(ti>=VT.length){try{R.compile(scene,pcam)}catch(_){}return}try{for(let ci=0;ci<(LOWQ?1:VT[ti].cols.length);ci++){vehGeo(ti,ci,null,false);if(!LOWQ)carGeo(ti,ci)}   /* 2.34: a phone makes one colour of each ahead of time, not all of them: 60 MB less */}catch(_){}ti++;next()});next()},12000);
 //@@ 2530 loadIsland()
 
 loadIsland().catch(e=>{console.error('island',e);ISLAND_FAIL=1;const mem=LOADSTEP==='build'||/memory|allocation|RangeError/i.test(String(e&&(e.name+e.message)));

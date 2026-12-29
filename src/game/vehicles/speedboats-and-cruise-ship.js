@@ -73,7 +73,7 @@ function sbShipStep(dt){const S=SB.shipCfg,Bt=SB.ship;if(!S)return;S.t+=dt;
  if(Bt.dead)return;
  if(Bt.anchT>0&&Bt.ai){Bt.thr=0;Bt.rud=0;Bt.anchT-=dt;Bt.vx*=1-Math.min(1,dt*.3);Bt.vz*=1-Math.min(1,dt*.3);if(Bt.anchT<=0){Bt.anchT=-1;Bt.wp=1;sbHorn(Bt)}}
  // big stern wash
- if(Math.abs(Bt.u)>1&&(S.wk-=dt)<0){S.wk=.18;const c=Math.cos(Bt.yaw),s=Math.sin(Bt.yaw),a=Bt.D.cx-Bt.D.hl;for(let k=-1;k<=1;k++){const j=k*7+(Math.random()-.5)*3;seaFx(SEA_FX.disc,Bt.x+c*a+s*j,.07,Bt.z-s*a+c*j,s*j*.15,0,c*j*.15,2+Math.random(),1.4,7)}}}
+ if(Math.abs(Bt.u)>1)WAKE.boat(Bt,Bt.x,Bt.z,Bt.yaw,Bt.u,Bt.D,0);if(Math.abs(Bt.u)>1&&(S.wk-=dt)<0){S.wk=.18;const c=Math.cos(Bt.yaw),s=Math.sin(Bt.yaw),a=Bt.D.cx-Bt.D.hl;for(let k=-1;k<=1;k++){const j=k*7+(Math.random()-.5)*3;seaFx(SEA_FX.disc,Bt.x+c*a+s*j,.07,Bt.z-s*a+c*j,s*j*.15,0,c*j*.15,2+Math.random(),1.4,7)}}}
 function sbHorn(Bt){if(typeof SFX!=='undefined'&&SFX.P&&SFX.P.horn&&Math.hypot(Bt.x-focus.x,Bt.z-focus.z)<900)try{SFX.P.horn()}catch(e){}}
 function sbRemove(Bt){const i=BOAT.free.indexOf(Bt);if(i>=0)BOAT.free.splice(i,1);const j=SB.boats.indexOf(Bt);if(j>=0)SB.boats.splice(j,1);scene.remove(Bt.g)}
 // boarding the ship from another boat: GET OUT right beside its hull climbs aboard

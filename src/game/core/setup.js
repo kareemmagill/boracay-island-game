@@ -5,7 +5,15 @@
 let LOW_W=640, LOW_H=360, ASPECT=16/9;
 var LOWQ=matchMedia('(pointer:coarse)').matches||innerHeight<520||innerWidth<640;
 /* LIGHT mode: smaller textures and shadows (about a quarter of the graphics memory) for budget Android phones, and for any phone whose graphics crashed last time */
-var LITE=(()=>{try{if(/[?&]full\b/.test(location.search)){localStorage.removeItem('boracay.lite');return 0}const q=location.search.match(/[?&]lite(\d)?\b/),v=+(localStorage.getItem('boracay.lite')||0);if(q)return Math.max(v,+(q[1]||1));if(v)return Math.min(2,v)}catch(_){}return /Android/i.test(navigator.userAgent)&&(navigator.deviceMemory||8)<=4?1:0})();
+/* 2.34: when a phone closes the page for using too much memory it says nothing and loads it again. From the first moment of loading, on touch screens, the game leaves a mark every
+   4 seconds and wipes it when you leave properly; a fresh mark at the start means the last run was cut off. Then this run is in Light mode
+   (after a second cut-off within 20 minutes, Extra-light). It wears off by itself: the next normal start has full graphics again */
+var CUT=(()=>{const o={n:0,ago:null,up:null};try{const s=JSON.parse(localStorage.getItem('boracay.run')||'null'),l=JSON.parse(localStorage.getItem('boracay.cut')||'null'),now=Date.now();
+  if(s&&s.on&&now-s.t<9e4&&now>=s.t){o.n=l&&now-l.t<12e5?Math.min(2,l.n+1):1;o.ago=Math.round((now-s.t)/1000);o.up=s.up;localStorage.setItem('boracay.cut',JSON.stringify({n:o.n,t:now}))}
+  else if(l&&now-l.t<12e5&&l.n>1)o.n=1;localStorage.removeItem('boracay.run')}catch(_){}return o})();
+{const T0=Date.now(),mark=on=>{try{if(on)localStorage.setItem('boracay.run',JSON.stringify({on:1,t:Date.now(),up:Math.round((Date.now()-T0)/1000)}));else localStorage.removeItem('boracay.run')}catch(_){}};
+ if(navigator.maxTouchPoints>0){if(!document.hidden)mark(1);setInterval(()=>{if(!document.hidden)mark(1)},4000)}addEventListener('pagehide',()=>mark(0));document.addEventListener('visibilitychange',()=>{if(document.hidden)mark(0)})}
+var LITE=(()=>{try{if(/[?&]full\b/.test(location.search)){localStorage.removeItem('boracay.lite');return 0}const q=location.search.match(/[?&]lite(\d)?\b/),v=+(localStorage.getItem('boracay.lite')||0);if(q)return Math.max(v,+(q[1]||1));if(v||CUT.n)return Math.min(2,Math.max(v,CUT.n))}catch(_){}return /Android/i.test(navigator.userAgent)&&(navigator.deviceMemory||8)<=4?1:0})();
 /* phones run at 30 frames a second: half the graphics work, so they stay cooler and the battery lasts (?fps60 for full speed) */
 var FPSCAP=(matchMedia('(pointer:coarse)').matches&&!/[?&]fps60\b/.test(location.search))?1000/30:0;/* phones and small windows: lighter graphics */
 const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.search);/* on-screen controls everywhere, so a mouse alone can play; ?keys gives the old keyboard page */

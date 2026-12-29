@@ -17,11 +17,14 @@ var CASES={l:[],
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noCut=1}});scene.add(g);return g},
  set(list){this.clear();for(const [c,get] of list)this.l.push({g:this.make(c),get,x:null,z:null})},
  clear(){for(const o of this.l)scene.remove(o.g);this.l=[]},
- step(){for(const o of this.l){let s=null;try{s=o.get()}catch(e){}o.g.visible=!!s;if(!s)continue;const fx=Math.sin(s.hd),fz=Math.cos(s.hd),tx=s.x-fx*.66+fz*.14,tz=s.z-fz*.66-fx*.14;
-  if(o.x==null||Math.hypot(tx-o.x,tz-o.z)>3){o.x=tx;o.z=tz}o.x+=(tx-o.x)*.3;o.z+=(tz-o.z)*.3;o.g.position.set(o.x,Math.max(0,heightAt(o.x,o.z)),o.z);
-  o.g.rotation.set(0,Math.atan2(s.x-o.x,s.z-o.z),0);o.g.rotateX(.5)}},
+ /* 2.34 (bug #46): the case hangs on the hand like a trailer on its hook: always the same arm's length away, swinging round behind in a
+    turn, never trailing after. Each on its owner's outer side. Tipped onto its wheels while they walk, stood up when they stop */
+ step(dt){for(const o of this.l){let s=null;try{s=o.get()}catch(e){}o.g.visible=!!s;if(!s){o.a=null;continue}
+  const sd=s.sd||1,hx=s.x+Math.cos(s.hd)*.27*sd,hz=s.z-Math.sin(s.hd)*.27*sd,v=o.hx==null?0:Math.hypot(hx-o.hx,hz-o.hz)/Math.max(dt,1e-3);o.hx=hx;o.hz=hz;
+  if(o.a==null)o.a=s.hd;o.a+=wrapA(s.hd-o.a)*(1-Math.exp(-dt*(v>.3?7:3)));o.k=(o.k||0)+((v>.3?1:0)-(o.k||0))*(1-Math.exp(-dt*8));
+  const L=.24+.34*o.k,x=hx-Math.sin(o.a)*L,z=hz-Math.cos(o.a)*L;o.g.position.set(x,Math.max(0,heightAt(x,z)),z);o.g.rotation.set(0,o.a,0);o.g.rotateX(.5*o.k)}},
  /* the couple: the lead (the player) and the partner */
- couple(mate){this.set([['#e8372c',()=>player.visible&&!car.driving?{x:player.position.x,z:player.position.z,hd:pAnim.head||0}:null],['#2f6fb0',()=>mate&&mate.R&&mate.R.mesh.visible?{x:mate.x,z:mate.z,hd:mate.hd||0}:null]])}};
+ couple(mate){this.set([['#e8372c',()=>player.visible&&!car.driving?{x:player.position.x,z:player.position.z,hd:pAnim.head||0,sd:1}:null],['#2f6fb0',()=>mate&&mate.R&&mate.R.mesh.visible?{x:mate.x,z:mate.z,hd:mate.hd||0,sd:-1}:null]])}};
 //@@ 2180 STATUS
 /* STATUS: your social standing on the beach, built from your look: braids, tattoos, new shirts. Shown under your cash.
    Ranks: Fresh off the boat → Tourist → Beach regular → Island style → Boracay legend. The higher it is, the more people

@@ -15,10 +15,15 @@ let sbBoxT=-9,sbBoxL=[];function sbBoxes(){if(t-sbBoxT<.5)return sbBoxL;sbBoxT=t
  return sbBoxL=L}
 function sbWalk(P,dt){if(!P.path||P.i>=P.path.length)return true;const w=P.path[P.i],K=sbSignBox();
  if(K&&!w.sk){w.sk=1;const x=w[0]-K.cx,z=w[1]-K.cz,u=x*K.ax+z*K.az,v=-x*K.az+z*K.ax;if(Math.abs(u)<K.U&&Math.abs(v)<K.V){const nv=(v<0?-1:1)*(K.V+.4);w[0]=K.cx+u*K.ax-nv*K.az;w[1]=K.cz+u*K.az+nv*K.ax}}   /* a waypoint inside the letters is moved out in front or behind */
- let dx=w[0]-P.x,dz=w[1]-P.z,d=Math.hypot(dx,dz);if(d<.3){P.i++;return P.i>=P.path.length}
+ let dx=w[0]-P.x,dz=w[1]-P.z,d=Math.hypot(dx,dz);if(d<(P.i<P.path.length-1?.7:.3)){P.i++;P.sB=1e9;P.sT=P.sN=0;return P.i>=P.path.length}
+ /* 2.34 (bugs #44, #47): nobody gets jammed against a tricycle. Not a step closer in 2 s: go round the other way, first a few steps
+    off to one side; jammed three times over (somebody parked on the spot they wanted): never mind that spot */
+ if(P.lane==null){P.lane=Math.random();P.sB=1e9;P.sT=P.sN=0}
+ if(d<P.sB-.4){P.sB=d;P.sT=0}else if((P.sT+=dt)>2){P.sT=0;P.sB=d;P.flip=!P.flip;P.lane=Math.random();if(++P.sN>=3){P.i++;P.sB=1e9;P.sN=0;return P.i>=P.path.length}const a=Math.atan2(dx,dz)+(P.flip?1:-1)*(1.3+Math.random());P.esc=1.2;P.ex=Math.sin(a);P.ez=Math.cos(a)}
+ if(P.esc>0){P.esc-=dt;dx=P.ex*3;dz=P.ez*3;d=3}
  for(const B of sbBoxes()){if(Math.abs(P.x-B.cx)>B.U+B.V+3||Math.abs(P.z-B.cz)>B.U+B.V+3)continue;const x=P.x-B.cx,z=P.z-B.cz,u=x*B.ax+z*B.az,v=-x*B.az+z*B.ax,st0=Math.min(d,P.sp*dt)+.25,nx=x+dx/d*st0,nz=z+dz/d*st0,nu=nx*B.ax+nz*B.az,nvv=-nx*B.az+nz*B.ax;
   if(Math.abs(u)<B.U&&Math.abs(v)<B.V){const pv=(v<0?-1:1)*(B.V+.1)-v,pu=0;P.x+=-pv*B.az;P.z+=pv*B.ax;continue}   /* already inside (it parked on them): step out sideways */
-  if(Math.abs(nu)<B.U&&Math.abs(nvv)<B.V){const ex=(u<0?-1:1)*(B.U+.6),ev=Math.abs(v)<B.V?(v<0?-1:1)*(B.V+.2):v,tx=B.cx+ex*B.ax-ev*B.az,tz=B.cz+ex*B.az+ev*B.ax;dx=tx-P.x;dz=tz-P.z;d=Math.hypot(dx,dz)||1;break}}   /* about to step into it: head for the nearer end first */   /* about to step into them: head for the nearer end first */
+  if(Math.abs(nu)<B.U&&Math.abs(nvv)<B.V){const ex=((Math.abs(u)<B.U*.5?P.lane<.5:u<0)!==!!P.flip?-1:1)*(B.U+.5+P.lane*1.7),ev=Math.abs(v)<B.V+1.2?(v<0?-1:1)*(B.V+.2+P.lane*1.1):v,tx=B.cx+ex*B.ax-ev*B.az,tz=B.cz+ex*B.az+ev*B.ax;dx=tx-P.x;dz=tz-P.z;d=Math.hypot(dx,dz)||1;break}}   /* about to step into it: head for the nearer end first */   /* about to step into them: head for the nearer end first */
  const st=Math.min(d,P.sp*dt);P.x+=dx/d*st;P.z+=dz/d*st;P.hd=Math.atan2(dx,dz);P.ph+=dt*P.sp*5.5;return false}
 function sbDeckY(x,z){const J=SB.jetty,h=heightAt(x,z);if(!J)return h;const s=(x-J.land[0])*J.ux+(z-J.land[1])*J.uz,l=Math.abs((x-J.land[0])*J.nx+(z-J.land[1])*J.nz);return h}
 function sbPose(P,walking,near){const M=P.M;M.g.position.set(P.x,sbDeckY(P.x,P.z),P.z);M.g.rotation.y=P.hd||0;const sw=walking?Math.sin(P.ph)*.55:0;M.legs[0].rotation.x=sw;M.legs[1].rotation.x=-sw;M.arms[0].rotation.x=-sw*.7;M.arms[1].rotation.x=P.bagged?0:sw*.7;if(near)P.R.pose()}
@@ -58,6 +63,9 @@ function sbJettyBuild(){const L=sbLabel('Cagban');if(!L||!ISL.D)return null;let 
  for(let k=0;k<2;k++){const P=sbPerson({skin:'#b87a50',top:'#1f2f5a',topKind:'shirt',bottom:'#1f2f5a',bottomKind:'shorts',hair:'#15110f',hat:'cap',hatC:'#1f2f5a'});P.x=lx+nx*(k?6:-6)+ux*4;P.z=lz+nz*(k?6:-6)+uz*4;P.hd=Math.atan2(ux,uz);J.guards.push(P)}
  return J}
 function sbOnPier(J,s,lat){const o=s>=0&&J.off?J.off[Math.max(0,Math.min(J.off.length-1,Math.round(s/2)))]:0,l=s>=0?Math.max(-1,Math.min(1,lat)):lat;return [J.land[0]+J.ux*s+J.nx*(o+l),J.land[1]+J.uz*s+J.nz*(o+l)]}
+/* 2.34: people on the land side keep a step apart instead of walking inside one another */
+function sbApart(J,dt){const L=sbApart.l||(sbApart.l=[]);L.length=0;for(const P of J.people)if((P.st==='walk'||P.st==='join')&&(P.x-J.land[0])*J.ux+(P.z-J.land[1])*J.uz<-1.5)L.push(P);
+ const k=Math.min(.5,dt*3);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],Q=L[j],x=Q.x-A.x,z=Q.z-A.z,d2=x*x+z*z;if(d2>.64)continue;const d=Math.sqrt(d2);if(d<.01){Q.x+=.05;continue}const m=(.8-d)*k/d;A.x-=x*m;A.z-=z*m;Q.x+=x*m;Q.z+=z*m}}
 function sbJettyStep(dt){const J=SB.jetty;if(!J)return;J.t+=dt;const near=Math.hypot(focus.x-J.land[0],focus.z-J.land[1])<260,end=J.len-4;
  const story=typeof STORY!=='undefined'&&STORY.on&&STORY.st==='boat';   /* 2.04: Level 1's bangka has the berth to itself: the pump boats wait out of sight until it has landed */
  for(const F of J.ferries){F.t+=dt;
@@ -69,10 +77,11 @@ function sbJettyStep(dt){const J=SB.jetty;if(!J)return;J.t+=dt;const near=Math.h
   else if(F.st==='dock'){tx=F.x;tz=F.z;F.sp=0;if(F.t>45){F.st='out';F.t=0}}
   else{tx=J.far[0];tz=J.far[1];F.sp=Math.min(8,1+F.t*.5);if(Math.hypot(tx-F.x,tz-F.z)<20){F.st='away';F.t=-25-Math.random()*25}}
   if(F.sp>0){const dx=tx-F.x,dz=tz-F.z,d=Math.hypot(dx,dz)||1;F.x+=dx/d*F.sp*dt;F.z+=dz/d*F.sp*dt;const want=F.st==='in'&&d<60?J.dockYaw:Math.atan2(-dz,dx);F.yaw+=wrapA(want-F.yaw)*Math.min(1,dt*.8);
-   if(F.sp>2&&Math.random()<dt*4)seaFx(SEA_FX.disc,F.x-Math.cos(F.yaw)*7,.06,F.z+Math.sin(F.yaw)*7,0,0,0,.6,.5,3)}
+   if(F.sp>.7){let G=null;F.m.traverse(o=>{if(!G&&o.isMesh)G=o.geometry});if(G){const D=WAKE.dim(G);WAKE.boat(F,F.x,F.z,F.yaw,F.sp,D,D.out)}}}
   else F.yaw+=wrapA(J.dockYaw-F.yaw)*Math.min(1,dt);
   F.m.position.set(F.x,-.15+seaWave(F.x,F.z)*.6,F.z);F.m.rotation.set(0,F.yaw,Math.sin(t*1.1+F.x)*.02)}
  const docked=J.ferries.some(F=>F.st==='dock');
+ if(near)sbApart(J,dt);
  for(const P of J.people){let walking=false;
   if(P.flee>0){P.flee-=dt;walking=true;let nx=P.x+P.fx*4.2*dt,nz=P.z+P.fz*4.2*dt;const o=pushOutB(nx,nz,.3);if(o){nx+=o[0];nz+=o[1];const sg=Math.random()<.5?1:-1,ofx=P.fx;P.fx=-P.fz*sg;P.fz=ofx*sg}P.x=nx;P.z=nz;P.hd=Math.atan2(P.fx,P.fz);P.ph+=dt*22;   /* 2.17: running from a crash */
    const vis=near&&P.st!=='hide'&&P.st!=='gone';P.R.mesh.visible=vis;if(vis)sbPose(P,true,true);continue}

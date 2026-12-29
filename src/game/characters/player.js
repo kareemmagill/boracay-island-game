@@ -166,7 +166,7 @@ function bakeSpriteSheet(){
   if(wk==='knife'){if(walk)arms[0].rotation.x=-.45+Math.sin(ph)*.15;else if(!atk)arms[0].rotation.x=-.45;
    if(f===7){arms[0].rotation.x=-2.75;body.rotation.y=.25}if(f===8){arms[0].rotation.x=-1.25;body.rotation.x=.18;body.rotation.y=-.22}if(f===9){arms[0].rotation.x=-.7;body.rotation.x=.08}}
   if(wk==='gun'){if(walk)arms[0].rotation.x=-.3+Math.sin(ph)*.1;else{arms[0].rotation.x=f===8?-1.7:-1.5;arms[1].rotation.x=-1.25;arms[1].rotation.z=-.45;body.rotation.y=.12}}
-  m.rig.pose();return [sc,cam]});
+  m.rig.pose();return [sc,cam]},true);
  disposeScene(sc);out.tex.dispose();
  return out.canvas;
 }

@@ -4,7 +4,15 @@
 //@@ 0040 BUILD, DEMO, newsRender
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.33',d:'29 Dec 2026',notes:[
+var BUILD={v:'Beta 2.34',d:'30 Dec 2026',notes:[
+  ['Crashing and reloading: the game now needs far less memory, above all while it loads, which is when phones were closing it. If your phone still cuts it off, the next run starts by itself with lighter graphics','drive'],
+  ['Boats leave a real wake: churned white water behind the stern, two foamy arms spreading out and ripples between them, on bangkas, ferries, catamarans, dinghies and speedboats, and on the bangka that brings you in','level1'],
+  ['Catamarans leave two trails of foam, one behind each hull','catwake'],
+  ['Tricycles and e-trikes carry a roof rack, and most have something tied on it: suitcases, sacks, water jugs, a ladder, a spare tyre','drive'],
+  ['The Outpost Roundabout has a proper monument: steel ribs in a planter, the island name on four sides and a sun over the waves on top. The walls and billboard that stood there are gone','rotunda'],
+  ['Tox no longer walks sideways in Level 1','level1'],
+  ['The suitcases stay in hand: they roll along right behind you, swing round in the turns and stand up when you stop','level1'],
+  ['The crowd at the jetty no longer gets jammed against the tricycles or walks inside one another','level1'],
   ['Rain! Every few minutes the sky goes grey and a tropical downpour comes through: roads turn dark and shiny, puddles fill and ring with drops, water runs off the roofs, some people open umbrellas and the rest run for cover. Then it dries out again','rain'],
   ['People have a life of their own: they sweep the yard in the morning, buy from the sari-sari window, nap on the bamboo bench in the midday heat, sit out on plastic chairs, and shoot hoops at sunset','life'],
   ['The island sounds like itself: roosters, hens, dogs down the road, sparrows, cicadas in the woods, crickets and geckos at sunset, wind in the palms, and a neighbour singing karaoke, not always in tune','life'],
@@ -439,6 +447,7 @@ const DEMO={
  level2(){this._wait(()=>LV2.begin(),()=>typeof STORY!=='undefined'&&STORY.HG&&typeof MAP!=='undefined'&&MAP.D)},
  level1(){this._wait(()=>STORY.begin(),()=>typeof SB!=='undefined'&&SB.jetty&&STORY.sign&&typeof MAP!=='undefined'&&MAP.D)},
  badges(){this._wait(()=>{const v=TAHO.list.find(q=>!q.gone&&(q.x||q.z));TOD.go(1,true);if(CRIME.cash<2000)addCash(2000-CRIME.cash);/* along the sand, 32 m up the beach ahead of him, so he walks towards you */let x=v.x,z=v.z;const Y=v.yaw||0;for(const a of [Y,Y+Math.PI,Y+.5,Y-.5,Y+Math.PI+.5,Y+Math.PI-.5,Y+1.57,Y-1.57]){const qx=v.x+Math.sin(a)*32,qz=v.z+Math.cos(a)*32;if(TAHO.sand(qx,qz)&&!pushOutB(qx,qz,.4)){x=qx;z=qz;break}}this._put(x,z,Math.atan2(v.x-x,v.z-z));toast('DEMO: the green handshake marks someone you can bribe into your gang. Walk over and tap them',6)},()=>typeof TAHO!=='undefined'&&TAHO.list&&TAHO.list.some(q=>!q.gone&&(q.x||q.z)))},
+ rotunda(){this._wait(()=>{TOD.go(1,true);this._put(726.6,2643.6,1.23)},()=>ISL.ready)},
  catwake(){this._wait(()=>{const B=B2.soniya&&!B2.soniya.dead?B2.soniya:BOAT.free.find(b=>b.cat&&!b.dead&&!b.ai);if(!B){toast('No free catamaran nearby',2);return}TOD.go(1,true);player.position.set(B.x,.5,B.z);seaTake(B,'f');B.thr=1;toast('DEMO: a catamaran has two engines, so two wakes. Look behind the boat',6)},()=>typeof B2!=='undefined'&&(B2.soniya||BOAT.free.some(b=>b.cat)))},
  tapgo(){this._wait(()=>{const [px,pz]=selfXZ();TOD.go(1,true);if(FIGHT.w)armToggle();toast(TAPGO.on()?'DEMO: walk up close to a tourist and tap the purse that pops up over them: you step over and lift their wallet':'DEMO: tap on anyone near you. You step over and lift their wallet',6)},()=>ISL.crowd)},
  pick(){this._wait(()=>{const C=ISL.crowd,Y=C.lie.Y.array,A=C.lie.C.array;let b=-1,bd=1e9;for(let i=0;i<C.lie.n;i++){if(A[i*3+1]<-500||Y[i*2+1]<C.V)continue;const e=Math.hypot(A[i*3]+524.9,A[i*3+2]-1384.5);if(e<bd){bd=e;b=i}}

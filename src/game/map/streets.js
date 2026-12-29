@@ -131,6 +131,8 @@ function buildStreetscape(D){
       walls++;wallRun++}
      else wallRun=-1;
      v+=sl}}}});
+ /* 2.34: no pavement and no walls in the middle of the Outpost Roundabout: the monument stands there (MONU, map/landmarks.js) */
+ {let w=0;for(let i=0;i<P.length;i+=9){if(Math.hypot((P[i]+P[i+3]+P[i+6])/3-MONU[0],(P[i+2]+P[i+5]+P[i+8])/3-MONU[1])<4.3)continue;const u=i/3*2;if(w!==i){for(let k=0;k<9;k++)P[w+k]=P[i+k];for(let k=0;k<6;k++)U[w/3*2+k]=U[u+k]}w+=9}P.length=w;U.length=w/3*2}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.computeVertexNormals();
  const mesh=new THREE.Mesh(g,toon({map:tex,side:THREE.DoubleSide}));mesh.receiveShadow=true;mesh.castShadow=true;scene.add(mesh);
  // shopfront kits

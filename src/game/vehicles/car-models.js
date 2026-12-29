@@ -57,17 +57,19 @@ const _wheelG=new Map();
 function wheelParts(T,n){const k=T.n+n;let w=_wheelG.get(k);if(!w){const f=()=>SHP.wheel(T.wr,T.ww,VWHEEL[T.n],n);_wheelG.set(k,w=n?f():SHP.lite(f))}return w}
 /* a whole vehicle in one piece. far: the light version drawn beyond about 40 m */
 function vehGeo(ti,ci,driver,pass,far){const T=VT[ti],c=ci%T.cols.length,k=ti+'|'+c+'|'+(driver==null?'-':driver)+'|'+!!(pass&&T.pass)+(far?'f':'');let g=_vgeo.get(k);if(g)return g;
- const parts=inPaint(T,T.cols[c],far);for(const [f,s] of T.wh)parts.push(...SHP.at(wheelParts(T,far?0:12),f,T.wr,s));
+ const parts=inPaint(T,T.cols[c],far).concat(VSHAPE.roof[T.n]?roofLoad(T,c,far):[]);for(const [f,s] of T.wh)parts.push(...SHP.at(wheelParts(T,far?0:12),f,T.wr,s));
  const list=[SHP.kit(parts)];
  if(driver!=null)list.push(mergeGroup(seatedGroup(regLook(driver),T.seat,T.ride).g));
  if(pass&&T.pass)T.pass.forEach((q,i)=>list.push(mergeGroup(seatedGroup(regLook(driver+2+i),q,0).g)));
- g=SHP.pack(SHP.cat(list),driver==null?_vbase:null,ti+(far?'f':''));_vgeo.set(k,g);return g}
+ g=SHP.pack(SHP.cat(list),driver==null?_vbase:null,ti+(far?'f':'')+(VSHAPE.roof[T.n]?'r'+c:''));_vgeo.set(k,g);return g}
+/* what is tied to a tricycle's roof rack: goes by the colour, so not every one carries the same */
+const _roofG=new Map();function roofLoad(T,c,far){const k=T.n+c+(far?'f':'');let L=_roofG.get(k);if(!L){const f=()=>VSHAPE.roof[T.n](c);L=(far?SHP.lite(f):f()).filter(p=>p&&p[0]);_roofG.set(k,L)}return L}
 // the player's vehicle: swap the model and handling on the shared physics object
 car.type=0;car.ci=0;car.P=VT[0].P;
 const _cgeo=new Map();
 function carGeo(ti,ci){const T=VT[ti],k=ti+'|'+(ci%T.cols.length);let G=_cgeo.get(k);if(G)return G;
  const W=_cgeo.get('w'+ti)||{w:SHP.pack(SHP.kit(wheelParts(T,18)).rotateX(-Math.PI/2)),d:mergeGroup(seatedGroup(PLAYER_LOOK,[T.seat[0],T.seat[1]-T.rideH,T.seat[2]],T.ride).g)};_cgeo.set('w'+ti,W);
- G={body:SHP.pack(SHP.kit(inPaint(T,T.cols[ci%T.cols.length])),_vbase,'c'+ti),drv:W.d,wg:W.w};_cgeo.set(k,G);return G}
+ G={body:SHP.pack(SHP.kit(inPaint(T,T.cols[ci%T.cols.length]).concat(VSHAPE.roof[T.n]?roofLoad(T,ci%T.cols.length):[])),_vbase,'c'+ti+(VSHAPE.roof[T.n]?'r'+ci%T.cols.length:'')),drv:W.d,wg:W.w};_cgeo.set(k,G);return G}
 /* at the wheel sits whoever you are playing, in what they are wearing: called when you get in, builds only when that has changed */
 function dressDriver(){const T=VT[car.type],d=car.driver,k=car.type+JSON.stringify(PL3D.look||0)+(typeof TAN!=='undefined'?TAN.step10:0);if(!d||d.userData.k===k)return;d.userData.k=k;
  const g=mergeGroup(seatedGroup(FIG.fromPlayer(PL3D.look),[T.seat[0],T.seat[1]-T.rideH,T.seat[2]],T.ride).g);if(d.userData.own)d.geometry.dispose();d.geometry=g;d.userData.own=1}

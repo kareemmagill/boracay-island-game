@@ -130,6 +130,7 @@ var ROCKW={X:-1243,Z:483,A:.4,on:false,y:0,y0:null,
 // D'Talipapa market sheds, Diniwid grotto, a pirate beach bar, the mangrove boardwalk, Station 1 sandcastles, Puka shell stalls ----------
 // Positions come from that session's lat/lon, mapped with a fit on the map's own point labels (boat stations, Willy's Rock,
 // Mt Luho, Puka Beach: under 6 m off); each piece then slides to the nearest spot clear of roads and buildings.
+var MONU=[736.3,2647];   /* the middle of the Outpost Roundabout */
 var LM={on:false,list:[],tris:0,draws:0,wheel:null,ms:0};
 function lmXZ(lat,lon){const u=(lon-121.925)*1e4,v=(lat-11.965)*1e4;return[10.874*u+.0272*v-543.58,-.0894*u-11.0688*v+827.64]}
 function lmDM(e,n){return lmXZ(11.9628+n/111320,121.926+e/(111320*Math.cos(11.9628*Math.PI/180)))}
@@ -157,7 +158,7 @@ const LM_GLYPH={I:['11111','00100','00100','00100','00100','00100','11111'],H:['
 // tilt leans the letters back so they read from the overhead camera too
 function lmGlyph(P,ch,c,x0,y0,z0,px,dep,tilt){const t=tilt||0,ct=Math.cos(t),st=Math.sin(t);const G=LM_GLYPH[ch];for(let r=0;r<7;r++){const row=G[r];let s=-1;for(let i=0;i<=5;i++){if(row[i]==='1'){if(s<0)s=i}else if(s>=0){const w=(i-s)*px;const h=(6.5-r)*px;P.push([new THREE.BoxGeometry(w,px,dep),c,[x0+s*px+w/2,y0+h*ct,z0-h*st],[-t,0,0]]);s=-1}}}}
 function lmPut(name,parts,x,z,yaw,opt){opt=opt||{};const g=kit(parts);g.computeBoundingSphere();const m=new THREE.Mesh(g,kitMat);
- m.position.set(x,opt.y!=null?opt.y:Math.max(0,islandH(x,z)),z);m.rotation.y=yaw||0;m.castShadow=m.receiveShadow=true;outline(m,35);m.matrixAutoUpdate=false;m.updateMatrix();scene.add(m);
+ m.position.set(x,opt.y!=null?opt.y:Math.max(0,islandH(x,z)),z);m.rotation.y=yaw||0;m.castShadow=m.receiveShadow=true;if(!opt.plain)outline(m,35);m.matrixAutoUpdate=false;m.updateMatrix();scene.add(m);
  const c=Math.cos(yaw||0),s=Math.sin(yaw||0);for(const [lx,lz,r,low] of (opt.col||[])){addCirc(x+lx*c+lz*s,z-lx*s+lz*c,r,low)}
  const tris=g.attributes.position.count/3;LM.tris+=tris;LM.draws+=2;LM.list.push({n:name,x:Math.round(x),z:Math.round(z),tris,moved:opt.moved||0});
  if(opt.label)MAP.labels.push({n:opt.label,x,z});return m}
@@ -171,6 +172,36 @@ function lmInit(){if(LM.on)return;LM.on=true;const t0=performance.now(),seaYaw=b
  /* the yaw that turns local +z towards the lowest ground (the sea) round x,z */
  const toSea=(x,z,R)=>{let best=0,be=1e9;for(let k=0;k<24;k++){const a=k/24*6.283,e=islandElev(x+Math.sin(a)*(R||30),z+Math.cos(a)*(R||30));if(e<be){be=e;best=a}}return best};
  const go=(name,lat,lon,r,mode,fn,far)=>{const p=Array.isArray(lat)?lat:lmXZ(lat,lon),f=lmFind(p[0],p[1],r,mode,far);if(!f){LM.list.push({n:name,skip:'no clear spot'});return}try{fn(f[0],f[1],f[2])}catch(e){console.warn('lm '+name,e);LM.list.push({n:name,skip:String(e)})}};
+ // 2.34 (bug #45): the monument in the middle of the Outpost Roundabout, Manoc-Manoc: a round planter, polished steel ribs swelling and
+ // closing like a lantern, a dark band with the island's name on four sides, and a sun over the waves on top that reads from every road
+ try{const [x,z]=MONU,P=[],T=[],near=(a,b,r)=>Math.hypot(a-x,b-z)<r;
+  for(const L of ISL.circ.values())for(let i=L.length-1;i>=0;i--)if(near(L[i][0],L[i][1],4.3))L.splice(i,1);
+  for(const L of RSEG.values())for(let i=L.length-1;i>=0;i--)if(L[i][5]===.32&&near(L[i][0],L[i][1],4.3)&&near(L[i][2],L[i][3],4.3))L.splice(i,1);
+  P.push(lmC(2,2.06,.62,'#a9a59c',0,-.1,0,24),lmC(2.1,2.1,.14,'#f3f1ea',0,.5,0,24),lmC(1.82,1.82,.1,'#6b4d33',0,.56,0,20));
+  for(let k=0;k<11;k++){const a=k*2.4,r=.35+(k%4)*.4;P.push(lmS(.34+(k%3)*.05,['#4f9a35','#3c8330','#68ad3f'][k%3],Math.cos(a)*r,.72,Math.sin(a)*r,1,.7,1))}
+  for(let k=0;k<12;k++){const a=k/12*6.283+.2;P.push(lmS(.13,['#e23b5a','#f6c22e','#f07aa8'][k%3],Math.cos(a)*1.66,.78,Math.sin(a)*1.66))}
+  /* the ribs: a flat polished bar bent along the profile; bright outside, darker on its edges */
+  const pr=new THREE.CatmullRomCurve3([[1.12,.5],[1.42,1.45],[1.46,2.35],[1.2,3.35],[.82,4.3],[.66,5.05]].map(q=>new THREE.Vector3(q[0],q[1],0))).getPoints(12),F=[[],[]];
+  for(let k=0;k<8;k++){const a=k/8*6.283+.39,c=Math.cos(a),s=Math.sin(a),pt=(q,d,w)=>[(q.x+d)*c-w*s,q.y,(q.x+d)*s+w*c];
+   for(let i=0;i<12;i++){const A=pr[i],B2=pr[i+1],w0=.17-.005*i,w1=w0-.005,o=[pt(A,.05,-w0),pt(A,.05,w0),pt(A,-.05,w0),pt(A,-.05,-w0)],p=[pt(B2,.05,-w1),pt(B2,.05,w1),pt(B2,-.05,w1),pt(B2,-.05,-w1)];
+    for(let e=0;e<4;e++){const f=(e+1)%4;F[e%2].push(...o[e],...p[e],...p[f],...o[e],...p[f],...o[f])}}}
+  F.forEach((f,i)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(f,3));g.computeVertexNormals();P.push([g,i?'#8d99a5':'#e4ebf0',[0,0,0]])});
+  for(const [r,y] of [[1.44,1.9],[1.04,3.8]])P.push([new THREE.TorusGeometry(r,.055,5,24),'#c3ccd4',[0,y,0],[Math.PI/2,0,0]]);
+  P.push(lmC(.1,.14,4.5,'#aab4bd',0,.6,0,8));
+  /* the band: a square dark box, white letters on all four faces */
+  P.push(lmB(3.3,.16,3.3,'#dfe5ea',0,5,0),lmB(3.1,.86,3.1,'#1b2430',0,5.12,0),lmB(3.3,.12,3.3,'#dfe5ea',0,5.96,0));
+  for(let f=0;f<4;f++){const Q=[],px=.066;let lx=-1.47;for(const ch of 'BORACAY'){lmGlyph(Q,ch,'#ffd23c',lx,5.32,1.57,px,.05);lx+=.435}
+   const c=Math.cos(f*Math.PI/2),s=Math.sin(f*Math.PI/2);for(const q of Q){const X=q[2][0],Z=q[2][2];q[2]=[X*c+Z*s,q[2][1],Z*c-X*s];q[3]=[0,f*Math.PI/2,0];T.push(q)}}
+  /* the emblem: a disc with a sun and three waves, the same on both faces */
+  const cy=7.12,disc=(r,t,c)=>[new THREE.CylinderGeometry(r,r,t,28),c,[0,cy,0],[Math.PI/2,0,0]];
+  P.push(lmC(.16,.22,.3,'#c3ccd4',0,6.02,0,8),disc(1.06,.2,'#eef2f4'),disc(.94,.25,'#1f6fc4'));
+  for(const s of [1,-1]){const zz=s*.14,half=(r,c,d)=>{const g=new THREE.CircleGeometry(r,18,0,Math.PI);return[g,c,[0,cy-.08,zz+s*d]]};T.push(half(.42,'#ffc928',.004));
+   for(let k=0;k<7;k++){const a=(k+.5)/7*Math.PI;T.push([new THREE.BoxGeometry(.24,.075,.02),'#ffc928',[Math.cos(a)*.62,cy-.08+Math.sin(a)*.62,zz],[0,0,a]])}
+   [['#f4fbff',-.14,.86],['#38b6d8',-.32,.84],['#f4fbff',-.5,.72],['#38b6d8',-.67,.52]].forEach(([c,y,w])=>{for(let i=0;i<8;i++){const u0=-w+i*w/4,m=u0+w/8;T.push([new THREE.BoxGeometry(w/4+.03,.085,.02),c,[m,cy+y+(i%2?.025:-.025),zz],[0,0,i%2?-.16:.16]])}})}
+  lmPut('Outpost Roundabout monument',P,x,z,.55,{y:Math.max(.2,islandH(x,z))+.12,col:[[0,0,2.05]],label:'Outpost Roundabout'});lmPut('Outpost Roundabout letters',T,x,z,.55,{y:Math.max(.2,islandH(x,z))+.12,plain:1});
+  /* and no tree standing in the lanes round it */
+  for(let k=0;k<16;k++){const a=k/16*6.283;for(const r of [5.2,9,12]){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(ISL.roadClr(px,-pz)<-.6)lmClearTrees(px,pz,1.6)}}
+ }catch(e){console.warn('lm roundabout',e)}
  // I ♥ BORACAY: block letters on a white plinth at Bulabog, reading from the land (west) with the sea behind, as in the photos
  go('I ♥ BORACAY sign',11.96567,121.92868,7,'land',(x,z,d)=>{const P=[],cols={I:'#1d57c8',H:'#d81a26',B:'#1d57c8',O:'#f1bd12',R:'#d82020',A:'#1f9e4c',C:'#f07312',Y:'#9a37b0'},px=.34;let lx=-7.4;
   P.push(lmB(16.2,.35,1.3,'#ecebe4',0,0,0));for(const ch of 'IHBORACAY'){lmGlyph(P,ch,cols[ch],lx,.35,.5,px,.45,0);/* letters stand upright */lx+=ch==='I'?2.05:1.85}

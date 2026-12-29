@@ -38,6 +38,12 @@ async function loadIsland(){
  buildIsland(D);
 }
 //@@ 0130 buildIsland
+/* rows y0 to y0+n of the ground picture: the height of each dot, looked up in the colours. On its own, so the phone's browser can make it fast
+   (inside buildIsland every number it worked out became a thing in memory: 12 million dots, 3 GB of rubbish) */
+function groundRows(px,y0,n,TW,TH,zz,GW,GH,C0,FC,LUT){let i=0;
+ for(let y=y0;y<y0+n;y++){const r=(y+.5)/TH*GH-.5,r0=Math.floor(r),fr=r-r0,a=Math.min(GH-1,Math.max(0,r0))*GW,b=Math.min(GH-1,Math.max(0,r0+1))*GW;
+  for(let x=0;x<TW;x++,i+=4){const c0=C0[x],fc=FC[x],p=c0<0?0:c0>GW-1?GW-1:c0,q=c0+1<0?0:c0+1>GW-1?GW-1:c0+1,h=(zz[a+p]*(1-fc)*(1-fr)+zz[a+q]*fc*(1-fr)+zz[b+p]*(1-fc)*fr+zz[b+q]*fc*fr)/10;
+   let l=Math.round((h+30)*10);l=(l<0?0:l>1600?1600:l)*3;px[i]=LUT[l];px[i+1]=LUT[l+1];px[i+2]=LUT[l+2];px[i+3]=255}}}
 function buildIsland(D){
  /* Ambassador in Paradise courtyard, Station 1: the map's generic blocks are cleared so the round towers and pool stand alone (Kareem) */
  D.buildings.forEach(b=>{const p=b.p,n=p.length/2;if(n<3)return;let x=0,z=0;for(let k=0;k<n;k++){x+=p[2*k]/n;z-=p[2*k+1]/n}if(Math.hypot(x+1411,z-128)<20)b.p=[]});
@@ -55,6 +61,7 @@ function buildIsland(D){
  ISL.elev0=(x,z)=>{const c=(x+SX/2)/SX*GW-.5,r=(SY/2+z)/SY*GH-.5;return raw0(Math.round(c),Math.round(r))};
  const raw=(c,r)=>zz[Math.min(GH-1,Math.max(0,r))*GW+Math.min(GW-1,Math.max(0,c))]/10;
  const flat=(x,y)=>{const c=(x+SX/2)/SX*GW-.5,r=(SY/2-y)/SY*GH-.5,c0=Math.floor(c),r0=Math.floor(r),fc=c-c0,fr=r-r0;
+  if(c0>=0&&r0>=0&&c0<GW-1&&r0<GH-1){const o=r0*GW+c0;return zz[o]/10*(1-fc)*(1-fr)+zz[o+1]/10*fc*(1-fr)+zz[o+GW]/10*(1-fc)*fr+zz[o+GW+1]/10*fc*fr}
   return raw(c0,r0)*(1-fc)*(1-fr)+raw(c0+1,r0)*fc*(1-fr)+raw(c0,r0+1)*(1-fc)*fr+raw(c0+1,r0+1)*fc*fr};
  {const rawR=(c,r)=>zzR[Math.min(GH-1,Math.max(0,r))*GW+Math.min(GW-1,Math.max(0,c))]/10,HM=makeHills((x,y)=>{const c=(x+SX/2)/SX*GW-.5,r=(SY/2-y)/SY*GH-.5,c0=Math.floor(c),r0=Math.floor(r),fc=c-c0,fr=r-r0;
    return rawR(c0,r0)*(1-fc)*(1-fr)+rawR(c0+1,r0)*fc*(1-fr)+rawR(c0,r0+1)*(1-fc)*fr+rawR(c0+1,r0+1)*fc*fr},flat,GW,GH,SX,SY,D.roads);
@@ -64,18 +71,14 @@ function buildIsland(D){
 
  // ground texture: sea depth and land colours, then beaches, woods, pools and the coastline
  const TMAX=Math.min(LITE>1?1024:LITE?2048:4096,R.capabilities.maxTextureSize),TW=Math.min(3072,Math.floor(TMAX*SX/SY),Math.floor(Math.sqrt(16e6*SX/SY))),TH=Math.round(TW*SY/SX),cvs=document.createElement('canvas');cvs.width=TW;cvs.height=TH;
- const g=cvs.getContext('2d'),img=g.createImageData(TW,TH),px=img.data;
+ const g=cvs.getContext('2d'),STR=128;let img=g.createImageData(TW,STR),px=img.data;   /* 2.34: painted in strips of 128 rows: one sheet for the whole island was 49 MB more at the worst moment */
  const stops=[[-30,[22,72,122]],[-12,[28,112,160]],[-4,[42,165,192]],[-1.2,[92,206,206]],[-0.3,[152,226,212]],[0.4,[243,227,189]],[0.8,[243,227,189]],[1.15,[140,192,99]],[50,[140,192,99]],[130,[140,192,99]]];
  const LUT=new Uint8Array(1601*3);
  for(let i=0;i<=1600;i++){const h=-30+i*0.1;let c=stops[stops.length-1][1];if(h<=stops[0][0])c=stops[0][1];else for(let k=1;k<stops.length;k++)if(h<=stops[k][0]){const [a,ca]=stops[k-1],[b,cb]=stops[k],t=(h-a)/(b-a);c=ca.map((v,j)=>v+(cb[j]-v)*t);break}
   LUT[i*3]=c[0];LUT[i*3+1]=c[1];LUT[i*3+2]=c[2]}
  const C0=new Int32Array(TW),FC=new Float32Array(TW);for(let x=0;x<TW;x++){const c=(x+.5)/TW*GW-.5;C0[x]=Math.floor(c);FC[x]=c-C0[x]}
- for(let y=0;y<TH;y++){const r=(y+.5)/TH*GH-.5,r0=Math.floor(r),fr=r-r0;
-  for(let x=0;x<TW;x++){const c0=C0[x],fc=FC[x];
-   const h=raw(c0,r0)*(1-fc)*(1-fr)+raw(c0+1,r0)*fc*(1-fr)+raw(c0,r0+1)*(1-fc)*fr+raw(c0+1,r0+1)*fc*fr;
-   const li=Math.max(0,Math.min(1600,Math.round((h+30)*10)))*3,i=(y*TW+x)*4;
-   px[i]=LUT[li];px[i+1]=LUT[li+1];px[i+2]=LUT[li+2];px[i+3]=255}}
- g.putImageData(img,0,0);
+ for(let y=0;y<TH;y+=STR){const n=Math.min(STR,TH-y);groundRows(px,y,n,TW,TH,zz,GW,GH,C0,FC,LUT);g.putImageData(img,0,y,0,0,TW,n)}
+ img=px=null;
  const tp=(x,y)=>[(x+SX/2)/SX*TW,(SY/2-y)/SY*TH];
  const AREA={beach:'#f6e7c1',wood:'#5f9a48',scrub:'#7fa356',grass:'#9ccb6a',pitch:'#6fbb5e',golf:'#9bd775',water:'#3a9fd2',pool:'#5fdcf0',wetland:'#7aa486',resid:'#ddd0b4',comm:'#e6cbb0',reef:'#5fc8c0',rock:'#a39b8c',constr:'#d0bd98'};
  const ALPHA={reef:.55};
@@ -97,7 +100,7 @@ function buildIsland(D){
    for(const [x,y,gx,gy,s] of ROW)for(let t=0;t<=s;t+=.5)for(const [ox,oy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const c=Math.floor(x+gx*t-X0)+ox,r=Math.floor(y+gy*t-Y0)+oy;if(c>=0&&r>=0&&c<MW&&r<MH)M[r*MW+c]=1}
    ISL.wbSand=(x,z)=>{const c=Math.floor(x-X0),r=Math.floor(-z-Y0);return c>=0&&r>=0&&c<MW&&r<MH&&M[r*MW+c]===1}}
   ISL.wbRows=ROW.length}catch(e){console.warn('wbsand',e)}
- const tex=new THREE.CanvasTexture(cvs);tex.magFilter=THREE.LinearFilter;tex.anisotropy=4;
+ const tex=new THREE.CanvasTexture(cvs);tex.magFilter=THREE.LinearFilter;tex.anisotropy=4;MEMO.now(tex);
 
  // terrain
  const tg=new THREE.PlaneGeometry(SX,SY,GW-1,GH-1);tg.rotateX(-Math.PI/2);
@@ -270,7 +273,7 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
   if(c==='footway'||c==='path'||c==='steps'){const p=r.p,m=(p.length>>2)*2,x=p[m],y=p[m+1];if(ISL.wbSand&&ISL.wbSand(x,-y))return RS.footway;return homes(x,y)>=4||c==='steps'?11:13}return base};
  for(const r of D.roads){const dm=r.c==='pedestrian'&&Math.hypot(r.p[0]+470,r.p[1]+1200)<380,w=dm?7.5:(ROADW[r.c]||[3])[0],st=dm?RS.dmall:surf(r);ribbon(r.p,w,st);roadSegs(r.p,w/2,RLIFT[st])}
  for(const p of D.piers)ribbon(p.p,4,RS.pier,.7);
- {const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(RP,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(RU,2));geo.computeVertexNormals();
+ {const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(RP,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(RU,2));RP.length=RU.length=0;geo.computeVertexNormals();
   const m=new THREE.Mesh(geo,toon({map:roadTex,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));m.receiveShadow=true;m.userData.road=1;scene.add(m)}
 
  // buildings, merged into one mesh with black outlines, plus a grid for collisions.
@@ -292,7 +295,7 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
      if(b){x.font='700 '+Y*.24+'px system-ui,sans-serif';x.globalAlpha=.9;x.fillText(b,u+X/2,v+Y*.72);x.globalAlpha=1}
      for(let k=0;k<14;k++){x.fillStyle=k%3?'rgba(70,50,30,.10)':'rgba(255,255,255,.10)';x.fillRect(u+rn()*X,v,(1+rn()*3)*q,Y*(.3+rn()*.7))}x.restore()})});
    st.wrapS=st.wrapT=THREE.ClampToEdgeWrapping;st.magFilter=THREE.LinearFilter;st.minFilter=THREE.LinearMipmapLinearFilter;st.generateMipmaps=true;st.anisotropy=LOWQ?2:4;st.needsUpdate=true;return st}};
- const BP=[],BCOL=[],BUV=[],BST=[],LP={push(){}};   /* 2.29: no black edge lines on the buildings */ ISL.bl=[];ISL.grid=new Map();
+ let WB=new WallBuf(1<<21);const LP={push(){}};   /* 2.29: no black edge lines on the buildings */ ISL.bl=[];ISL.grid=new Map();
  const tanks=[[],[],[]],acs=[],huts=[],APR=[];
  var BLDX={sg:[],aw:0,bal:0,awMax:LOWQ?1600:3200,balMax:LOWQ?6000:16000,rf:0,rfMax:LOWQ?1800:5000};ISL.bldx=BLDX;
  let bseed=3;const br=()=>{bseed=(bseed*16807)%2147483647;return bseed/2147483647};
@@ -302,7 +305,7 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
   for(const r of D.roads){if(!VC[r.c])continue;const hw=(ROADW[r.c]||[5])[0]/2,q=r.p;for(let i=0;i+3<q.length;i+=2){const a=q[i],b=q[i+1],c=q[i+2],d=q[i+3],sg=[a,b,c,d,hw];
    for(let gx=Math.floor((Math.min(a,c)-hw-2)/C);gx<=Math.floor((Math.max(a,c)+hw+2)/C);gx++)for(let gy=Math.floor((Math.min(b,d)-hw-2)/C);gy<=Math.floor((Math.max(b,d)+hw+2)/C);gy++)put(gx*100000+gy,sg)}}
   // signed clearance from (x,y) to the nearest carriageway edge (negative: on the road)
-  ISL.roadClr=(x,y)=>{const L=RG.get(Math.floor(x/C)*100000+Math.floor(y/C));if(!L)return 99;let m=99;for(const [a,b,c,d,hw] of L){const ex=c-a,ey=d-b,l2=ex*ex+ey*ey||1,t=Math.max(0,Math.min(1,((x-a)*ex+(y-b)*ey)/l2)),q=Math.hypot(x-a-ex*t,y-b-ey*t)-hw;if(q<m)m=q}return m};
+  ISL.roadClr=(x,y)=>{const L=RG.get(Math.floor(x/C)*100000+Math.floor(y/C));if(!L)return 99;let m=99;for(let i=0;i<L.length;i++){const s=L[i],a=s[0],b=s[1],ex=s[2]-a,ey=s[3]-b,l2=ex*ex+ey*ey||1,t=Math.max(0,Math.min(1,((x-a)*ex+(y-b)*ey)/l2)),u=x-a-ex*t,v=y-b-ey*t,q=Math.sqrt(u*u+v*v)-s[4];if(q<m)m=q}return m};
   const LM0=findLandmarkBuildings(D);let shr=0,drop=0;
   const hits=q=>{const n=q.length/2;let cx=0,cy=0;for(let i=0;i<n;i++){cx+=q[2*i];cy+=q[2*i+1]}cx/=n;cy/=n;
    // sample the outline every ~1 m plus the centroid; any sample within 0.5 m of a carriageway is a hit
@@ -343,7 +346,7 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
   // 3 plank house with teal trim, 4 grey hollow block, 5 resort wood shutters over an arcade, 6 glass offices, 7 house with window grilles
   const hs=br(),st=inDmall?2:resort?(hs<.6?5:2):b.k==='hotel'?(hs<.5?2:1):(b.k==='shop'||b.k==='food')?(hs<.5?1:2):b.k==='house'?(b.h<=6.5&&hs<.45?3:hs<.75?7:0):b.k==='commercial'?(hs<.5?6:1):b.k==='civic'?(hs<.5?6:0):(hs<.3?4:hs<.6?7:0);
   /* what the wall shader draws: st 0-7 for a wall in that style; S overrides it: 8 tin roof, 9 thatch, 10 flat concrete roof, 11 plain, 12 balcony railing, 13 clay tiles */
-  let S=-1;const push=(x,y,z,c,u,v)=>{BP.push(x,y,z);BCOL.push(c.r,c.g,c.b);BUV.push(u,v);BST.push((S<0?st:S)+wr)};
+  let S=-1;const push=(x,y,z,c,u,v)=>WB.add(x,y,z,c.r,c.g,c.b,u,v,(S<0?st:S)+wr);
   let per=0;
   for(let i=0;i<n;i++){const j=(i+1)%n,ax=p[2*i],az=-p[2*i+1],bx=p[2*j],bz=-p[2*j+1],L=Math.hypot(bx-ax,bz-az),u0=per/3.4,u1=(per+L)/3.4;per+=L;
    const v0=-1/3,v1=b.h/3;const wall=inDmall?new THREE.Color(i%3===0?'#f4efe4':'#d23b32'):wall0;
@@ -453,7 +456,7 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
  }
  /* 2.33: lean-to kitchens: block walls and a rusty tin roof against a side of the house that looks on neither road nor path */
  {const rcl=ISL.mapfix&&ISL.mapfix.rc,far=(x,z)=>{const c=rcl?rcl(x,-z):[ISL.roadClr(x,-z),99];return Math.min(c[0],c[1])};let made=0;
-  const tri=(st,uv,c,...v)=>{for(const q of v){BP.push(q[0],q[1],q[2]);BCOL.push(c.r,c.g,c.b);BUV.push(uv,uv);BST.push(st)}},quad=(st,c,a,b,d,e)=>tri(st,.02,c,a,b,d,d,b,e);
+  const tri=(st,uv,c,...v)=>{for(const q of v)WB.add(q[0],q[1],q[2],c.r,c.g,c.b,uv,uv,st)},quad=(st,c,a,b,d,e)=>tri(st,.02,c,a,b,d,d,b,e);
   if(LITE<2)for(const [p,h1,h2,h3,wc] of LTO){const n=p.length/2;let best=null;
    for(let i=0;i<n;i++){const j=(i+1)%n,ax=p[2*i],az=-p[2*i+1],bx=p[2*j],bz=-p[2*j+1],L=Math.hypot(bx-ax,bz-az);if(L<3.4)continue;const ex=(bx-ax)/L,ez=(bz-az)/L,W=Math.min(L-.6,2.3+h1*1.6),D=1.5+h2*.7,mx=(ax+bx)/2+ex*(L-W-.4)*(h3-.5),mz=(az+bz)/2+ez*(L-W-.4)*(h3-.5);
     for(const s of [1,-1]){const nx=ez*s,nz=-ex*s;let ok=!pushOutB(mx+nx*1.2,mz+nz*1.2,1);if(ok)for(const u of [-W/2-.2,0,W/2+.2])for(const d of [1.15,D+1.35]){const x=mx+ex*u+nx*d,z=mz+ez*u+nz*d;if(pushOutB(x,z,1.05)||far(x,z)<1||islandElev(x,z)<.6||ISL.hill(x,z)>0||ISL.wbSand&&ISL.wbSand(x,z)){ok=false;break}}
@@ -516,7 +519,7 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
   /* colour and "takes the house colour" (alpha) in one texture, with smaller copies for far walls */
   const c0=x.getImageData(0,0,WW,HH).data,m0=m.getImageData(0,0,WW,HH).data,px=new Uint8Array(WW*HH*4);for(let y=0;y<HH;y++)for(let X=0;X<WW;X++){const a=((HH-1-y)*WW+X)*4,b=(y*WW+X)*4;px[a]=c0[b];px[a+1]=c0[b+1];px[a+2]=c0[b+2];px[a+3]=m0[b]}
   const wt=new THREE.DataTexture(px,WW,HH,THREE.RGBAFormat);wt.wrapS=wt.wrapT=THREE.ClampToEdgeWrapping;wt.magFilter=THREE.LinearFilter;wt.minFilter=THREE.LinearMipmapLinearFilter;wt.generateMipmaps=true;wt.anisotropy=LOWQ?1:4;wt.needsUpdate=true;return wt})();
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(BP,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(BCOL,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(BUV,2));geo.setAttribute('aSt',new THREE.Float32BufferAttribute(BST,1));geo.computeVertexNormals();
+  const wallTris=WB.tris(),geo=WB.geo();WB=null;
   /* fire on the facades: per burning building its box (A), height range + char + glow (B), and the spread front (C):
      ignition point, radius reached, height reached. Window openings (dark texels) inside the front glow orange. */
   {const V4=()=>new THREE.Vector4(-1e9,-1e9,-1e9,-1e9),L6=()=>[V4(),V4(),V4(),V4(),V4(),V4()];
@@ -538,7 +541,7 @@ for(int i=0;i<6;i++){if(float(i)>=uChN)break;vec4 A=uChA[i],B=uChB[i],C=uChC[i];
   const nz=(()=>{const R=new Float32Array(4096),px=new Uint8Array(65536*4);let q=5;for(let i=0;i<4096;i++){q=(q*16807)%2147483647;R[i]=q/2147483647}const e=t=>t*t*(3-2*t);
    for(let y=0;y<256;y++)for(let X=0;X<256;X++){const a=X>>2,b=y>>2,u=e((X&3)/4),v=e((y&3)/4),g=(i,j)=>R[(j&63)*64+(i&63)],n=(g(a,b)*(1-u)+g(a+1,b)*u)*(1-v)+(g(a,b+1)*(1-u)+g(a+1,b+1)*u)*v,k=(y*256+X)*4;px[k]=px[k+1]=px[k+2]=n*255;px[k+3]=255}
    const T=new THREE.DataTexture(px,256,256,THREE.RGBAFormat);T.wrapS=T.wrapT=THREE.RepeatWrapping;T.magFilter=THREE.LinearFilter;T.minFilter=THREE.LinearMipmapLinearFilter;T.generateMipmaps=true;T.needsUpdate=true;return T})();
-  fm.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aSt;varying float vSt;varying vec3 vChW;varying vec3 vWn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSt=aSt;vWn=normal;vChW=(modelMatrix*vec4(transformed,1.)).xyz;');
+  fm.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aSt;varying float vSt;varying vec3 vChW;varying vec3 vWn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSt=aSt*.0625;vWn=normal;vChW=(modelMatrix*vec4(transformed,1.)).xyz;');
    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
 varying float vSt;varying vec3 vWn;
 uniform sampler2D uNz;float wh(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*43.7);}
@@ -572,7 +575,7 @@ float fl=floor(vUv.y),wr=clamp((vSt-sT)*2.4,0.,1.);if(sT<8.){vec2 f=clamp(fract(
    const sa=BLDX.sg,N=sa.length/5,P=new Float32Array(N*3),U=new Float32Array(N*2);for(let i=0;i<N;i++){P.set([sa[5*i],sa[5*i+1],sa[5*i+2]],3*i);U.set([sa[5*i+3],sa[5*i+4]],2*i)}
    const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(P,3));sg.setAttribute('uv',new THREE.BufferAttribute(U,2));sg.computeVertexNormals();
    const sm=new THREE.Mesh(sg,toon({map:st,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));sm.receiveShadow=true;sm.name='shopsigns';scene.add(sm);BLDX.signs=N/6;BLDX.sg=null}
-  ISL.counts=ISL.counts||{};ISL.counts.bldTris=BP.length/9;
+  ISL.counts=ISL.counts||{};ISL.counts.bldTris=wallTris;
  }
  ISL.roofs={tanks,acs,huts};
 
@@ -621,6 +624,8 @@ function chunkStatic(){const T0=performance.now(),TILE=700,I=new THREE.Matrix4()
    const t=o.isLineSegments?new THREE.LineSegments(ng,o.material):new THREE.Mesh(ng,o.material);
    t.castShadow=o.castShadow;t.receiveShadow=o.receiveShadow;t.renderOrder=o.renderOrder;t.customDepthMaterial=o.customDepthMaterial;t.customDistanceMaterial=o.customDistanceMaterial;
    t.onBeforeRender=o.onBeforeRender;t.onAfterRender=o.onAfterRender;Object.assign(t.userData,o.userData,{tile:1});t.matrixAutoUpdate=false;t.updateMatrix();o.add(t);tiles++}
+  if(!g.boundingBox)g.computeBoundingBox();if(!g.boundingSphere)g.computeBoundingSphere();
+  if(o.isMesh){for(const t of o.children)if(t.userData.tile)MEMO.keep(t);if(g.index){g.index._up=1;MEMO.L.push(g.index)}}   /* the whole-island index is never drawn: only its tiles are */
   o.layers.set(31);o.userData.chunked=1;made++}
 
  ISL.chunk={meshes:made,tiles,ms:Math.round(performance.now()-T0)};

@@ -38,7 +38,7 @@ function aoWrap(m){if(!m||AO.mats.has(m)||m.isShaderMaterial||m.transparent&&m.o
 function aoStatics(){const out=[],flat=[],HX=ISL.SX/2,HZ=ISL.SY/2,skip=new Set(),add=o=>{if(o&&o.traverse)o.traverse(q=>skip.add(q))};
  if(typeof VEH!=='undefined')for(const v of VEH)add(v.mesh);if(typeof car!=='undefined')add(car.mesh||car.g||car.body);
  const vis=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true},bb=new THREE.Box3(),px=player.position.x,pz=player.position.z;
- scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||skip.has(o)||o.userData.noCut||!vis(o))return;const g=o.geometry,m=o.material;
+ scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.userData.chunked||skip.has(o)||o.userData.noCut||!vis(o))return;const g=o.geometry,m=o.material;
   if(!g||!g.attributes||!g.attributes.position||Array.isArray(m)||!m||m.isShaderMaterial||m.transparent&&m.opacity<.6||m.depthWrite===false)return;
   if(!g.boundingBox)g.computeBoundingBox();o.updateMatrixWorld();bb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
   const cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,w=bb.max.x-bb.min.x,h=bb.max.y-bb.min.y;

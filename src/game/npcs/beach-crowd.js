@@ -80,7 +80,7 @@ function buildPeople(D){
  const shore=[];for(const [x,y] of coastPoints(D,6)){if(!(x<150&&y>-2600&&y<-120))continue;const z=-y,g=grad(x,z),gl=Math.hypot(g[0],g[1]);if(gl<1e-3||g[0]<.3*gl)continue;shore.push([x,z,g[0]/gl,g[1]/gl])}
  const walkers=[],swimmers=[],liers=TOW.slice(0,4).map(()=>[]),sitters=[],H=(x,z)=>Math.max(islandH(x,z),.2);
  const PS=[];for(const r of D.roads){const hw=({footway:.9,path:.8,steps:.9,pedestrian:2,service:1.75,track:1.5,residential:2.5,unclassified:2.5,living_street:2,tertiary:3.25,secondary:3.75,primary:4}[r.c]||1.5)+.9;for(let i=0;i<r.p.length/2-1;i++){const ax=r.p[2*i],bx=r.p[2*i+2];if(ax>-300&&bx>-300)continue;PS.push([ax,-r.p[2*i+1],bx,-r.p[2*i+3],hw])}}
- const onPath=(x,z)=>PS.some(([ax,az,bx,bz,h])=>{const ex=bx-ax,ez=bz-az,l2=ex*ex+ez*ez||1;let t=((x-ax)*ex+(z-az)*ez)/l2;t=t<0?0:t>1?1:t;return Math.hypot(ax+ex*t-x,az+ez*t-z)<h});
+ const onPath=(x,z)=>{for(let i=0;i<PS.length;i++){const s=PS[i],ax=s[0],az=s[1],ex=s[2]-ax,ez=s[3]-az,h=s[4],l2=ex*ex+ez*ez||1;let t=((x-ax)*ex+(z-az)*ez)/l2;t=t<0?0:t>1?1:t;const u=ax+ex*t-x,v=az+ez*t-z;if(u*u+v*v<h*h)return true}return false};
  const sandOK=(x,z)=>{const e=islandElev(x,z);return e>.3&&ISL.elev0(x,z)<4&&!pushOutB(x,z,.8)&&!inDeck(x,z,.5)&&!(ISL.start&&Math.hypot(x-ISL.start.x,z-ISL.start.z)<6)&&!onPath(x,z)&&Math.hypot(x+1377,z-234)>13};/* the beach tennis court near White House stays clear */
  for(let i=0;i<shore.length;i++){const [x,z,gx,gz]=shore[i],tx=-gz,tz=gx,dn=dens(-z),sea=Math.atan2(-gx,-gz);
   // a few sunbathers between the water and the path

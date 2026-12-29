@@ -12,7 +12,7 @@ function pushOutB(x,z,r){
  if(ISL.circ){const d=pushOutDetail(x,z,r);if(d)return d}
  const cx=Math.floor(x/32),cz=Math.floor(z/32);
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=ISL.grid.get((cx+a)*100000+(cz+b));if(!L)continue;
-  for(const i of L){const B=ISL.bl[i];if(x<B.x0-r||x>B.x1+r||z<B.z0-r||z>B.z1+r)continue;
+  for(let s=0;s<L.length;s++){const i=L[s],B=ISL.bl[i];if(x<B.x0-r||x>B.x1+r||z<B.z0-r||z>B.z1+r)continue;
    const p=B.p,n=p.length/2;let inside=false,best=1e9,qx=0,qz=0;
    for(let k=0,j=n-1;k<n;j=k++){const xi=p[2*k],zi=p[2*k+1],xj=p[2*j],zj=p[2*j+1];
     if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)inside=!inside;
@@ -28,9 +28,10 @@ function pushOutB(x,z,r){
 // trikes and fixed props block the car and the player
 function pushOutDetail(x,z,r){
  {const o=vehPush(x,z,r);if(o)return o}
- for(const t of life.traffic){if(t.x==null)continue;const dx=x-t.x,dz=z-t.z,d=Math.hypot(dx,dz);if(d<r+1.1&&d>1e-3)return[dx/d*(r+1.1-d),dz/d*(r+1.1-d)]}
+ /* 2.34: plain counting loops and a cheap first test: this runs millions of times while the island is built, and the tidy way of writing it made 3.6 GB of rubbish */
+ {const T=life.traffic,R1=r+1.1,R2=R1*R1+1e-6;for(let i=0;i<T.length;i++){const t=T[i];if(t.x==null)continue;const dx=x-t.x,dz=z-t.z;if(dx*dx+dz*dz>R2)continue;const d=Math.hypot(dx,dz);if(d<R1&&d>1e-3)return[dx/d*(R1-d),dz/d*(R1-d)]}}
  if(!ISL.circ)return null;const L=ISL.circ.get(Math.floor(x/32)*100000+Math.floor(z/32));
- if(L)for(const [cx,cz,cr,low] of L){if(low&&r<=.6)continue;const dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz);if(d<r+cr&&d>1e-3)return[dx/d*(r+cr-d),dz/d*(r+cr-d)]}
+ if(L)for(let i=0;i<L.length;i++){const c=L[i],dx=x-c[0],dz=z-c[1],q=r+c[2];if(q<=0||dx*dx+dz*dz>q*q+1e-6||c[3]&&r<=.6)continue;const d=Math.hypot(dx,dz);if(d<q&&d>1e-3)return[dx/d*(q-d),dz/d*(q-d)]}
  return null;
 }
 
@@ -57,7 +58,7 @@ function blocked(x,z){
 function capsulePush(x,z,r,vx,vz,yaw,len,wid){const fx=Math.cos(yaw),fz=-Math.sin(yaw),q=Math.max(0,len/2-wid/2),rr=wid/2,dx=x-vx,dz=z-vz;
  if(Math.abs(dx)>len/2+r+1||Math.abs(dz)>len/2+r+1)return null;let s=dx*fx+dz*fz;s=Math.max(-q,Math.min(q,s));
  const ex=dx-fx*s,ez=dz-fz*s,d=Math.hypot(ex,ez);if(d>=r+rr)return null;if(d<1e-4)return[-fz*(r+rr),fx*(r+rr)];return[ex/d*(r+rr-d),ez/d*(r+rr-d)]}
-function vehPush(x,z,r){if(DMG.skipVeh)return null;for(const v of VEH){const T=VT[v.ti],o=capsulePush(x,z,r,v.x,v.z,v.yaw,T.len,T.wid);if(o)return o}return null}
+function vehPush(x,z,r){if(DMG.skipVeh)return null;for(let i=0;i<VEH.length;i++){const v=VEH[i],T=VT[v.ti],m=T.len/2+r+1;if(v.x-x>m||x-v.x>m||v.z-z>m||z-v.z>m)continue;const o=capsulePush(x,z,r,v.x,v.z,v.yaw,T.len,T.wid);if(o)return o}return null}
 //@@ 2410 lieAvoid
 /* lieAvoid: on foot you walk round people lying or sitting on the sand instead of through them (Kareem) */
 function lieAvoid(){const C=ISL.crowd;if(!C||!C.lie||MODE||(typeof car!=='undefined'&&car.driving)||(typeof NIGHT!=='undefined'&&NIGHT.on&&NIGHT.off.crowd))return;const G=crowdGrid(),A=C.lie.C.array,p=player.position,i=Math.floor(p.x/G.S),j=Math.floor(p.z/G.S);

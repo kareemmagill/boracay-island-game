@@ -234,7 +234,7 @@ function buildDmallShops(D){
   let name=text;if(!name){const m=nearestName(D,x,z,24);if(m&&!real.has(m.toUpperCase()))name=m}
   if(name){const c=pt(0,.17,3.37);names.push({x:c[0],y:c[1],z:c[2],tx:ux,tz:uz,w:Math.max(w-.8,1.6),h:.44,name,bg:sign,fg})}
  }
- if(P.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('aSt',new THREE.Float32BufferAttribute(T,1));g.computeVertexNormals();
+ if(P.length){const g=WallBuf.from(P,C,U,T);
   const m=new THREE.Mesh(g,ISL.bldMat);m.castShadow=m.receiveShadow=true;scene.add(m)}
  const nNames=names.length?nameSigns(names):0;
  // palms in round planters and benches, where the model has them

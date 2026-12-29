@@ -163,7 +163,7 @@ function gardenWalls(D,LB,clrAt){
    run(A[0],A[1],q0[0],q0[1],k,c);run(q1[0],q1[1],Bq[0],Bq[1],k,c);if(sa)run(ax+nx*.12,az+nz*.12,A[0],A[1],k,c);if(sb)run(bx+nx*.12,bz+nz*.12,Bq[0],Bq[1],k,c);
    const pc=k===3?new THREE.Color('#8f7443'):c.clone().multiplyScalar(k===1?.9:1.04),pw=k===3?.09:.17;for(const q of [q0,q1]){bar(11.15,pc,q[0]-ex*pw,q[1]-ez*pw,q[0]+ex*pw,q[1]+ez*pw,pw*2,-.3,k===3?1.9:1.95);if(k!==3)bar(11.1,pc.clone().multiplyScalar(.85),q[0]-ex*.23,q[1]-ez*.23,q[0]+ex*.23,q[1]+ez*.23,.46,1.65,.09)}
    made++;done=true}}
- if(!P.length)return 0;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('aSt',new THREE.Float32BufferAttribute(S,1));g.computeVertexNormals();
+ if(!P.length)return 0;const g=WallBuf.from(P,C,U,S);
  const m=new THREE.Mesh(g,ISL.bldMat);m.castShadow=m.receiveShadow=true;scene.add(m);ISL.gardens={made,tri:P.length/9};return made}
 //@@ 0170 place, PROPCULL, propReg, PROPCULL.init, PROPCULL.refresh, DARK, GLASS, WHITE, M, M.pole, M.poleT
 function place(geo,list,shadow=true){      // list of [x,y,z,yaw,scale]
@@ -328,7 +328,7 @@ function buildDetails(D,H){
  {const a=place(M.pole,L.pole),b=place(M.poleT,L.poleT);if(typeof POLES!=='undefined'){POLES.im=[a,b];POLES.geo=[M.pole,M.poleT]}}
  L.palms.forEach((l,i)=>l.forEach(a=>TREES.push([PALM.T[i],a[0],a[1],a[2],a[4]||1,a[3]])));L.trees.forEach((l,i)=>l.forEach(a=>TREES.push([treeKind(4+i,a[0],a[2]),a[0],a[1],a[2],a[4]||1])));
  {const T=ISL.roofs;M.tanks.forEach((g,i)=>place(g,T.tanks[i]));place(M.ac,T.acs);place(M.hut,T.huts);ISL.counts&&0}
- ISL.L=L;place(M.lamp,L.lamp);ISL.storeIm=M.stores.map((g,i)=>place(g,L.stores[i]));M.boards.forEach((g,i)=>place(g,L.boards[i]));place(M.pot,L.pot);M.umbs.forEach((g,i)=>place(g,L.umbs[i]));
+ ISL.L=L;place(M.lamp,L.lamp);ISL.storeIm=M.stores.map((g,i)=>place(g,L.stores[i]));L.boards=L.boards.map(l=>l.filter(q=>Math.hypot(q[0]-MONU[0],q[2]-MONU[1])>5));M.boards.forEach((g,i)=>place(g,L.boards[i]));place(M.pot,L.pot);M.umbs.forEach((g,i)=>place(g,L.umbs[i]));
  if(wires.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(wires,3));const ws=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:'#17141c'}));scene.add(ws);if(typeof POLES!=='undefined')POLES.wires=ws}
 
  // boats: bangkas moored off White Beach and the boat stations, paraws sailing, a few off Bulabog

@@ -315,7 +315,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   document.getElementById('sAgain').onclick=e=>{e.stopPropagation();location.search='?level2'};document.getElementById('sNext3').onclick=e=>{e.stopPropagation();location.search='?level3'};document.getElementById('sFree').onclick=e=>{e.stopPropagation();this.free()}},
  rideStep(dt){const m=this.bm,P=this.bpath;if(!m||!P)return;this.rideT+=dt;const T=24,k=Math.min(1,this.rideT/T),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,f=e*(P.length-1),i=Math.min(P.length-2,Math.floor(f)),u=f-i;
   const x=P[i][0]+(P[i+1][0]-P[i][0])*u,z=P[i][1]+(P[i+1][1]-P[i][1])*u;let wv=0;try{wv=seaWave(x,z)*.6}catch(e){}m.position.set(x,-.15+wv,z);const yw=Math.atan2(-(P[i+1][1]-P[i][1]),P[i+1][0]-P[i][0]);this.byaw+=(yw-this.byaw)*Math.min(1,dt*2);m.rotation.set(0,this.byaw,Math.sin(this.rideT*1.1)*.02);
-  if(Math.random()<dt*6)try{seaFx(SEA_FX.disc,x-Math.cos(this.byaw)*7,.06,z+Math.sin(this.byaw)*7,0,0,0,.6,.5,3)}catch(e){}},
+  try{let G=null;m.traverse(o=>{if(!G&&o.isMesh&&o.geometry.attributes.position.count>300)G=o.geometry});const h=this.wkP;if(G&&h&&dt>0){const D=WAKE.dim(G),v=Math.hypot(x-h[0],z-h[1])/dt;WAKE.boat(m,x,z,this.byaw,v,D,D.out)}this.wkP=[x,z]}catch(e){}},
  /* MIKE CALLS: stuck on the same step for a while? Your phone rings: Mike says what to do, and can send you straight there */
  CALL:{shop:'See the beach seller with the hats: walk up to her and have a look.',swim:'Walk down to the water by your clothes pile, then swim out to the buoy.',sail:'Swim over to the sailing bangka and tap RENT to take the helm.',
   sunbed:'Find a free sunbed by the yellow marker and tap the yellow SUNBATHE button.',morning:'I am at the Nigi Nigi gate, boet. Follow the marker.',toboat:'Jun\'s paraw is at the water\'s edge. Walk down and climb on.',
@@ -341,7 +341,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   if(this.st!=='done'&&this.st!=='pick'&&this.st!=='dinner'&&this.st!=='sunset'&&this.st!=='ride'&&!this.arrest){try{STORY.mateStep(dt)}catch(e){}}
   try{this.npcStep(dt)}catch(e){}if(this.zz)try{this.zzStep(dt);try{const fh=this.st==='swim'&&SEA.sw&&!this.fastDone;if(fh&&MOB.sprint)this.fastDone=1;document.body.classList.toggle('fastHint',fh&&!MOB.sprint)}catch(e){}}catch(e){}if(this.st==='ride')try{this.rideStep(dt)}catch(e){}
   if(this.mike&&this.mike.R.mesh.visible){const P=this.mike,p=player.position;if(this.mikeTo&&this.st!=='meet'){if(this.walkP(P,this.mikeTo[0],this.mikeTo[1],dt,1.5)<.3){P.R.mesh.visible=false;if(!this.mikeSeat){this.mikeSeat=[];this.seat(this.MIKE,0,.75,0,1.6,this.mikeSeat)}}   /* Mike sits at the table and waits for you */}else{P.hd=Math.atan2(p.x-P.x,p.z-P.z);sbPose(P,false,true);if(P.R.pose)P.R.pose()}}
-  try{CASES.step()}catch(e){}
+  
   /* the little roof over the Nigi Nigi gate fades while you are near it, so the camera can see you */
   try{const gr=STORY.gateRoof;if(gr){const w=(this._gw||(this._gw=gr.getWorldPosition(new THREE.Vector3()))),near=Math.hypot(player.position.x-w.x,player.position.z-w.z)<9,m=gr.material;m.opacity+=((near?0:1)-m.opacity)*Math.min(1,dt*3);gr.visible=m.opacity>.03;m.depthWrite=m.opacity>.9}}catch(e){}
   /* a yellow beacon always stands over where to go next */

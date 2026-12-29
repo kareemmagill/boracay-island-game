@@ -51,7 +51,7 @@ function initPolice(D){
   else if(col===10){P.arms[0].rotation.set(-1.25,0,.42);P.arms[1].rotation.set(-1.25,0,-.42);P.body.rotation.x=.08;P.legs[0].rotation.x=-.25;P.legs[1].rotation.x=.25}
   else if(col===11){P.arms[0].rotation.set(-1.62,0,.04);P.arms[1].rotation.set(-1.2,0,-.45);P.body.rotation.y=-.42;P.body.position.z=.13;P.legs[0].rotation.x=-.47;P.legs[1].rotation.x=.25}
   r.pose();return [sc,cam]});
- disposeScene(sc);ISL.copSheet=sheet.canvas;
+ disposeScene(sc);
  S.mesh=peopleMesh(sheet.tex,Array.from({length:24},()=>[[0,-1000,0],[0,0,1],[0,0,0,0]]),{uCols:36,uRows:ND,uFrames:12,uStride:0,uFps:0,uW:WW,uH:WH},{ACTOR:1,POSE:1},true);
  S.mesh.geometry.instanceCount=0;for(const k of ['iA','iB','iP'])S.mesh.geometry.attributes[k].setUsage(THREE.DynamicDrawUsage);
  {const nh=COP3D.U;S.mesh.material.uniforms.uNear=nh;if(S.mesh.customDepthMaterial)S.mesh.customDepthMaterial.uniforms=Object.assign({},S.mesh.customDepthMaterial.uniforms,{uNear:nh});S.mesh.castShadow=true}   /* near the player the officers are drawn in 3D by COP3D, and their sprites fade out there */try{COP3D.init()}catch(e){console.warn('cop3d',e);COP3D.on=false}

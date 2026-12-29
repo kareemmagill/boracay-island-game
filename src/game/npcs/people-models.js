@@ -199,7 +199,7 @@ function disposeScene(sc){sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(
 // readback.
 let BAKE_MS=0;
 //@@ 0310 bakeCells, bakePaged, lightScene, PEOPLE_VS, peopleMesh
-function bakeCells(cols,rows,CWp,CHp,setup){
+function bakeCells(cols,rows,CWp,CHp,setup,keep){
  const T0=performance.now(),W=CWp*cols,H=CHp*rows,buf=new Uint8Array(W*H*4);
  const rt=new THREE.WebGLRenderTarget(W,H,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,generateMipmaps:false,depthBuffer:true,stencilBuffer:false});
  const prev=R.getRenderTarget(),cc=R.getClearColor(new THREE.Color()),ca=R.getClearAlpha(),sh=R.shadowMap.enabled,lc=R.localClippingEnabled;
@@ -210,11 +210,13 @@ function bakeCells(cols,rows,CWp,CHp,setup){
    rt.viewport.set(x,y,CWp,CHp);rt.scissor.set(x,y,CWp,CHp);R.setRenderTarget(rt);R.render(sc,cam)}
   R.readRenderTargetPixels(rt,0,0,W,H,buf);
  }finally{R.setRenderTarget(prev);R.setClearColor(cc,ca);R.shadowMap.enabled=sh;R.localClippingEnabled=lc;rt.dispose()}
- // flip and hard-edge the alpha (2.28: no more dark line round people); a shirt keeps its mark (alpha 204)
- const can=document.createElement('canvas');can.width=W;can.height=H;const cx=can.getContext('2d'),img=cx.createImageData(W,H),D=img.data;
- for(let y=0;y<H;y++){let s=(H-1-y)*W*4,k=y*W*4;for(let x=0;x<W;x++,s+=4,k+=4){const a=buf[s+3];if(a>100){D[k]=buf[s];D[k+1]=buf[s+1];D[k+2]=buf[s+2];D[k+3]=a>150&&a<230?204:255}}}
- cx.putImageData(img,0,0);BAKE_MS+=performance.now()-T0;
- const tex=new THREE.CanvasTexture(can);tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;return {tex,canvas:can};
+ // hard-edge the alpha (2.28: no more dark line round people); a shirt keeps its mark (alpha 204)
+ /* 2.34: in place, in the one copy that was read back, and handed over right away. It used to go through a canvas and a second copy,
+    and all eight sheets waited in memory together until they were first seen */
+ for(let s=0;s<buf.length;s+=4){const a=buf[s+3];if(a>100)buf[s+3]=a>150&&a<230?204:255;else buf[s]=buf[s+1]=buf[s+2]=buf[s+3]=0}
+ let can=null;if(keep){can=document.createElement('canvas');can.width=W;can.height=H;const cx=can.getContext('2d'),img=cx.createImageData(W,H);for(let y=0;y<H;y++)img.data.set(buf.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);cx.putImageData(img,0,0)}
+ BAKE_MS+=performance.now()-T0;
+ const tex=new THREE.DataTexture(buf,W,H,THREE.RGBAFormat);tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;tex.needsUpdate=true;if(!keep)MEMO.now(tex);return {tex,canvas:can};
 }
 // bakePaged(n items, per columns each, rows, cell w, cell h, setup(globalCol,row)) -> {tex:[...], canvas, canvases, per: columns per page}
 /* the shader side of a paged sheet: as many pictures as the sheet has pages (light mode has more, smaller pages) and pg(uv), which reads the page vPg */
@@ -223,8 +225,7 @@ const PGMAX=8,pgU=T=>Object.fromEntries([].concat(T).map((t,i)=>['map'+(i||''),{
 function bakePaged(n,per,rows,CWp,CHp,setup){
  const MW=Math.min(Math.max(LITE>1?1024:LITE?2048:4096,Math.ceil(n*per*CWp/PGMAX)),R.capabilities.maxTextureSize),np=Math.ceil(n*per*CWp/MW),pm=Math.ceil(n/np),o={tex:[],canvases:[],per:pm*per};
  for(let p=0;p*pm<n;p++){const k=Math.min(pm,n-p*pm),b=bakeCells(k*per,rows,CWp,CHp,(c,r)=>setup(p*pm*per+c,r));
-  // after its upload the GPU holds the sheet: drop the canvas so the page does not keep a second copy in memory
-  b.tex.onUpdate=t=>{const c=t.image;t.image={width:c.width,height:c.height};c.width=c.height=1;t.onUpdate=null};o.tex.push(b.tex)}
+  o.tex.push(b.tex)}
  return o;
 }
 function lightScene(){const sc=new THREE.Scene();sc.add(new THREE.AmbientLight('#8a7fc8',.7));const k=new THREE.DirectionalLight('#fff1dc',.85);k.position.set(-2,4,4);sc.add(k);return sc}

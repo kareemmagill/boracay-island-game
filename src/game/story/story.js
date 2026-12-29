@@ -182,7 +182,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  bangka(){const g=new THREE.Group(),rows=[];for(let x=3.6;x>-4.6;x-=1.15)rows.push(x);const m=new THREE.Mesh(BSHAPE.open(rows),kitMat);m.castShadow=m.receiveShadow=true;g.add(m);g.userData={seat:1.02,rows};return g},
  boatStep(dt){const J=this.J,m=this.bm,T=14;if((this.tut||0)<3){this.t=Math.min(this.t,T*.62);try{this.lessonStep(dt)}catch(e){}}const k=Math.min(1,this.t/T),e=1-Math.pow(1-k,2.2);
   const x=this.B0[0]+(this.B1[0]-this.B0[0])*e,z=this.B0[1]+(this.B1[1]-this.B0[1])*e;m.position.set(x,-.15+seaWave(x,z)*.6,z);m.rotation.set(0,this.byaw,Math.sin(this.t*1.1)*.02);
-  if(k<.97&&Math.random()<dt*6)try{seaFx(SEA_FX.disc,x-Math.cos(this.byaw)*7,.06,z+Math.sin(this.byaw)*7,0,0,0,.6,.5,3)}catch(e){}
+  try{const D=WAKE.dim(m.children[0].geometry),h=this.wkP;if(h&&dt>0){const v=Math.hypot(x-h[0],z-h[1])/dt;this.wkV=(this.wkV==null?v:this.wkV+(v-this.wkV)*Math.min(1,dt*3));WAKE.boat(m,x,z,this.byaw,this.wkV,D,D.out)}this.wkP=[x,z]}catch(e){}
   if(this.t>=T+1.2)this.land()},
  /* dropped off on the shore: the camera turns to the BORACAY letters, then you choose who leads */
  land(){if(this.st!=='boat')return;try{ORB.z=1;ORB.a=0;ORB.d=null}catch(e){}try{this.lesson(null)}catch(e){}this.tut=3;this.st='sign';this.t=0;if(this.bm){scene.remove(this.bm);this.bm=null}this.kill('storySkip');this.card(null);
@@ -207,7 +207,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   this.lock=false;this.st='walk';this.t=0;
   /* 2.04: the bangka lesson's pinch also zoomed the game camera right out (straight down from high up); start the walk close behind the two of them,
      facing the tricycle rank */
-  try{chase.zoom=.55;chase.off=0;CAMX.aR=0;CAMX.aY=0;CAMX.aOut=CAMX.aIn=0;CAMX.d=0;const J=this.J,T=J&&J.trikes&&J.trikes.find(v=>v&&!v.dead);if(T){const h=Math.atan2(T.x-p.x,T.z-p.z);pAnim.head=h;player.rotation.y=h}}catch(e){}
+  try{chase.zoom=.55;chase.off=0;CAMX.aR=0;CAMX.aY=0;CAMX.aOut=CAMX.aIn=0;CAMX.d=0;const J=this.J,T=J&&J.trikes&&J.trikes.find(v=>v&&!v.dead);if(T){const h=Math.atan2(T.x-p.x,T.z-p.z);pAnim.head=h;player.rotation.y=0}}catch(e){}   /* 2.34 (bugs #42, #43): player.rotation.y used to be set to h too and stayed there, so the one you play walked up to 90° sideways all through Level 1 */
   this.hint('tap','Drag your thumb to walk')},   /* 2.19: walking is thumb-drag since 2.13 (there is no tap to walk) */
  /* ---- the companion: walks a step behind, rides along in the sidecar or on the back ---- */
  OKV:[1,2],L2V:[1,2,5,6,7,8,18,19],TWO:[5,6,7,18,19],okv(){return typeof LV2!=='undefined'&&LV2.on?this.L2V:this.OKV},BIKE:[],   /* Level 1 rides: tricycles and e-trikes only */
@@ -302,7 +302,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  crash(x,z){if(!this.on||this.st==='done'||this.st==='boat')return;if(CRIME.heat<1)try{setHeat(1)}catch(e){}
   if(!this.seen.crash){this.seen.crash=1;this.card('Careful!','You hit another vehicle, so the police are after you. Keep going: reach Nigi Nigi and you still win.',1,6)}},
  /* ---- the per-frame step: called from the main loop ---- */
- step(dt){if(!this.on)return;this.t+=dt;try{CASES.step()}catch(e){}
+ step(dt){if(!this.on)return;this.t+=dt;
   /* the Level 1 clock: real time from picking a character to the Nigi Nigi gate (deaths and restarts count; a paused app doesn't) */{const nw=performance.now();if(this.runOn&&this.st!=='done')this.runT+=Math.min(.25,(nw-(this.runL||nw))/1000);this.runL=nw}
   if(this.dying){const D=this.dying;D.t+=dt;if(car.driving){car.vx*=Math.exp(-1.5*dt);car.vz*=Math.exp(-1.5*dt)}else FIGHT.downT=99;if(D.t>=1.7){this.dying=null;this.lock=false;document.documentElement.classList.remove('zapBW');FIGHT.downT=0;if(this.st!=='done')this.retry(D.cause);else this.lock=!!this.mikeT||this.winT!=null}return}try{this.mileStep()}catch(e){}
   if(this.st==='boat'){this.boatStep(dt);return}if(this.st==='sign'){this.signStep();return}if(this.st==='pick'||this.st==='done')return;

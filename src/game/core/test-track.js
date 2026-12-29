@@ -150,7 +150,7 @@ function stripHeight(lx){
 const RSEG=new Map();
 function roadSegs(p,hw,lift){for(let i=0;i<p.length/2-1;i++){const ax=p[2*i],az=-p[2*i+1],bx=p[2*i+2],bz=-p[2*i+3],s=[ax,az,bx,bz,hw,lift];
  for(let gx=Math.floor((Math.min(ax,bx)-hw)/32);gx<=Math.floor((Math.max(ax,bx)+hw)/32);gx++)for(let gz=Math.floor((Math.min(az,bz)-hw)/32);gz<=Math.floor((Math.max(az,bz)+hw)/32);gz++){const k=gx*100000+gz;(RSEG.get(k)||RSEG.set(k,[]).get(k)).push(s)}}}
-function roadTop(x,z){const L=RSEG.get(Math.floor(x/32)*100000+Math.floor(z/32));let top=-99;if(L)for(const [ax,az,bx,bz,hw,lift] of L){const ex=bx-ax,ez=bz-az,l2=ex*ex+ez*ez||1;let t=((x-ax)*ex+(z-az)*ez)/l2;t=t<0?0:t>1?1:t;if(Math.hypot(ax+ex*t-x,az+ez*t-z)<hw)top=Math.max(top,Math.max(islandH(x,z),.2)+lift)}return top}
+function roadTop(x,z){const L=RSEG.get(Math.floor(x/32)*100000+Math.floor(z/32));let top=-99;if(L)for(let i=0;i<L.length;i++){const s=L[i],ax=s[0],az=s[1],ex=s[2]-ax,ez=s[3]-az,hw=s[4],l2=ex*ex+ez*ez||1;let t=((x-ax)*ex+(z-az)*ez)/l2;t=t<0?0:t>1?1:t;const u=ax+ex*t-x,v=az+ez*t-z;if(u*u+v*v<hw*hw)top=Math.max(top,Math.max(islandH(x,z),.2)+s[5])}return top}
 function heightAt(x,z){
  if(inTrack(x,z)){const lx=x-TX,lz=z-TZ;return Math.abs(lz)<STRIP_W/2-0.6?stripHeight(lx):0}
  return Math.max(islandH(x,z),-1.3,roadTop(x,z));
