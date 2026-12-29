@@ -179,19 +179,20 @@ function buildDmallShops(D){
   BK.push({poly,base,top:base+b.h})}
  // colours, cached
  const CC={},col=h=>CC[h]||(CC[h]=new THREE.Color(h));
- const P=[],C=[],LP=[];let F=null;
- const tri=(a,b,c,k)=>{const q=col(k);P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);C.push(q.r,q.g,q.b,q.r,q.g,q.b,q.r,q.g,q.b)};
+ /* 2.29: drawn with the walls' own shader: S 9 thatch, 11 plain; pane() puts in a shopfront (2) or a roller shutter (1) from the wall picture */
+ const P=[],C=[],U=[],T=[];let F=null,S=11;
+ const pane=(u0,u1,n,y0,y1,k,a,b,c,d)=>{const q=[[u0,y0,a,c],[u1,y0,b,c],[u1,y1,b,d],[u0,y0,a,c],[u1,y1,b,d],[u0,y1,a,d]];for(const [u,y,uu,v] of q){const w=pt(u,n,y);P.push(w[0],w[1],w[2]);C.push(1,1,1);U.push(uu,v);T.push(k)}};
+ const tri=(a,b,c,k)=>{const q=col(k);U.push(.02,.02,.02,.02,.02,.02);T.push(S,S,S);P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);C.push(q.r,q.g,q.b,q.r,q.g,q.b,q.r,q.g,q.b)};
  const quad=(a,b,c,d,k)=>{tri(a,b,c,k);tri(a,c,d,k)};
  // a point in the shop's frame: u along the facade, n out of the shop, y up from the block's base
  const pt=(u,n,y)=>[F.x+F.ux*u+F.nx*n,F.b+y,F.z+F.uz*u+F.nz*n];
  const box=(u0,u1,n0,n1,y0,y1,k)=>{const c=[];for(const y of [y0,y1])for(const n of [n0,n1])for(const u of [u0,u1])c.push(pt(u,n,y));
   for(const f of [[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]])quad(c[f[0]],c[f[1]],c[f[2]],c[f[3]],k)};
- const line=(a,b)=>LP.push(a[0],a[1],a[2],b[0],b[1],b[2]);
  const segQ=(px,pz,ax,az,bx,bz)=>{const ex=bx-ax,ez=bz-az,l2=ex*ex+ez*ez||1;let t=((px-ax)*ex+(pz-az)*ez)/l2;t=t<0?0:t>1?1:t;return[ax+ex*t,az+ez*t]};
  const TH='#a07d45',TH2='#8f6f3d',SLAT='#4a2e1c',SLAT2='#6b4428',MAR='#8e2a1f',CAN='#f1efe8',GLS='#24384a',GLT='#7fa6c4',DARK='#2a2420';
  const names=[],real=new Set(DMX.shops.map(s=>s[9].toUpperCase()).filter(Boolean));let snapped=0,loose=0;
  for(const s of DMX.shops){
-  let [x,z,ux,uz,w,front,sign,wall,fg,text,acc,nx,nz]=s;
+  let [x,z,ux,uz,w,front,sign,wall,fg,text,acc,nx,nz]=s;S=11;
   // stand the front on the game's wall (the outline may have been pulled back to open an alley)
   let best=null,bd=5.5,bk=null,nd=1e9;/* dmall2: reach walls pulled back for the wider lanes */
   for(const b of BK){const q=b.poly,n=q.length/2;for(let i=0;i<n;i++){const j=(i+1)%n,ax=q[2*i],az=q[2*i+1],bx=q[2*j],bz=q[2*j+1],L=Math.hypot(bx-ax,bz-az);if(L<.5)continue;
@@ -208,9 +209,10 @@ function buildDmallShops(D){
   const hw=w/2,rw=hw+.15,OV=1.2,back=-Math.max(depth,1.5),rid=E+3.6+R()*.8;
   // wall face of the shop, then the A-frame over it
   box(-hw,hw,0,.05,-.2,E,wall);
-  for(const sd of [-1,1]){const a=pt(sd*rw,OV,E-.15),b=pt(sd*rw,back,E-.15),c=pt(0,back,rid),d=pt(0,OV,rid);quad(a,b,c,d,sd<0?TH:TH2);line(a,b);line(a,d);line(b,c)}
-  line(pt(0,OV,rid),pt(0,back,rid));
-  box(-.25,.25,back,OV+.1,rid-.1,rid+.18,TH2);
+  for(const sd of [-1,1]){const a=pt(sd*rw,OV,E-.15),b=pt(sd*rw,back,E-.15),c=pt(0,back,rid),d=pt(0,OV,rid);S=9;quad(a,b,c,d,sd<0?TH:TH2);S=11;
+   /* the thick cut edge of the thatch */
+   quad(pt(sd*rw,OV,E-.15),pt(sd*rw,back,E-.15),pt(sd*(rw-.12),back,E-.38),pt(sd*(rw-.12),OV,E-.38),'#6a5030')}
+  S=9;box(-.25,.25,back,OV+.1,rid-.1,rid+.18,TH2);S=11;
   tri(pt(-hw+.1,OV-.25,E),pt(hw-.1,OV-.25,E),pt(0,OV-.25,rid-.15),SLAT);
   for(const f of [.3,.55,.78]){const y=E+(rid-.15-E)*f,hu=(hw-.1)*(1-f);box(-hu,hu,OV-.27,OV-.22,y-.05,y,SLAT2)}
   tri(pt(-rw,back+.02,E-.15),pt(rw,back+.02,E-.15),pt(0,back+.02,rid),TH2);
@@ -220,25 +222,24 @@ function buildDmallShops(D){
   // canopy on two brackets, the front itself, the sign band
   box(-hw+.05,hw-.05,0,1.25,2.9,3.02,CAN);for(const sd of [-1,1])box(sd*(hw-.25)-.04,sd*(hw-.25)+.04,0,1,2.55,2.9,CAN);
   const u0=-hw+.35,u1=hw-.35;
-  if(front==='g'){box(u0,u1,.05,.08,.35,2.5,acc==='ri'?'#8a2a22':GLS);box(u0,u1,.08,.09,2.05,2.4,GLT);box(-.03,.03,.05,.11,.35,2.5,wall);box(u0,u1,.05,.1,2.5,2.6,'#3a3a40')}
-  else if(front==='o'){box(u0,u1,.05,.07,.05,2.5,DARK);box(u0+.2,u1-.2,.05,.5,.05,.9,'#7b5236')}
+  if(front==='g'){if(acc==='ri')box(u0,u1,.05,.08,.35,2.5,'#8a2a22');else pane(u0,u1,.09,.05,2.5,2,.04,.96,.005,.735);box(u0,u1,.05,.1,2.5,2.6,'#3a3a40')}
+  else if(front==='o'){box(u0,u1,.05,.07,.05,2.5,DARK);box(u0+.2,u1-.2,.05,.5,.05,.9,'#7b5236');
+   /* clothes on a rail and goods on the counter */
+   const GC=['#e8483a','#f2c230','#2f9fd1','#3aa655','#f4efe4','#e0662e','#c84a8a','#2a4a8a'];box(u0+.1,u1-.1,.3,.33,2.28,2.31,'#8b8f96');for(let u=u0+.25,i=0;u<u1-.3;u+=.34,i++){const c=GC[Math.floor(R()*8)];box(u,u+.26,.27,.35,1.72,2.24,c);box(u-.05,u+.31,.28,.34,2.06,2.2,c)}for(let u=u0+.35;u<u1-.5;u+=.42)box(u,u+.3,.15,.42,.9,1.0+R()*.16,GC[Math.floor(R()*8)])}
   else if(front==='w'){box(u0,u1,.05,.09,.05,2.5,'#5a2c12');box(-.03,.03,.05,.11,.05,2.5,'#3a1a0a')}
-  else{const sc=acc&&acc[0]==='#'?acc:'#9aa0a6';box(u0,u1,.05,.08,.05,2.5,sc);const dk=col(sc).clone().multiplyScalar(.75).getHexString();for(let y=.3;y<2.4;y+=.35)box(u0,u1,.08,.1,y,y+.06,'#'+dk)}
+  else pane(u0,u1,.09,.05,2.5,1,.08,.92,.005,.64);
   if(acc==='yf')for(const sd of [-1,1])box(sd*(hw-.35)-.12,sd*(hw-.35)+.12,.05,.13,0,2.55,'#f6c41f');
   box(-hw+.3,hw-.3,.07,.15,3.12,3.62,sign);
   // the shop's real name from Street View, else the nearest mapped place, as on the other D'Mall signs
   let name=text;if(!name){const m=nearestName(D,x,z,24);if(m&&!real.has(m.toUpperCase()))name=m}
   if(name){const c=pt(0,.17,3.37);names.push({x:c[0],y:c[1],z:c[2],tx:ux,tz:uz,w:Math.max(w-.8,1.6),h:.44,name,bg:sign,fg})}
  }
- if(P.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();
-  const m=new THREE.Mesh(g,kitMat);m.castShadow=m.receiveShadow=true;scene.add(m);
-  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(LP,3));scene.add(new THREE.LineSegments(lg,lineMat))}
+ if(P.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('aSt',new THREE.Float32BufferAttribute(T,1));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,ISL.bldMat);m.castShadow=m.receiveShadow=true;scene.add(m)}
  const nNames=names.length?nameSigns(names):0;
  // palms in round planters and benches, where the model has them
- const palmG=(()=>{const parts=[],seg=5;let px=0,py=0;
-  for(let i=0;i<seg;i++){const t=(i+1)/seg,x=.06*t*t,y=t,dx=x-px,dy=y-py,L=Math.hypot(dx,dy);parts.push([CY(.022-.006*t,.024-.006*t,L+.01,6),i%2?'#8a7a62':'#7a6a54',[(px+x)/2,(py+y)/2,0],[0,0,-Math.atan2(dx,dy)]]);px=x;py=y}
-  for(let k=0;k<11;k++){const a=k/11*Math.PI*2+(k%3)*.12,c=Math.cos(a),s=Math.sin(a);parts.push([B(.38,.007,.08),k%2?'#2f7a2c':'#3f9a3a',[px+c*.17,py-.035,s*.17],[0,-a,-.38-(k%2)*.18]])}
-  parts.push([ICO(.03),'#6b4a2a',[px+.02,py-.03,.015]],[ICO(.03),'#7a5a2a',[px-.015,py-.035,-.02]]);return kit(parts)})();
+ /* 2.29: a light version of the island's own coconut palm, 1 m tall (each one is scaled to its height) */
+ const palmG=palm(8.4,.5,10,{seed:23,len:3.6,r:.85,dead:1,nuts:1}).clone().scale(1/8.4,1/8.4,1/8.4);
  const potG=kit([[CY(.95,.95,.45,12),'#b8b2a6',[0,.225,0]],[CY(.86,.86,.04,12),'#4a3524',[0,.45,0]]]);
  const benchG=kit([...[0,1,2,3].map(i=>[B(1.6,.04,.08),'#8a5a32',[0,.44,-.18+i*.11]]),...[0,1,2].map(i=>[B(1.6,.08,.04),'#8a5a32',[0,.59+i*.12,.22]]),
   ...[-.7,.7].flatMap(x=>[[B(.06,.45,.5),'#1d1b20',[x,.22,0]],[B(.06,.45,.07),'#1d1b20',[x,.67,.21]]])]);

@@ -4,7 +4,12 @@
 //@@ 0040 BUILD, DEMO, newsRender
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.28',d:'29 Dec 2026',notes:[
+var BUILD={v:'Beta 2.29',d:'29 Dec 2026',notes:[
+  ['Every house, hotel and shop has been redone: proper window frames and sills, louvres, roller shutters, shopfronts with things in them, doors, stained plaster and glass that reflects the sky','drive'],
+  ['Real roofs: corrugated tin with rust, thatch, clay tiles, and eaves that stick out. Balcony railings have bars you can see through, and the black lines round buildings are gone','drive'],
+  ['New shade trees: rain trees, flame trees in flower, mango trees with mangoes, feathery agoho, bananas with a bunch on, and the talisay trees at Station 1','talisay'],
+  ["D\'Mall: thick thatched roofs, clothes on rails, stocked shop windows, new palms and a proper crown on the big banyan",'dmall'],
+  ['The tour ladies have real ponytails and plaits now, and brighter caps','drive'],
   ['The dark lines round people are gone: everyone on the beach, the police and you','drive'],
   ['New shirts all over the island. Stripes, checks, tie-dye, palm leaves, hibiscus, zigzags and eight printed T-shirts in sixteen colours, so you hardly ever see the same one twice','drive'],
   ['Eight new people: a long-haired lad who came for a week, a grandad with a camera, a girl photographing her lunch and more. People are also slimmer or broader than each other','drive'],

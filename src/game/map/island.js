@@ -232,7 +232,7 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
  // the shops and restaurants around D'Mall steep thatched ones, flat roofs water tanks and AC units.
  const BC={hotel:'#f3a24a',shop:'#ec6a95',food:'#f5d04a',house:'#f2ece0',civic:'#9a8ee0',commercial:'#bccbdc',other:'#e2d9c8'};
  const TIN=['#b5473a','#3f6fae','#4f8f5a','#8b9299','#a7613a','#c9c2b4'],THATCH='#a07d45';
- const BP=[],BCOL=[],BUV=[],BST=[],LP=[];ISL.bl=[];ISL.grid=new Map();
+ const BP=[],BCOL=[],BUV=[],BST=[],LP={push(){}};   /* 2.29: no black edge lines on the buildings */ ISL.bl=[];ISL.grid=new Map();
  const tanks=[[],[],[]],acs=[],huts=[];
  var BLDX={sg:[],aw:0,bal:0,awMax:LOWQ?1600:3200,balMax:LOWQ?6000:16000,rf:0,rfMax:LOWQ?1800:5000};ISL.bldx=BLDX;
  let bseed=3;const br=()=>{bseed=(bseed*16807)%2147483647;return bseed/2147483647};
@@ -279,7 +279,8 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
   // facade style, from Street View: 0 plain windows, 1 louvred windows over roll-up shutters, 2 balconies over glass shopfronts,
   // 3 plank house with teal trim, 4 grey hollow block, 5 resort wood shutters over an arcade, 6 glass offices, 7 house with window grilles
   const hs=br(),st=inDmall?2:resort?(hs<.6?5:2):b.k==='hotel'?(hs<.5?2:1):(b.k==='shop'||b.k==='food')?(hs<.5?1:2):b.k==='house'?(b.h<=6.5&&hs<.45?3:hs<.75?7:0):b.k==='commercial'?(hs<.5?6:1):b.k==='civic'?(hs<.5?6:0):(hs<.3?4:hs<.6?7:0);
-  const push=(x,y,z,c,u,v)=>{BP.push(x,y,z);BCOL.push(c.r,c.g,c.b);BUV.push(u,v);BST.push(st)};
+  /* what the wall shader draws: st 0-7 for a wall in that style; S overrides it: 8 tin roof, 9 thatch, 10 flat concrete roof, 11 plain, 12 balcony railing, 13 clay tiles */
+  let S=-1;const push=(x,y,z,c,u,v)=>{BP.push(x,y,z);BCOL.push(c.r,c.g,c.b);BUV.push(u,v);BST.push(S<0?st:S)};
   let per=0;
   for(let i=0;i<n;i++){const j=(i+1)%n,ax=p[2*i],az=-p[2*i+1],bx=p[2*j],bz=-p[2*j+1],L=Math.hypot(bx-ax,bz-az),u0=per/3.4,u1=(per+L)/3.4;per+=L;
    const v0=-1/3,v1=b.h/3;const wall=inDmall?new THREE.Color(i%3===0?'#f4efe4':'#d23b32'):wall0;
@@ -288,8 +289,11 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
    // vertical outline only at real corners, not at every small bend of a curved wall
    const h=(i+n-1)%n,e1x=ax-p[2*h],e1z=az+p[2*h+1],e2x=bx-ax,e2z=bz-az,cr=Math.abs(e1x*e2z-e1z*e2x)/((Math.hypot(e1x,e1z)*Math.hypot(e2x,e2z))||1);
    if(cr>0.42||e1x*e2x+e1z*e2z<0)LP.push(ax,base,az,ax,top,az)}
+  S=11;
   // --- detail: awnings + sign boards over shopfronts, balconies on upper floors, parapets on flat roofs
   {const q=(a,b,c,d,cl)=>{push(a[0],a[1],a[2],cl,.02,.02);push(b[0],b[1],b[2],cl,.02,.02);push(c[0],c[1],c[2],cl,.02,.02);push(c[0],c[1],c[2],cl,.02,.02);push(b[0],b[1],b[2],cl,.02,.02);push(d[0],d[1],d[2],cl,.02,.02)};
+   /* a balcony railing 1 m high: the bars are cut out by the wall shader */
+   const qr=(a,b,w,cl)=>{S=12;const g=(v,h,u)=>push(v[0],v[1]+h,v[2],cl,u,h);g(a,0,0);g(b,0,w);g(a,1,0);g(a,1,0);g(b,0,w);g(b,1,w);S=11};
    const inG=(x,z)=>{let c=false;for(let i=0,j=n-1;i<n;j=i++){const xi=p[2*i],zi=-p[2*i+1],xj=p[2*j],zj=-p[2*j+1];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};
    const shopK=b.k==='shop'||b.k==='food'||(b.k==='hotel'&&b.h<=9)||b.k==='commercial',fl=Math.floor(b.h/3+.01),balK=(b.k==='hotel'||b.k==='house'||b.k==='other'||resort)&&fl>=2&&!inDmall;
    const AW=['#d23b32','#2f7fd1','#3aa655','#f2c230','#e0662e','#8a4fb0'],aw=new THREE.Color(AW[Math.floor(br()*AW.length)]),aw2=new THREE.Color('#f4efe4'),rail=new THREE.Color(br()<.5?'#f4efe4':'#4a4048'),slab=wall0.clone().multiplyScalar(.8);
@@ -312,7 +316,8 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
      const W=Math.min(L*.6,4.2),c0=L/2-W/2,c1=L/2+W/2,D=.95,P=(t,d,y)=>[ax+ex*t+nx*d,y,az+ez*t+nz*d];
      for(let k=1;k<Math.min(fl,5);k++){BLDX.bal++;const y=base+3*k;
       q(P(c0,0,y),P(c1,0,y),P(c0,D,y),P(c1,D,y),slab);q(P(c0,D,y),P(c1,D,y),P(c0,D,y-.16),P(c1,D,y-.16),slab);
-      q(P(c0,D,y),P(c1,D,y),P(c0,D,y+1),P(c1,D,y+1),rail);q(P(c0,0,y),P(c0,D,y),P(c0,0,y+1),P(c0,D,y+1),rail);q(P(c1,0,y),P(c1,D,y),P(c1,0,y+1),P(c1,D,y+1),rail);
+      qr(P(c0,D,y),P(c1,D,y),W,rail);qr(P(c0,0,y),P(c0,D,y),D,rail);qr(P(c1,0,y),P(c1,D,y),D,rail);
+      q(P(c0,D+.05,y+1),P(c1,D+.05,y+1),P(c0,D-.05,y+1),P(c1,D-.05,y+1),rail);
       const a=P(c0,D,y+1),bb=P(c1,D,y+1);LP.push(a[0],a[1],a[2],bb[0],bb[1],bb[2])}}}
   }
   const pts=[];for(let i=0;i<n;i++)pts.push(new THREE.Vector2(p[2*i],p[2*i+1]));
@@ -322,17 +327,20 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
   const pitched=resort?(area<1600&&n<=8):(dmall||['house','other','food','shop'].includes(b.k))&&area<320&&b.h<=10.5&&n<=10&&area>12;
   let tris=[];try{tris=THREE.ShapeUtils.triangulateShape(pts,[])}catch(e){}
   const RFC=['#a9a39a','#9d968c','#b9b0a2','#8e9690','#b08a74','#7d93a3','#a7a08f'],flatR=!pitched&&area>40&&!inDmall,topCol=inDmall?new THREE.Color('#6e5433'):flatR?new THREE.Color(RFC[Math.floor(br()*RFC.length)]).multiplyScalar(.92+br()*.12):col;
-  for(const t of tris)for(const k of t)push(pts[k].x,pitched?top-.2:top,-pts[k].y,topCol,.02,.02);
+  S=pitched?11:10;for(const t of tris)for(const k of t)push(pts[k].x,pitched?top-.2:top,-pts[k].y,topCol,.02,.02);
   if(pitched){
    // hip roof to the middle, with a small overhang
    const rc=new THREE.Color(dmall?THATCH:resort?'#b85a3a':TIN[Math.floor(br()*TIN.length)]),rd=rc.clone().multiplyScalar(.82);
    let rad=0;for(let i=0;i<n;i++)rad+=Math.hypot(p[2*i]-cx,p[2*i+1]-cy)/n;
    const ov=1+(dmall?.9:.55)/Math.max(rad,1),rise=resort?Math.min(5,Math.max(2,.16*Math.sqrt(area))):dmall?Math.min(6,Math.max(2,.62*Math.sqrt(area))):Math.min(3.6,Math.max(1.1,.26*Math.sqrt(area)));
    const ex=i=>cx+(p[2*i]-cx)*ov,ey=i=>cy+(p[2*i+1]-cy)*ov,ay=top+rise;
-   for(let i=0;i<n;i++){const j=(i+1)%n,c2=i%2?rc:rd;
+   const fc=rc.clone().multiplyScalar(.55),sf=new THREE.Color(resort||dmall?'#7a5638':'#d8d0c2').multiplyScalar(.7);
+   for(let i=0;i<n;i++){const j=(i+1)%n,c2=i%2?rc:rd,E=(k,d)=>[ex(k),top-.15-d,-ey(k)],W0=k=>[p[2*k],top-.36,-p[2*k+1]],qd=(a,b,c,d,cl)=>{for(const v of [a,b,c,c,b,d])push(v[0],v[1],v[2],cl,.02,.02)};
+    /* the edge of the roof and the boards under the eaves */
+    S=11;qd(E(i,0),E(j,0),E(i,.2),E(j,.2),fc);qd(E(i,.2),E(j,.2),W0(i),W0(j),sf);S=resort?13:dmall?9:8;
     push(ex(i),top-.15,-ey(i),c2,.02,.02);push(ex(j),top-.15,-ey(j),c2,.02,.02);push(cx,ay,-cy,c2,.02,.02);
     LP.push(ex(i),top-.15,-ey(i),ex(j),top-.15,-ey(j));if(n<=6)LP.push(ex(i),top-.15,-ey(i),cx,ay,-cy)}
-  }else if(area>40){
+  S=11;}else if(area>40){S=11;
    // parapet with a darker cap round the flat roof
    {const pc=wall0.clone().multiplyScalar(.86),ph=.55;for(let i=0;i<n;i++){const j=(i+1)%n,ax=p[2*i],az=-p[2*i+1],bx=p[2*j],bz=-p[2*j+1];
      push(ax,top,az,pc,.02,.02);push(bx,top,bz,pc,.02,.02);push(ax,top+ph,az,pc,.02,.02);push(ax,top+ph,az,pc,.02,.02);push(bx,top,bz,pc,.02,.02);push(bx,top+ph,bz,pc,.02,.02);
@@ -371,26 +379,44 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
   const id=ISL.bl.push({p:poly,x0,x1,z0,z1,top})-1;
   for(let cx=Math.floor(x0/32);cx<=Math.floor(x1/32);cx++)for(let cz=Math.floor(z0/32);cz<=Math.floor(z1/32);cz++){const key=cx*100000+cz;(ISL.grid.get(key)||ISL.grid.set(key,[]).get(key)).push(id)}
  }
- {// window tile: plain wall, one dark window per floor per 3.4 m bay
-  const wt=texCanvas(128,32,x=>{const F=(c,X,Y,w,h)=>{x.fillStyle=c;x.fillRect(X,Y,w,h)};F('#fff',0,0,128,32);
-   for(let k=0;k<8;k++){const u=k*16,g=16;   // upper floor tile at y 0-15, ground floor tile at y 16-31
-    if(k===0||k===7){F('#4a5878',u+4,3,8,7);F('#8a9cc0',u+4,3,8,2);F('#d9d4cc',u+3,10,10,1)}
-    if(k===0){F('#4a5878',u+4,g+3,8,7);F('#8a9cc0',u+4,g+3,8,2);F('#d9d4cc',u+3,g+10,10,1)}
-    if(k===1){F('#6b5a48',u+3,3,10,8);for(let y=4;y<10;y++)F(y%2?'#7c8794':'#bcc4cc',u+4,y,8,1);F('#d9d4cc',u+3,11,10,1);
-     F('#e9e5dc',u,g+1,16,3);F('#9a9aa2',u+1,g+5,14,11);for(let y=g+6;y<g+16;y+=2)F('#7a7a84',u+1,y,14,1)}
-    if(k===2){F('#3e4a66',u+5,2,6,8);F('#6f86ad',u+5,2,6,2);F('#2e2a33',u,9,16,1);for(let X=1;X<16;X+=3)F('#2e2a33',u+X,10,1,4);F('#cfc8be',u,14,16,2);
-     F('#e9e5dc',u,g+1,16,3);F('#3d5a78',u+1,g+5,14,11);F('#6f94b8',u+2,g+6,4,2);F('#2a2730',u+1,g+5,1,11);F('#2a2730',u+8,g+5,1,11);F('#2a2730',u+14,g+5,1,11)}
-    if(k===3){for(let y=0;y<32;y+=3)F('#ddd6c9',u,y,16,1);F('#4fa398',u+4,3,8,8);F('#3e4a66',u+5,4,6,6);F('#4fa398',u+4,g+4,7,12);F('#8a5a3a',u+5,g+5,5,11);F('#e0b050',u+9,g+10,1,1)}
-    if(k===4){F('#c9c7c2',u,0,16,32);for(let y=0;y<32;y+=4){F('#aeaba5',u,y,16,1);for(let X=(y/4)%2?0:4;X<16;X+=8)F('#aeaba5',u+X,y,1,4)}
-     F('#2a2730',u+5,4,6,6);for(let X=6;X<11;X+=2)F('#77737c',u+X,4,1,6);F('#2a2730',u+5,g+6,6,10);F('#fff',u,g+15,1,1)}
-    if(k===5){F('#6b4b2e',u+3,2,10,9);F('#3e4a66',u+6,3,4,7);F('#8a5a3a',u+4,3,2,7);F('#8a5a3a',u+10,3,2,7);F('#6b4b2e',u,12,16,1);for(let X=1;X<16;X+=4)F('#6b4b2e',u+X,13,1,3);
-     F('#3a3036',u+3,g+5,10,11);F('#3a3036',u+4,g+4,8,1);F('#3a3036',u+5,g+3,6,1);F('#c9a46a',u+2,g+15,12,1)}
-    if(k===6){F('#6f8fb4',u+1,0,15,13);F('#9fc0e0',u+3,2,2,2);F('#9fc0e0',u+5,4,2,2);F('#3a4250',u+8,0,1,13);F('#e6e6e6',u,13,16,3);
-     F('#3d5a78',u+1,g+2,15,14);F('#6f94b8',u+3,g+4,2,2);F('#3a4250',u+8,g+2,1,14)}
-    if(k===7){for(let X=5;X<12;X+=2)F('#2a2730',u+X,3,1,7);F('#9a6b43',u+3,2,10,1);
-     F('#7a4a28',u+2,g+5,5,11);F('#e0b050',u+6,g+10,1,1);F('#3e4a66',u+9,g+6,5,5);for(let X=10;X<14;X+=2)F('#2a2730',u+X,g+6,1,5);F('#d9d4cc',u+9,g+11,5,1)}
-    F(k===4?'#c9c7c2':'#fff',u,g+15,1,1)}});
-  wt.wrapS=wt.wrapT=THREE.ClampToEdgeWrapping;wt.magFilter=wt.minFilter=THREE.NearestFilter;wt.generateMipmaps=false;
+ {/* 2.29: the walls. One picture of 8 styles side by side, 128 px for a 3.4 m bay, upper floor above ground floor. What is drawn with
+     F and G takes the colour of the house (light greys only); what is drawn with O keeps its own colour. Glass must stay dark and
+     bluish: fire looks for texels darker than .36, the night lights for blue ones darker than .55. */
+  const wt=(()=>{const N=128,WW=N*8,HH=N*2,mk=()=>{const c=document.createElement('canvas');c.width=WW;c.height=HH;return c.getContext('2d',{willReadFrequently:true})},x=mk(),m=mk();
+  let sd=11;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+  const F=(c,X,Y,w,h)=>{x.fillStyle=c;x.fillRect(X,Y,w,h);m.fillStyle='#fff';m.fillRect(X,Y,w,h)},O=(c,X,Y,w,h)=>{x.fillStyle=c;x.fillRect(X,Y,w,h);m.fillStyle='#000';m.fillRect(X,Y,w,h)},
+   A=(a,X,Y,w,h,c)=>{x.fillStyle=`rgba(${c||'0,0,0'},${a})`;x.fillRect(X,Y,w,h)},
+   G=(X,Y,w,h,a0,a1)=>{const g=x.createLinearGradient(0,Y,0,Y+h);g.addColorStop(0,`rgba(40,34,26,${a0})`);g.addColorStop(1,`rgba(40,34,26,${a1})`);x.fillStyle=g;x.fillRect(X,Y,w,h)},
+   glass=(X,Y,w,h)=>{const g=x.createLinearGradient(X,Y,X+w*.4,Y+h);g.addColorStop(0,'#1d2a44');g.addColorStop(.5,'#34486a');g.addColorStop(1,'#22304c');O('#26344f',X,Y,w,h);x.fillStyle=g;x.fillRect(X,Y,w,h);
+    x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();x.fillStyle='rgba(120,160,210,.28)';x.beginPath();x.moveTo(X+w*.2,Y+h);x.lineTo(X+w*.55,Y);x.lineTo(X+w*.8,Y);x.lineTo(X+w*.45,Y+h);x.fill();x.restore();A(.42,X,Y,w,Math.min(6,h*.12));A(.25,X,Y,3,h)},
+   /* a window: surround, frame, panes, sill and the dirt that runs down from it */
+   win=(X,Y,w,h,fr,nx,ny,sill)=>{F('#f6f3ee',X-6,Y-6,w+12,h+10);A(.16,X-6,Y+h+3,w+12,1);A(.10,X-7,Y-6,1,h+10);O(fr,X,Y,w,h);const t=3,pw=(w-t*(nx+1))/nx,ph=(h-t*(ny+1))/ny;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)glass(Math.round(X+t+i*(pw+t)),Math.round(Y+t+j*(ph+t)),Math.round(pw),Math.round(ph));A(.3,X,Y,w,2);
+    if(sill!==0){F('#ffffff',X-9,Y+h+2,w+18,5);A(.30,X-8,Y+h+7,w+16,3);A(.12,X-8,Y+h+10,w+16,3);for(let i=0;i<5;i++)G(X-7+Math.floor(rn()*(w+10)),Y+h+10,2+Math.floor(rn()*3),12+rn()*14,.14,0)}},
+   door=(X,Y,w,h,c,c2)=>{F('#f3efe8',X-4,Y-4,w+8,h+4);O(c,X,Y,w,h);for(const [dy,dh] of [[.07,.36],[.52,.40]]){O(c2,X+w*.14,Y+h*dy,w*.72,h*dh);A(.35,X+w*.14,Y+h*dy,w*.72,2);A(.35,X+w*.14,Y+h*dy,2,h*dh);A(.16,X+w*.86-2,Y+h*dy,2,h*dh,'255,240,210')}O('#e8c060',X+w*.84,Y+h*.5,4,4);A(.3,X,Y,w,3)};
+  F('#fbfaf7',0,0,WW,HH);
+  for(let k=0;k<8;k++){const u=k*N,g=N;x.save();m.save();for(const c of [x,m]){c.beginPath();c.rect(u,0,N,HH);c.clip()}
+   for(let i=0;i<26;i++)A(.012+rn()*.02,u+rn()*N-14,rn()*HH-10,14+rn()*40,8+rn()*30);          // uneven plaster
+   if(k!==3&&k!==4&&k!==6){F('#eeeae2',u,N-7,N,7);A(.28,u,g,N,3);A(.12,u,g+3,N,4);for(let i=0;i<7;i++)G(u+rn()*N,g+4,2+rn()*4,14+rn()*22,.13,0)}   // floor slab and its shadow
+   if(k===0){win(u+30,26,68,60,'#f4f1ea',2,1);win(u+30,g+26,68,60,'#f4f1ea',2,1)}
+   if(k===1){win(u+26,24,76,66,'#6b4a30',2,1);for(let y=28;y<88;y+=6)for(const X of [29,67])A(.30,u+X,y+4,33,2),A(.14,u+X,y,33,1,'190,215,245');
+     F('#f1ede4',u,g+8,N,24);A(.22,u,g+32,N,2);O('#6d7078',u+6,g+34,N-12,11);A(.3,u+6,g+44,N-12,2);O('#a3a6ad',u+10,g+46,N-20,82);for(let y=g+46;y<g+N;y+=6){A(.34,u+10,y+4,N-20,2);A(.22,u+10,y,N-20,1,'255,255,255')}A(.3,u+10,g+46,4,82);A(.35,u+10,g+46,N-20,5);O('#5a5d64',u+10,g+121,N-20,4);O('#33353b',u+58,g+112,12,5);for(let i=0;i<6;i++)G(u+14+rn()*96,g+56,3+rn()*5,60,.02,.22)}
+   if(k===2){win(u+34,14,60,88,'#ece7dc',2,1,0);O('#3a2f2a',u+6,74,N-12,3);for(let X=8;X<N-8;X+=8)O('#3a2f2a',u+X,77,2,30);O('#3a2f2a',u+6,106,N-12,3);
+     F('#f1ede4',u,g+8,N,22);A(.25,u,g+30,N,3);O('#2c2a30',u+5,g+33,N-10,95);glass(u+9,g+37,46,66);glass(u+78,g+37,41,66);O('#54402e',u+9,g+105,46,19);O('#54402e',u+78,g+105,41,19);glass(u+59,g+37,16,87);
+     for(const X of [12,24,36,82,94,106])O(['#a05a3a','#3f8a7a','#c09a3a','#8a4a6a','#5a7a3a','#b0713a'][X%6],u+X,g+84+X%7,8,18-X%7);A(.25,u+9,g+84,46,18);A(.25,u+78,g+84,41,18);O('#d8c48a',u+71,g+80,2,14)}
+   if(k===3){for(let y=0;y<HH;y+=11){A(.05+rn()*.06,u,y,N,11);A(.34,u,y+9,N,2);A(.5,u+Math.floor(rn()*N),y,1,9)}win(u+36,24,56,62,'#2f8f86',2,2,0);O('#2f8f86',u+30,86,68,6);A(.3,u+30,92,68,3);
+     O('#2f8f86',u+20,g+26,52,102);door(u+25,g+31,42,97,'#8a5a3a','#74482c');win(u+86,g+40,30,42,'#2f8f86',1,2,0)}
+   if(k===4){F('#cfccc5',u,0,N,HH);for(let y=0;y<HH;y+=16)for(let X=(y/16)%2?0:-16;X<N;X+=32){A(rn()*.09,u+X,y,31,15);A(.26,u+X,y+14,32,2);A(.2,u+X+30,y,2,15);A(.10,u+X,y,31,1,'255,255,255')}F('#d9d6cf',u,N-10,N,12);A(.25,u,g+2,N,3);
+     win(u+38,28,52,54,'#3a3740',2,1);for(let X=42;X<90;X+=8)O('#8d8a90',u+X,28,2,54);O('#8d8a90',u+38,52,52,2);O('#2a2422',u+38,g+34,52,94);door(u+42,g+38,44,90,'#6f5136','#5c412a');for(let i=0;i<8;i++)G(u+rn()*N,g+6,3+rn()*5,30+rn()*40,.16,0)}
+   if(k===5){win(u+42,18,44,74,'#5a3d25',2,1,0);for(const X of [20,88]){O('#7a5232',u+X,18,20,74);for(let y=22;y<88;y+=5){A(.36,u+X+3,y+3,14,2);A(.12,u+X+3,y,14,1,'255,220,170')}A(.3,u+X+18,18,2,74)}O('#5a3d25',u,96,N,4);for(let X=4;X<N;X+=10)O('#5a3d25',u+X,100,4,22);O('#5a3d25',u,120,N,3);
+     const ar=(c,X,w,t)=>{for(const [q,cc] of [[x,c],[m,'#000']]){q.fillStyle=cc;q.beginPath();q.moveTo(u+X,g+N);q.lineTo(u+X,g+56-t);q.arc(u+64,g+56-t,w/2,Math.PI,0);q.lineTo(u+X+w,g+N);q.fill()}};ar('#cdb48c',16,96,0);ar('#2b2430',22,84,0);G(u+22,g+80,84,48,0,.0);O('#54402e',u+46,g+62,36,66);glass(u+50,g+66,28,40);A(.18,u+24,g+120,80,8,'230,190,130')}
+   if(k===6){O('#c9ced4',u,0,N,HH);for(const [Y,h] of [[4,92],[g+12,116]])for(const X of [3,67]){glass(u+X,Y,58,h*.72);glass(u+X,Y+h*.72+3,58,h*.28-3)}F('#f4f3f0',u,100,N,28);A(.22,u,100,N,2);A(.3,u,g,N,4);O('#3a4250',u+63,0,2,97);O('#3a4250',u+63,g+10,2,118);O('#dfe3e6',u+57,g+70,2,24);O('#dfe3e6',u+69,g+70,2,24)}
+   if(k===7){win(u+34,22,60,62,'#efeade',2,1);for(let X=38;X<94;X+=8)O('#2f2b30',u+X,22,2,62);for(const Y of [22,42,62,82])O('#2f2b30',u+34,Y,60,2);O('#8a5c38',u+26,14,76,5);A(.3,u+26,19,76,3);
+     door(u+16,g+30,44,98,'#7a4a28','#643a1e');win(u+76,g+44,40,42,'#efeade',2,1);for(let X=80;X<116;X+=8)O('#2f2b30',u+X,g+44,2,42);O('#2f2b30',u+76,g+64,40,2)}
+   G(u,g+96,N,32,0,.20);if(k!==1&&k!==2&&k!==6)A(.10,u,g+116,N,12);
+   x.restore();m.restore()}
+  /* colour and "takes the house colour" (alpha) in one texture, with smaller copies for far walls */
+  const c0=x.getImageData(0,0,WW,HH).data,m0=m.getImageData(0,0,WW,HH).data,px=new Uint8Array(WW*HH*4);for(let y=0;y<HH;y++)for(let X=0;X<WW;X++){const a=((HH-1-y)*WW+X)*4,b=(y*WW+X)*4;px[a]=c0[b];px[a+1]=c0[b+1];px[a+2]=c0[b+2];px[a+3]=m0[b]}
+  const wt=new THREE.DataTexture(px,WW,HH,THREE.RGBAFormat);wt.wrapS=wt.wrapT=THREE.ClampToEdgeWrapping;wt.magFilter=THREE.LinearFilter;wt.minFilter=THREE.LinearMipmapLinearFilter;wt.generateMipmaps=true;wt.anisotropy=LOWQ?1:4;wt.needsUpdate=true;return wt})();
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(BP,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(BCOL,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(BUV,2));geo.setAttribute('aSt',new THREE.Float32BufferAttribute(BST,1));geo.computeVertexNormals();
   /* fire on the facades: per burning building its box (A), height range + char + glow (B), and the spread front (C):
      ignition point, radius reached, height reached. Window openings (dark texels) inside the front glow orange. */
@@ -409,8 +435,32 @@ for(int i=0;i<6;i++){if(float(i)>=uChN)break;vec4 A=uChA[i],B=uChB[i],C=uChC[i];
   }else diffuseColor.rgb*=1.-.86*k;
  }}`}}
   const fm=toon({vertexColors:true,map:wt,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
-  fm.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aSt;varying float vSt;varying vec3 vChW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSt=aSt;vChW=(modelMatrix*vec4(transformed,1.)).xyz;');
-   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vSt;'+ISL.ch.U).replace('#include <map_fragment>','float fl=floor(vUv.y);vec2 f=clamp(fract(vUv),vec2(.5/16.),vec2(15.5/16.));\nvec4 texelColor=texture2D(map,vec2((floor(vSt+.5)+f.x)/8.0,(fl<.5?0.0:0.5)+f.y*.5));if(fl>.5&&fract(vUv.y)<.035)texelColor.rgb*=.8;diffuseColor*=texelColor;').replace('#include <color_fragment>','#include <color_fragment>\nif(vUv.y<0.)diffuseColor.rgb=vec3(.62,.58,.53)*(vUv.y>-.035?.78:1.);'+ISL.ch.F);Object.assign(sh.uniforms,ISL.ch.u)};
+  /* the blotches and grain on walls and roofs: 64 x 64 random values smoothed into a 256 px picture that repeats (looked up, not worked out per pixel) */
+  const nz=(()=>{const R=new Float32Array(4096),px=new Uint8Array(65536*4);let q=5;for(let i=0;i<4096;i++){q=(q*16807)%2147483647;R[i]=q/2147483647}const e=t=>t*t*(3-2*t);
+   for(let y=0;y<256;y++)for(let X=0;X<256;X++){const a=X>>2,b=y>>2,u=e((X&3)/4),v=e((y&3)/4),g=(i,j)=>R[(j&63)*64+(i&63)],n=(g(a,b)*(1-u)+g(a+1,b)*u)*(1-v)+(g(a,b+1)*(1-u)+g(a+1,b+1)*u)*v,k=(y*256+X)*4;px[k]=px[k+1]=px[k+2]=n*255;px[k+3]=255}
+   const T=new THREE.DataTexture(px,256,256,THREE.RGBAFormat);T.wrapS=T.wrapT=THREE.RepeatWrapping;T.magFilter=THREE.LinearFilter;T.minFilter=THREE.LinearMipmapLinearFilter;T.generateMipmaps=true;T.needsUpdate=true;return T})();
+  fm.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aSt;varying float vSt;varying vec3 vChW;varying vec3 vWn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSt=aSt;vWn=normal;vChW=(modelMatrix*vec4(transformed,1.)).xyz;');
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+varying float vSt;varying vec3 vWn;
+uniform sampler2D uNz;float wh(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*43.7);}
+#define wn(p) texture2D(uNz,(p)*.015625).r
+`+ISL.ch.U).replace('#include <map_fragment>',`float sT=floor(vSt+.5);vec4 texelColor=vec4(1.);vec3 wN=normalize(vWn);vec2 wA=normalize(vec2(-wN.z,wN.x)+1e-5);float wT=dot(vChW.xz,wA),wF=fwidth(wT)+fwidth(vChW.y);
+float fl=floor(vUv.y);if(sT<8.){vec2 f=clamp(fract(vUv),vec2(.5/128.),vec2(127.5/128.)),sc=vec2(.125,.5);
+ vec2 gx=dFdx(vUv)*sc,gy=dFdy(vUv)*sc;float gm=max(length(gx),length(gy));if(gm>.03){gx*=.03/gm;gy*=.03/gm;}
+ texelColor=texture2DGradEXT(map,vec2((sT+f.x)*.125,(fl<.5?0.:.5)+f.y*.5),gx,gy);
+ float own=1.-texelColor.a,gl=own*step(texelColor.r+.05,texelColor.b)*step(dot(texelColor.rgb,vec3(.3,.59,.11)),.5);texelColor.a=1.;
+ float k=1.-smoothstep(.02,.35,wF);
+ vec3 wall=diffuseColor.rgb*(.93+.13*wn(vec2(wT*.45,vChW.y*.35))-.10*k*smoothstep(.55,.95,wn(vec2(wT*3.1,vChW.y*.28)))+.05*k*(wn(vec2(wT,vChW.y)*14.)-.5));
+ diffuseColor.rgb=mix(wall*texelColor.rgb,texelColor.rgb,own);
+ if(gl>.5){vec2 id=floor(vec2(vUv.x*2.,vUv.y));float h=wh(id+floor(vChW.xz*.05));vec3 V=normalize(vChW-cameraPosition),R=reflect(V,wN);float fr=pow(1.-min(1.,abs(dot(V,wN))),3.);
+  diffuseColor.rgb*=.75+.6*h;diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.50,.55,.50),mix(vec3(.72,.82,.90),vec3(.28,.52,.82),clamp(R.y*1.6,0.,1.)),smoothstep(-.02,.06,R.y+.05*wn(vec2(wT,vChW.y)*.7))),.14+.6*fr);}
+}else if(sT<8.5){float k=1.-smoothstep(.02,.13,wF),r=wn(vec2(wT*.7,vChW.y*1.3)+vChW.xz*.11);diffuseColor.rgb*=1.+.20*k*sin(wT*24.);diffuseColor.rgb*=.90+.16*r;
+ float sh2=fract(vChW.y*1.1+.13*floor(wT*.95));diffuseColor.rgb*=1.-.25*(1.-smoothstep(.0,.05,sh2))*k;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.24,.15),.55*smoothstep(.62,.86,wn(vec2(wT*.5,vChW.y*.6)+7.)*.6+.45*wn(vec2(wT*2.6,vChW.y*.9))));
+}else if(sT<9.5){float k=1.-smoothstep(.03,.25,wF),j=wn(vec2(wT*3.,vChW.y*2.)),l=fract(vChW.y*2.6+.35*j);diffuseColor.rgb*=.80+.34*l*mix(.6,1.,k)+.28*k*(wn(vec2(wT*26.,vChW.y*3.))-.5)+.16*(wn(vec2(wT*.8,vChW.y))-.5);
+}else if(sT<10.5){diffuseColor.rgb*=.86+.22*wn(vChW.xz*.5)+.08*wn(vChW.xz*4.);
+}else if(sT>11.5&&sT<12.5){float k=smoothstep(.04,.12,fwidth(vUv.x));if(vUv.y<.92&&vUv.y>.07){if(k<.5&&fract(vUv.x*7.)>.36)discard;diffuseColor.rgb*=mix(1.,.72,k);}
+}else if(sT>12.5){float k=1.-smoothstep(.03,.16,wF);diffuseColor.rgb*=.86+.24*wn(vec2(wT*1.2,vChW.y*2.));diffuseColor.rgb*=1.+k*(.20*sin(wT*21.)-.34*smoothstep(.75,1.,fract(-vChW.y*4.)));}`).replace('#include <color_fragment>','if(vUv.y<0.)diffuseColor.rgb=vec3(.62,.58,.53)*(vUv.y>-.035?.78:1.)*(.88+.2*wn(vec2(wT,vChW.y)*1.7));'+ISL.ch.F);Object.assign(sh.uniforms,ISL.ch.u,{uNz:{value:nz}});
+   sh.fragmentShader=sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vec4( diffuse*vColor, opacity );')};
   if(typeof NIGHT!=='undefined'){const ob=fm.onBeforeCompile;fm.onBeforeCompile=sh=>{ob(sh);NIGHT.winShader(sh)}}ISL.bldMat=fm;
   const m=new THREE.Mesh(geo,fm);m.castShadow=m.receiveShadow=true;scene.add(m);
   if(BLDX.sg.length){const W=['SARI-SARI','BAR','RESORT','DIVE SHOP','RENTALS','MASSAGE','CAFE','GRILL','SOUVENIRS','HOSTEL','INN','LAUNDRY'],BG=['#f2c230','#2a2730','#2f7fd1','#2fa39a','#e0662e','#8a4fb0','#7b5236','#c8322b','#3aa655','#f4efe4','#d23b32','#bfe9ff'],FG=['#2a2730','#ffd34d','#fff','#fff','#fff','#fff','#fff6c8','#fff','#fff','#2a2730','#fff','#2a2730'];
@@ -419,7 +469,7 @@ for(int i=0;i<6;i++){if(float(i)>=uChN)break;vec4 A=uChA[i],B=uChB[i],C=uChC[i];
    const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(P,3));sg.setAttribute('uv',new THREE.BufferAttribute(U,2));sg.computeVertexNormals();
    const sm=new THREE.Mesh(sg,toon({map:st,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));sm.receiveShadow=true;scene.add(sm);BLDX.signs=N/6;BLDX.sg=null}
   ISL.counts=ISL.counts||{};ISL.counts.bldTris=BP.length/9;
-  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(LP,3));scene.add(new THREE.LineSegments(lg,lineMat))}
+ }
  ISL.roofs={tanks,acs,huts};
 
  // named places for the area label

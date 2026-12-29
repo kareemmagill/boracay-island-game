@@ -235,12 +235,10 @@ function lmInit(){if(LM.on)return;LM.on=true;const t0=performance.now(),seaYaw=b
   for(let k=0;k<8;k++){const a=k/8*6.283+.2,r=9+(k%2)*2;P.push(lmStick([0,10,0],[Math.cos(a)*r*.6,13.5,Math.sin(a)*r*.6],.55,bk,6));P.push(lmStick([Math.cos(a)*r*.6,13.5,Math.sin(a)*r*.6],[Math.cos(a)*r,13,Math.sin(a)*r],.35,bk,5))}
   /* aerial roots hanging from the limbs, a few thickened into props */
   for(let k=0;k<40;k++){const a=k*2.399,r=3.5+(k*37%75)/10,L=k%5===0?13:11+((k*13)%3)*.6-1-(k%4)*1.6;P.push(lmC(k%5===0?.22:.07,k%5===0?.22:.07,L,rt,Math.cos(a)*r,13-L,Math.sin(a)*r,4))}
-  /* canopy: a broad low layer and a higher crown, ~24 m across, 13-19 m up */
-  for(let k=0;k<14;k++){const a=k/14*6.283+(k%2)*.2,r=8+(k%3)*1.3;P.push(lmS(3.8+(k%3)*.6,k%3?'#2f6420':'#26561a',Math.cos(a)*r,13.4+(k%4)*.7,Math.sin(a)*r,1.25,.65,1.25))}
-  for(let k=0;k<6;k++){const a=k/6*6.283+.5;P.push(lmS(4.8,k%2?'#3a7428':'#2f6420',Math.cos(a)*4.5,16.5,Math.sin(a)*4.5,1.2,.6,1.2))}P.push(lmS(5.2,'#3a7428',0,18,0,1.3,.6,1.3));
+  /* the canopy is drawn with the island trees' leaves (LEAF.banyan, put up by TALISAY.build or here, whichever comes last) */
   /* a stone ring bench round the trunk */
   P.push(lmC(4.2,4.2,.5,'#d6cfbf',0,0,0,16));P.push(lmC(3.6,3.6,.52,'#b7ae9c',0,0,0,16));
-  lmPut("D'Mall banyan",P,x,z,0,{col:[[0,0,4.2,1],[0,0,2.6]],moved:d,label:'Banyan'});lmClearTrees(x,z,13)},20);
+  lmPut("D'Mall banyan",P,x,z,0,{col:[[0,0,4.2,1],[0,0,2.6]],moved:d,label:'Banyan'});ISL.banyan=[x,Math.max(0,islandH(x,z)),z];LEAF.putBanyan();lmClearTrees(x,z,13)},20);
  // boat station markers: a tall white post with a blue board and the number, a buoy line offshore
  [['1',11.9648,121.9222],['2',11.95998,121.92518],['3',11.95201,121.92978]].forEach(([n,la,lo])=>go('Boat Station '+n+' marker',la,lo,1.2,'shore',(x,z,d)=>{const P=[];
   P.push(lmB(.8,.5,.8,'#dcd8cc',-1.3,0,0));P.push(lmB(.8,.5,.8,'#dcd8cc',1.3,0,0));P.push(lmC(.2,.2,8.2,'#f2f1ea',-1.3,0,0));P.push(lmC(.2,.2,8.2,'#f2f1ea',1.3,0,0));P.push(lmB(3.6,3.4,.22,'#1d4fa8',0,4.6,0));P.push(lmB(3.9,.26,.3,'#f2f1ea',0,8.1,0));P.push(lmB(3.9,.2,.3,'#f2f1ea',0,4.45,0));

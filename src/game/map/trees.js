@@ -1,7 +1,7 @@
 // Palms, shade trees and woods: the models, where they grow, the wind and trees on fire.
 // Each //@@ line starts a part; its number is its place in the game. How this works: src/README.md
 
-//@@ 0180 palm, PALM_ARGS, M.palms, tree, M.trees
+//@@ 0180 palm, PALM_ARGS, M.palms, LEAF, M.trees
 // coconut palm: a slender trunk that curves along an arc (swollen foot, slight taper, ring bands), a spiral crown of
 // arching pinnate fronds (young ones upright, old ones yellowing and drooping, dead brown ones hanging under the crown)
 // and coconut clusters. h trunk height, lean how far the top sits out toward +x (the sea, for beach palms), n green
@@ -75,9 +75,73 @@ const PALM_ARGS=[[8.2,1.2,16,{seed:3}],[10.5,.45,17,{seed:5,nuts:3,bend:.6,len:4
  [14,1.2,14,{seed:13,r:.8,len:4.2,dead:1}],[6.8,.7,15,{seed:17,dead:8,len:4.4}],[9,1.8,14,{seed:19,clump:{h:6.8,lean:2.4,az:Math.PI+.5,n:14}}],
  [7.6,2.8,16,{seed:23,bend:1.7,wind:1,dead:1}]];
 M.palms=PALM_ARGS.map(a=>palm(...a));
-// broadleaf shade tree (acacia / rain tree)
-const tree=(s,c1,c2)=>kit([[CY(.25,.38,3.4),'#6e5238',[0,1.7,0]],[ICO(2.4*s),c1,[0,4.6*s+.5,0]],[ICO(2*s),c2,[1.4*s,4.2*s+.4,.7*s]],[ICO(1.9*s),c2,[-1.2*s,4.4*s+.3,-.8*s]],[ICO(1.7*s),c1,[.2*s,5.6*s+.6,-.2*s]]]);
-M.trees=[tree(1,'#4f8f3c','#5fa548'),tree(1.3,'#3f7f36','#4f9a40')];
+/* LEAF (2.29): every tree that is not a palm. A trunk with a root flare, curved limbs, soft lumpy clumps of leaves (light on top,
+   dark underneath) and sprays of single leaves standing out of them, so the edge of the crown is ragged like a real one.
+   o.lo: the same tree for far away, a few smooth lumps and no sprays. A point counts as leaf when its green beats its red
+   (see treesShader: wind and fire); bark, blossom and fruit must not. */
+const LEAF=(()=>{
+ const V=THREE.Vector3,Y=new V(0,1,0);
+ const start=(seed,lo)=>{let sd=seed,lf=0;const P=[],N=[],C=[],F=[],q=new THREE.Color(),CC={},rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647},hue=c=>c.isColor?c:CC[c]||(CC[c]=new THREE.Color(c));
+  const pt=(p,n,c)=>{P.push(p.x,p.y,p.z);N.push(n.x,n.y,n.z);C.push(c.r,c.g,c.b);F.push(lf)};
+  const mix=(a,b,t)=>q.copy(hue(a)).lerp(hue(b),Math.max(0,Math.min(1,t)));
+  /* a bent, tapering limb from a to b; sag lifts or drops its middle */
+  const limb=(a,b,r0,r1,n,c,sag,K)=>{K=lo?1:K||3;n=lo?4:n;const R=[];for(let i=0;i<=K;i++){const t=i/K;R.push(a.clone().lerp(b,t).add(new V(0,(sag||0)*Math.sin(t*Math.PI),0)))}
+   const u=new V().subVectors(b,a).normalize(),e=new V().crossVectors(u,Math.abs(u.y)>.9?new V(1,0,0):Y).normalize(),g=new V().crossVectors(u,e),ring=(i,k)=>{const w=k/n*Math.PI*2,d=e.clone().multiplyScalar(Math.cos(w)).addScaledVector(g,Math.sin(w)),t=i/K,r=r0+(r1-r0)*t;return[R[i].clone().addScaledVector(d,r),d]};
+   for(let i=0;i<K;i++)for(let k=0;k<n;k++){const [p,pn]=ring(i,k),[p2,n2]=ring(i,k+1),[p3,n3]=ring(i+1,k+1),[p4,n4]=ring(i+1,k),h=mix(c,'#2e2219',k%2?.0:.16).clone();pt(p,pn,h);pt(p2,n2,h);pt(p3,n3,h);pt(p,pn,h);pt(p3,n3,h);pt(p4,n4,h)}};
+  /* one clump of leaves; o: c centre, r wide, h high, mid crown centre, cols [dark, middle, light], n sprays, ln leaf length, up only sprays above this */
+  const clump=o=>{const g=new THREE.IcosahedronGeometry(1,lo?0:o.d||1).toNonIndexed?new THREE.IcosahedronGeometry(1,lo?0:o.d||1):0,pa=(g.index?g.toNonIndexed():g).attributes.position,s=rn()*20,d=new V(),p=new V(),n=new V(),tint=(rn()-.5)*.22;
+   const at=()=>{const k=1+(lo?.05:.13)*Math.sin(4.1*d.x+s)+.10*Math.sin(5.3*d.z+2*s)+.07*Math.sin(6.1*d.y+3*s);p.set(d.x*k*o.r,d.y*k*o.h*(d.y<0?.62:1),d.z*k*o.r).add(o.c);
+    n.subVectors(p,o.mid);n.y*=1.25;n.normalize().multiplyScalar(.55).add(d).normalize()};
+   const shade=(e)=>{const t=.5+.5*n.y+tint+(e||0);return t<.5?mix(o.cols[0],o.cols[1],t*2):mix(o.cols[1],o.cols[2],t*2-1)};
+   for(let i=0;i<pa.count;i++){d.set(pa.getX(i),pa.getY(i),pa.getZ(i)).normalize();at();lf=1;pt(p,n,o.flat?mix(o.cols[0],o.cols[2],.5+.4*d.y+tint):shade(0));lf=0}
+   if(lo)return;
+   for(let i=0;i<(o.n||0);i++){const z=-.45+1.42*rn(),w=rn()*6.283,q2=Math.sqrt(Math.max(0,1-z*z));d.set(Math.cos(w)*q2,z,Math.sin(w)*q2);at();const c0=p.clone(),n0=n.clone(),col=shade((rn()-.35)*.45).clone(),sp=o.spot&&rn()<o.spot[1]&&d.y>(o.spot[2]==null?-1:o.spot[2])?hue(o.spot[0]).clone().multiplyScalar(.88+rn()*.24):col,L=(o.ln||.5)*(.75+rn()*.5);
+    /* a spray: three broad leaves lying like shingles, tips down */
+    const e=new V().crossVectors(n0,Y);if(e.lengthSq()<.01)e.set(1,0,0);e.normalize();const f=new V().crossVectors(e,n0);
+    for(let k=0;k<3;k++){const a=k*2.09+w*3,v=e.clone().multiplyScalar(Math.cos(a)).addScaledVector(f,Math.sin(a)).addScaledVector(n0,.42);v.y-=.3;v.normalize();const b=new V().crossVectors(v,n0).normalize().multiplyScalar(L*(o.wd||.24)),c1=c0.clone().addScaledVector(n0,-.03),m=c0.clone().addScaledVector(v,L*.5),t=c0.clone().addScaledVector(v,L);t.y-=L*.12;
+     const m1=m.clone().add(b),m2=m.clone().sub(b);pt(c1,n0,sp);pt(m1,n0,sp);pt(t,n0,sp);pt(c1,n0,sp);pt(t,n0,sp);pt(m2,n0,sp)}}};
+  const ball=(c,r,col,n)=>{const g=new THREE.IcosahedronGeometry(r,0),pa=(g.index?g.toNonIndexed():g).attributes.position,p=new V(),d=new V();for(let i=0;i<pa.count;i++){p.set(pa.getX(i),pa.getY(i)*(n||1),pa.getZ(i));d.copy(p).normalize();p.add(c);pt(p,d,hue(col))}};
+  const done=()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('aLf',new THREE.Float32BufferAttribute(F,1));return g};
+  return{rn,pt,mix,hue,limb,clump,ball,done}};
+ /* a trunk with roots, limbs to every clump, and the clumps. K: [x, y, z, r, h, sprays] */
+ const tree=o=>{const T=start(o.seed,o.lo),top=new V(o.lean||0,o.th,0),mid=new V(0,0,0);for(const k of o.K)mid.add(new V(k[0],k[1]-k[4]*.8,k[2]));mid.multiplyScalar(1/o.K.length);
+  const fork=top.clone().multiplyScalar(.62);T.limb(new V(0,-.1,0),fork,o.tr*1.15,o.tr*.8,7,o.bark,0,2);if(!o.lo){T.limb(fork,top,o.tr*.8,o.tr*.5,6,o.bark,0,1);for(let i=0;i<5;i++){const a=i*1.257+T.rn()*.4;T.limb(new V(Math.cos(a)*o.tr*2,-.12,Math.sin(a)*o.tr*2),new V(Math.cos(a)*o.tr*.5,o.th*.24,Math.sin(a)*o.tr*.5),o.tr*.22,o.tr*.42,4,o.bark,-.06,1)}}
+  o.K.forEach((k,i)=>{if(!o.lo){const to=new V(k[0]*.82,k[1]-k[4]*.25,k[2]*.82),fr=i%2?fork:top;T.limb(fr,to,o.tr*(i%2?.46:.4),o.tr*.13,5,o.bark,(i%2?-.12:.1)*fr.distanceTo(to),2)}
+   T.clump({c:new V(k[0],k[1],k[2]),r:k[3],h:k[4],mid,cols:o.cols,n:Math.round((k[5]||20)*(o.dense||1)),ln:o.ln,wd:o.wd,spot:o.spot,d:o.d})});
+  if(o.more)o.more(T);return T.done()};
+ /* the rain tree's umbrella: a ring of flat clumps round a higher middle one */
+ const umbrella=(s,ring,seed)=>{const K=[[0,5.75*s+.55,0,2.0*s,1.05*s,30]];for(let i=0;i<ring;i++){const a=i/ring*6.283+seed,b=(i*37%10)/10;K.push([Math.cos(a)*(1.95+.35*b)*s,(4.55+.55*b)*s+.5,Math.sin(a)*(1.95+.35*b)*s,(1.45+.25*b)*s,(.85+.15*b)*s,24])}return K};
+ const kinds={
+  rain:lo=>tree({seed:7,lo,th:3.7,tr:.34,bark:'#7a6650',K:umbrella(1,lo?4:6,.3),cols:['#2c5a2a','#4f8f3c','#8fc45a'],ln:.46,dense:.85}),
+  rainBig:lo=>tree({seed:19,lo,th:4.6,tr:.44,bark:'#6e5a48',K:umbrella(1.3,lo?5:7,1.1),cols:['#234e24','#3f7f36','#79b04e'],ln:.54,dense:.85}),
+  flame:lo=>tree({seed:31,lo,th:3.4,tr:.33,bark:'#86715a',K:[[0,5.6,0,1.9,.85,34],[2.0,5.0,.5,1.5,.7,28],[-1.7,5.1,-1.0,1.55,.7,28],[.4,4.9,2.0,1.45,.68,26],[-.5,4.8,-2.0,1.4,.65,24],[-1.9,4.6,1.1,1.25,.6,20]].slice(0,lo?5:6),cols:['#37702f','#5a9f42','#93c75c'],ln:.38,wd:.26,dense:.9,spot:['#ea4a2c',.7,.1],
+   more:T=>{for(const [x,y,z,r] of [[0,6.16,0,1.5],[2.05,5.48,.5,1.2],[-1.75,5.58,-1,1.2],[.4,5.36,2.05,1.1],[-.5,5.26,-2,1.05]])T.clump({c:new V(x,y,z),r,h:.62,mid:new V(0,4,0),cols:['#b8301f','#e2482c','#ff7a3a'],flat:1,n:0})}}),
+  mango:lo=>tree({seed:43,lo,th:2.9,tr:.42,bark:'#5e4a38',K:[[0,5.3,0,2.05,1.65,34],[1.5,4.1,.8,1.75,1.45,28],[-1.4,4.2,-.8,1.75,1.45,28],[-.6,4.0,1.6,1.55,1.3,24],[.7,4.0,-1.7,1.55,1.3,24]].slice(0,lo?4:5),cols:['#1d4720','#2f6a2e','#5d9a40'],ln:.52,wd:.17,dense:.9,spot:['#b8763e',.07,.2],
+   more:T=>{if(!lo)for(let i=0;i<13;i++){const a=i*2.4,r=1.9+(i%4)*.3,y=3.0+(i%5)*.38;T.ball(new V(Math.cos(a)*r,y,Math.sin(a)*r),.13,i%3?'#e0b03a':'#d8873a',1.45);T.limb(new V(Math.cos(a)*r,y+.15,Math.sin(a)*r),new V(Math.cos(a)*r*.92,y+.75,Math.sin(a)*r*.92),.015,.015,3,'#6a5a3a',0,1)}}}),
+  /* sea almond: short leaning trunk, flat tiers reaching out over the sand (to +x), a few leaves turned red */
+  talisay:(k,lo)=>{const H=2.4+k*.55,x=-.0,K=[];for(let t=0;t<4;t++){const R=4.3-t*.8,rc=(3-t)*1.2,y=H+.55+t*.85-(3-t)*.2,m=t===3?1:4;for(let i=0;i<m;i++){const a=i*1.571+t*.8+k;K.push([.5+rc+(m>1?Math.cos(a)*R*.55:0),y+(i%2)*.18,m>1?Math.sin(a)*R*.55:0,R*(m>1?.5:.85),.62+t*.06,24])}}
+   return tree({seed:61+k*7,lo,th:H,tr:.36,lean:H*.3,bark:'#6a5848',K,cols:['#2e5a2c','#5c8a3e','#a2c05c'],ln:.56,wd:.3,spot:['#c8502e',.06,-.2],dense:.6})}};
+ /* agoho: a tall thin trunk with loose grey-green strands hanging from open branches */
+ kinds.agoho=lo=>{const T=start(53,lo);T.limb(new V(0,-.1,0),new V(.18,6.2,.05),.24,.14,6,'#85776a',0,2);T.limb(new V(.18,6.2,.05),new V(.42,11.2,.1),.14,.04,5,'#85776a',0,1);const cs=['#4a6a4a','#5c7f58','#7d9c6c'];
+  const B=[[1.9,4.9,0],[1.6,5.9,2.1],[2.0,6.8,4.2],[1.6,7.7,1.1],[1.7,8.5,3.2],[1.3,9.3,5.2],[1.1,10.0,.6],[.8,10.7,2.6],[.3,11.3,4]];
+  B.forEach(([r,y,a],bi)=>{const x=Math.cos(a)*r+.2,z=Math.sin(a)*r,e=new V(x,y+.35,z);if(!lo)T.limb(new V(.2,y-.35,.05),e,.055,.02,4,'#7a6b5c',.12,2);
+   T.clump({c:new V(x*.8,y-.1,z*.8),r:lo?.95+r*.15:.7+r*.1,h:lo?1.2:.55,mid:new V(.2,y-1,0),cols:cs,n:0});
+   if(!lo)for(let i=0;i<34;i++){const w=T.rn()*6.283,q=.15+T.rn()*(.75+r*.25),t=T.rn(),px=x*(.45+.55*t)+Math.cos(w)*q*.8,pz=z*(.45+.55*t)+Math.sin(w)*q*.8,py=y+.45-q*.35+T.rn()*.3,L=.8+T.rn()*1.15,n=new V(Math.cos(w),.35,Math.sin(w)).normalize(),s=new V(-Math.sin(w),0,Math.cos(w)).multiplyScalar(.06),c=T.mix(cs[0],cs[2],T.rn()).clone();
+    const p0=new V(px,py,pz),p1=new V(px+Math.cos(w)*.28,py-L*.4,pz+Math.sin(w)*.28),p2=new V(px+Math.cos(w)*.36,py-L,pz+Math.sin(w)*.36);T.pt(p0.clone().sub(s),n,c);T.pt(p0.clone().add(s),n,c);T.pt(p1.clone().add(s),n,c);T.pt(p0.clone().sub(s),n,c);T.pt(p1.clone().add(s),n,c);T.pt(p2,n,c)}});return T.done()};
+ /* banana: a sheathed green stem, long arching torn leaves, one of them dead, and a bunch with its purple bud */
+ kinds.banana=lo=>{const T=start(71,lo);T.limb(new V(0,-.05,0),new V(.06,2.5,0),.27,.17,7,'#8a8f50',0,2);if(!lo)T.limb(new V(.05,.0,.03),new V(.1,1.5,.03),.285,.2,6,'#a0885a',0,1);
+  const NL=lo?6:8,S=lo?2:6;for(let k=0;k<NL;k++){const a=k*2.4+.3,dead=k===NL-1,el=dead?-.5:1.15-.09*k,L=dead?1.7:2.5+.35*Math.sin(k*2),h=new V(Math.cos(a),0,Math.sin(a)),r=new V(-Math.sin(a),0,Math.cos(a)),p=new V(.06,2.45-k*.03,0),q=[];let e=el;
+   for(let i=0;i<=S;i++){const s=i/S,w=.44*Math.sin(Math.PI*Math.min(1,s*.86+.1))**.7*(i===S?.15:1);q.push([p.clone(),w,e]);p.addScaledVector(h,Math.cos(e)*L/S).addScaledVector(Y,Math.sin(e)*L/S);e-=(dead?.5:1.9)/S}
+   const c1=dead?'#a88a4a':'#5da23a',c2=dead?'#8f7340':'#86c94e';
+   for(let i=0;i<S;i++)for(const sd of [1,-1]){const [A,wa,ea]=q[i],[B2,wb]=q[i+1],n=new V().copy(Y).multiplyScalar(Math.cos(ea)).addScaledVector(h,-Math.sin(ea)).addScaledVector(r,sd*.35).normalize(),f=-.16,a1=A.clone().addScaledVector(r,sd*wa).add(new V(0,f*wa*2,0)),b1=B2.clone().addScaledVector(r,sd*wb*(i%2&&!lo?.78:1)).add(new V(0,f*wb*2,0)),col=T.mix(c1,c2,(i%2?.65:.2)+(sd>0?.2:0)).clone(),rib=T.mix(c2,dead?'#c0a468':'#c4e07a',.6).clone();
+     T.pt(A,n,rib);T.pt(a1,n,col);T.pt(b1,n,col);T.pt(A,n,rib);T.pt(b1,n,col);T.pt(B2,n,rib)}}
+  if(!lo){T.limb(new V(.1,2.45,0),new V(.62,1.55,.1),.05,.035,4,'#9a9458',.25,3);for(let j=0;j<3;j++)for(let i=0;i<6;i++){const a=i*1.047+j*.5,c=new V(.5+j*.05+Math.cos(a)*.13,2.12-j*.17,.08+Math.sin(a)*.13);T.ball(c,.07,j?'#8fae3a':'#c9b63c',1.7)}T.ball(new V(.66,1.42,.1),.11,'#7a2a4a',1.6)}return T.done()};
+ /* D'Mall's banyan: the crown only, ~24 m across, 13-19 m up; the trunk and hanging roots are in landmarks.js */
+ kinds.banyan=()=>{const T=start(97),K=[],mid=new V(0,11,0);for(let k=0;k<12;k++){const a=k/12*6.283+(k%2)*.2,r=7.6+(k%3)*1.3;K.push([Math.cos(a)*r,13.7+(k%4)*.6,Math.sin(a)*r,3.7+(k%3)*.5,2.1])}for(let k=0;k<6;k++){const a=k/6*6.283+.5;K.push([Math.cos(a)*4.4,16.4,Math.sin(a)*4.4,4.4,2.4])}K.push([0,17.7,0,4.8,2.6]);
+  for(const k of K)T.clump({c:new V(k[0],k[1],k[2]),r:k[3],h:k[4],mid,cols:['#234a22','#3c7a32','#74a84a'],n:46,ln:.85,wd:.24,d:2});return T.done()};
+ kinds.putBanyan=()=>{const b=ISL.banyan;if(!b||kinds.up||!TREES3D.ready)return;kinds.up=1;const g=kinds.banyan(),o=new THREE.Object3D();g.setAttribute('iChar',new THREE.InstancedBufferAttribute(new Float32Array(1),1));const im=new THREE.InstancedMesh(g,TREES3D.mat,1);o.position.set(b[0],b[1],b[2]);o.updateMatrix();im.setMatrixAt(0,o.matrix);im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array([1,1,1]),3);im.customDepthMaterial=TREES3D.depthMat;im.frustumCulled=false;im.castShadow=im.receiveShadow=true;scene.add(im)};
+ return kinds})();
+M.trees=[LEAF.rain(),LEAF.rainBig()];
 //@@ 0260 TREES, TK, treeModels, plantForest, buildTreeSprites
 
 // ---------- trees ----------
@@ -87,19 +151,8 @@ M.trees=[tree(1,'#4f8f3c','#5fa548'),tree(1.3,'#3f7f36','#4f9a40')];
 const TREES=[];   // [type,x,y,z,scale,yaw]: yaw (palms only, optional) turns the palm's +x lean that way
 const TK=['palm','palm tall','palm leaning','young palm','rain tree','big rain tree','flame tree','mango','agoho pine','banana','bush','bougainvillea','palm slim','palm skirt','palm clump','palm windswept'];
 function treeModels(){if(treeModels.c)return treeModels.c;
- // agoho (casuarina): a tall thin pale trunk with a light kink, open spreading branches, and the foliage hanging in loose
- // dark grey-green drapes and strands, wide at the top and tapering down (from a White Beach photo), not a stacked fir
- const casuarina=(()=>{const P=[[CY(.12,.22,6.2,6),'#7d6d5c',[0,3.1,0]],[CY(.08,.12,4.6,6),'#7d6d5c',[.22,8.3,.08],[0,0,-.09]]];
-  for(const [r,y,a,c] of [[1.7,5.6,0,'#4f6e4c'],[1.5,6.7,2.1,'#5a7a55'],[1.8,7.7,4.2,'#4a6848'],[1.3,8.7,1.1,'#58775a'],[1.6,9.5,3.2,'#4f6e4c'],[1,10.4,5.2,'#5b7d56'],[.3,11,0,'#557a52']]){
-   const x=Math.cos(a)*r+.15,z=Math.sin(a)*r;P.push([CY(.03,.05,r*1.05,4),'#6e5f50',[x/2,y-.15,z/2],[0,-a,Math.PI/2-.25]]);
-   P.push([new THREE.ConeGeometry(.75+r*.3,2.4,6),c,[x,y-1.05,z],[Math.PI,a,0]]);
-   for(let k=0;k<3;k++){const b=a+k*2.1+.5;P.push([new THREE.ConeGeometry(.3,1.9,4),c,[x+Math.cos(b)*.75,y-2.1,z+Math.sin(b)*.75],[Math.PI,0,0]])}}
-  return kit(P)})();
- const banana=kit([[CY(.2,.26,2.4,7),'#7f8a4a',[0,1.2,0]],...[0,1,2,3,4,5].map(k=>{const a=k/6*Math.PI*2+.3;return[B(2.4,.06,.8),k===4?'#a88a4a':k%2?'#7cc04a':'#6aae40',[Math.cos(a)*1.05,2.7,Math.sin(a)*1.05],[0,-a,k===4?-.9:.45]]})]);
  const bush=(c1,c2,c3)=>kit([[ICO(1.05),c1,[0,.85,0]],[ICO(.85),c2,[.75,.65,.3]],[ICO(.8),c3,[-.7,.7,-.25]],[ICO(.7),c2,[.1,1.35,-.4]]]);
- const mango=kit([[CY(.3,.45,2.6,7),'#5e4630',[0,1.3,0]],[ICO(2.7),'#2f6a2e',[0,4.3,0]],[ICO(2.1),'#3a7a34',[1.5,3.8,.8]],[ICO(2),'#356f30',[-1.4,3.9,-.7]],[ICO(1.8),'#2c6229',[.1,5.6,-.3]]]);
- const flame=kit([[CY(.25,.38,3.4),'#6e5238',[0,1.7,0]],[ICO(2.3),'#4f9a40',[0,4.4,0]],[ICO(1.9),'#5fa548',[1.4,4.5,.7]],[ICO(1.8),'#4f9a40',[-1.3,4.6,-.8]],[ICO(1.6),'#5fa548',[.2,5.6,-.2]],[ICO(1.2),'#5fa548',[-.4,3.6,1.4]],[ICO(.55),'#d9432b',[1.9,5.4,1.2]],[ICO(.5),'#e8572c',[-1.7,5.5,-1.1]],[ICO(.45),'#d9432b',[.4,6.6,.5]]]);
- return treeModels.c=[M.palms[0],M.palms[1],M.palms[2],M.palms[3],M.trees[0],M.trees[1],flame,mango,casuarina,banana,bush('#4f9a40','#5fb04c','#3f8a3c'),bush('#4f9a40','#e0489a','#d23b8a'),...M.palms.slice(4)];
+ return treeModels.c=[M.palms[0],M.palms[1],M.palms[2],M.palms[3],M.trees[0],M.trees[1],LEAF.flame(),LEAF.mango(),LEAF.agoho(),LEAF.banana(),bush('#4f9a40','#5fb04c','#3f8a3c'),bush('#4f9a40','#e0489a','#d23b8a'),...M.palms.slice(4)];
 }
 // the tree map says where things grow: plant a tree or a bush on most green pixels
 function plantForest(D,image){
@@ -156,7 +209,7 @@ var TREES3D={   // var: other modules test typeof TREES3D before this line runs
  burning(){return this.burnN}};
 function treesShader(depth){
  return s=>{s.uniforms.uWind=TREES3D.wind;
-  s.vertexShader=(depth?'#ifndef USE_COLOR\nattribute vec3 color;\n#endif\n':'')+'attribute float iChar;uniform float uWind;\n'+s.vertexShader.replace('#include <begin_vertex>',
+  s.vertexShader=(depth?'#ifndef USE_COLOR\nattribute vec3 color;\n#endif\n':'')+'attribute float iChar;uniform float uWind;\n'+(depth?'':'attribute float aLf;varying vec4 vLf;\n')+s.vertexShader.replace('#include <begin_vertex>',(depth?'':'vLf=vec4(position,aLf);\n')+
 `vec3 transformed=vec3(position);float tLeaf=step(color.r*1.03,color.g);
 #ifdef USE_INSTANCING
 vec2 tIP=vec2(instanceMatrix[3].x,instanceMatrix[3].z);
@@ -170,11 +223,17 @@ float tFl=tLeaf*sin(uWind*3.1+position.x*1.7+position.z*1.3+tIP.x)*.012*min(tH,8
 if(iChar>.7&&tLeaf>.5&&fract(sin(floor(float(gl_VertexID)/3.)*12.9898)*43758.55)<(iChar-.7)*3.)transformed=vec3(0.,-60.,0.);
 #endif
 `);
-  if(!depth)s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvColor.rgb=mix(vColor.rgb,vec3(.1,.085,.075),clamp(iChar*(color.g>color.r*1.03?1.3:.8),0.,1.));')}
+  if(!depth)s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvColor.rgb=mix(vColor.rgb,vec3(.1,.085,.075),clamp(iChar*(color.g>color.r*1.03?1.3:.8),0.,1.));');
+  /* 2.29: leaves on the clumps of the shade trees (aLf): a dapple of light and dark, and a ragged edge; both melt away with distance */
+  if(!depth)s.fragmentShader='varying vec4 vLf;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ if(vLf.w>.5){vec3 q=vLf.xyz;float w=length(fwidth(q)),k=1.-smoothstep(.05,.22,w);q*=1.25;float a=sin(q.x*7.+2.*sin(q.y*5.))*sin(q.y*8.+2.*sin(q.z*6.))*sin(q.z*7.5+2.*sin(q.x*5.5)),b=sin(q.x*17.+3.*sin(q.z*9.))*sin(q.y*19.+3.*sin(q.x*8.))*sin(q.z*18.+3.*sin(q.y*10.)),n=a*.7+b*.75;
+  float rim=abs(dot(normalize(vNormal),normalize(vViewPosition)));if(k>.1&&rim<.34+.5*n*k)discard;
+  diffuseColor.rgb*=1.+k*(.15*smoothstep(.02,.16,n)-.26*smoothstep(.02,.18,-n))-.03;}`)}
 }
 // the reduced models for the far tier: palms rebuilt with lo (half the fronds, each a few flat blades, a four-sided trunk)
 function treeModelsLo(){if(treeModelsLo.c)return treeModelsLo.c;const f=treeModels(),P=PALM_ARGS.map(a=>palm(a[0],a[1],a[2],Object.assign({},a[3],{lo:1})));
- return treeModelsLo.c=f.map((g,t)=>{const k=PALM.T.indexOf(t);return k<0?g:P[k]})}
+ const L={4:LEAF.rain(1),5:LEAF.rainBig(1),6:LEAF.flame(1),7:LEAF.mango(1),8:LEAF.agoho(1),9:LEAF.banana(1)};
+ return treeModelsLo.c=f.map((g,t)=>{const k=PALM.T.indexOf(t);return k<0?L[t]||g:P[k]})}
 function buildTrees3D(){
  const S=TREES3D,N=TREES.length,full=treeModels(),lo=treeModelsLo(),NT=full.length;
  const mat=toon({vertexColors:true,side:THREE.DoubleSide});mat.onBeforeCompile=treesShader(false);try{CAMX.cutMat(mat)}catch(e){}
@@ -192,7 +251,7 @@ function buildTrees3D(){
  // the centre and spread of each kind's foliage (where its fire burns)
  S.CR=full.map(g=>{const p=g.attributes.position,c=g.attributes.color;let x=0,y=0,z=0,n=0,r=0;for(let i=0;i<p.count;i++)if(c.getY(i)>c.getX(i)*1.03){x+=p.getX(i);y+=p.getY(i);z+=p.getZ(i);n++}
   n=n||1;x/=n;y/=n;z/=n;for(let i=0;i<p.count;i++)if(c.getY(i)>c.getX(i)*1.03)r+=Math.hypot(p.getX(i)-x,p.getZ(i)-z);return [x,y,z,Math.max(.6,r/n)]});
- const mk=(src,cap,shadow,recv)=>{const g=new THREE.BufferGeometry();for(const a of ['position','normal','color'])g.setAttribute(a,src.attributes[a]);
+ const mk=(src,cap,shadow,recv)=>{const g=new THREE.BufferGeometry();for(const a of ['position','normal','color','aLf'])if(src.attributes[a])g.setAttribute(a,src.attributes[a]);
   g.setAttribute('iChar',new THREE.InstancedBufferAttribute(new Float32Array(cap),1).setUsage(THREE.DynamicDrawUsage));
   const m=new THREE.InstancedMesh(g,mat,cap);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3).setUsage(THREE.DynamicDrawUsage);
   m.count=0;m.visible=false;m.frustumCulled=false;m.castShadow=shadow;m.receiveShadow=recv;if(shadow)m.customDepthMaterial=dm;scene.add(m);return m};
@@ -264,18 +323,13 @@ function treesStep(dt){QUAL.step(dt);bfireStep(dt);bfxStep(dt);const S=TREES3D;S
 var TALISAY={built:false,err:0,
  build(){if(this.built)return true;if(!ISL.ready||typeof seaDepth!=='function')return false;
   const W=[-1243.3,483.3],S1=[-863,851.2],near=pt=>{let bs=0,bd=1e9;for(let q=0;q<NPPL.plen;q+=2){const a=NPPL.at(q),d=Math.hypot(a[0]-pt[0],a[1]-pt[1]);if(d<bd){bd=d;bs=q}}return bs};
-  const ux0=S1[0]-W[0],uz0=S1[1]-W[1],UL=Math.hypot(ux0,uz0),ux=ux0/UL,uz=uz0/UL;const leaf=['#6f9a4a','#8aaa58','#5c8a3e','#a8b866','#7a9e52'];
-  const trunkG=new THREE.CylinderGeometry(.28,.45,1,7),canG=new THREE.SphereGeometry(1,9,6);const n=[];let id=0;this.mid=null;
+  const ux0=S1[0]-W[0],uz0=S1[1]-W[1],UL=Math.hypot(ux0,uz0),ux=ux0/UL,uz=uz0/UL;
+  if(!TREES3D.ready)return false;LEAF.putBanyan();const TM=[0,1,2,3].map(k=>LEAF.talisay(k)),TL=[[],[],[],[]],o0=new THREE.Object3D();const n=[];let id=0;this.mid=null;
   for(let d=25;d<190;d+=5.5){const cx=W[0]+ux*d,cz=W[1]+uz*d;let pnx=-uz,pnz=ux,edge=null;
    for(let e=-80;e<=80;e+=1){const w0=seaDepth(cx+pnx*e,cz+pnz*e)>0,w1=seaDepth(cx+pnx*(e+1),cz+pnz*(e+1))>0;if(w0!==w1){if(edge==null||Math.abs(e)<Math.abs(edge.e))edge={e,landPlus:w0}}}
    if(!edge)continue;let nx=edge.landPlus?pnx:-pnx,nz=edge.landPlus?pnz:-pnz;const x=cx+pnx*(edge.e+.5)+nx*11,z=cz+pnz*(edge.e+.5)+nz*11,tx=ux,tz=uz,l=1;if(!this.mid&&d>90)this.mid=[x,z];
    for(const back of [3.5+(id%3),9+(id%2)*2]){id++;const bx=x+nx*back+(tx/l)*((id*1.7)%3-1.5),bz=z+nz*back+(tz/l)*((id*1.3)%3-1.5);if(typeof pushOutB==='function'&&pushOutB(bx,bz,1.2))continue;
-    const g=new THREE.Group(),y0=Math.max(0,heightAt(bx,bz));g.position.set(bx,y0,bz);g.rotation.y=id;const H=2.2+(id%4)*.5,lean=.18+(id%3)*.08;
-    const tr=new THREE.Mesh(trunkG,toon({color:'#5a4a3c'}));tr.scale.set(1,H,1);tr.position.set(-nx*lean*H*.5,H/2,-nz*lean*H*.5);tr.rotation.set(-nz*lean*-1,0,nx*lean);g.rotation.y=0;g.add(tr);
-    const top=[-nx*lean*H,H,-nz*lean*H];
-    for(let t=0;t<4;t++){const R=4.6-t*.8+(id%2)*.6,c=new THREE.Mesh(canG,toon({color:leaf[(id+t)%5]}));c.scale.set(R,.7+t*.12,R*.85);const reach=(3-t)*1.3;c.position.set(top[0]-nx*reach+((id+t)%3-1)*.6,top[1]+.4+t*.9-(3-t)*.25,top[2]-nz*reach+((id*2+t)%3-1)*.6);c.castShadow=true;g.add(c)}
-    for(let k=0;k<3;k++){const br=new THREE.Mesh(trunkG,toon({color:'#5a4a3c'}));br.scale.set(.35,2.4,.35);br.position.set(top[0],H+.4,top[2]);br.rotation.set(Math.cos(k*2.1)*.9,0,Math.sin(k*2.1)*.9);g.add(br)}
-    scene.add(g);n.push(g);
+    const y0=Math.max(0,heightAt(bx,bz));o0.position.set(bx,y0-.05,bz);o0.rotation.set(0,Math.atan2(nz,-nx)+((id%5)-2)*.16,0);o0.scale.setScalar(.94+(id%3)*.07);o0.updateMatrix();TL[id%4].push(o0.matrix.clone());n.push({position:new THREE.Vector3(bx,y0,bz)});
     if(id%4===0){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.5+(id%3)*.2),toon({color:'#b8b2a2'}));r.position.set(bx-nx*1.8,y0+.15,bz-nz*1.8);r.scale.y=.5;scene.add(r)}}
    if(typeof personModel==='function'&&(id%3)===1){const mx=x-nx*1.5+tx*((id%5)-2),mz=z-nz*1.5+tz*((id%5)-2),my=Math.max(0,heightAt(mx,mz));
     const mat=new THREE.Mesh(new THREE.PlaneGeometry(1.4,2),toon({color:['#3a8ac0','#c84a6a','#e0b040','#6a4ac0','#40a080'][id%5]}));mat.rotation.x=-Math.PI/2;mat.rotation.z=id;mat.position.set(mx,my+.03,mz);scene.add(mat);
@@ -284,6 +338,8 @@ var TALISAY={built:false,err:0,
    if(id%2===0){const al=new THREE.Mesh(new THREE.CircleGeometry(2.6+(id%3),10),new THREE.MeshBasicMaterial({color:'#8ab84a',transparent:true,opacity:.55,depthWrite:false}));al.rotation.x=-Math.PI/2;al.scale.set(1.8,.7,1);al.rotation.z=Math.atan2(tx,tz)+Math.PI/2;const ax=x-nx*9,az=z-nz*9;al.position.set(ax,Math.max(0,heightAt(ax,az))+.025,az);scene.add(al)}
    /* deep shade on the sand under the canopy */
    const sh=new THREE.Mesh(new THREE.PlaneGeometry(9,12),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.2,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.rotation.z=Math.atan2(tx,tz);sh.position.set(x+nx*2,Math.max(0,heightAt(x+nx*2,z+nz*2))+.03,z+nz*2);scene.add(sh)}
+  TL.forEach((L,k)=>{if(!L.length)return;const im=new THREE.InstancedMesh(TM[k],TREES3D.mat,L.length);L.forEach((m,i)=>im.setMatrixAt(i,m));
+   im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(L.length*3).map((v,i)=>.92+((i*37)%17)/100),3);TM[k].setAttribute('iChar',new THREE.InstancedBufferAttribute(new Float32Array(L.length),1));im.customDepthMaterial=TREES3D.depthMat;im.frustumCulled=false;im.castShadow=im.receiveShadow=true;scene.add(im)});   /* one drawing per kind, not eight per tree */
   this.list=n;try{if(this.mid)MAP.labels.push({n:'🌳 Talisay shade',x:this.mid[0],z:this.mid[1]})}catch(e){}return this.built=true},
  step(dt){if(!this.built&&(this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('talisay',e);if(++this.err>5)this.built=true}}}};
 //@@ 2320 LEANPALM

@@ -131,8 +131,11 @@ const FIG=(()=>{
   if(st==='afro'){sheet((u,v)=>{const a=u*TAU,f=(1+cos(a))/2,e=mix(1.575,1.755,Math.pow(f,.7)),b=v*Math.PI/2,y=e+(1.925-e)*sin(b),p=F(a,clamp(y,e,1.70),.012+.062*sin(Math.min(1,v*2.4)*Math.PI/2)),r=y<1.74?1:Math.sqrt(Math.max(0,1-Math.pow((y-1.74)/.185,2)));return[p[0]*r,y,-.011*(1-r)+p[2]*r]},q?12:8,q?5:3,c);return}
   crop(o,o.hat==='tricorn'?(a,y,d)=>F(a,y,(d||0)*.5):F,q);
   if(st==='bun'&&o.hat!=='cap')ball(0,1.795,-.140,.052,.050,.046,shade(c,.92),q?8:5);
-  if(st==='pony')strand([[0,1.745,-.128],[.004,1.735,-.185],[.010,1.62,-.205],[0,1.49,-.170]],.026,.036,.010,shade(c,.92),q?6:4);
-  if(st==='braids')for(const s of [-1,1])strand([[s*.120,1.64,-.03],[s*.140,1.56,.02],[s*.125,1.46,.085],[s*.110,1.36,.125]],.020,.020,.012,shade(c,.92),q?5:3);
+  /* hair combed back: strands lying over the sides and nape toward the tie (2.29) */
+  if((st==='pony'||st==='braids')&&q)sheet((u,v)=>{const a=mix(88,272,u)*DEG,bk=(1-cos(a))/2,lo=mix(1.655,1.572,ease(clamp(bk*1.6-.55,0,1))),y=mix(lo,1.745,v);return F(a,y,[.010,.021,.012][Math.round(v*2)]+(Math.round(u*14)%2?.003:0))},14,2,(u,v)=>shade(c,Math.round(u*14)%2?1.10:.96),{wrap:false,out:[0,0,-1]});
+  if(st==='pony'){strand(q?[[0,1.728,-.126],[.002,1.738,-.158],[.005,1.722,-.192],[.009,1.665,-.212],[.010,1.595,-.208],[.004,1.525,-.190],[0,1.470,-.176]]:[[0,1.745,-.128],[.004,1.735,-.185],[.010,1.62,-.205],[0,1.49,-.170]],.024,.036,.008,shade(c,1.04),q?7:4);if(q){strand([[-.024,1.700,-.190],[-.014,1.640,-.236],[-.006,1.560,-.226],[-.004,1.500,-.196]],.008,.013,.004,shade(c,1.12),4);if(!o.hat)ball(0,1.764,-.074,.074,.056,.066,c,8);ball(0,1.736,-.150,.030,.030,.014,o.tieC||'#d8485a',6)}}
+  if(st==='braids')for(const s of [-1,1]){const P=[[s*.120,1.64,-.03],[s*.140,1.56,.02],[s*.125,1.46,.085],[s*.110,1.36,.125]];strand(P,q?.013:.020,q?.013:.020,.010,shade(c,.92),q?4:3);
+   if(q)for(let k=0;k<8;k++){const t=k/7*2.9,m=Math.min(2,Math.floor(t)),f=t-m,w=mix(.023,.015,k/7);ball(mix(P[m][0],P[m+1][0],f),mix(P[m][1],P[m+1][1],f),mix(P[m][2],P[m+1][2],f),w,.021,w,k===7?o.tieC||'#d8485a':shade(c,k%2?1.14:.98),4)}}
   if(st==='quiff'&&!o.hat)ball(.010,1.838,.050,.088,.034,.064,c,q?8:5)}
  /* the straps of a backpack, down over the chest */
  const straps=(Z,c)=>{for(const s of [-1,1])sheet((u,v)=>{const y=mix(1.06,1.452,v);return Z(s*mix(mix(54,30,Math.min(1,v*2)),42,Math.max(0,v*2-1))*DEG+(u-.5)*.22,y,.030)},1,5,shade(c,.7),{fine:1,wrap:false,out:[0,.2,1]})};
