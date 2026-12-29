@@ -427,7 +427,7 @@ var PPOST={built:false,err:0,list:[],cd:0,tip:0,
    b(.06,.7,2.2,'#2b5ab0',-1.45,2.85,0);b(.06,.7,2.2,'#2b5ab0',1.45,2.85,0);
    b(1.6,.12,.5,'#2b5ab0',.5,.45,1.2);b(.12,.45,.4,'#2b5ab0',-.2,.22,1.2);b(.12,.45,.4,'#2b5ab0',1.2,.22,1.2);
    const ps=F.tex(64,96,(c,W,H)=>{c.fillStyle='#1a2a50';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.font='700 10px system-ui';c.textAlign='center';c.fillText('TOURIST',W/2,30);c.fillText('POLICE',W/2,44);c.fillStyle='#e84040';c.fillRect(10,56,44,16);c.fillStyle='#fff';c.font='700 8px system-ui';c.fillText('ASK US',W/2,67)});F.plane(.7,1,ps,-.6,.7,.91,g);
-   b(.4,.5,.3,'#1e2a40',0,1.55,-.2);b(.3,.28,.3,'#a87050',0,1.95,-.2);b(.34,.1,.34,'#14181e',0,2.12,-.2);
+   {const o=FIG.person(COP_LOOK,'chair',1);o.position.set(0,.32,-.3);g.add(o)}
    b(.22,3.6,.22,'#2b5ab0',1.8,1.8,1.2);b(.5,.7,.3,'#2b5ab0',1.8,3.4,1.25);b(.7,.15,.7,'#b8b4ac',1.8,.07,1.2);
    this.list.push({x,z})}
   try{if(SHOPLAB.list)for(const p of this.list)SHOPLAB.list.push({x:p.x,z:p.z,n:'Police post',ic:'👮',col:'#2b5ab0'})}catch(e){}

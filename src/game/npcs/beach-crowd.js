@@ -16,19 +16,19 @@ function buildPeople(D){
  // --- walkers: PEOPLE_DIRS directions x 6 frames for each look; one model per look, re-posed for every cell
  const WH=2.3,WW=WH*40/60,ND=PEOPLE_DIRS;
  const wsc=lightScene(),wcam=new THREE.OrthographicCamera(-WW/2,WW/2,WH*.58,-WH*.42,.1,20),E=.42;wcam.position.set(0,Math.sin(E)*8+WH*.42,Math.cos(E)*8);wcam.lookAt(0,WH*.42,0);
- const wr=LOOKS.map(o=>{const P=personModel(o),r=rigModel(P.g);r.P=P;wsc.add(r.mesh);return r});
+ const wr=LOOKS.map(o=>{const P=personModel(o,0),r=rigModel(P.g);r.P=P;wsc.add(r.mesh);return r});
  const walkSheet=bakePaged(V,6,ND,32,48,(col,row)=>{
   const v=Math.floor(col/6),f=col%6,P=wr[v].P;wr.forEach((r,i)=>{r.mesh.visible=i===v});P.g.rotation.y=row*Math.PI*2/ND;
-  const ph=(f+.5)/6*Math.PI*2;P.legs[0].rotation.x=Math.sin(ph)*.5;P.legs[1].rotation.x=-P.legs[0].rotation.x;P.arms[0].rotation.x=-Math.sin(ph)*.45;P.arms[1].rotation.x=-P.arms[0].rotation.x;P.body.position.y=Math.abs(Math.cos(ph))*.04;
+  const ph=(f+.5)/6*Math.PI*2;P.legs[0].rotation.x=Math.sin(ph)*.5;P.legs[1].rotation.x=-P.legs[0].rotation.x;P.arms[0].rotation.x=-Math.sin(ph)*.45;P.arms[1].rotation.x=-P.arms[0].rotation.x;P.body.position.y=Math.abs(Math.cos(ph))*.04;P.bake=[Math.sin(ph),Math.cos(ph),P.man];
   wr[v].pose();return [wsc,wcam]});
  // --- people who hit back: guard, punch, reeling from a hit (3 frames per look)
  const fightSheet=bakePaged(V,3,ND,32,48,(col,row)=>{
   const v=Math.floor(col/3),f=col%3,P=wr[v].P;wr.forEach((r,i)=>{r.mesh.visible=i===v});P.g.rotation.y=row*Math.PI*2/ND;
-  for(const l of [...P.legs,...P.arms])l.rotation.set(0,0,0);P.body.rotation.set(0,0,0);P.body.position.set(0,0,0);
-  P.legs[0].rotation.set(-.25,0,-.08);P.legs[1].rotation.set(.25,0,.08);
-  if(f===0){P.arms[0].rotation.set(-1.25,0,.38);P.arms[1].rotation.set(-1.25,0,-.38);P.body.rotation.x=.08}
-  if(f===1){P.arms[0].rotation.set(-1.62,0,.05);P.arms[1].rotation.set(-1.2,0,-.4);P.body.rotation.y=-.38;P.body.position.z=.1;P.legs[0].rotation.x=-.45}
-  if(f===2){P.body.rotation.x=-.32;P.arms[0].rotation.set(-.5,0,-.6);P.arms[1].rotation.set(-.4,0,.6);P.legs[0].rotation.x=.2;P.legs[1].rotation.x=-.15}
+  for(const l of [...P.legs,...P.arms])l.rotation.set(0,0,0);P.body.rotation.set(0,0,0);P.body.position.set(0,0,0);P.bake=null;P.still=true;P.legs[0].knee.rotation.x=.35;P.legs[1].knee.rotation.x=.25;
+  const el=(a,b)=>{P.arms[0].elbow.rotation.x=a;P.arms[1].elbow.rotation.x=b};P.legs[0].rotation.set(-.30,0,-.08);P.legs[1].rotation.set(.25,0,.08);
+  if(f===0){P.arms[0].rotation.set(-.75,0,.12);P.arms[1].rotation.set(-.75,0,-.12);el(-1.75,-1.75);P.body.rotation.x=.10}
+  if(f===1){P.arms[0].rotation.set(-1.62,0,.05);P.arms[1].rotation.set(-.75,0,-.12);el(-.05,-1.75);P.body.rotation.y=-.38;P.body.position.z=.1;P.legs[0].rotation.x=-.45}
+  if(f===2){P.body.rotation.x=-.32;P.arms[0].rotation.set(-.5,0,-.6);P.arms[1].rotation.set(-.4,0,.6);el(-.6,-.7);P.legs[0].rotation.x=.2;P.legs[1].rotation.x=-.15}
   wr[v].pose();return [wsc,wcam]});
  disposeScene(wsc);
  // --- swimmers: head and shoulders above the water, 4-frame crawl, two caps
@@ -36,7 +36,7 @@ function buildPeople(D){
  const clip=[new THREE.Plane(new THREE.Vector3(0,1,0),0)];
  const swsc=lightScene(),swcam=new THREE.OrthographicCamera(-SW/2,SW/2,SH*.9,-SH*.1,.1,20),SE=.3;swcam.position.set(0,Math.sin(SE)*8,Math.cos(SE)*8);swcam.lookAt(0,0,0);
  const sr=SWC.map((cc,v)=>{const P=personModel(v<3?{skin:['#c98b5e','#e0a77c','#a86b45'][v],top:null,topKind:'none',bottom:'#2f5fa8',bottomKind:'trunks',hair:'#2a1e18',hat:null}:
-  {skin:['#efc3a0','#9c6440','#d6a27a'][v-3],top:['#e0489a','#1f8fa8','#f6d34a'][v-3],topKind:'bikini',bottom:'#2f5fa8',bottomKind:'none',hair:['#e6c878','#15110f','#4a2e1c'][v-3],long:true,hat:null});
+  {skin:['#efc3a0','#9c6440','#d6a27a'][v-3],top:['#e0489a','#1f8fa8','#f6d34a'][v-3],topKind:'bikini',bottom:'#2f5fa8',bottomKind:'none',hair:['#e6c878','#15110f','#4a2e1c'][v-3],long:true,hat:null},0);P.still=true;
   P.g.position.y=-1.3;P.g.rotation.x=.35;const r=rigModel(P.g,clip);r.P=P;swsc.add(r.mesh);
   r.cap=new THREE.Mesh(new THREE.SphereGeometry(cc?.15:.001,8,6),toon({color:cc||'#000',clippingPlanes:clip}));r.cap.position.set(0,.47,.08);swsc.add(r.cap);return r});
  const ico=ICO(1),spl=[-.32,.32,0].map(x=>{const sp=new THREE.Mesh(ico,new THREE.MeshBasicMaterial({color:'#f4fbff'}));sp.position.set(x,.02,.25);swsc.add(sp);return sp});
@@ -49,26 +49,30 @@ function buildPeople(D){
  // --- sunbathers: lying on towels, baked from PEOPLE_DIRS directions at 3 camera elevations (the nearest is drawn),
  // 2.5D like the walkers. Sheet: column = look*NE + elevation, row = direction (48 px cells: 864 x 3072 px).
  const TOW=[['#e8372c','#f4efe4'],['#2f7fd1','#f6d34a'],['#3aa655','#f4efe4'],['#e0489a','#f6d34a'],['#f2832c','#2b2b33'],['#7fc8b8','#f4efe4'],['#6a2ca0','#f2c230'],['#f6d34a','#1f8fa8']],LS=2.8,LELEV=[.36,.78,1.2],NE=LELEV.length;
- const lsc=lightScene(),lcam=new THREE.OrthographicCamera(-LS/2,LS/2,LS/2,-LS/2,.1,30);
- const lr=LOOKS.map((L,v)=>{const root=new THREE.Group(),P=personModel(Object.assign({},L,{hat:null})),front=v%2===1;
+ const lsc=lightScene(),lkey=lsc.children.find(o=>o.isDirectionalLight),lcam=new THREE.OrthographicCamera(-LS/2,LS/2,LS/2,-LS/2,.1,30);
+ const lr=LOOKS.map((L,v)=>{const root=new THREE.Group(),P=personModel(Object.assign({},L,{hat:null}),0),front=v%2===1;P.still=true;
   P.g.rotation.x=front?Math.PI/2:-Math.PI/2;P.g.position.set(0,.13,front?-.95:.95);
-  if(v%3===0){P.arms[0].rotation.x=P.arms[1].rotation.x=Math.PI*.95}
+  P.arms.forEach((a,i)=>{const s=i?-1:1;a.rotation.z=-.12*s;if(v%3===0){if(front){a.rotation.set(Math.PI*.95,0,0);a.elbow.rotation.z=1.25*s}else{a.rotation.set(-2.5,0,-.55*s);a.elbow.rotation.set(-1.9,0,.5*s)}}});
+  if(v%4<2){if(front){P.legs[0].knee.rotation.x=1.5;P.legs[1].knee.rotation.x=1.2}else{P.legs[0].rotation.x=-.85;P.legs[0].knee.rotation.x=1.59}}if(front)P.head.rotation.y=1.1;
   if(v%3===1){P.legs[0].rotation.z=.12;P.legs[1].rotation.z=-.12}
   root.add(P.g);const tc=TOW[v%8];for(let k=0;k<5;k++){const t=new THREE.Mesh(B(.85,.03,.42),toon({color:tc[k%2]}));t.position.set(0,.015,-.84+k*.42);root.add(t)}
   const r=rigModel(root);lsc.add(r.mesh);return r});
  // sitting on the sand, legs out, leaning back on the hands: what most people on White Beach are doing in Street View
- LOOKS.forEach((L,v)=>{const root=new THREE.Group(),P=personModel(Object.assign({},L,{hat:v%2?L.hat:null}));
-  P.g.position.y=-.79;P.body.rotation.x=-.22;P.legs[0].rotation.x=P.legs[1].rotation.x=-Math.PI/2+.22;
-  if(v%3===1){P.legs[0].rotation.z=.18;P.legs[1].rotation.z=-.05}
-  P.arms[0].rotation.x=P.arms[1].rotation.x=.75;P.arms[0].rotation.z=-.15;P.arms[1].rotation.z=.15;
+ LOOKS.forEach((L,v)=>{const root=new THREE.Group(),P=personModel(Object.assign({},L,{hat:v%2?L.hat:null}),0);
+  P.g.position.y=-.79;P.still=true;const [l,m]=P.legs,[a,b]=P.arms;   /* leaning back; one knee up; arms round both knees: as in people-3d.js */
+  if(v%3===0){P.body.rotation.x=-.22;l.rotation.x=m.rotation.x=-1.35;a.rotation.set(.75,0,-.15);b.rotation.set(.75,0,.15)}
+  else if(v%3===1){P.body.rotation.x=-.18;l.rotation.set(-2.28,0,.05);l.knee.rotation.x=2.11;m.rotation.set(-1.39,0,.08);b.rotation.set(.72,0,.15);a.rotation.set(-1.02,0,.02);a.elbow.rotation.x=-.35}
+  else{P.body.rotation.x=.16;for(const q of P.legs){q.rotation.x=-2.62;q.knee.rotation.x=2.11}a.rotation.set(-1.18,0,.05);b.rotation.set(-1.18,0,-.05);a.elbow.rotation.set(-.6,0,.55);b.elbow.rotation.set(-.6,0,-.55)}
   root.add(P.g);if(v%2===0){const tc=TOW[(v+1)%8];for(let k=0;k<3;k++){const t=new THREE.Mesh(B(.85,.03,.42),toon({color:tc[k%2]}));t.position.set(0,.015,-.3+k*.42);root.add(t)}}
   const r=rigModel(root);lsc.add(r.mesh);lr.push(r)});
  // knocked down: on the back, arms flung out, no towel
- LOOKS.forEach((L,v)=>{const root=new THREE.Group(),P=personModel(Object.assign({},L,{hat:null}));P.g.rotation.x=-Math.PI/2;P.g.position.set(0,.13,.95);
+ LOOKS.forEach((L,v)=>{const root=new THREE.Group(),P=personModel(Object.assign({},L,{hat:null}),0);P.still=true;P.legs[0].rotation.x=-.35;P.legs[0].knee.rotation.x=.65;P.head.rotation.y=.5;P.g.rotation.x=-Math.PI/2;P.g.position.set(0,.13,.95);
   P.arms[0].rotation.z=-1.25;P.arms[1].rotation.z=1.1;P.legs[0].rotation.z=-.18;P.legs[1].rotation.z=.12;root.add(P.g);const r=rigModel(root);lsc.add(r.mesh);lr.push(r)});
  const LND=ND/2,lieSheet=bakePaged(lr.length,NE,LND,40,40,(col,row)=>{
   const v=Math.floor(col/NE),e=LELEV[col%NE],a=row*Math.PI*2/LND;lr.forEach((r,i)=>{r.mesh.visible=i===v});
-  lcam.position.set(Math.sin(a)*Math.cos(e)*10,Math.sin(e)*10,Math.cos(a)*Math.cos(e)*10);lcam.lookAt(0,.2,0);return [lsc,lcam]});
+  lcam.position.set(Math.sin(a)*Math.cos(e)*10,Math.sin(e)*10,Math.cos(a)*Math.cos(e)*10);lcam.lookAt(0,.2,0);
+  /* the lamp goes round with the camera, as it does for the 3D figures: left where it was, people seen from the far side came out grey */
+  lcam.updateMatrixWorld();lkey.position.set(-3.33,3.37,8.81).applyQuaternion(lcam.quaternion);return [lsc,lcam]});
  disposeScene(lsc);
  // --- where: the White Beach shore, inland is up the slope
  const grad=(x,z)=>[islandElev(x+4,z)-islandElev(x-4,z),islandElev(x,z+4)-islandElev(x,z-4)];
@@ -143,7 +147,7 @@ function buildPeople(D){
   Ls.forEach((q,i)=>{C.set([q[0],q[1]+.2,q[2]],i*3);Y.set([q[3],q[4]],i*2)});
   const base=new THREE.PlaneGeometry(1,1),g=new THREE.InstancedBufferGeometry();g.index=base.index;g.attributes.position=base.attributes.position;g.attributes.uv=base.attributes.uv;
   g.setAttribute('iC',new THREE.InstancedBufferAttribute(C,3));g.setAttribute('iY',new THREE.InstancedBufferAttribute(Y,2));g.instanceCount=n;
-  const mat=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),{map:{value:lieSheet.tex[0]},map1:{value:lieSheet.tex[1]||lieSheet.tex[0]},map2:{value:lieSheet.tex[2]||lieSheet.tex[0]},uCols:{value:lieSheet.per},uS:{value:LS},uNear:PEOPLE_NEAR}),fog:true,side:THREE.DoubleSide,
+  const mat=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),pgU(lieSheet.tex),{uCols:{value:lieSheet.per},uS:{value:LS},uNear:PEOPLE_NEAR}),fog:true,side:THREE.DoubleSide,
    vertexShader:`uniform float uCols,uS;uniform vec4 uNear;attribute vec3 iC;attribute vec2 iY;varying vec2 vUv;varying float vFade;varying float vPg;
    #include <fog_pars_vertex>
    void main(){float nd=length(iC.xz-uNear.xy);vFade=clamp((uNear.z-nd)/uNear.w,0.,1.);if(vFade>=1.){gl_Position=vec4(0.,0.,2.,1.);return;}vec3 tc=cameraPosition-iC;vec2 n=length(tc.xz)>.001?normalize(tc.xz):vec2(0.,1.);
@@ -153,9 +157,9 @@ function buildPeople(D){
     gl_Position=projectionMatrix*mvPosition;
     #include <fog_vertex>
    }`,
-   fragmentShader:`uniform sampler2D map,map1,map2;varying vec2 vUv;varying float vFade;varying float vPg;float p3Ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+   fragmentShader:`varying vec2 vUv;varying float vFade;varying float vPg;${pgGLSL(lieSheet.tex)}float p3Ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
    #include <fog_pars_fragment>
-   void main(){if(vFade>0.&&p3Ign(gl_FragCoord.xy)<vFade)discard;vec4 c=vPg<.5?texture2D(map,vUv):vPg<1.5?texture2D(map1,vUv):texture2D(map2,vUv);if(c.a<.5)discard;gl_FragColor=vec4(c.rgb,1.);
+   void main(){if(vFade>0.&&p3Ign(gl_FragCoord.xy)<vFade)discard;vec4 c=pg(vUv);if(c.a<.5)discard;gl_FragColor=vec4(c.rgb,1.);
    #include <fog_fragment>
    }`});
   const m=new THREE.Mesh(g,mat);m.frustumCulled=false;scene.add(m);
@@ -167,17 +171,16 @@ function buildPeople(D){
  ISL.counts.people={walkers:walkers.length,swimmers:swimmers.length,sunbathers:liers.flat().length,sitting:sitters.length,sheetBakeMs:Math.round(BAKE_MS)};
 }
 //@@ 2130 PRONE
-/* PRONE: sunbathers lying on their fronts on towels and mats along White Beach, back up, chin on folded arms; some of the women
-   sunbathe topless this way, chest to the towel (nothing shows: they lie flat). Daytime only. */
+/* PRONE: sunbathers lying on their fronts on towels and mats along White Beach, back up, cheek on folded arms,
+   feet in the air. Daytime only. */
 var PRONE={built:false,err:0,list:[],
  build(){if(this.built)return true;if(typeof NPPL==='undefined'||!NPPL.plen||!ISL.ready)return false;const n=APP?10:18,sk=['#f1c9a5','#e0a878','#c98a5a','#8a5a3a','#f4d2b8'],tw=['#e8372c','#2f7fd1','#f6d34a','#3aa655','#f08ac0','#ffffff','#f2a51c'];
   for(let k=0;k<n;k++){const a=NPPL.at(NPPL.plen*(.05+((k*.618)%1)*.9));if(!a)continue;let [x,z,tx,tz]=a;const l=Math.hypot(tx,tz)||1;let nx=-tz/l,nz=tx/l;if(islandElev(x+nx*15,z+nz*15)>islandElev(x-nx*15,z-nz*15)){nx=-nx;nz=-nz}
    const back=4+(k%4)*2.5,px=x-nx*back+tx/l*(k%3-1)*2,pz=z-nz*back+tz/l*(k%3-1)*2;if(islandElev(px,pz)<.05||blocked(px,pz))continue;
    const g=new THREE.Group();g.position.set(px,Math.max(0,heightAt(px,pz)),pz);g.rotation.y=Math.atan2(tx,tz)+(k%2?Math.PI:0)+(Math.random()-.5)*.4;scene.add(g);
    const t=new THREE.Mesh(B(.8,.02,1.9),toon({color:tw[k%tw.length]}));t.position.y=.01;g.add(t);
-   const fem=k%3!==2,top=fem&&k%2===0;
-   try{const P=personModel({skin:sk[k%sk.length],top:fem?'#e04a6a':'#2a2a2a',topKind:fem?(top?'none':'bikini'):'none',bottom:fem?['#e04a6a','#2f7fd1','#1a1a1a','#f6d34a'][k%4]:'#2a4a8a',bottomKind:fem?'bikini':'trunks',hair:['#2a1a10','#e8c070','#121010','#8a4a2a'][k%4]});
-    P.g.rotation.x=Math.PI/2;P.g.position.set(0,.14,-.9);P.arms[0].rotation.x=P.arms[1].rotation.x=-2.9;P.arms[0].rotation.z=.5;P.arms[1].rotation.z=-.5;g.add(P.g)}catch(e){}
+   const fem=k%3!==2,c=['#e04a6a','#2f7fd1','#1a1a1a','#f6d34a'][k%4];
+   try{g.add(FIG.person({fem:fem?1:0,skin:sk[k%sk.length],top:c,topKind:fem?(k%2?'swim':'bikini'):'none',bottom:fem?c:'#2a4a8a',bottomKind:fem?'none':'trunks',hair:['#2a1a10','#e8c070','#121010','#8a4a2a'][k%4],style:fem?['bun','pony','braids'][k%3]:''},'front',1))}catch(e){console.warn('prone',e)}
    this.list.push(g)}return this.built=true},
  step(dt){if(!this.built){if((this.bT=(this.bT||0)-dt)<=0){this.bT=1;try{this.build()}catch(e){console.warn('prone',e);if(++this.err>5)this.built=true}}return}
   const on=!(typeof NIGHT!=='undefined'&&NIGHT.on);if(on!==this.on){this.on=on;for(const g of this.list)g.visible=on}}};
@@ -211,8 +214,8 @@ var SHADEPPL={built:false,err:0,G:[],
    const g=new THREE.Group();g.position.set(x,y,z);const k=1+Math.floor(Rn()*3),a0=Rn()*6.28;
    for(let i=0;i<k;i++){const a=a0+i*1.9,r=1.4+Rn()*1.6*s,mx=Math.cos(a)*r,mz=Math.sin(a)*r;
     if(Rn()<.7){const mat=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1.9),toon({color:['#3a8ac0','#c84a6a','#e0b040','#6a4ac0','#40a080','#e07a30'][Math.floor(Rn()*6)]}));mat.rotation.x=-Math.PI/2;mat.rotation.z=Rn()*3;mat.position.set(mx,.04,mz);g.add(mat)}
-    const P=personModel({skin:['#a86b45','#d8a880','#8e5a38','#c89068'][Math.floor(Rn()*4)],top:['#f4f4f2','#e05050','#222','#3a6ac0','#f0c040'][Math.floor(Rn()*5)],topKind:'tee',bottom:['#2a3a5a','#1c1c22','#c8b890'][Math.floor(Rn()*3)],bottomKind:'shorts',hair:'#15110f',hat:null});
-    if(P.legs)for(const L of P.legs)L.rotation.x=-1.45;P.g.position.set(mx,-.5,mz);P.g.rotation.y=Rn()*6.28;g.add(P.g)}
+    const pl=FIG.person(Object.assign({},regLook(Math.floor(Rn()*40)),{hat:null}),['lean','knee','hug','knee','hug','back'][Math.floor(Rn()*6)],0);
+    pl.position.set(mx,.03,mz);pl.rotation.y=Math.atan2(mx,mz)+(Rn()-.5)*1.6;g.add(pl)}
    g.visible=false;scene.add(g);this.G.push(g);n++}
   return this.built=true},
  step(dt){if(!this.built){if((this.bT=(this.bT||0)-dt)<=0){this.bT=1.5;try{this.build()}catch(e){console.warn('shadeppl',e);if(++this.err>5)this.built=true}}return}

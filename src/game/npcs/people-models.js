@@ -2,86 +2,75 @@
 // Each //@@ line starts a part; its number is its place in the game. How this works: src/README.md
 
 //@@ 0290 LOOKS, LOOK_SW, LOOK_REG, LOOKS.forEach(), lookFor, regLook, personModel, RIG_MAX, rigModel, …
+/* the cast: 34 people, each somebody. build, style (hair), x (what they carry) and man (how they move, see MAN in characters/figure.js) */
 const LOOKS=[
- {skin:'#c98b5e',top:'#d23b32',topKind:'shirt',bottom:'#2f5fa8',bottomKind:'shorts',hair:'#2a1e18',hat:'cap',hatC:'#f4efe4'},
- {skin:'#e0a77c',top:'#f6d34a',topKind:'dress',bottom:'#f6d34a',bottomKind:'none',hair:'#4a2e1c',long:true,hat:'sunhat',shades:true},
- {skin:'#a86b45',top:null,topKind:'none',bottom:'#f2832c',bottomKind:'trunks',hair:'#15110f'},
- {skin:'#e8b48c',top:'#e0489a',topKind:'bikini',bottom:'#2fa3c8',bottomKind:'skirt',hair:'#b9863e',long:true,shades:true},
- {skin:'#c08055',top:'#f4efe4',topKind:'tank',bottom:'#6d6a72',bottomKind:'shorts',hair:'#1b1512',hat:'cap',hatC:'#2f5fa8',shades:true},
- {skin:'#d29a6c',top:'#3aa655',topKind:'shirt',bottom:'#e8e2d4',bottomKind:'shorts',hair:'#2a1e18',hat:'straw'},
- // beach vendor: long sleeves against the sun, headscarf, basket of goods
- {skin:'#9c6440',top:'#e8e2d4',topKind:'long',bottom:'#3b3a46',bottomKind:'pants',hair:'#15110f',hat:'basket'},
- // local in a basketball jersey
- {skin:'#b07548',top:'#f2c230',topKind:'jersey',trim:'#6a2ca0',bottom:'#6a2ca0',bottomKind:'shorts',hair:'#15110f'},
- // older tourist: grey hair, polo, bucket hat
- {skin:'#f0c6a4',top:'#8fc3e6',topKind:'polo',trim:'#f4efe4',bottom:'#c8b07a',bottomKind:'shorts',hair:'#c9c6c0',hat:'bucket',hatC:'#e8e2d4'},
+ // the dad on holiday: loud shirt, white socks in sandals, camera on his belly
+ {skin:'#e3a583',top:'#d23b32',topKind:'shirt',print:'#f6d34a',bottom:'#2f5fa8',bottomKind:'shorts',hair:'#5a3a24',hat:'cap',hatC:'#f4efe4',badge:'#2f7fd1',build:'heavy',tache:'#5a3a24',x:['camera','socks'],man:0,smile:'grin'},
+ {skin:'#e0a77c',top:'#f6d34a',topKind:'dress',bottom:'#f6d34a',bottomKind:'none',hair:'#4a2e1c',long:true,hat:'sunhat',shades:true,x:['sling'],bagC:'#e0489a',man:1},
+ // boatman
+ {skin:'#a86b45',top:null,topKind:'none',bottom:'#f2832c',bottomKind:'trunks',hair:'#15110f',build:'slim',stubble:1,x:['towel'],towelC:'#2f7fd1',man:2,smile:'grin'},
+ // films everything
+ {skin:'#e8b48c',top:'#e0489a',topKind:'bikini',bottom:'#2fa3c8',bottomKind:'skirt',hair:'#d9ae5e',long:true,shades:true,x:['phone','flower'],man:11,smile:'grin'},
+ // first beer before noon
+ {skin:'#d59a78',top:'#f4efe4',topKind:'tank',bottom:'#6d6a72',bottomKind:'shorts',hair:'#1b1512',hat:'cap',hatC:'#2f5fa8',hatBack:1,shades:true,stubble:1,x:['beer','ink'],build:'strong',man:9},
+ {skin:'#d29a6c',top:'#3aa655',topKind:'shirt',print:'#f4efe4',bottom:'#e8e2d4',bottomKind:'shorts',hair:'#2a1e18',hat:'straw',tache:'#2a1e18',x:['coconut'],man:9},
+ // beach vendor: long sleeves against the sun, headscarf, everything she sells in the basket on her head
+ {skin:'#9c6440',top:'#e8e2d4',topKind:'long',bottom:'#3b3a46',bottomKind:'pants',hair:'#15110f',hat:'basket',hatC:'#7fc8b8',fem:1,man:8,smile:'grin'},
+ // on his way to the basketball court
+ {skin:'#b07548',top:'#f2c230',topKind:'jersey',trim:'#6a2ca0',bottom:'#6a2ca0',bottomKind:'shorts',hair:'#15110f',hat:'headband',hatC:'#f4efe4',man:4,build:'slim'},
+ // retired, first winter here: hands behind his back, missing nothing
+ {skin:'#f0c6a4',top:'#8fc3e6',topKind:'polo',trim:'#f4efe4',bottom:'#c8b07a',bottomKind:'shorts',hair:'#c9c6c0',hat:'bucket',hatC:'#e8e2d4',old:1,build:'heavy',x:['socks','glasses'],tache:'#d8d5cf',man:3},
  // backpacker
- {skin:'#e9bb94',top:'#4f7a3a',topKind:'tank',bottom:'#5a5f6b',bottomKind:'shorts',hair:'#8a5a2b',pack:'#c4562a',hat:'cap',hatC:'#2b2b33'},
+ {skin:'#e9bb94',top:'#4f7a3a',topKind:'tank',bottom:'#5a5f6b',bottomKind:'shorts',hair:'#8a5a2b',pack:'#c4562a',hat:'headband',hatC:'#e8372c',beard:'#8a5a2b',build:'slim',man:10},
  // surfer in a rash guard
- {skin:'#c4875a',top:'#1f8fa8',topKind:'rash',bottom:'#15131a',bottomKind:'trunks',hair:'#d6b060'},
+ {skin:'#c4875a',top:'#1f8fa8',topKind:'rash',bottom:'#15131a',bottomKind:'trunks',hair:'#d6b060',style:'quiff',x:['zinc'],build:'strong',man:2},
  // sarong over a bikini
- {skin:'#ddae86',top:'#f2832c',topKind:'bikini',bottom:'#e0489a',bottomKind:'sarong',hair:'#3a2418',long:true,hat:'straw',shades:true},
- {skin:'#7a4a2e',top:'#f4efe4',topKind:'shirt',bottom:'#2f5fa8',bottomKind:'pants',hair:'#0f0c0b'},
- {skin:'#f3cfb4',top:'#e8372c',topKind:'bikini',bottom:'#e8372c',bottomKind:'none',hair:'#e6c878',long:true,shades:true},
- {skin:'#a86b45',top:'#2b2b33',topKind:'tank',bottom:'#3aa655',bottomKind:'trunks',hair:'#15110f',hat:'cap',hatC:'#2f7fd0'},
- {skin:'#d6a27a',top:'#7fc8b8',topKind:'dress',bottom:'#7fc8b8',bottomKind:'none',hair:'#1b1512',long:true,hat:'scarf',hatC:'#f6d34a'},
- {skin:'#e4b893',top:'#f4efe4',topKind:'polo',trim:'#2f5fa8',bottom:'#f4efe4',bottomKind:'shorts',hair:'#4a2e1c',shades:true},
- {skin:'#5e3a26',top:'#e0489a',topKind:'tank',bottom:'#2fa3c8',bottomKind:'skirt',hair:'#0f0c0b',long:true},
- {skin:'#c08055',top:'#2f7fd1',topKind:'jersey',trim:'#f4efe4',bottom:'#2f7fd1',bottomKind:'shorts',hair:'#1b1512',hat:'cap',hatC:'#f4efe4'},
- {skin:'#f6d6bf',top:null,topKind:'none',bottom:'#c23a2c',bottomKind:'trunks',hair:'#b8602e',shades:true},
- {skin:'#b98058',top:'#6d6a72',topKind:'long',bottom:'#c8b07a',bottomKind:'pants',hair:'#2a1e18',hat:'bucket',hatC:'#3aa655'},
- {skin:'#e8b48c',top:'#c23a2c',topKind:'shirt',bottom:'#23202a',bottomKind:'shorts',hair:'#6a4a32',pack:'#2f5fa8',shades:true},
- {skin:'#8e5a38',top:'#f6d34a',topKind:'bikini',bottom:'#f6d34a',bottomKind:'none',hair:'#15110f',long:true,hat:'sunhat'},
- {skin:'#efc3a0',top:'#f4efe4',topKind:'long',bottom:'#8fc3e6',bottomKind:'sarong',hair:'#c9c6c0',long:true,hat:'sunhat',shades:true},
+ {skin:'#ddae86',top:'#f2832c',topKind:'bikini',bottom:'#e0489a',bottomKind:'sarong',hair:'#3a2418',long:true,hat:'straw',bandC:'#e0489a',shades:true,x:['coconut'],man:9},
+ {skin:'#7a4a2e',top:'#f4efe4',topKind:'shirt',bottom:'#2f5fa8',bottomKind:'pants',hair:'#0f0c0b',tache:'#0f0c0b',x:['watch'],man:0,smile:'grin'},
+ // fell asleep in the sun
+ {skin:'#f0a28a',top:'#e8372c',topKind:'bikini',bottom:'#e8372c',bottomKind:'none',hair:'#e6c878',long:true,style:'bob',shades:true,x:['zinc'],man:6,smile:'flat'},
+ // cannot hear you
+ {skin:'#a86b45',top:'#2b2b33',topKind:'tank',bottom:'#3aa655',bottomKind:'trunks',hair:'#15110f',x:['phones','chain'],gearC:'#e8372c',man:7,smile:'grin'},
+ {skin:'#d6a27a',top:'#7fc8b8',topKind:'dress',bottom:'#7fc8b8',bottomKind:'none',hair:'#1b1512',hat:'scarf',hatC:'#f6d34a',fem:1,x:['phone'],man:5},
+ // golf shirt, bald patch, important call any minute
+ {skin:'#e4b893',top:'#f4efe4',topKind:'polo',trim:'#2f5fa8',bottom:'#2f5fa8',bottomKind:'shorts',hair:'#4a2e1c',style:'bald',shades:true,build:'heavy',x:['watch','phone'],man:5},
+ {skin:'#5e3a26',top:'#e0489a',topKind:'tank',bottom:'#2fa3c8',bottomKind:'skirt',hair:'#0f0c0b',style:'afro',x:['flower'],flowerC:'#f6d34a',man:4,fem:1,smile:'grin'},
+ {skin:'#c08055',top:'#2f7fd1',topKind:'jersey',trim:'#f4efe4',bottom:'#2f7fd1',bottomKind:'shorts',hair:'#1b1512',hat:'cap',hatC:'#f4efe4',hatBack:1,man:4},
+ // took his T-shirt off on day three
+ {skin:'#ee9a80',top:null,topKind:'none',bottom:'#c23a2c',bottomKind:'trunks',hair:'#b8602e',shades:true,build:'heavy',beard:'#b8602e',x:['tan','zinc'],man:6,smile:'flat'},
+ // birdwatcher
+ {skin:'#d2a07a',top:'#8c9a6a',topKind:'long',bottom:'#c8b07a',bottomKind:'pants',hair:'#c9c6c0',hat:'bucket',hatC:'#5f7a3a',old:1,x:['camera','glasses'],build:'old',man:3},
+ // lost, but the phone knows
+ {skin:'#e8b48c',top:'#c23a2c',topKind:'tee',bottom:'#23202a',bottomKind:'shorts',hair:'#6a4a32',pack:'#2f5fa8',x:['phone','socks'],glasses:1,man:5},
+ {skin:'#8e5a38',top:'#f6d34a',topKind:'bikini',bottom:'#f6d34a',bottomKind:'none',hair:'#15110f',long:true,hat:'sunhat',bandC:'#2fa3c8',x:['sling'],bagC:'#e8c88a',man:1,smile:'grin'},
+ {skin:'#efc3a0',top:'#f4efe4',topKind:'long',bottom:'#8fc3e6',bottomKind:'sarong',hair:'#c9c6c0',style:'bun',hat:'sunhat',bandC:'#6a2ca0',shades:true,old:1,x:['sling'],bagC:'#6a2ca0',man:3},
  // more swimwear, each one different: one-piece swimsuits (topKind 'swim', an optional trim band), bikinis, trunks and board shorts
- {skin:'#e8b48c',top:'#1f8fa8',topKind:'swim',trim:'#f4efe4',bottom:null,bottomKind:'none',hair:'#2a1e18',long:true,shades:true},
- {skin:'#9c6440',top:'#e8372c',topKind:'swim',bottom:null,bottomKind:'none',hair:'#15110f',long:true},
- {skin:'#f3cfb4',top:'#15131a',topKind:'swim',trim:'#f6d34a',bottom:null,bottomKind:'none',hair:'#e6c878',long:true,hat:'sunhat'},
- {skin:'#c4875a',top:'#7fc8b8',topKind:'bikini',bottom:'#7fc8b8',bottomKind:'none',hair:'#4a2e1c',long:true,hat:'cap',hatC:'#f4efe4'},
- {skin:'#d6a27a',top:'#6a2ca0',topKind:'bikini',bottom:'#f2832c',bottomKind:'none',hair:'#15110f',long:true,shades:true},
- {skin:'#efc3a0',top:'#f4efe4',topKind:'bikini',bottom:'#2f7fd1',bottomKind:'none',hair:'#b8602e',long:true,hat:'straw'},
- {skin:'#7a4a2e',top:null,topKind:'none',bottom:'#f6d34a',bottomKind:'trunks',hair:'#0f0c0b',shades:true},
- {skin:'#e0a77c',top:null,topKind:'none',bottom:'#3aa655',bottomKind:'shorts',hair:'#8a5a2b',hat:'cap',hatC:'#2f7fd0'},
- {skin:'#b07548',top:null,topKind:'none',bottom:'#e0489a',bottomKind:'shorts',hair:'#15110f'},
- {skin:'#f0c6a4',top:'#e0489a',topKind:'swim',bottom:null,bottomKind:'none',hair:'#c9c6c0',hat:'sunhat',shades:true}];
+ {skin:'#e8b48c',top:'#1f8fa8',topKind:'swim',trim:'#f4efe4',bottom:null,bottomKind:'none',hair:'#2a1e18',style:'bun',shades:true,x:['towel'],towelC:'#f2832c',man:1},
+ {skin:'#9c6440',top:'#e8372c',topKind:'swim',bottom:null,bottomKind:'none',hair:'#15110f',style:'pony',man:4,smile:'grin'},
+ {skin:'#f3cfb4',top:'#15131a',topKind:'swim',trim:'#f6d34a',bottom:null,bottomKind:'none',hair:'#e6c878',long:true,hat:'sunhat',bandC:'#15131a',shades:true,x:['coconut'],man:9},
+ {skin:'#c4875a',top:'#7fc8b8',topKind:'bikini',bottom:'#7fc8b8',bottomKind:'none',hair:'#4a2e1c',style:'pony',hat:'cap',hatC:'#f4efe4',x:['phones'],gearC:'#7fc8b8',man:7},
+ {skin:'#d6a27a',top:'#6a2ca0',topKind:'bikini',bottom:'#f2832c',bottomKind:'none',hair:'#15110f',style:'braids',shades:true,man:1,smile:'grin'},
+ {skin:'#f4c9ac',top:'#f4efe4',topKind:'bikini',bottom:'#2f7fd1',bottomKind:'none',hair:'#b8602e',long:true,hat:'straw',bandC:'#2f7fd1',x:['phone'],man:11},
+ // gym twice a day
+ {skin:'#7a4a2e',top:null,topKind:'none',bottom:'#f6d34a',bottomKind:'trunks',hair:'#0f0c0b',shades:true,build:'strong',x:['chain','ink'],man:2},
+ {skin:'#e0a77c',top:null,topKind:'none',bottom:'#3aa655',bottomKind:'shorts',hair:'#8a5a2b',hat:'cap',hatC:'#2f7fd0',build:'heavy',x:['beer'],stubble:1,man:9,smile:'grin'},
+ // just back from the reef
+ {skin:'#b07548',top:null,topKind:'none',bottom:'#e0489a',bottomKind:'shorts',hair:'#15110f',long:true,style:'dreads',beard:'#15110f',x:['mask'],man:2,fem:0,smile:'grin'},
+ {skin:'#f0c6a4',top:'#e0489a',topKind:'swim',bottom:null,bottomKind:'none',hair:'#c9c6c0',hat:'sunhat',shades:true,old:1,build:'heavy',man:3,smile:'grin'}];
 /* who wears swimwear: LOOK_SW (bikinis, swimsuits, bare chests, rash guards) and LOOK_REG (the rest); lookFor(p, r) picks one,
    swimwear with chance p. The sea is all swimwear, the sand about half, the beachfront path a fifth, inland none. */
 const LOOK_SW=[],LOOK_REG=[];LOOKS.forEach((o,i)=>(['none','bikini','swim','rash'].includes(o.topKind)?LOOK_SW:LOOK_REG).push(i));
 const lookFor=(p,r)=>{const L=r()<p?LOOK_SW:LOOK_REG;return L[Math.floor(r()*L.length)]},regLook=i=>LOOKS[LOOK_REG[((i|0)%LOOK_REG.length+LOOK_REG.length)%LOOK_REG.length]];
-function personModel(o){if(o.hero)return FIG.model(o,2);   /* Shannon and Tox: see characters/figure.js */
- const mat=c=>toon({color:c}),g=new THREE.Group(),body=new THREE.Group();g.add(body);
- const box=(w,h,d,c,x,y,z,p=body)=>{const m=new THREE.Mesh(B(w,h,d),mat(c));m.position.set(x,y,z);p.add(m);return m};
- const cyl=(a,b,h,c,y,p=body,s=10)=>{const m=new THREE.Mesh(CY(a,b,h,s),mat(c));m.position.y=y;p.add(m);return m};
- const S=o.skin,bare=o.topKind==='none'||o.topKind==='bikini';
- box(.4,.14,.23,['shorts','trunks','skirt','pants','sarong'].includes(o.bottomKind)?o.bottom:(o.topKind==='dress'||o.topKind==='swim')?o.top:S,0,.93,0);
- if(o.topKind==='swim'&&o.trim)box(.41,.06,.24,o.trim,0,1.1,0);
- box(.4,.5,.23,bare?S:o.top,0,1.2,0);
- if(o.topKind==='bikini')box(.41,.1,.24,o.top,0,1.31,0);
- if(o.topKind==='polo')box(.27,.05,.25,o.trim||o.top,0,1.44,0);
- if(o.topKind==='jersey'){box(.41,.05,.24,o.trim||'#f4efe4',0,.96,0);box(.12,.14,.01,o.trim||'#f4efe4',0,1.22,.12)}
- if(o.bottomKind==='sarong')cyl(.22,.29,.66,o.bottom,.63);
- if(o.pack)box(.3,.42,.15,o.pack,0,1.2,-.19);
- if(o.topKind==='dress')cyl(.21,.33,.5,o.top,.72);
- if(o.bottomKind==='skirt')cyl(.21,.3,.52,o.bottom,.7);
- if(o.topKind==='shirt')for(const [x,y] of [[-.1,1.3],[.11,1.12],[-.03,1.03]]){box(.06,.06,.01,'#f4efe4',x,y,.12)}
- box(.12,.08,.12,S,0,1.49,0);box(.26,.28,.26,S,0,1.66,0);box(.05,.06,.05,S,0,1.63,.15);
- if(o.shades)box(.25,.06,.03,'#15131a',0,1.69,.135);
- box(.28,.08,.28,o.hair,0,1.82,0);box(.27,.16,.05,o.hair,0,1.72,-.12);if(o.long)box(.28,.36,.06,o.hair,0,1.5,-.14);if(o.long&&(o.curly||o.side))for(const sx of[-.15,.15]){box(.05,.32,.2,o.hair,sx,1.55,-.03);if(o.curly)box(.07,.07,.07,o.hair,sx*1.08,1.4,.02)}if(o.beard){box(.2,.09,.03,o.beard,0,1.56,.135);box(.15,.03,.02,o.beard,0,1.615,.14)}if(o.neck)box(.2,.02,.02,o.neck,0,1.44,.13);
- if(o.hat==='straw'){cyl(.15,.17,.15,'#e3c27a',1.9);cyl(.32,.32,.03,'#d8b56a',1.82,body,14)}
- if(o.hat==='sunhat'){cyl(.14,.16,.13,'#f4efe4',1.9);cyl(.42,.42,.03,'#f4efe4',1.82,body,14);cyl(.15,.15,.04,'#e8372c',1.86)}
- if(o.hat==='cap'){box(.29,.1,.29,o.hatC,0,1.87,0);box(.24,.03,.16,o.hatC,0,1.83,.2)}
- if(o.hat==='bucket'){cyl(.16,.17,.12,o.hatC,1.9);cyl(.2,.3,.07,o.hatC,1.83,body,12)}
- if(o.hat==='scarf'){box(.31,.12,.31,o.hatC,0,1.84,0);box(.3,.3,.07,o.hatC,0,1.68,-.14)}
- if(o.hat==='bandana'){box(.3,.08,.3,o.hatC||'#151318',0,1.8,0);box(.09,.13,.05,o.hatC||'#151318',0,1.7,-.16)}
- if(o.hat==='tricorn'){const tc=o.hatC||'#1b1622';cyl(.14,.17,.14,tc,1.92);for(let k=0;k<3;k++){const a=k*2.094,w=new THREE.Mesh(B(.4,.12,.05),toon({color:tc}));w.position.set(Math.sin(a)*.17,1.9,Math.cos(a)*.17);w.rotation.set(-.5,a,0,'YXZ');body.add(w)}if(o.spots)for(const [x,z] of[[.06,.1],[-.08,.05],[.02,-.11],[-.1,-.06],[.11,-.02]])box(.04,.02,.04,o.spots,x,2.0,z)}
- if(o.hat==='basket'){box(.31,.1,.31,'#f4efe4',0,1.84,0);cyl(.24,.18,.14,'#b8863e',1.95,body,10);box(.2,.06,.2,'#f6d34a',0,2.04,0)}
- const limb=(x,y)=>{const l=new THREE.Group();l.position.set(x,y,0);body.add(l);return l};
- const legs=[-.1,.1].map(x=>{const l=limb(x,.92);
-  if(o.bottomKind==='shorts'||o.bottomKind==='pants')box(.17,.36,.19,o.bottom,0,-.17,0,l);else if(o.bottomKind==='trunks'){box(.17,.2,.19,o.bottom,0,-.09,0,l);box(.13,.18,.14,S,0,-.28,0,l)}else box(.13,.36,.14,S,0,-.17,0,l);
-  box(o.bottomKind==='pants'?.14:.12,.42,o.bottomKind==='pants'?.14:.12,o.bottomKind==='pants'?o.bottom:S,0,-.55,0,l);box(.13,.05,.26,o.bare?S:'#5a3a24',0,-.78,.04,l);return l});
- const arms=[-.27,.27].map(x=>{const l=limb(x,1.42);const sl=o.topKind==='long'||o.topKind==='rash';if(o.topKind==='shirt'||o.topKind==='polo'||sl)box(.14,.2,.16,o.top,0,-.08,0,l);else box(.1,.2,.11,S,0,-.08,0,l);box(sl?.12:.1,.38,sl?.13:.11,sl?o.top:S,0,-.36,0,l);box(.1,.1,.11,'#b87a50',0,-.58,0,l);if(o.tribal&&x<0){const c=o.tribal;for(const y of[-.22,-.3,-.38,-.46]){const m=new THREE.Mesh(B(.106,.028,.116),toon({color:c}));m.position.set(0,y,0);l.add(m)}}return l});
- return {g,body,legs,arms};
-}
+/* a person from a look, standing at 0,0 and facing +z. q: 2 the main characters, 1 people you meet, 0 the crowd. All built in characters/figure.js */
+function personModel(o,q){if(o.hero)return FIG.model(o,2);const P=Object.assign({},o),k=P.topKind,b=P.bottomKind;
+ if(P.man==null&&!P.plain){/* sellers, staff, crew and so on: a look without a character of its own gets one, always the same for the same look */
+  let h=7;for(const c of [P.skin,P.top,P.topKind,P.bottom,P.hair,P.hat].join('|'))h=(h*31+c.charCodeAt(0))%9973;const pick=(n,k)=>Math.floor(h/k)%n,man=!P.long&&!P.fem&&!['dress','bikini','swim'].includes(k);
+  if(!P.build)P.build=['','slim','','heavy','strong',''][pick(6,1)];P.man=[0,2,4,0,1][pick(5,6)];if(man&&!P.beard&&!P.tache){const f=pick(5,30);if(f===0)P.tache=P.hair;else if(f===1)P.stubble=1}
+  if(!P.smile)P.smile=['grin','','','grin'][pick(4,150)]||undefined;if(!P.x&&pick(3,50)===0)P.x=['watch']}
+ if(P.fem==null)P.fem=['dress','bikini','swim'].includes(k)||b==='skirt'||b==='sarong'||(P.long&&!P.beard)?1:0;
+ if(P.fem&&(!k||k==='none')){P.topKind='bikini';P.top=P.top||P.bottom||'#2f7fd1'}
+ if(b==='long')P.bottomKind='pants';if(P.glasses)P.x=(P.x||[]).concat('glasses');if(P.trim&&k==='tee')delete P.trim;
+ return FIG.model(P,q==null?1:q)}
 // One draw call per figure: every mesh under root (a personModel's g, or any group of meshes hung from groups) is
 // merged into one vertex-coloured toon mesh, and each vertex follows the matrix of the group it hung from (uPart).
 // Re-pose the original groups (rotation, position) and call pose(); keep root out of any rendered scene. The
@@ -146,8 +135,11 @@ function bakeCells(cols,rows,CWp,CHp,setup){
  const tex=new THREE.CanvasTexture(can);tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;return {tex,canvas:can};
 }
 // bakePaged(n items, per columns each, rows, cell w, cell h, setup(globalCol,row)) -> {tex:[...], canvas, canvases, per: columns per page}
+/* the shader side of a paged sheet: as many pictures as the sheet has pages (light mode has more, smaller pages) and pg(uv), which reads the page vPg */
+const PGMAX=8,pgU=T=>Object.fromEntries([].concat(T).map((t,i)=>['map'+(i||''),{value:t}])),
+ pgGLSL=T=>{const n=[].concat(T).length,m=i=>'map'+(i||'');return `uniform sampler2D ${Array.from({length:n},(_,i)=>m(i)).join()};vec4 pg(vec2 u){${Array.from({length:n-1},(_,i)=>`if(vPg<${i}.5)return texture2D(${m(i)},u);`).join('')}return texture2D(${m(n-1)},u);}`};
 function bakePaged(n,per,rows,CWp,CHp,setup){
- const MW=Math.min(LITE>1?1024:LITE?2048:4096,R.capabilities.maxTextureSize),np=Math.ceil(n*per*CWp/MW),pm=Math.ceil(n/np),o={tex:[],canvases:[],per:pm*per};
+ const MW=Math.min(Math.max(LITE>1?1024:LITE?2048:4096,Math.ceil(n*per*CWp/PGMAX)),R.capabilities.maxTextureSize),np=Math.ceil(n*per*CWp/MW),pm=Math.ceil(n/np),o={tex:[],canvases:[],per:pm*per};
  for(let p=0;p*pm<n;p++){const k=Math.min(pm,n-p*pm),b=bakeCells(k*per,rows,CWp,CHp,(c,r)=>setup(p*pm*per+c,r));
   // after its upload the GPU holds the sheet: drop the canvas so the page does not keep a second copy in memory
   b.tex.onUpdate=t=>{const c=t.image;t.image={width:c.width,height:c.height};c.width=c.height=1;t.onUpdate=null};o.tex.push(b.tex)}
@@ -197,17 +189,17 @@ function peopleMesh(tex,list,u,defines,shadow){
  const A=new Float32Array(list.length*3),Bb=new Float32Array(list.length*3),P=new Float32Array(list.length*4);
  list.forEach((q,i)=>{A.set(q[0],i*3);Bb.set(q[1],i*3);P.set(q[2],i*4)});
  g.setAttribute('iA',new THREE.InstancedBufferAttribute(A,3));g.setAttribute('iB',new THREE.InstancedBufferAttribute(Bb,3));g.setAttribute('iP',new THREE.InstancedBufferAttribute(P,4));g.instanceCount=list.length;
- const tx=[].concat(tex),uni={uDodge:PEOPLE_DODGE,uTime:PEOPLE_T,uNear:PEOPLE_NEAR,map:{value:tx[0]},map1:{value:tx[1]||tx[0]}};for(const k in u)uni[k]={value:u[k]};
+ const uni=Object.assign({uDodge:PEOPLE_DODGE,uTime:PEOPLE_T,uNear:PEOPLE_NEAR},pgU(tex)),PG=pgGLSL(tex);for(const k in u)uni[k]={value:u[k]};
  const mat=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),uni),defines,fog:true,side:THREE.DoubleSide,vertexShader:PEOPLE_VS,
-  fragmentShader:`uniform sampler2D map,map1;varying vec2 vUv;varying float vFade;varying float vPg;float p3Ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+  fragmentShader:`varying vec2 vUv;varying float vFade;varying float vPg;${PG}float p3Ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
   #include <fog_pars_fragment>
-  void main(){if(vFade>0.&&p3Ign(gl_FragCoord.xy)<vFade)discard;vec4 c=vPg<.5?texture2D(map,vUv):texture2D(map1,vUv);if(c.a<.5)discard;gl_FragColor=vec4(c.rgb,1.);
+  void main(){if(vFade>0.&&p3Ign(gl_FragCoord.xy)<vFade)discard;vec4 c=pg(vUv);if(c.a<.5)discard;gl_FragColor=vec4(c.rgb,1.);
   #include <fog_fragment>
   }`});
  mat.uniforms.uTime=PEOPLE_T;
  const m=new THREE.Mesh(g,mat);m.frustumCulled=false;
  if(shadow){const dm=new THREE.ShaderMaterial({uniforms:uni,defines:Object.assign({DEPTH:1},defines),side:THREE.DoubleSide,vertexShader:PEOPLE_VS.replace(/#include <fog_[a-z_]+>/g,''),
    fragmentShader:`#include <packing>
-   uniform sampler2D map,map1;varying vec2 vUv;varying float vPg;void main(){if((vPg<.5?texture2D(map,vUv):texture2D(map1,vUv)).a<.5)discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);}`});dm.uniforms.uTime=PEOPLE_T;m.customDepthMaterial=dm;m.castShadow=true}
+   varying vec2 vUv;varying float vPg;${PG}void main(){if(pg(vUv).a<.5)discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);}`});dm.uniforms.uTime=PEOPLE_T;m.customDepthMaterial=dm;m.castShadow=true}
  scene.add(m);return m;
 }

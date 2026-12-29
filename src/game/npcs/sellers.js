@@ -14,7 +14,7 @@ var TAHO={list:[],tries:0,built:false,N:3,
  model(){const T=THREE,M=personModel(this.look),b=M.body,al=toon({color:'#8e959c'}),lid=toon({color:'#a9b0b6'}),rope=toon({color:'#d8d2c0'});
   const add=(geo,mat,x,y,z)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);b.add(m);return m};
   const line=(a,c,w,mat)=>{const d=new T.Vector3().subVectors(c,a),m=new T.Mesh(B(w,d.length(),w),mat);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());b.add(m);return m};
-  const X=.2,pole=(z)=>1.47+(z+.9)*.17;   /* the pole rests on the right shoulder and rises to the front hand */
+  const X=.2,pole=(z)=>1.365+(z+.9)*.17;   /* the pole rests on the right shoulder and rises to the front hand */
   line(new T.Vector3(X,pole(-.95),-.95),new T.Vector3(X,pole(1),1),.05,toon({color:'#7a5a34'}));
   /* front: a tall narrow pot; back: a wide one with cups on the lid and a cloth over the side */
   for(const [z,r,h,yb] of [[.88,.15,.44,.36],[-.85,.2,.3,.42]]){const yt=yb+h;add(CY(r,r*.93,h,14),al,X,yb+h/2,z);add(CY(r*1.04,r*1.04,.04,14),lid,X,yt+.02,z);add(B(.1,.03,.03),lid,X,yt+.06,z);
@@ -23,7 +23,7 @@ var TAHO={list:[],tries:0,built:false,N:3,
   add(CY(.05,.04,.24,10),toon({color:'#d9c49a'}),X,.42+.3+.16,-.85);add(B(.03,.16,.13),toon({color:'#4a3a30'}),X+.2,.58,-.85);
   const R=rigModel(M.g);R.mesh.castShadow=true;scene.add(R.mesh);
   /* the right hand holds the pole up in front, the left swings */
-  M.arms[1].rotation.set(-2.15,0,.12);return {M,R}},
+  M.arms[1].rotation.set(-1.95,0,.02);return {M,R}},
  build(){if(this.built)return true;if(++this.tries>30||typeof NPPL==='undefined')return false;
   if(!NPPL.path){const S2=NPPL.lab('Station 2');if(!S2)return false;NPPL.mkPath(S2);if(!NPPL.path)return false}
   for(let i=0;i<this.N;i++){const v=Object.assign(this.model(),{s:NPPL.plen*(.18+.32*i)+Math.random()*30,dir:i%2?1:-1,sp:.8+Math.random()*.2,off:3+Math.random()*4,
@@ -125,8 +125,7 @@ var LADY1_MP3='@@b64:sounds/tour-coordinator-1.mp3@@',LADY2_MP3='@@b64:sounds/to
 var LADY={built:false,err:0,list:[],sel:0,lastT:-9,
  O:[['Helmet diving',1800,0,1],['Parasailing, like flying in the air',2500,0,2],['Scuba try dive',3500,0,2],['Island hopping with snorkelling',1500,10,1],['Banana boat ride',600,0,0],['Glass-bottom boat tour',1200,0,1]],
  build(){if(this.built)return true;if(typeof NPPL==='undefined'||!NPPL.path||typeof personModel!=='function')return false;const L=NPPL.plen;
-  for(const f of [.12,.31,.52,.74,.9]){const [x,z]=NPPL.at(L*f);const P=personModel({skin:['#9c6440','#a86b45','#8e5a38'][this.list.length%3],top:'#b9b9b5',topKind:'shirt',bottom:'#5b5a3c',bottomKind:'pants',hair:'#15110f',hat:'cap',hatC:'#17171b'});
-   for(const a of P.arms){const sl=new THREE.Mesh(B(.115,.36,.125),toon({color:'#26262c'}));sl.position.set(0,-.36,0);a.add(sl);for(let i=0;i<3;i++){const st=new THREE.Mesh(B(.12,.025,.13),toon({color:'#d8d8d8'}));st.position.set(0,-.24-i*.1,0);a.add(st)}}
+  for(const f of [.12,.31,.52,.74,.9]){const [x,z]=NPPL.at(L*f);const P=personModel({skin:['#9c6440','#a86b45','#8e5a38'][this.list.length%3],top:'#b9b9b5',topKind:'shirt',bottom:'#5b5a3c',bottomKind:'pants',hair:'#15110f',fem:1,style:['pony','braids'][this.list.length%2],x:['sleeves'],smile:'grin',hat:'cap',hatC:'#17171b'});
    const strap=new THREE.Mesh(B(.05,.62,.25),toon({color:'#3a2a22'}));strap.position.set(0,1.22,0);strap.rotation.z=.75;P.body.add(strap);const bag=new THREE.Mesh(B(.2,.18,.08),toon({color:'#5a4232'}));bag.position.set(.2,.98,.06);P.body.add(bag);
    P.g.position.set(x,Math.max(0,heightAt(x,z)),z);scene.add(P.g);this.list.push({P,hx:x,hz:z,x,z,call:0,clip:0,rate:[1,.96,1.04,.98,1.02][this.list.length%5]})}
   HINTS.unshift(()=>{const T=this.near(2.2);if(!T)return '';const o=this.O[this.sel];return '"Water activities, sir?" '+o[0]+' ₱'+o[1].toLocaleString()+(o[3]?', Status +'+o[3]:'')+'. '+(APP||usedTouch?'Tap':'Press E:')+' TOURS for the next offer, double-tap to book'});

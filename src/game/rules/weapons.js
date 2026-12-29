@@ -75,12 +75,8 @@ var ARMS={kits:new Map(),dmgK:0,
  wear:{},gearG:null,gearKey:'',
  ORDER:['pistol','shotgun','uzi','gl','flame','sniper'],
  has:{},ammo:{},cur:null,armour:0,drops:[],nades:[],burst:0,inBurst:false,tags:new Map(),told:false,
- /* the gang bandana, in the body's own frame (head 1.52-1.80 m, eyes at 1.69): a red cloth over the crown, its front edge
-    above the brows and sloping down to the knot at the back, two tails hanging. Fixed to the body, so it moves with the head */
- band(){const g=new THREE.Group(),m=this._bm||(this._bm=new THREE.MeshLambertMaterial({color:'#e3122b'})),m2=this._bm2||(this._bm2=new THREE.MeshLambertMaterial({color:'#b80c20'}));m.userData.noCut=1;m2.userData.noCut=1;const
-   b=(w,h,d,x,y,z,rx,mt)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt||m);q.position.set(x,y,z);q.rotation.x=rx||0;g.add(q)};
-  b(.3,.09,.3,0,1.845,-.005);b(.3,.13,.3,0,1.765,-.02,-.3);b(.31,.05,.06,0,1.76,-.16,0,m2);b(.07,.2,.04,-.04,1.63,-.18,.15,m2);b(.07,.17,.04,.05,1.64,-.18,-.1,m2);
-  g.traverse(o=>{o.userData.noCut=1;o.castShadow=true});return g},
+ /* the gang's bandana: a red cloth tied over the head, worn on the head joint (FIG.scarf) */
+ band(){const q=new THREE.Mesh(this._bg||(this._bg=FIG.scarf('#e3122b',false)),this._bm||(this._bm=toon({vertexColors:true})));this._bm.userData.noCut=q.userData.noCut=1;q.castShadow=true;return q},
  /* the player's: the rig has no head bone to hang it on, so copy the body's matrix each frame (like the handcuffs) */
  bandStep(){if(typeof PL3D==='undefined'||!PL3D.ok||!PL3D.cur)return;const L=PL3D.look||{},un=!!L.tricorn||(!L.nohat&&!L.bandana);let B=this.bandG;if(!B||B.userData.un!==un){if(B){player.remove(B);B.geometry.dispose()}B=this.bandG=new THREE.Mesh(FIG.scarf('#e3122b',un),this._pm||(this._pm=toon({vertexColors:true})));this._pm.userData.noCut=1;B.userData={noCut:1,un};B.castShadow=true;B.matrixAutoUpdate=false;player.add(B)}   /* a full scarf, or a band under the hat */
   const M=PL3D.cur;

@@ -2,17 +2,15 @@
 // Each //@@ line starts a part; its number is its place in the game. How this works: src/README.md
 
 //@@ 0840 COP_LOOK, SEC_LOOK, copModel, copSeated, POL_VT, POL_GEO, polGeo, POL_LAMP, polLamps, polFlash
-const COP_LOOK={skin:'#b98058',top:'#23365f',topKind:'shirt',bottom:'#1c2a4a',bottomKind:'shorts',hair:'#1b1512',hat:'cap',hatC:'#16213b'};
+const COP_LOOK={skin:'#b98058',top:'#23365f',topKind:'shirt',bottom:'#1c2a4a',bottomKind:'pants',shoes:'#141318',hair:'#1b1512',hat:'cap',hatC:'#16213b',badge:'#f2c230',badgeC:'#f2c230',x:['belt'],tache:'#1b1512',build:'heavy',man:2};
 // variant 0: police officer, 1: traffic enforcer (hi-vis vest over the uniform), 2: security guard (navy, plain cap, no gun)
-const SEC_LOOK={skin:'#c08a5e',top:'#2b3550',topKind:'shirt',bottom:'#2b3550',bottomKind:'shorts',hair:'#1b1512',hat:'cap',hatC:'#1f2638'};
+const SEC_LOOK={skin:'#c08a5e',top:'#2b3550',topKind:'shirt',bottom:'#2b3550',bottomKind:'pants',shoes:'#141318',hair:'#1b1512',hat:'cap',hatC:'#1f2638',build:'slim',badgeC:'#d9d6de',x:['belt','watch'],man:12};
+const ENF_LOOK=Object.assign({},COP_LOOK,{skin:'#a86b45',build:'',tache:null,shades:true,x:['vest','belt'],vestC:'#d8f23a',man:0});
 function copModel(gun,variant){
- const sec=variant===2,P=personModel(sec?SEC_LOOK:COP_LOOK),trou=sec?'#2b3550':'#1c2a4a';
- for(const l of P.legs){if(l.children[1])l.children[1].material.color.set(trou);if(l.children[2])l.children[2].material.color.set('#141318')}
+ const sec=variant===2,P=personModel(sec?SEC_LOOK:variant===1?ENF_LOOK:COP_LOOK);
  const bx=(w,h,d,c,x,y,z,p)=>{const k=new THREE.Mesh(B(w,h,d),toon({color:c}));k.position.set(x,y,z);p.add(k);return k};
- bx(.42,.07,.25,'#141318',0,1.0,0,P.body);bx(.09,.09,.02,sec?'#d9d6de':'#f2c230',.12,1.34,.125,P.body);
- if(!sec){bx(.1,.15,.09,'#141318',-.24,.93,.02,P.body);bx(.08,.07,.02,'#f2c230',0,1.88,.15,P.body)}   // holster, cap badge
+ if(!sec){bx(.1,.15,.09,'#141318',-.24,.93,.02,P.body);}   // holster
  else bx(.08,.1,.02,'#f4efe4',-.21,1.36,0,P.body);   // shoulder patch
- if(variant===1){bx(.43,.42,.25,'#d8f23a',0,1.21,0,P.body);bx(.44,.05,.26,'#e8e6dc',0,1.27,0,P.body);bx(.44,.05,.26,'#e8e6dc',0,1.12,0,P.body)}   // vest, reflective bands
  if(gun)bx(.07,.24,.11,'#1b1a1f',0,-.68,.05,P.arms[0]);
  return P;
 }

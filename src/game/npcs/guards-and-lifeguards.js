@@ -118,12 +118,11 @@ var LIFEG={list:[],tries:0,built:false,N:10,wT:0,res:null,
    catch you within 14 s and they hold you for the police (ARRESTED). They run faster than you walk; sprint and you get away. */
 var GUARDS={built:false,tries:0,list:[],posts:[],
  tex(w,h,d){return FRONTS.tex(w,h,d)},
- model(i){const P=personModel({skin:['#a86b45','#9c6440','#b07548'][i%3],top:'#15151a',topKind:'tee',bottom:'#15151a',bottomKind:'pants',hair:'#15110f',hat:null});
+ model(i){const P=personModel({skin:['#a86b45','#9c6440','#b07548'][i%3],top:'#15151a',topKind:'tee',bottom:'#15151a',bottomKind:'pants',hair:'#15110f',hat:i%3===1?'cap':null,hatC:'#15151a',x:i%3===2?['vest','belt','ink']:['vest','belt'],build:['strong','heavy','strong'][i%3],shades:i%3===0,style:i%3===2?'bald':'',man:[13,12,2][i%3]});
   const vt=this.vtex||(this.vtex=this.tex(128,128,(c,w,h)=>{c.fillStyle='#d8f52a';c.fillRect(0,0,w,h);c.fillStyle='#15151a';c.fillRect(0,0,w,34);FRONTS.txt(c,'SECURITY',w/2,18,'900 20px system-ui','#f4f4f0');
     c.fillStyle='#b8c0b0';for(const x of [26,52,76,102])c.fillRect(x-3,40,6,80);c.fillRect(20,64,88,6)}));
-  const vm=new THREE.MeshLambertMaterial({color:'#d8f52a'}),v=new THREE.Mesh(B(.43,.44,.26),[vm,vm,vm,vm,vm,new THREE.MeshBasicMaterial({map:vt})]);v.position.set(0,1.22,0);P.body.add(v);
-  /* box faces: +x,-x,+y,-y,+z,-z; the picture on -z: the back */
-  const kit=new THREE.Mesh(B(.16,.1,.07),toon({color:'#f4f4f0'}));kit.position.set(.12,.9,-.14);P.body.add(kit);const belt=new THREE.Mesh(B(.42,.05,.25),toon({color:'#0a0a0c'}));belt.position.set(0,.96,0);P.body.add(belt);
+  FIG.back(P,new THREE.MeshLambertMaterial({map:vt}));
+  const kit=new THREE.Mesh(B(.16,.1,.07),toon({color:'#f4f4f0'}));kit.position.set(.12,.9,-.14);P.body.add(kit);
   scene.add(P.g);return P},
  /* Epic, after photos: two storeys, the upper one glass in dark wood frames under a hipped roof, a wooden balcony running across
    with big white lowercase "epic" on its rail, and a terrace below of square white umbrellas, dark tables and rattan chairs */

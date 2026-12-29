@@ -33,7 +33,7 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
   if(typeof POLICE!=='undefined'&&POLICE.cops)for(const c of POLICE.cops){if(!c.sec||c.dead||c.st==='down'||c.car)continue;const d=Math.hypot(c.x-p.x,c.z-p.z);if(d<bd){bd=d;b={c}}}return b},
  target(){const tv=this.taho();if(tv)return{r:0,tv};const lg=this.guard();if(lg)return{r:1,lg};const sg=this.sec();if(sg)return{r:2,sg};const cp=this.cop();if(cp)return{r:3,cp};return this.vendorNear()?{r:0}:null},
  price(){const t=this.target();return t?this.RANKS[t.r][3]:this.COST},
- secVest(P){const vm=new THREE.MeshLambertMaterial({color:'#d8f52a'}),bk=typeof GUARDS!=='undefined'&&GUARDS.vtex?new THREE.MeshBasicMaterial({map:GUARDS.vtex}):vm;const v=new THREE.Mesh(new THREE.BoxGeometry(.43,.44,.26),[vm,vm,vm,vm,vm,bk]);v.position.set(0,1.22,0);P.body.add(v)},
+ secVest(P){if(typeof GUARDS!=='undefined'&&GUARDS.vtex)FIG.back(P,new THREE.MeshLambertMaterial({map:GUARDS.vtex}))},
  n(k){return this.list.filter(m=>m.kind===k).length},
  cop(){if(typeof POLICE==='undefined'||!POLICE.cops||car.driving||MODE||CRIME.state)return null;const p=player.position;let b=null,bd=3;for(const c of POLICE.cops){if(c.dead||c.st==='down'||c.car||c.sec)continue;const d=Math.hypot(c.x-p.x,c.z-p.z);if(d<bd){bd=d;b=c}}return b},
  LOOKS:[{skin:'#8e5a38',top:'#ff7a1a',topKind:'tee',bottom:'#15151a',bottomKind:'shorts',hair:'#15110f',hat:'cap',hatC:'#2a2a30'},
@@ -74,8 +74,8 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
  goods(x,z){const g=new THREE.Group(),y=heightAt(x,z),B=(w,h,d,c,px,py,pz,ry)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(px,py,pz);m.rotation.y=ry||0;g.add(m)};
   B(.6,.35,.45,'#a0784a',0,.18,0,.3);B(.5,.25,.5,'#d8b060',.6,.13,.3,-.5);for(let i=0;i<5;i++)B(.18,.12,.14,['#e84a4a','#f2d040','#3aa0d8','#ffffff','#6ac46a'][i],-.5+Math.random(),.06,-.5+Math.random()*.9,Math.random()*3);
   g.position.set(x,y,z);scene.add(g);this.props.push({g,life:120});if(this.props.length>8){scene.remove(this.props[0].g);this.props.shift()}},
- add(x,z,look,kind,join){const lk=Object.assign({},look||this.LOOKS[(this.list.length+Math.floor(Math.random()*5))%this.LOOKS.length],{hat:null}),P=personModel(lk);   /* hat off: only the gang bandana shows */const g=new THREE.Group();g.add(P.g);g.position.set(x,heightAt(x,z),z);scene.add(g);
-  const band=ARMS.band();band.visible=!join;P.body.add(band);if(kind==='sec')this.secVest(P);   /* own materials, never see-through: the camera's tree cut must not fade your gang */
+ add(x,z,look,kind,join){const lk=Object.assign({},look||this.LOOKS[(this.list.length+Math.floor(Math.random()*5))%this.LOOKS.length],{hat:null,flat:1},kind==='sec'?{x:['vest','belt']}:{}),P=personModel(lk);   /* hat off: only the gang bandana shows */const g=new THREE.Group();g.add(P.g);g.position.set(x,heightAt(x,z),z);scene.add(g);
+  const band=ARMS.band();band.visible=!join;P.head.add(band);if(kind==='sec')this.secVest(P);   /* own materials, never see-through: the camera's tree cut must not fade your gang */
   g.traverse(o=>{if(!o.isMesh)return;o.userData.noCut=1;o.material=[].concat(o.material).map(q=>{const c=q.clone();c.userData={noCut:1};return c});if(o.material.length===1)o.material=o.material[0]});
   const m={look:lk,band,join:join?2:0,kind:kind||'worker',g,P,x,z,yaw:0,ph:Math.random()*6,gun:null,vest:false,cd:0,tgt:null,think:0,slot:this.list.length,kit:null};this.list.push(m);m.hp=m.hp0=this.HP[Math.max(0,this.rank(m.kind))];this.kit(m);   /* top ranks walk nearest you */
   this.list.sort((a,b)=>this.rank(b.kind)-this.rank(a.kind));return m},
@@ -118,7 +118,7 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
   for(const m of this.list)if(m.seat){if(m.seat.g.parent)m.seat.g.parent.remove(m.seat.g);m.seat=null;const a=Math.random()*6.283;m.x=car.x+Math.cos(a)*2;m.z=car.z+Math.sin(a)*2;m.g.visible=true;m.hid=false}
   this.rideKey=key;if(!drive)return;const T=VT[car.type],mt=typeof STORY!=='undefined'&&STORY.mate?mateSeat(T):null,seats=this.seats(T).filter(q=>!mt||Math.hypot(q[0]-mt[0],q[2]-mt[2])>.42);let k=0,left=0;
   for(const m of this.list){if(m.wait||m.join>0||m.hp<=0||m.burn>0)continue;if(k>=seats.length){left++;continue}const q=seats[k++];
-   const S=seatedGroup(m.look||this.LOOKS[0],[q[0],q[1]-(T.rideH||0),q[2]],q[3]);S.M.body.add(ARMS.band());if(m.kind==='sec')this.secVest(S.M);
+   const S=seatedGroup(m.kind==='sec'?Object.assign({},m.look||this.LOOKS[0],{x:['vest','belt']}):m.look||this.LOOKS[0],[q[0],q[1]-(T.rideH||0),q[2]],q[3]);S.M.head.add(ARMS.band());if(m.kind==='sec')this.secVest(S.M);
    S.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noCut=1}});car.body.add(S.g);m.seat=S;m.g.visible=false}
   if(k)toast((k===1?'One of your gang hops on with you':k+' of your gang pile in with you')+(left?'. The rest run after you':''),2.4);else if(left)toast('No room for your gang: they run after you',2)},
  /* fire: a gang member caught by flames or a blast burns until it kills them, running about wildly (Kareem: "they run crazy until they die") */
@@ -220,7 +220,9 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
    if(mv){m.ph+=dt*(run?14:9);const s=Math.sin(m.ph);P.legs[0].rotation.x=s*.6;P.legs[1].rotation.x=-s*.6;P.arms[0].rotation.x=-s*.5;P.arms[1].rotation.x=s*.5}
    else{P.legs[0].rotation.x=P.legs[1].rotation.x=0;P.arms[0].rotation.x=P.arms[1].rotation.x=0}
    P.body.rotation.z=mv&&m.hp<m.hp0*.4?Math.sin(m.ph)*.14:0;
-   if(m.gun&&T&&T.st){P.arms[0].rotation.x=-1.5}
+   /* a gun is held in both hands, at the hip */
+   if(m.gun){m.armed=1;P.arms[1].rotation.set(-.4,0,.02);P.arms[1].elbow.rotation.set(-1.12,0,0);P.arms[0].rotation.set(-.55,0,.34);P.arms[0].elbow.rotation.set(-.8,0,.55)}
+   else if(m.armed){m.armed=0;for(const a of P.arms){a.rotation.z=0;a.elbow.rotation.set(0,0,0)}}
    if(m.burn>0){P.arms[0].rotation.set(-2.6+Math.sin(t*14)*.4,0,.3);P.arms[1].rotation.set(-2.6-Math.sin(t*14)*.4,0,-.3)}
    /* swimming: face down, crawl stroke, kicking; back on their feet in the shallows */
    {const dep=seaDepth(m.x,m.z);if(dep>1){m.swim=true;m.ph+=dt*(mv?5:2);P.body.rotation.set(1.42,0,0);P.body.position.set(0,.05,0);m.g.position.y=-.12;

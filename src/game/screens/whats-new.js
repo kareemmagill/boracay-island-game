@@ -4,7 +4,14 @@
 //@@ 0040 BUILD, DEMO, newsRender
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.26',d:'29 Dec 2026',notes:[
+var BUILD={v:'Beta 2.27',d:'29 Dec 2026',notes:[
+  ['New look, part 5: everyone else on the island. 34 new characters replace the old crowd: backpackers, grandmas in sun hats, surfers with dreadlocks, dads with cameras and sunburn. They come in different builds and ages, with real faces, proper hair, knees and elbows','drive'],
+  ['Everyone has their own manner. Some stroll, some strut, some shuffle. Stand near them and they check their phone, fold their arms, shade their eyes or look around','drive'],
+  ['The people who work here look the part: taho sellers with the pole on the shoulder, tour ladies with arm sleeves and a bag, security in fitted vests, police with belts and badges, lifeguards, the band at Red Coconut, kite riders','hawkers'],
+  ['Your gang wears proper tied red scarves instead of red boxes, and holds guns in both hands','gunfight'],
+  ['Fixed: sunbathers who looked grey. Everyone lying on the beach is now lit by the sun like everybody else, and they lie, sit and lean back in different ways','drive'],
+  ['Fixed: skin no longer turns white in the midday sun'],
+  ['Fixed: in the light graphics modes some people in the crowd showed up as somebody else, and on Extra light the nearest ones could be missing'],
   ['New look, part 4: Shannon and Tox. Both are rebuilt from head to toe: real faces that blink, Shannon\'s wavy blonde hair, red bandana and off-shoulder top, Tox\'s long dark hair, beard, leather hat and tribal sleeve. They have knees, elbows and hands now','level1'],
   ['They have character too. Stand still and Tox folds his arms or tips his hat, while Shannon puts a hand on her hip or runs it through her hair. Each has their own walk, and they look around when they ride along','level1'],
   ['Better moves for whoever you play: a proper boxing guard, bent knees on the skateboard, on horseback and when you pat a dog, and on a sunbed you lie back with your hands behind your head and your eyes shut'],
