@@ -271,7 +271,7 @@ NIGHT.boot();
    night and day moves the clock with it. The clock under Heat shows the part of the day and the time; tap it to skip ahead. */
 var TOD={ph:0,t:0,N:['Morning','Daytime','Sunset','Night'],IC:['🌅','☀️','🌇','🌙'],LEN:[160,300,150,290],H:[[8,11],[11,16.5],[16.5,18.5],[18.5,32]],
  base:null,cur:null,el:null,wasNight:false,
- PAL:{sunset:{band:['#ffb27a','#ffc58f','#f7a07a','#e98a86','#c97a9a','#9a73ad','#6f69b3','#4f5aa8','#3b4a99'],sun:'#ffa463',si:.62,amb:'#a07a9a',ai:.6,fog:'#f0b48a'}},
+ PAL:{sunset:{band:['#ffb27a','#ffc58f','#f7a07a','#e98a86','#c97a9a','#9a73ad','#6f69b3','#4f5aa8','#3b4a99'],sun:'#ffa463',si:.78,amb:'#8f7aa8',ai:.42,fog:'#f0b48a'}},
  grab(){const d=NIGHT.dome;if(!d||!scene.fog)return false;const a=scene.children.find(o=>o.isAmbientLight);
   this.base={band:d.material.uniforms.uC.value.map(c=>c.clone()),sun:sun.color.clone(),si:sun.intensity,amb:a.color.clone(),ai:a.intensity,fog:scene.fog.color.clone(),a};return true},
  target(){const B=this.base;if(this.ph===2){const P=this.PAL.sunset;return this._sp||(this._sp={band:P.band.map(c=>new THREE.Color(c)),sun:new THREE.Color(P.sun),si:P.si,amb:new THREE.Color(P.amb),ai:P.ai,fog:new THREE.Color(P.fog)})}

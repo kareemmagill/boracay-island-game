@@ -1,11 +1,27 @@
-// The three-tone shading, the outlines, painted textures, and the kit that nearly every model is built with.
+// How light falls on things, the outlines, painted textures, the shared noise picture, and the kit that nearly every model is built with.
 // Each //@@ line starts a part; its number is its place in the game. How this works: src/README.md
 
 //@@ 0080 grad, grad.minFilter, grad.generateMipmaps, grad.needsUpdate, toon, lineMat, outline, texCanvas, …
 
-// three tones per object: shadow, half-lit, lit
-const grad=new THREE.DataTexture(new Uint8Array([90,90,90,255,170,170,170,255,255,255,255,255]),3,1,THREE.RGBAFormat);
-grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.generateMipmaps=false;grad.needsUpdate=true;
+// light falls off smoothly round a shape; the shaded side is cooler than the sunny side (2.23; it was three hard tones)
+const grad=(()=>{const n=32,d=new Uint8Array(n*4);for(let i=0;i<n;i++){const x=(i+.5)/n*2-1,s=(a,b)=>{const q=Math.min(1,Math.max(0,(x-a)/(b-a)));return q*q*(3-2*q)},k=.7*s(-.35,.65)+.3*s(-.02,.16),v=.37+.63*k;
+  d[i*4]=255*Math.min(1,v*(.87+.13*k));d[i*4+1]=255*Math.min(1,v*(.94+.06*k));d[i*4+2]=255*Math.min(1,v*(1.14-.14*k));d[i*4+3]=255}
+ return new THREE.DataTexture(d,n,1,THREE.RGBAFormat)})();
+grad.minFilter=grad.magFilter=THREE.LinearFilter;grad.generateMipmaps=false;grad.needsUpdate=true;
+/* one small picture that repeats without a seam, shared by the sea, the seabed, the ground and the high cloud:
+   red + green = the slope of small waves, blue = their height, alpha = soft cloudy noise. WAVES.fbm(x,y) reads the noise in code (0 to 1) */
+const WAVES=(()=>{const n=LITE?128:256,m=n-1,d=new Uint8Array(n*n*4),SN=new Float32Array(n);for(let i=0;i<n;i++)SN[i]=Math.sin(i/n*Math.PI*2);
+ let s=17;const rn=()=>(s=(s*16807)%2147483647)/2147483647,W=[];
+ for(let i=0;i<30;i++){const k=1.5+i*.42,a=rn()*6.283;W.push([Math.round(Math.cos(a)*k),Math.round(Math.sin(a)*k),rn()*n|0,1/Math.pow(k,1.15)])}
+ const H=new Float32Array(n*n),X=new Float32Array(n*n),Y=new Float32Array(n*n),F=new Float32Array(n*n);let hm=0,xm=0;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){let h=0,p=0,q=0;for(const [kx,ky,o,a] of W){const i=(kx*x+ky*y+o)&m,c=SN[(i+(n>>2))&m];h+=a*SN[i];p+=a*kx*c;q+=a*ky*c}
+  const i=y*n+x;H[i]=h;X[i]=p;Y[i]=q;hm=Math.max(hm,Math.abs(h));xm=Math.max(xm,Math.abs(p),Math.abs(q))}
+ let amp=.5,tot=0;for(let g=8;g<=n/2;g*=2){const L=new Float32Array(g*g).map(()=>rn()),st=n/g;tot+=amp;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/st,v=y/st,a=u|0,b=v|0,e=u-a,f=v-b,k=e*e*(3-2*e),l=f*f*(3-2*f),a1=(a+1)%g,b1=(b+1)%g;
+   F[y*n+x]+=amp*((L[b*g+a]*(1-k)+L[b*g+a1]*k)*(1-l)+(L[b1*g+a]*(1-k)+L[b1*g+a1]*k)*l)}amp*=.62}
+ for(let i=0;i<n*n;i++){const f=Math.min(1,Math.max(0,(F[i]/tot-.5)*1.7+.5));F[i]=f;d[i*4]=127.5+127.5*X[i]/xm;d[i*4+1]=127.5+127.5*Y[i]/xm;d[i*4+2]=127.5+127.5*H[i]/hm;d[i*4+3]=255*f}
+ const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=LOWQ?2:4;t.needsUpdate=true;
+ t.fbm=(x,y)=>F[((y|0)&m)*n+((x|0)&m)];return t})();
 const toon=o=>{o=Object.assign({gradientMap:grad},o);delete o.flatShading;return new THREE.MeshToonMaterial(o)};   // MeshToonMaterial in r128 has no flatShading
 const lineMat=new THREE.LineBasicMaterial({color:'#1b1622'});
 function outline(m,ang){m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,ang||1),lineMat));return m}

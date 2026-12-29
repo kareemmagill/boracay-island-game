@@ -4,7 +4,9 @@
 //@@ 0040 BUILD, DEMO, newsRender
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.22',d:'29 Dec 2026',notes:[
+var BUILD={v:'Beta 2.23',d:'29 Dec 2026',notes:[
+  ['New look, part 1: the sea. The water now has ripples, mirrors the sky and glitters under the sun, and in the shallows you can see sunlight dancing on the bottom','rock'],
+  ['New look, part 1: the sky and the light. A smooth blue sky with soft clouds, a warmer sun, natural shade, whiter sand and real-looking grass. Only the looks changed: everything plays the same','drive'],
   ['Frame meter: under the mini-map you now see how many frames a second the game really draws (and the detail level, if your phone had to turn it down). Tap it for a 5 second test of how hard your phone is working. Bug reports carry the numbers too','drive'],
   ['Electrocuted in free roam? That now ends your holiday: every day you had left goes at once and you go straight to the end screen with your holiday score. In Level 1 you still start again near the spot','drive'],
   ['Electrocuted? You still start again near the spot, and now the line crew has been: the wire that got you (and any old dead wires there) is gone and the fallen pole stands again, so nothing is left lying on the road','level1'],

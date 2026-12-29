@@ -44,5 +44,5 @@ var FMETER={fps:0,work:0,slow:0,late:0,n:0,sum:0,wk:0,mx:0,last:0,at:0,drew:0,ca
  text(){const r=this.res,d=4-QUAL.lv;return this.left?'testing '+Math.ceil(this.left/30)+'…':this.now()+' fps'+(d<4?' · detail '+d+'/4':r?' · '+Math.round(r.ms)+'/'+Math.round(r.of)+' ms':'')},   /* one short line: it has to fit under the mini-map, with the speed below it */
  col(){const f=this.now()/(FPSCAP?30:60);return this.left?'#fff':f>=.93?'#8df08a':f>=.75?'#ffd34d':'#ff8a7a'},
  /* for bug reports */
- snap(){return {fps:this.now(),work:this.work,slow:this.slow,late:this.late,cap:FPSCAP?30:0,detail:QUAL.lv,steps:QUAL.hist.slice(-8),lite:LITE,size:[R.domElement.width,R.domElement.height],calls:this.calls,tris:this.tris,gpu:GPU_NAME,test:this.res,secs:this.secs.slice()}}};
+ snap(){return {fps:this.now(),work:this.work,slow:this.slow,late:this.late,cap:FPSCAP?30:0,detail:QUAL.lv,steps:QUAL.hist.slice(-8),lite:LITE,size:[R.domElement.width,R.domElement.height],calls:this.calls,tris:this.tris,gpu:GPU_NAME,shade:[AO.ready?1:0,AO.cached?1:0,AO.abort?1:0,Math.round(AO.ms.total||0)],test:this.res,secs:this.secs.slice()}}};
 document.addEventListener('visibilitychange',()=>{FMETER.last=0});

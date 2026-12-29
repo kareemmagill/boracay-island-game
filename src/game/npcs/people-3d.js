@@ -54,7 +54,7 @@ const P3D_FRAG=`varying float vFade;varying float vHull;float p3Ign(vec2 p){retu
 `;
 // lit like the baked sprites (lightScene: the key light fixed to the camera, upper left), so the handover does not
 // change a figure's shading; the sun's shadow map still darkens the key light under palms and awnings
-const P3D_LIGHT=`float p3g=texture2D(gradientMap,vec2(dot(normal,vec3(-.333,.337,.881))*.5+.5,0.)).r,p3s=1.;
+const P3D_LIGHT=`vec3 p3g=texture2D(gradientMap,vec2(dot(normal,vec3(-.333,.337,.881))*.5+.5,0.)).rgb;float p3s=1.;
 #if NUM_DIR_LIGHT_SHADOWS>0
 p3s=getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowBias,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]);
 #endif

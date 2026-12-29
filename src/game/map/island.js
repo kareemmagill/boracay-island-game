@@ -102,11 +102,11 @@ function buildIsland(D){
  // our own ground: the area map is read smoothly and snapped to a small palette, so edges are crisp curves instead of
  // 2.5 m blocks; half-metre grain, wet sand and a lapping foam line are drawn on top in the shader
  const groundMat=toon({map:tex});
- groundMat.onBeforeCompile=sh=>{sh.uniforms.uT=PEOPLE_T;
+ groundMat.onBeforeCompile=sh=>{sh.uniforms.uT=PEOPLE_T;sh.uniforms.uWv={value:WAVES};
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz);').replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform float uT;\nfloat hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hsh(i),hsh(i+vec2(1,0)),f.x),mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),f.x),f.y);}')
+  sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz);').replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform float uT;uniform sampler2D uWv;')
    .replace('#include <map_fragment>',`vec3 c=texture2D(map,vUv).rgb;float h=vWP.y,df=clamp(1.0-length(vWP-cameraPosition)/160.0,0.0,1.0);
-    float n=hsh(floor(vWP.xz*2.0)),n2=vn(vWP.xz*.05);
+    vec4 w=texture2D(uWv,vWP.xz*.19);float n=w.a+(texture2D(uWv,vWP.zx*.87).a-.5)*.75*df*df,n2=texture2D(uWv,vWP.zx*.017).a;   /* fine grain, and broad patches */
     if(h>-0.04){vec3 P[12];P[0]=vec3(.953,.890,.741);P[1]=vec3(.549,.753,.388);P[2]=vec3(.373,.604,.282);P[3]=vec3(.498,.639,.337);P[4]=vec3(.612,.796,.416);P[5]=vec3(.867,.816,.706);
      P[6]=vec3(.902,.796,.690);P[7]=vec3(.639,.608,.549);P[8]=vec3(.816,.741,.596);P[9]=vec3(.435,.733,.369);P[10]=vec3(.373,.863,.941);P[11]=vec3(.478,.643,.525);
      float bd=1e9;int bi=0;for(int i=0;i<12;i++){vec3 d=c-P[i];float e=dot(d,d);if(e<bd){bd=e;bi=i;}}
@@ -115,31 +115,47 @@ function buildIsland(D){
      /* the swash: a wave runs up the sand and drains back, its foam edge broken up by noise, a lacy band of bubbles
         behind it, dark wet sand above it and clear turquoise shallows below */
      float wl=.07+.045*sin(uT*.85+vWP.x*.045+vWP.z*.035)+.02*sin(uT*1.9+vWP.x*.13-vWP.z*.07);
-     float fn=vn(vWP.xz*1.6+vec2(uT*.35,uT*.2)),fw=.014+.022*fn;
+     float fn=texture2D(uWv,vWP.xz*.17+vec2(uT*.02,uT*.013)).a,fw=.014+.022*fn;
      if(sand&&h<wl+.22)c=mix(c,vec3(.80,.73,.56),clamp((wl+.22-h)*4.5,0.0,.8));
      if(h<wl)c=mix(c,vec3(.62,.90,.86),clamp((wl-h)*3.0+.25,0.0,.6));
      if(abs(h-wl)<fw)c=mix(c,vec3(.97,.99,1.0),.92);
      else if(h<wl&&h>wl-.11&&fn>.58)c=mix(c,vec3(.93,.98,1.0),.55);
-     c*=1.0+(n-.5)*.04*df+(n2-.5)*.035;
-     if(sand&&n>.965)c*=mix(1.0,.86,df);
-     if(!sand&&bi!=5&&bi!=6&&n<.06)c*=mix(1.0,1.12,df);
+     if(sand)c=mix(c,vec3(.915,.872,.790),.6)*(1.0+((n-.5)*.17+(w.g-.5)*.10)*df+(n2-.5)*.13);                   // sand: grain, wind ripples, paler and darker stretches
+     else if(bi==5||bi==6||bi==7||bi==8)c*=1.0+(n-.5)*.16*df+(n2-.5)*.10;        // paving, rock, building plots
+     else{c*=vec3(.93,.90,.86)*(1.0+((n-.5)*.36+(w.r-.5)*.14)*df+(n2-.5)*.24);c=mix(c,c*vec3(1.20,1.02,.78),clamp((n2-.42)*1.4,0.0,.6));}   // grass: tufts, and drier patches
     }else{c=mix(c,vec3(.30,.70,.78),clamp(.45-h*.25,0.0,.75));
      /* 1.52: deeper than 1.2 m you swim, so that water is a deeper blue, with a pale lip along the drop-off: wade up to the line.
         The seabed mesh is drawn at half the depth (islandH), so 1.2 m deep is h = -0.6 here */
      float dp=1.0-smoothstep(-.64,-.56,h);c=mix(c,vec3(.10,.42,.66),dp*.66);
      float lp=1.0-smoothstep(0.0,.035,abs(h+.6));c=mix(c,vec3(.80,.96,.99),lp*.5);
-     c*=1.0+(n-.5)*.05*df;}
+     /* sunlight bent by the ripples: a moving net of bright lines on the shallow bottom */
+     float ca=1.0-abs(texture2D(uWv,vWP.xz*.12+uT*.015).b-texture2D(uWv,vWP.zx*.17-uT*.019).b)*3.2;ca=max(ca,0.0);ca*=ca*ca*ca;
+     c*=1.0+(n-.5)*.14*df+(ca*.34-.06)*df*smoothstep(-1.3,-.12,h);}
     diffuseColor.rgb*=c;`)};
  const terrain=new THREE.Mesh(tg,groundMat);terrain.receiveShadow=true;scene.add(terrain);
- const sea=new THREE.Mesh(new THREE.PlaneGeometry(SX+6000,SY+6000),new THREE.MeshBasicMaterial({color:'#38c4d6',transparent:true,opacity:.32,depthWrite:false}));
- sea.rotation.x=-Math.PI/2;sea.position.y=0.05;sea.renderOrder=2;scene.add(sea);
- // the map tile ends in a square: fade its edges into the open-ocean blue so the sea runs on to the horizon
- {const m=new THREE.MeshBasicMaterial({color:'#1b5f8e',transparent:true,depthWrite:false});
-  ISL.seaFly={value:0};m.onBeforeCompile=sh=>{sh.uniforms.uHalf={value:new THREE.Vector2(SX/2,SY/2)};sh.uniforms.uFly=ISL.seaFly;
-   sh.vertexShader='varying vec2 vW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xz;');
-   sh.fragmentShader='uniform vec2 uHalf;uniform float uFly;varying vec2 vW;\n'+sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );',
-    'vec2 dd=uHalf-abs(vW);float e=min(dd.x,dd.y);vec4 diffuseColor=vec4(diffuse,opacity*max(uFly,1.-smoothstep(-200.,2600.,e)));')};
-  const edge=new THREE.Mesh(new THREE.PlaneGeometry(80000,80000),m);edge.rotation.x=-Math.PI/2;edge.position.y=.07;edge.renderOrder=3;scene.add(edge);ISL.seaEdge=edge}
+ /* the sea's surface (2.23): one sheet for the pale water near the island (it used to be a sheet of its own) and the deep blue that takes
+    over where the map tile ends. On it: ripples in three sizes drifting with the wind, the sky mirrored more the flatter you look
+    along the water, and the sun glittering towards you. How deep the water is and how boats move is worked out elsewhere: this is only paint.
+    Colours here are already multiplied by how much they cover, so the glitter can add to them */
+ {ISL.seaFly={value:0};
+  const m=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),SKYU,{uHalf:{value:new THREE.Vector2(SX/2,SY/2)},uFly:ISL.seaFly,uT:PEOPLE_T,uWv:{value:WAVES}}),
+   fog:true,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
+   vertexShader:'varying vec2 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}',
+   fragmentShader:`uniform vec2 uHalf;uniform float uFly,uT,uSunI,fogNear,fogFar;uniform vec3 uC[9];uniform vec3 uSunD,uSunC,uTint,fogColor;uniform sampler2D uWv;varying vec2 vW;
+void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,min(dd.x,dd.y)));
+ vec3 to=cameraPosition-vec3(vW.x,.07,vW.y);float dist=length(to);vec3 V=isOrthographic?vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]):to/dist;
+ vec4 a=texture2D(uWv,vW*.093+uT*vec2(-.021,.013)),b=texture2D(uWv,vW.yx*.031+uT*vec2(.004,-.011)),d=texture2D(uWv,vW*.0053+uT*vec2(-.0011,.0006));
+ vec2 s=(a.rg-.5)*.34+(b.rg-.5)*.34+(d.rg-.5)*.10;vec3 N=normalize(vec3(-s.x,1.,-s.y));
+ vec3 deep=vec3(.106,.373,.557)*uTint,pale=vec3(.22,.77,.84)*uTint;
+ vec3 c=mix(pale*.30,deep,ae);float A=mix(.30,1.,ae);                                  // the two old sheets in one
+ float h=(a.b+b.b-1.)*.8+(d.a-.5)*.7,k=clamp(abs(h),0.,.5)*(h>0.?.30:.42);              // lighter crests, darker troughs
+ c=mix(c,h>0.?mix(uC[1],pale,.45)*uTint:deep*.8,k);A=1.-(1.-A)*(1.-k);
+ float F=.02+.80*pow(1.-clamp(dot(N,V),0.,1.),5.);float ry=clamp(reflect(-V,N).y/.6,0.,1.);
+ vec3 sky=mix(mix(uC[1],uC[3],smoothstep(0.,.16,ry)),uC[6],smoothstep(.1,.9,ry));c=mix(c,sky,F);A=1.-(1.-A)*(1.-F);
+ float g=max(dot(N,normalize(V+uSunD)),0.);g=pow(g,260.)*1.5+pow(g,40.)*.10;c+=uSunC*g*uSunI;
+ float ff=max(smoothstep(fogNear,fogFar,dist),.2*smoothstep(fogNear*.12,fogNear*1.3,dist));c=mix(c,fogColor*A,ff);gl_FragColor=vec4(c,A);}`});
+  const edge=new THREE.Mesh(new THREE.PlaneGeometry(80000,80000),m);edge.rotation.x=-Math.PI/2;edge.position.y=.07;edge.renderOrder=-1;   /* first of the see-through things, so foam, splashes and wakes lie on top of it */
+  scene.add(edge);ISL.seaEdge=edge}
 
  // roads and piers as ribbons that follow the ground
  const ROADW={primary:[8,'#8f8a94'],secondary:[7.5,'#8f8a94'],tertiary:[6.5,'#9a95a0'],unclassified:[5,'#a7a1a8'],residential:[5,'#a7a1a8'],living_street:[4,'#a7a1a8'],service:[3.5,'#b3adb2'],pedestrian:[4,'#d9cfc0'],track:[3,'#c9b38a'],footway:[1.8,'#e6d3ac'],path:[1.6,'#e0cb9e'],steps:[1.8,'#d4c29e'],cycleway:[2,'#bfe0b8']};
