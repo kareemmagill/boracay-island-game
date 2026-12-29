@@ -4,7 +4,8 @@
 //@@ 0040 BUILD, DEMO, newsRender
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.21',d:'29 Dec 2026',notes:[
+var BUILD={v:'Beta 2.22',d:'29 Dec 2026',notes:[
+  ['Frame meter: under the mini-map you now see how many frames a second the game really draws (and the detail level, if your phone had to turn it down). Tap it for a 5 second test of how hard your phone is working. Bug reports carry the numbers too','drive'],
   ['Electrocuted in free roam? That now ends your holiday: every day you had left goes at once and you go straight to the end screen with your holiday score. In Level 1 you still start again near the spot','drive'],
   ['Electrocuted? You still start again near the spot, and now the line crew has been: the wire that got you (and any old dead wires there) is gone and the fallen pole stands again, so nothing is left lying on the road','level1'],
   ['Knock trees down with any car: a tricycle fells small trees (bananas, young palms), a car trees up to about 10 m (rain, flame and mango trees), a van, pickup, jeepney or truck any tree. The heavier and faster you are, the bigger the tree, and felling one slows you down. Crashed traffic and police cars fell trees too, and felled trees grow back once you are far away. On your holiday score a tree pays by its size: ₱200 small, ₱500 medium, ₱800 big','drive'],

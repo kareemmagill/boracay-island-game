@@ -69,6 +69,8 @@ body.story #hud,body.story #crimeHud,body.story #lives,body.story #navStar{displ
 body.story.lv2clock #crimeHud{display:flex!important}body.story.lv2clock #heat{display:none!important}
 #navPanel em,html.app #navPanel em{font:900 24px/1 system-ui!important;padding:6px 14px!important;border-radius:12px!important;bottom:auto!important;top:-42px!important;right:auto!important;left:8px!important;box-shadow:0 0 0 3px #1b1622,3px 3px 0 3px #1b1622!important}#navPanel.mini em{font-size:20px!important;padding:5px 12px!important}#navPanel{min-width:200px;box-sizing:border-box}html.app #navPanel{margin-top:0!important;top:calc(84px + env(safe-area-inset-top))!important}html.app #leftHud{left:50%!important;right:auto!important;top:calc(6px + env(safe-area-inset-top))!important;transform:translateX(-50%)}html.app #toast{top:calc(150px + env(safe-area-inset-top))!important}
 #xyz{position:absolute;transform:translateX(-50%);z-index:45;font:800 11px/1 ui-monospace,Menlo,monospace;color:#fffaf0;background:rgba(27,22,34,.75);padding:3px 6px;border-radius:6px;white-space:nowrap;pointer-events:none}
+#fpsM{position:relative;display:block;margin:2px -2px -1px;padding:2px 4px;border-radius:5px;background:rgba(255,255,255,.12);font:800 11px/1.1 ui-monospace,Menlo,monospace;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#fpsM::after{content:'';position:absolute;inset:-14px 0 -5px}
 html.tapgo.footstick[data-ctx="foot"] #stk,html.tapgo.footstick[data-ctx="foot"] #stz{display:block!important}
 #nnWel{position:relative;text-align:center;margin:0 auto 10px;pointer-events:none}#nnWel .nnW{font:900 clamp(30px,9vw,64px)/1 system-ui;letter-spacing:2px;background:linear-gradient(90deg,#ff3b6b,#ffd34d,#3bd1ff,#7dff8a,#ff3b6b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #1b1622;filter:drop-shadow(3px 4px 0 #1b1622);animation:nnShine 2.4s linear infinite,nnPop .7s cubic-bezier(.2,1.6,.4,1) both}#nnWel img{display:block;width:min(86vw,460px);margin:8px auto 0;border-radius:10px;box-shadow:0 0 0 4px #ffd34d,0 0 34px 8px rgba(255,211,77,.75);animation:nnSwing 2.6s ease-in-out infinite,nnPop .8s .15s cubic-bezier(.2,1.6,.4,1) both;transform-origin:50% 0}#nnWel .nnConf{position:absolute;inset:-40px -20px auto;height:260px;overflow:hidden}#nnWel .nnConf i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:nnFall linear infinite}@keyframes nnShine{to{background-position:300% 0}}@keyframes nnPop{from{transform:scale(.2) rotate(-8deg);opacity:0}}@keyframes nnSwing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}@keyframes nnFall{to{transform:translateY(280px) rotate(540deg)}}
 #lvlBtn{display:none}#attract #lvlBtn{display:block;position:absolute;left:50%;bottom:calc(9% + 78px);transform:translateX(-50%);margin:0;font:900 22px system-ui;padding:10px 26px;border:3px solid #1b1622;border-radius:12px;background:#5fd38a;color:#1b1622;cursor:pointer;box-shadow:3px 3px 0 #1b1622;white-space:nowrap}
@@ -600,7 +602,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.21',d:'29 Dec 2026',notes:[
+var BUILD={v:'Beta 2.22',d:'29 Dec 2026',notes:[
+  ['Frame meter: under the mini-map you now see how many frames a second the game really draws (and the detail level, if your phone had to turn it down). Tap it for a 5 second test of how hard your phone is working. Bug reports carry the numbers too','drive'],
   ['Electrocuted in free roam? That now ends your holiday: every day you had left goes at once and you go straight to the end screen with your holiday score. In Level 1 you still start again near the spot','drive'],
   ['Electrocuted? You still start again near the spot, and now the line crew has been: the wire that got you (and any old dead wires there) is gone and the fallen pole stands again, so nothing is left lying on the road','level1'],
   ['Knock trees down with any car: a tricycle fells small trees (bananas, young palms), a car trees up to about 10 m (rain, flame and mango trees), a van, pickup, jeepney or truck any tree. The heavier and faster you are, the bigger the tree, and felling one slows you down. Crashed traffic and police cars fell trees too, and felled trees grow back once you are far away. On your holiday score a tree pays by its size: ₱200 small, ₱500 medium, ₱800 big','drive'],
@@ -10910,11 +10913,39 @@ var QUAL={lv:0,acc:0,n:0,t:0,slow:0,fast:0,base:null,hist:[],
   {const m=(LITE?512:LOWQ?1024:2048)>>(l>=3?1:0);if(sun.shadow.mapSize.x!==m){sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}this.hist.push([Math.round(performance.now()/1000),l])},
  step(dt){if(!this.base){if(typeof P3D==='undefined'||typeof TREES3D==='undefined'||!TREES3D.nearR)return;this.base={p3d:P3D.budget,p3dR:P3D.R,near:TREES3D.nearR,sh:TREES3D.shR};
    try{const v=+localStorage.getItem('boracay.qual');if(LITE)this.set(LITE>1?3:Math.max(2,Math.min(3,v)));else if(v>0)this.set(Math.min(1,v))}catch(_){}}
-  if(document.hidden||CRIME.state||(typeof WHEEL!=='undefined'&&WHEEL.open)||(typeof INTRO!=='undefined'&&INTRO.t>=0&&INTRO.t<INTRO.dur))return;
+  if(FMETER.left||document.hidden||CRIME.state||(typeof WHEEL!=='undefined'&&WHEEL.open)||(typeof INTRO!=='undefined'&&INTRO.t>=0&&INTRO.t<INTRO.dur))return;
   this.acc+=dt;this.n++;if((this.t+=dt)<2)return;const ms=this.acc/this.n*1000;this.acc=this.n=this.t=0;
   if(ms>(FPSCAP?42:24)){if(++this.slow>=2){this.slow=0;this.fast=0;this.drops=this.drops||{};this.drops[this.lv]=(this.drops[this.lv]||0)+1;this.set(this.lv+1)}}else this.slow=0;
   if(ms<(FPSCAP?36:18.5)&&this.lv>0&&!((this.drops||{})[this.lv-1]>=2)){if(++this.fast>=10){this.fast=0;this.set(this.lv-1)}}else this.fast=0;   // 20 s of smooth 60 fps: try one level better
   try{localStorage.setItem('boracay.qual',this.lv)}catch(_){}}};
+/* FRAME METER (2.22): counts the frames the game really draws (not screen refreshes) and the time each one takes.
+   fps: frames drawn a second, over the last second of play; pauses (map, cards, phone sideways, tab hidden) don't count.
+   work: the game code's own time per frame. The graphics chip works on after that, unseen, and phones are held to 30 a second,
+   so both can look fine right up to the point where it gets slow. test() shows the whole cost: for 150 frames it waits for the
+   graphics chip to finish each one. That is the number to compare before and after a change of looks (same place, same view) */
+var FMETER={fps:0,work:0,slow:0,late:0,n:0,sum:0,wk:0,mx:0,last:0,at:0,drew:0,calls:0,tris:0,secs:[],left:0,skip:0,cost:[],res:null,px:new Uint8Array(4),
+ budget(){return FPSCAP||1000/60},
+ /* the main loop calls this right after it draws the world */
+ draw(){this.drew=1;this.calls=R.info.render.calls;this.tris=R.info.render.triangles},
+ /* ...and this at the end of every pass, f0 being when it began */
+ end(f0,capped){if(!this.drew){if(!capped)this.last=0;return}this.drew=0;const n=performance.now();
+  if(this.left){const g=R.getContext();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,this.px);   /* reading one dot back waits until the picture is finished */
+   if(this.skip)this.skip--;else{this.cost.push(performance.now()-f0);if(!--this.left)this.done()}}
+  const gap=f0-this.last,was=this.last;this.last=f0;this.at=n;if(!was)return;
+  this.n++;this.sum+=gap;this.wk+=n-f0;if(gap>this.mx)this.mx=gap;if(gap>this.budget()*1.5)this.late++;
+  if(this.sum>=1000){this.fps=Math.round(this.n*1000/this.sum);this.work=Math.round(this.wk/this.n*10)/10;this.slow=Math.round(this.mx);
+   this.secs.push([this.fps,this.slow]);if(this.secs.length>60)this.secs.shift();this.n=this.sum=this.wk=this.mx=0}},
+ now(){return performance.now()-this.at>1500?0:this.fps},   /* nothing drawn lately: 0 */
+ test(){if(this.left)return;this.cost=[];this.skip=5;this.left=150},
+ done(){const c=this.cost.slice().sort((a,b)=>a-b),r=v=>Math.round(v*10)/10,p=player.position;this.cost=[];
+  this.res={ms:r(c.reduce((a,b)=>a+b,0)/c.length),high:r(c[Math.floor(c.length*.95)]),of:r(this.budget()),detail:QUAL.lv,x:Math.round(p.x),z:Math.round(p.z),calls:this.calls,tris:this.tris,v:BUILD.v};
+  try{BUGREP.ev('frametest',JSON.stringify(this.res))}catch(e){}
+  const m=Math.round(this.res.ms),o=Math.round(this.res.of);toast(m<=o?'Frame test: each frame takes '+m+' of the '+o+' ms it can have':'Frame test: each frame takes '+m+' ms, over the '+o+' it can have',5)},
+ text(){const r=this.res,d=4-QUAL.lv;return this.left?'testing '+Math.ceil(this.left/30)+'…':this.now()+' fps'+(d<4?' · detail '+d+'/4':r?' · '+Math.round(r.ms)+'/'+Math.round(r.of)+' ms':'')},   /* one short line: it has to fit under the mini-map, with the speed below it */
+ col(){const f=this.now()/(FPSCAP?30:60);return this.left?'#fff':f>=.93?'#8df08a':f>=.75?'#ffd34d':'#ff8a7a'},
+ /* for bug reports */
+ snap(){return {fps:this.now(),work:this.work,slow:this.slow,late:this.late,cap:FPSCAP?30:0,detail:QUAL.lv,steps:QUAL.hist.slice(-8),lite:LITE,size:[R.domElement.width,R.domElement.height],calls:this.calls,tris:this.tris,gpu:GPU_NAME,test:this.res,secs:this.secs.slice()}}};
+document.addEventListener('visibilitychange',()=>{FMETER.last=0});
 CRIME.on('crime',(k,x,z)=>{if(/gunfire|shooting|explosion|murder|copmurder/.test(k)&&TRAF.scare)TRAF.scare(x,z,k==='explosion'?70:45)});
 if(typeof DMG!=='undefined'&&DMG.on)DMG.on('boom',(x,z)=>TRAF.scare&&TRAF.scare(x,z,70));
 // ---------- banks, clothes shops and garages along the main road ----------
@@ -14695,13 +14726,14 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
   if(this.show())this.btn()},
  ev(k,txt){this.log.push({t:Math.round(performance.now()/100)/10,k,m:String(txt).slice(0,300)});if(this.log.length>260)this.log.splice(0,this.log.length-260);if(k==='error')this.errs.push(String(txt).slice(0,300))},
  lvl(){if(typeof STORY!=='undefined'&&STORY.on)return 'L1 '+STORY.st;if(typeof LV2!=='undefined'&&LV2.on)return 'L'+(LV2.d3?3:2)+' '+LV2.st;return 'free'},
- sample(){this.fps=this.frames;this.frames=0;const p=player.position,s=this.lvl();if(s!==this.last){this.ev('step',s);this.last=s}
+ sample(){this.hz=this.frames;this.frames=0;this.fps=FMETER.now();   /* 2.22: fps is now the frames really drawn; hz is the screen's own refreshes */
+  const p=player.position,s=this.lvl();if(s!==this.last){this.ev('step',s);this.last=s}
   this.log.push({t:Math.round(performance.now()/100)/10,k:'at',x:Math.round(p.x*10)/10,z:Math.round(p.z*10)/10,s,fps:this.fps,cash:CRIME.cash,heat:CRIME.heat,
    m:(car.driving?'car ':'')+(typeof MODE!=='undefined'&&MODE?MODE.name+' ':'')+(typeof STORY!=='undefined'&&STORY.lock?'lock ':'')+(FIGHT.downT>0?'down ':'')});
   const cut=performance.now()/1000-90;while(this.log.length&&this.log[0].t<cut)this.log.shift()},
  /* everything about this moment */
  snap(){const p=player.position,L=typeof LV2!=='undefined'?LV2:{},S=typeof STORY!=='undefined'?STORY:{},q=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&e.offsetParent!==null?e.innerText.slice(0,600):null};
-  const o={v:BUILD.v,at:new Date().toISOString(),url:location.href,ua:navigator.userAgent,scr:[innerWidth,innerHeight,devicePixelRatio],fps:this.fps,touch:!!(usedTouch||APP),
+  const o={v:BUILD.v,at:new Date().toISOString(),url:location.href,ua:navigator.userAgent,scr:[innerWidth,innerHeight,devicePixelRatio],fps:FMETER.now(),hz:this.hz|0,perf:(()=>{try{return FMETER.snap()}catch(_){return null}})(),touch:!!(usedTouch||APP),
    level:this.lvl(),lead:L.lead||S.lead||null,where,x:p.x,z:p.z,y:p.y,head:typeof pAnim!=='undefined'?pAnim.head:0,cam:{az:MV.az,zoom:chase.zoom,mode:camMode},
    tod:{ph:TOD.ph,t:TOD.t,clock:TOD.clock()},cash:CRIME.cash,bank:Math.round((typeof SHOPS!=='undefined'&&SHOPS.bank)||0),heat:CRIME.heat,crime:CRIME.state||null,hp:FIGHT.hp,down:FIGHT.downT,weapon:FIGHT.w,
    mode:typeof MODE!=='undefined'&&MODE?MODE.name:null,car:car.driving?{type:car.type,x:car.x,z:car.z}:null,dogs:(()=>{try{return PET.pets().length}catch(e){return 0}})(),
@@ -14910,12 +14942,16 @@ var HONK={list:[],t:0,seen:0,
    const side=((v.x-car.x)*nx+(v.z-car.z)*nz)>=0?1:-1,T=VT[v.ti],edge=Math.max(.5,(r.hw||3)-T.wid/2-.1);v.hkq=side*edge*dd;v.hk=4;v.v=Math.min(v.v||0,4);this.list.push({v,t:4})}},
  step(dt){this.list=this.list.filter(o=>(o.t-=dt)>0)}};
 /* where am I: a small X / Z readout under the mini-map, so a screenshot says exactly where on the island it was taken */
-setInterval(()=>{try{const m=document.getElementById('mmap');if(!m||!ISL.ready)return;let e=document.getElementById('xyz');if(!e){e=document.createElement('div');e.id='xyz';(m.parentElement||document.body).appendChild(e)}
+setInterval(()=>{try{const m=document.getElementById('mmap');if(!m||!ISL.ready||document.getElementById('load')||document.getElementById('busy'))return;   /* not over the loading screens */
+ let e=document.getElementById('xyz');if(!e){e=document.createElement('div');e.id='xyz';e.innerHTML='<span></span><b id="fpsM" title="Tap to test"></b>';(m.parentElement||document.body).appendChild(e);
+  /* 2.22: the frame meter's line; a tap on it runs the frame test. The tap stops here, so it never walks or steers */
+  const fm=e.lastChild;for(const ev of['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click','contextmenu'])fm.addEventListener(ev,q=>{q.stopPropagation();if(ev==='pointerdown')FMETER.test()})}
  const r=m.getBoundingClientRect(),pr=(e.offsetParent||document.body).getBoundingClientRect(),vis=r.width>0&&getComputedStyle(m).display!=='none';e.style.display=vis?'block':'none';if(!vis)return;
  const [x,z]=mapSelf();let dg='';try{const W=typeof window!=='undefined'?window:{},L=(typeof STORY!=='undefined'&&STORY.on)?'L1 '+STORY.st:(typeof LV2!=='undefined'&&LV2.on)?'L2 '+LV2.st:'free';
   dg=L+' lk'+(typeof STORY!=='undefined'&&STORY.lock?1:0)+' dn'+(FIGHT.downT>0?Math.round(FIGHT.downT):0)+' '+(MOB.ctx||'-')+' st'+(MOB.stick?1:0)+' p'+(pad.x||pad.y?1:0)+' v'+(player.visible?1:0)+(car.driving?' car':'')+(MODE?' '+MODE.name:'')+(CRIME.state?' '+CRIME.state:'')+(typeof SVC!=='undefined'&&SVC.hold?' hold':'')+(typeof TAPGO!=='undefined'&&TAPGO.g?' tap':'')+(typeof DLG!=='undefined'&&DLG.el?' dlg':'')}catch(_){}
  /* a small debug line under the position: which level and step, and what is holding the controls */
- e.innerHTML='X '+Math.round(x)+' · Z '+Math.round(z)+(dg?'<br><small style="font:700 9px/1.3 ui-monospace,Menlo,monospace;opacity:.85">'+dg+'</small>':'');e.style.textAlign='center';e.style.left=(r.left-pr.left+r.width/2)+'px';e.style.top=(r.bottom-pr.top+5)+'px';
+ {const fm=e.lastChild,tx=FMETER.text();if(fm.textContent!==tx)fm.textContent=tx;fm.style.color=FMETER.col()}
+ e.firstChild.innerHTML='X '+Math.round(x)+' · Z '+Math.round(z)+(dg?'<br><small style="font:700 9px/1.3 ui-monospace,Menlo,monospace;opacity:.85">'+dg+'</small>':'');e.style.textAlign='center';e.style.left=(r.left-pr.left+r.width/2)+'px';e.style.top=(r.bottom-pr.top+5)+'px';
  /* the speed sits right under the X / Z readout */const sp=document.getElementById('speed');if(sp&&!sp.hidden){const er=e.getBoundingClientRect(),sr=(sp.offsetParent||document.body).getBoundingClientRect(),st=sp.style;st.setProperty('left',(er.left+er.width/2-sr.left)+'px','important');st.setProperty('top',(er.bottom-sr.top+4)+'px','important');st.setProperty('right','auto','important');st.setProperty('bottom','auto','important');st.setProperty('transform','translateX(-50%)','important')}}catch(_){}},200);
 /* zoom right out and the follow camera tips over into a straight-down view, handy in narrow alleys */
 var TOPV={k:0,ZMAX:3.4,
@@ -16494,7 +16530,7 @@ var SAFE={n:{},e(k,e){const n=this.n[k]=(this.n[k]||0)+1;if(n<=3||n%300===0)try{
   if(k==='fight'||k==='crime'||k==='rag'||k==='dmg')try{const A=FIGHT.actors;for(let i=A.length-1;i>=0;i--){const a=A[i];if(!a||typeof a!=='object'||!isFinite(a.x)||!isFinite(a.z))A.splice(i,1)}}catch(_){}}};
 
 function loopBody(){
- if(FPSCAP&&!document.hidden){const n=performance.now();if(n-(loop.last||0)<FPSCAP-3){(loop.q=1,requestAnimationFrame(loop));return}loop.last=n}
+ if(FPSCAP&&!document.hidden){const n=performance.now();if(n-(loop.last||0)<FPSCAP-3){loop.capped=1;(loop.q=1,requestAnimationFrame(loop));return}loop.last=n}
  if(window.__SIDE){clock.getDelta();(loop.q=1,requestAnimationFrame(loop));return}   /* 2.11: device held sideways: paused behind the turn-upright screen */
  if(typeof SVC!=='undefined'&&SVC.hold){clock.getDelta();(loop.q=1,requestAnimationFrame(loop));return}   /* a hotel / hospital / pharmacy card or the check-in fade is up: paused */
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);(loop.q=1,requestAnimationFrame(loop));return}   /* paused: only the map runs */
@@ -16567,7 +16603,7 @@ function loopBody(){
   try{CAMX.place(dt,tx,ty,tz,behind)}catch(e){SAFE.e('camx',e)}   // camera presets (V): see CAMX
   try{introCam(dt,tx,ty,tz)}catch(e){SAFE.e('intro',e)}try{TOPV.cam(dt,tx,ty,tz)}catch(e){}try{ATTRACT.cam(dt)}catch(e){console.warn('attract',e);ATTRACT.end()}try{STORY.cam(dt)}catch(e){}try{LV2.cam(dt)}catch(e){}try{PRAG.cam(pcam)}catch(e){SAFE.e('pragcam',e)}
   {const sx=tx-Math.sin(az)*40,sz=tz-Math.cos(az)*40;sun.position.set(sx-120,200,sz+72);sun.target.position.set(sx,ty,sz)}
-  try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(pcam)}catch(e){SAFE.e('polecam',e)}try{if(typeof SNIPE!=='undefined')SNIPE.cam()}catch(e){SAFE.e('snipecam',e)}try{PROPCULL.refresh(pcam)}catch(e){SAFE.e('cull',e)}R.render(scene,pcam);if(BUGREP.want)BUGREP.shot(R.domElement);drawFlare();(loop.q=1,requestAnimationFrame(loop));return;
+  try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(pcam)}catch(e){SAFE.e('polecam',e)}try{if(typeof SNIPE!=='undefined')SNIPE.cam()}catch(e){SAFE.e('snipecam',e)}try{PROPCULL.refresh(pcam)}catch(e){SAFE.e('cull',e)}R.render(scene,pcam);FMETER.draw();if(BUGREP.want)BUGREP.shot(R.domElement);drawFlare();(loop.q=1,requestAnimationFrame(loop));return;
  }
  const ox=Math.sin(az)*Math.cos(EL),oy=Math.sin(EL),oz=Math.cos(az)*Math.cos(EL);
  const ux=rz*oy,uy=-rz*ox+rx*oz,uz=-rx*oy;
@@ -16579,13 +16615,13 @@ function loopBody(){
  }
  cam.position.set(fx+ox*DIST,fy+oy*DIST,fz+oz*DIST);dmgShake(cam);cam.lookAt(fx,fy,fz);
  sun.position.set(focus.x-120,200,focus.z+72);sun.target.position.set(focus.x,focus.y,focus.z);
- try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(cam)}catch(e){SAFE.e('polecam',e)}try{PROPCULL.refresh(cam)}catch(e){SAFE.e('cull',e)}R.render(scene,cam);if(BUGREP.want)BUGREP.shot(R.domElement);
+ try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(cam)}catch(e){SAFE.e('polecam',e)}try{PROPCULL.refresh(cam)}catch(e){SAFE.e('cull',e)}R.render(scene,cam);FMETER.draw();if(BUGREP.want)BUGREP.shot(R.domElement);
  (loop.q=1,requestAnimationFrame(loop));
 }
 
 /* 2.18 (bugs #38/#41): a safety net round each frame. Any error inside a frame used to stop the frames for good: the picture froze
    while the sound, the horn and the buttons carried on. Now the error is still logged (and shows in bug reports), and the game keeps going */
-function loop(){loop.q=0;try{loopBody()}catch(e){loop.err=(loop.err|0)+1;if(loop.err<=5)setTimeout(()=>{throw e},0);try{R.render(scene,curCam())}catch(_){}}if(!loop.q)requestAnimationFrame(loop)}
+function loop(){loop.q=loop.capped=FMETER.drew=0;const f0=performance.now();try{loopBody();FMETER.end(f0,loop.capped)}catch(e){loop.err=(loop.err|0)+1;if(loop.err<=5)setTimeout(()=>{throw e},0);try{R.render(scene,curCam())}catch(_){}}if(!loop.q)requestAnimationFrame(loop)}
 size();setView(48);loop();
 // warm-up, a vehicle type per idle moment once the island is up, so taking one later does not stall a frame
 setTimeout(function warm(){if(!ISL.ready){setTimeout(warm,2000);return}let ti=0;const idle=window.requestIdleCallback||(f=>setTimeout(f,120));

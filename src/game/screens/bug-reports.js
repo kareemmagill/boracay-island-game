@@ -26,13 +26,14 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
   if(this.show())this.btn()},
  ev(k,txt){this.log.push({t:Math.round(performance.now()/100)/10,k,m:String(txt).slice(0,300)});if(this.log.length>260)this.log.splice(0,this.log.length-260);if(k==='error')this.errs.push(String(txt).slice(0,300))},
  lvl(){if(typeof STORY!=='undefined'&&STORY.on)return 'L1 '+STORY.st;if(typeof LV2!=='undefined'&&LV2.on)return 'L'+(LV2.d3?3:2)+' '+LV2.st;return 'free'},
- sample(){this.fps=this.frames;this.frames=0;const p=player.position,s=this.lvl();if(s!==this.last){this.ev('step',s);this.last=s}
+ sample(){this.hz=this.frames;this.frames=0;this.fps=FMETER.now();   /* 2.22: fps is now the frames really drawn; hz is the screen's own refreshes */
+  const p=player.position,s=this.lvl();if(s!==this.last){this.ev('step',s);this.last=s}
   this.log.push({t:Math.round(performance.now()/100)/10,k:'at',x:Math.round(p.x*10)/10,z:Math.round(p.z*10)/10,s,fps:this.fps,cash:CRIME.cash,heat:CRIME.heat,
    m:(car.driving?'car ':'')+(typeof MODE!=='undefined'&&MODE?MODE.name+' ':'')+(typeof STORY!=='undefined'&&STORY.lock?'lock ':'')+(FIGHT.downT>0?'down ':'')});
   const cut=performance.now()/1000-90;while(this.log.length&&this.log[0].t<cut)this.log.shift()},
  /* everything about this moment */
  snap(){const p=player.position,L=typeof LV2!=='undefined'?LV2:{},S=typeof STORY!=='undefined'?STORY:{},q=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&e.offsetParent!==null?e.innerText.slice(0,600):null};
-  const o={v:BUILD.v,at:new Date().toISOString(),url:location.href,ua:navigator.userAgent,scr:[innerWidth,innerHeight,devicePixelRatio],fps:this.fps,touch:!!(usedTouch||APP),
+  const o={v:BUILD.v,at:new Date().toISOString(),url:location.href,ua:navigator.userAgent,scr:[innerWidth,innerHeight,devicePixelRatio],fps:FMETER.now(),hz:this.hz|0,perf:(()=>{try{return FMETER.snap()}catch(_){return null}})(),touch:!!(usedTouch||APP),
    level:this.lvl(),lead:L.lead||S.lead||null,where,x:p.x,z:p.z,y:p.y,head:typeof pAnim!=='undefined'?pAnim.head:0,cam:{az:MV.az,zoom:chase.zoom,mode:camMode},
    tod:{ph:TOD.ph,t:TOD.t,clock:TOD.clock()},cash:CRIME.cash,bank:Math.round((typeof SHOPS!=='undefined'&&SHOPS.bank)||0),heat:CRIME.heat,crime:CRIME.state||null,hp:FIGHT.hp,down:FIGHT.downT,weapon:FIGHT.w,
    mode:typeof MODE!=='undefined'&&MODE?MODE.name:null,car:car.driving?{type:car.type,x:car.x,z:car.z}:null,dogs:(()=>{try{return PET.pets().length}catch(e){return 0}})(),

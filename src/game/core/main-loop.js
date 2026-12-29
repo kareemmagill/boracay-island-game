@@ -10,7 +10,7 @@ var SAFE={n:{},e(k,e){const n=this.n[k]=(this.n[k]||0)+1;if(n<=3||n%300===0)try{
   if(k==='fight'||k==='crime'||k==='rag'||k==='dmg')try{const A=FIGHT.actors;for(let i=A.length-1;i>=0;i--){const a=A[i];if(!a||typeof a!=='object'||!isFinite(a.x)||!isFinite(a.z))A.splice(i,1)}}catch(_){}}};
 
 function loopBody(){
- if(FPSCAP&&!document.hidden){const n=performance.now();if(n-(loop.last||0)<FPSCAP-3){(loop.q=1,requestAnimationFrame(loop));return}loop.last=n}
+ if(FPSCAP&&!document.hidden){const n=performance.now();if(n-(loop.last||0)<FPSCAP-3){loop.capped=1;(loop.q=1,requestAnimationFrame(loop));return}loop.last=n}
  if(window.__SIDE){clock.getDelta();(loop.q=1,requestAnimationFrame(loop));return}   /* 2.11: device held sideways: paused behind the turn-upright screen */
  if(typeof SVC!=='undefined'&&SVC.hold){clock.getDelta();(loop.q=1,requestAnimationFrame(loop));return}   /* a hotel / hospital / pharmacy card or the check-in fade is up: paused */
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);(loop.q=1,requestAnimationFrame(loop));return}   /* paused: only the map runs */
@@ -83,7 +83,7 @@ function loopBody(){
   try{CAMX.place(dt,tx,ty,tz,behind)}catch(e){SAFE.e('camx',e)}   // camera presets (V): see CAMX
   try{introCam(dt,tx,ty,tz)}catch(e){SAFE.e('intro',e)}try{TOPV.cam(dt,tx,ty,tz)}catch(e){}try{ATTRACT.cam(dt)}catch(e){console.warn('attract',e);ATTRACT.end()}try{STORY.cam(dt)}catch(e){}try{LV2.cam(dt)}catch(e){}try{PRAG.cam(pcam)}catch(e){SAFE.e('pragcam',e)}
   {const sx=tx-Math.sin(az)*40,sz=tz-Math.cos(az)*40;sun.position.set(sx-120,200,sz+72);sun.target.position.set(sx,ty,sz)}
-  try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(pcam)}catch(e){SAFE.e('polecam',e)}try{if(typeof SNIPE!=='undefined')SNIPE.cam()}catch(e){SAFE.e('snipecam',e)}try{PROPCULL.refresh(pcam)}catch(e){SAFE.e('cull',e)}R.render(scene,pcam);if(BUGREP.want)BUGREP.shot(R.domElement);drawFlare();(loop.q=1,requestAnimationFrame(loop));return;
+  try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(pcam)}catch(e){SAFE.e('polecam',e)}try{if(typeof SNIPE!=='undefined')SNIPE.cam()}catch(e){SAFE.e('snipecam',e)}try{PROPCULL.refresh(pcam)}catch(e){SAFE.e('cull',e)}R.render(scene,pcam);FMETER.draw();if(BUGREP.want)BUGREP.shot(R.domElement);drawFlare();(loop.q=1,requestAnimationFrame(loop));return;
  }
  const ox=Math.sin(az)*Math.cos(EL),oy=Math.sin(EL),oz=Math.cos(az)*Math.cos(EL);
  const ux=rz*oy,uy=-rz*ox+rx*oz,uz=-rx*oy;
@@ -95,13 +95,13 @@ function loopBody(){
  }
  cam.position.set(fx+ox*DIST,fy+oy*DIST,fz+oz*DIST);dmgShake(cam);cam.lookAt(fx,fy,fz);
  sun.position.set(focus.x-120,200,focus.z+72);sun.target.position.set(focus.x,focus.y,focus.z);
- try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(cam)}catch(e){SAFE.e('polecam',e)}try{PROPCULL.refresh(cam)}catch(e){SAFE.e('cull',e)}R.render(scene,cam);if(BUGREP.want)BUGREP.shot(R.domElement);
+ try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(cam)}catch(e){SAFE.e('polecam',e)}try{PROPCULL.refresh(cam)}catch(e){SAFE.e('cull',e)}R.render(scene,cam);FMETER.draw();if(BUGREP.want)BUGREP.shot(R.domElement);
  (loop.q=1,requestAnimationFrame(loop));
 }
 
 /* 2.18 (bugs #38/#41): a safety net round each frame. Any error inside a frame used to stop the frames for good: the picture froze
    while the sound, the horn and the buttons carried on. Now the error is still logged (and shows in bug reports), and the game keeps going */
-function loop(){loop.q=0;try{loopBody()}catch(e){loop.err=(loop.err|0)+1;if(loop.err<=5)setTimeout(()=>{throw e},0);try{R.render(scene,curCam())}catch(_){}}if(!loop.q)requestAnimationFrame(loop)}
+function loop(){loop.q=loop.capped=FMETER.drew=0;const f0=performance.now();try{loopBody();FMETER.end(f0,loop.capped)}catch(e){loop.err=(loop.err|0)+1;if(loop.err<=5)setTimeout(()=>{throw e},0);try{R.render(scene,curCam())}catch(_){}}if(!loop.q)requestAnimationFrame(loop)}
 size();setView(48);loop();
 // warm-up, a vehicle type per idle moment once the island is up, so taking one later does not stall a frame
 setTimeout(function warm(){if(!ISL.ready){setTimeout(warm,2000);return}let ti=0;const idle=window.requestIdleCallback||(f=>setTimeout(f,120));
