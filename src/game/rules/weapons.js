@@ -82,9 +82,9 @@ var ARMS={kits:new Map(),dmgK:0,
   b(.3,.09,.3,0,1.845,-.005);b(.3,.13,.3,0,1.765,-.02,-.3);b(.31,.05,.06,0,1.76,-.16,0,m2);b(.07,.2,.04,-.04,1.63,-.18,.15,m2);b(.07,.17,.04,.05,1.64,-.18,-.1,m2);
   g.traverse(o=>{o.userData.noCut=1;o.castShadow=true});return g},
  /* the player's: the rig has no head bone to hang it on, so copy the body's matrix each frame (like the handcuffs) */
- bandStep(){if(typeof PL3D==='undefined'||!PL3D.ok||!PL3D.cur)return;let B=this.bandG;if(!B){B=this.bandG=this.band();B.matrixAutoUpdate=false;player.add(B)}
-  const M=PL3D.cur;M.man.updateMatrixWorld(true);
-  B.visible=!PEACE&&!this.wear.helmet&&player.visible;   /* no bandana in Level 1 */if(!B.visible)return;B.matrix.copy(M.body.matrixWorld)},
+ bandStep(){if(typeof PL3D==='undefined'||!PL3D.ok||!PL3D.cur)return;const L=PL3D.look||{},un=!!L.tricorn||(!L.nohat&&!L.bandana);let B=this.bandG;if(!B||B.userData.un!==un){if(B){player.remove(B);B.geometry.dispose()}B=this.bandG=new THREE.Mesh(FIG.scarf('#e3122b',un),this._pm||(this._pm=toon({vertexColors:true})));this._pm.userData.noCut=1;B.userData={noCut:1,un};B.castShadow=true;B.matrixAutoUpdate=false;player.add(B)}   /* a full scarf, or a band under the hat */
+  const M=PL3D.cur;
+  B.visible=!PEACE&&!this.wear.helmet&&player.visible;   /* no bandana in Level 1 */if(!B.visible)return;if(M.fig.worn!==B){M.fig.worn=B;if(M.fig.headW)B.matrix.copy(M.fig.headW)}},
  spdK(){const w=this.wear||{};return (w.vest==='heavy'?.88:1)*(w.knees?1.15:1)},
  /* the gear you have on, on your own body */
  gear(){const w=this.wear;this.bandStep();const key=(w.vest||'')+'|'+(w.helmet?1:0)+'|'+(w.knees?1:0);

@@ -4,7 +4,11 @@
 //@@ 0040 BUILD, DEMO, newsRender
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.25',d:'29 Dec 2026',notes:[
+var BUILD={v:'Beta 2.26',d:'29 Dec 2026',notes:[
+  ['New look, part 4: Shannon and Tox. Both are rebuilt from head to toe: real faces that blink, Shannon\'s wavy blonde hair, red bandana and off-shoulder top, Tox\'s long dark hair, beard, leather hat and tribal sleeve. They have knees, elbows and hands now','level1'],
+  ['They have character too. Stand still and Tox folds his arms or tips his hat, while Shannon puts a hand on her hip or runs it through her hair. Each has their own walk, and they look around when they ride along','level1'],
+  ['Better moves for whoever you play: a proper boxing guard, bent knees on the skateboard, on horseback and when you pat a dog, and on a sunbed you lie back with your hands behind your head and your eyes shut'],
+  ['The driver you see in a car or on a bike is now you, in the clothes you are wearing, and your partner keeps their new clothes on in there too','drive'],
   ['Boracay has hills! Mount Luho is a real mountain now, about 60 m up at the view deck, and the headland rises straight behind Diniwid Beach. Both are shaped from the real height map. Roads climb them, houses step down the slopes, and you can see the ridge in the haze from the beaches. The rest of the island is as flat as before','drive'],
   ['Cars, trikes and bikes tilt with the slope, and tapping the ground to walk works on hillsides too','drive'],
   ['Much quicker loading: placing the bars and cafes by Willy\'s Rock made every load wait. They stand in the same spots, but finding them is now almost instant'],

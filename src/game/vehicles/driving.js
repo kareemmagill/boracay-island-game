@@ -148,7 +148,7 @@ function stepCar(dt){
  car.root.position.set(car.x,0,car.z);car.root.rotation.y=car.yaw;
  car.body.position.y=car.y;car.body.rotation.set(-car.roll,0,car.pitch,'ZXY');
  car.wheels.forEach((w,i)=>{const u=w.userData;u.spin-=vF*dt/car.P.wr;w.position.set(u.f,car.wy[i],u.s);w.rotation.set(0,u.f>0?st0(I):0,0);w.children[0].rotation.y=w.children[1].rotation.y=u.spin})
- if(car.driver)car.driver.visible=car.driving;
+ if(car.driver){if(car.driving&&!car.driver.visible)try{dressDriver()}catch(e){console.warn('driver',e)}car.driver.visible=car.driving}
  return vF;
 }
 const st0=()=>-car.steer*0.45;

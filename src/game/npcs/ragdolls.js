@@ -53,7 +53,7 @@ var PRAG={on:false,arm:false,ts:1,sdt:0,T:0,H:2.7,k:null,bx:0,bz:0,bt:-1e9,fq:nu
   pSprite.visible=false;if(SPR.blob)SPR.blob.visible=false;
   const P=player.position;P.x=k.x;P.z=k.z;P.y=gy(k.x,k.z);
   const {man,body,legs,arms}=M;man.rotation.order='YXZ';man.position.set(0,k.y-P.y,0);man.rotation.set(k.pit,k.yaw,k.rol);
-  body.rotation.set(0,0,0);body.position.set(0,-.95,0);for(const l of legs)if(l.knee)l.knee.rotation.set(0,0,0);const lim=[arms[0],arms[1],legs[0],legs[1]];for(let i=0;i<4;i++)lim[i].rotation.set(k.L[i].x,0,k.L[i].z);
+  body.rotation.set(0,0,0);body.position.set(0,-.95,0);M.fig.still=true;const lim=[arms[0],arms[1],legs[0],legs[1]];for(let i=0;i<4;i++){const l=k.L[i];lim[i].rotation.set(l.x,0,l.z);if(i<2)arms[i].elbow.rotation.set(-Math.min(1.9,.25+Math.abs(l.x)*.5),0,0);else legs[i-2].knee.rotation.set(Math.min(1.6,.12+Math.abs(l.x)*.7),0,0)}
   M.rig.pose();return true},
  cam(c){const k=this.k;if(!this.on||!k||!c)return;const T=this.T,H=this.H,w0=Math.min(1,T/.3);
   const w=w0*w0*(3-2*w0),g=gy(k.x,k.z),a=this.a0+Math.min(T,H)*.6+Math.max(0,T-H)*.12;let r=6.2,px,pz;

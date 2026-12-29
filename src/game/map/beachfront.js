@@ -212,8 +212,8 @@ var LOUNGE={list:[],tries:0,built:false,FR:[.08,.1,.13,.15,.18,.21,.25,.28,.31,.
  hook(){if(this.hooked)return;this.hooked=1;const self=this;
   const cs=CRIME.copSees;CRIME.copSees=function(x,z){if(self.hidden(x,z))return false;return cs?cs.apply(this,arguments):false};
   const up=PL3D.update;PL3D.update=function(){const r=up.apply(this,arguments);const L=self.lie;if(r&&L&&PL3D.cur){const {man,body,legs,arms}=PL3D.cur;
-   man.rotation.set(0,L.r.yaw,0);body.rotation.set(-Math.PI/2+.32,0,0);body.position.set(0,.3,0);for(const l of legs)l.rotation.set(.3,0,0);
-   arms[0].rotation.set(-2.6,0,-.3);arms[1].rotation.set(-2.6,0,.3);if(SPR.blob)SPR.blob.visible=false;const rg=PL3D.cur.rig;if(rg&&rg.pose)rg.pose()}return r}},
+   man.rotation.set(0,L.r.yaw,0);body.rotation.set(-Math.PI/2+.32,0,0);body.position.set(0,.3,0);legs[0].rotation.set(-.75,0,-.04);legs[0].knee.rotation.set(1.29,0,0);legs[1].rotation.set(-.12,0,.05);legs[1].knee.rotation.set(0,0,0);   /* one knee up, both feet on the bed */
+   arms[0].rotation.set(-2.5,0,-.55);arms[1].rotation.set(-2.5,0,.55);PL3D.cur.fig.still=PL3D.cur.fig.asleep=true;arms[0].elbow.rotation.set(-1.9,0,.5);arms[1].elbow.rotation.set(-1.9,0,-.5);if(SPR.blob)SPR.blob.visible=false;const rg=PL3D.cur.rig;if(rg&&rg.pose)rg.pose()}return r}},
  step(dt){if(where!=='island'){for(const r of this.list)r.g.visible=false;return}if(!this.built&&!this.build())return;
   const p=player.position,drv=car.driving,L=this.lie;
   if(L){if(car.driving||CRIME.state||FIGHT.downT>0||where!=='island'){this.lie=null}

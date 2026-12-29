@@ -48,7 +48,7 @@ const LOOKS=[
    swimwear with chance p. The sea is all swimwear, the sand about half, the beachfront path a fifth, inland none. */
 const LOOK_SW=[],LOOK_REG=[];LOOKS.forEach((o,i)=>(['none','bikini','swim','rash'].includes(o.topKind)?LOOK_SW:LOOK_REG).push(i));
 const lookFor=(p,r)=>{const L=r()<p?LOOK_SW:LOOK_REG;return L[Math.floor(r()*L.length)]},regLook=i=>LOOKS[LOOK_REG[((i|0)%LOOK_REG.length+LOOK_REG.length)%LOOK_REG.length]];
-function personModel(o){
+function personModel(o){if(o.hero)return FIG.model(o,2);   /* Shannon and Tox: see characters/figure.js */
  const mat=c=>toon({color:c}),g=new THREE.Group(),body=new THREE.Group();g.add(body);
  const box=(w,h,d,c,x,y,z,p=body)=>{const m=new THREE.Mesh(B(w,h,d),mat(c));m.position.set(x,y,z);p.add(m);return m};
  const cyl=(a,b,h,c,y,p=body,s=10)=>{const m=new THREE.Mesh(CY(a,b,h,s),mat(c));m.position.y=y;p.add(m);return m};
@@ -86,31 +86,35 @@ function personModel(o){
 // merged into one vertex-coloured toon mesh, and each vertex follows the matrix of the group it hung from (uPart).
 // Re-pose the original groups (rotation, position) and call pose(); keep root out of any rendered scene. The
 // original meshes' geometries and materials are disposed; root keeps working as the skeleton.
-const RIG_MAX=8;
+const RIG_MAX=16;   /* the shader is made for 8 or for 16 groups, whichever is enough */
 function rigModel(root,clip){
- const nodes=[],P=[],N=[],C=[],K=[],col=new THREE.Color();root.updateMatrixWorld(true);
+ const fig=root.userData.fig||null,nodes=[],P=[],N=[],C=[],K=[],I=[],col=new THREE.Color();if(fig)FIG.adopt(fig);root.updateMatrixWorld(true);
  root.traverse(o=>{if(!o.isMesh)nodes.push(o)});
  if(nodes.length>RIG_MAX)throw new Error('rigModel: more than '+RIG_MAX+' groups');
+ const MAX=nodes.length>8?16:8;
  root.traverse(o=>{if(!o.isMesh)return;const k=nodes.indexOf(o.parent);if(k<0)throw new Error('rigModel: a mesh hangs from a mesh');
-  const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrix);
-  const pa=g.attributes.position,na=g.attributes.normal;col.set(o.material.color||0xffffff);
-  for(let i=0;i<pa.count;i++){P.push(pa.getX(i),pa.getY(i),pa.getZ(i));N.push(na.getX(i),na.getY(i),na.getZ(i));C.push(col.r,col.g,col.b);K.push(k)}
-  g.dispose();o.geometry.dispose();[].concat(o.material).forEach(m=>m.dispose())});
+  const g=o.geometry.clone();g.applyMatrix4(o.matrix);
+  const pa=g.attributes.position,na=g.attributes.normal,ca=o.material.vertexColors&&g.attributes.color,b=P.length/3,ix=g.index;col.set(o.material.color||0xffffff);
+  for(let i=0;i<pa.count;i++){P.push(pa.getX(i),pa.getY(i),pa.getZ(i));N.push(na.getX(i),na.getY(i),na.getZ(i));if(ca)C.push(col.r*ca.getX(i),col.g*ca.getY(i),col.b*ca.getZ(i));else C.push(col.r,col.g,col.b);K.push(k)}
+  if(ix)for(let i=0;i<ix.count;i++)I.push(b+ix.getX(i));else for(let i=0;i<pa.count;i++)I.push(b+i);
+  g.dispose();o.geometry.dispose();[].concat(o.material).forEach(m=>{if(!m.userData.keep)m.dispose()})});
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));
- geo.setAttribute('color',new THREE.Float32BufferAttribute(C,3));geo.setAttribute('aPart',new THREE.Float32BufferAttribute(K,1));
- const U={value:Array.from({length:RIG_MAX},()=>new THREE.Matrix4())},mat=toon({vertexColors:true});if(clip)mat.clippingPlanes=clip;
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(C,3));geo.setAttribute('aPart',new THREE.Float32BufferAttribute(K,1));geo.setIndex(I);
+ const U={value:Array.from({length:MAX},()=>new THREE.Matrix4())},mat=toon({vertexColors:true}),pre='attribute float aPart;uniform mat4 uPart['+MAX+'];mat4 rigM(){return uPart[int(aPart+.5)];}\n';if(clip)mat.clippingPlanes=clip;
  mat.onBeforeCompile=s=>{s.uniforms.uPart=U;
-  s.vertexShader='attribute float aPart;uniform mat4 uPart['+RIG_MAX+'];mat4 rigM(){return uPart[int(aPart+.5)];}\n'+s.vertexShader
+  s.vertexShader=pre+s.vertexShader
    .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=(rigM()*vec4(objectNormal,0.)).xyz;')
    .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=(rigM()*vec4(transformed,1.)).xyz;')};
+ mat.customProgramCacheKey=()=>'rig'+MAX;
  const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;
  // its shadow follows the pose too (only used where castShadow is turned on)
  const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});dm.onBeforeCompile=s=>{s.uniforms.uPart=U;
-  s.vertexShader='attribute float aPart;uniform mat4 uPart['+RIG_MAX+'];mat4 rigM(){return uPart[int(aPart+.5)];}\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=(rigM()*vec4(transformed,1.)).xyz;')};
- dm.customProgramCacheKey=()=>'rigDepth';mesh.customDepthMaterial=dm;
- /* only the groups the rig uses (parents come first in nodes), not the merged-away meshes */
- const pose=()=>{for(let i=0;i<nodes.length;i++){const n=nodes[i];if(n.matrixAutoUpdate)n.updateMatrix();if(n.parent)n.matrixWorld.multiplyMatrices(n.parent.matrixWorld,n.matrix);else n.matrixWorld.copy(n.matrix);U.value[i].copy(n.matrixWorld)}};pose();
- return {mesh,pose};
+  s.vertexShader=pre+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=(rigM()*vec4(transformed,1.)).xyz;')};
+ dm.customProgramCacheKey=()=>'rigDepth'+MAX;mesh.customDepthMaterial=dm;
+ /* only the groups the rig uses (parents come first in nodes), not the merged-away meshes. A FIG figure adds its own small movements on top */
+ const pose=()=>{if(fig)FIG.live(fig);for(let i=0;i<nodes.length;i++){const n=nodes[i];if(n.matrixAutoUpdate)n.updateMatrix();if(n.parent)n.matrixWorld.multiplyMatrices(n.parent.matrixWorld,n.matrix);else n.matrixWorld.copy(n.matrix);if(n.userData.hide&&!n.visible)U.value[i].makeScale(0,0,0);else U.value[i].copy(n.matrixWorld)}
+  if(fig){(fig.headW||(fig.headW=new THREE.Matrix4())).copy(fig.head.matrixWorld);if(fig.worn)fig.worn.matrix.copy(fig.headW);FIG.undo(fig)}};pose();
+ return {mesh,pose,max:MAX,pre,U};
 }
 function disposeScene(sc){sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>m.dispose())})}
 // render a set of poses into a sheet of cells, outlining each figure. setup(col,row) returns [scene,camera] for

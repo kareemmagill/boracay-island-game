@@ -9,12 +9,16 @@
    barriers, and an invisible corridor keeps you within reach of the route. Tutorial cards explain each control once. ---------- */
 var PEACE=false;
 const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:-284,z:1713},
- C:{sharon:{n:'Shannon',pl:{shirt:'#1c1a20',pants:'#f2efe6',hair:'#e8c05a',long:1,curly:1,nohat:1,noshades:1,bandana:'#d9452b',skin:'#f0c4a0',print:'#1c1a20'},
-             look:{skin:'#f0c4a0',top:'#1c1a20',topKind:'tank',bottom:'#f2efe6',bottomKind:'shorts',hair:'#e8c05a',long:true,curly:true,hat:'bandana',hatC:'#d9452b'}},
-    /* Tox: Filipino guy with long dark hair, always in his brown tricorn pirate hat (Kareem's picture, 19 Dec); a shirt for the trip over, shirtless after that */
-    tox:{n:'Tox',pl:{shirt:'#2f6fb0',pants:'#d8c9a0',nohat:1,noshades:1,tricorn:'#8a4a22',spots:'#3a1e10',beard:'#1b1512',tribal:'#1d1a1a',neck:'#2a2220',skin:'#a8693e',hair:'#1b1512',long:1,print:'#8fd3ff'},
-             look:{skin:'#a8693e',top:'#2f6fb0',topKind:'shirt',bottom:'#d8c9a0',bottomKind:'shorts',hair:'#1b1512',long:true,side:true,beard:'#1b1512',tribal:'#1d1a1a',neck:'#2a2220',spots:'#3a1e10',hat:'tricorn',hatC:'#8a4a22'},
+ /* Kareem's pictures of the two of them, 19 Dec. pl = the figure you play, look = the same person drawn beside you; hero marks them for characters/figure.js.
+    Shannon: red and orange scarf, loose blonde curls, black off-the-shoulder top.  Tox: worn leather tricorn, long black curls, braided goatee, a Polynesian
+    sleeve on his right arm; an open holiday shirt for the trip over, shirtless after that */
+ C:{sharon:{n:'Shannon',pl:{hero:'shannon',fem:1,shirt:'#1c1a20',topKind:'offshoulder',pants:'#f2efe6',high:1,hair:'#e6bd62',brow:'#a5793f',eye:'#5f8fae',long:1,curly:1,nohat:1,noshades:1,bandana:'#d0432a',skin:'#f2c8a8',earring:'#e8c04a'},
+             look:{hero:'shannon',fem:1,skin:'#f2c8a8',top:'#1c1a20',topKind:'offshoulder',bottom:'#f2efe6',bottomKind:'shorts',high:1,hair:'#e6bd62',brow:'#a5793f',eye:'#5f8fae',long:true,curly:true,hat:'bandana',hatC:'#d0432a',earring:'#e8c04a'}},
+    tox:{n:'Tox',pl:{hero:'tox',shirt:'#2f6fb0',open:1,pants:'#d8c9a0',nohat:1,noshades:1,tricorn:'#7c3f25',beard:'#16110f',braid:1,tribal:'#231d1f',neck:'#1d1714',bracelet:'#d4dae2',skin:'#b5763f',hair:'#16110f',eye:'#2a180e',smile:'grin',long:1,print:'#8fd3ff'},
+             look:{hero:'tox',skin:'#b5763f',top:'#2f6fb0',topKind:'shirt',open:1,print:'#8fd3ff',bottom:'#d8c9a0',bottomKind:'shorts',hair:'#16110f',long:true,beard:'#16110f',braid:1,tribal:'#231d1f',neck:'#1d1714',bracelet:'#d4dae2',eye:'#2a180e',smile:'grin',hat:'tricorn',hatC:'#7c3f25'},
              pl2:{bare:1},look2:{topKind:'none'}}},
+ /* what your partner has on now */
+ wearing(k){try{if(typeof LV2!=='undefined'&&LV2.on)return LV2.out&&LV2.out[k]?LV2.out[k].lk:this.lk(k)}catch(e){}return this.C[k].look},
  /* the look for Level 2 on (Tox loses the shirt once he has arrived) */
  lk(k,pl){const c=this.C[k];return Object.assign({},pl?c.pl:c.look,(pl?c.pl2:c.look2)||{})},
  /* ---- world dressing, built for free roam too: the jetty port's arch, covered walkway, ticket booth and benches,
@@ -211,7 +215,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  bike(dt){const P=this.mate,on=car.driving&&car.spawned&&(typeof LV2!=='undefined'&&LV2.on?this.TWO:this.BIKE).includes(car.type);   /* Level 2: on a bike or motorbike, your partner finds one too and rides close behind */
   if(!on){if(this.fb){scene.remove(this.fb.m);this.fb=null;this.trail=null}return false}
   if(!this.fb||this.fb.c!==car){if(this.fb)scene.remove(this.fb.m);const ti=car.type,T=VT[ti],m=new THREE.Mesh(vehGeo(ti,car.ci||0,null,false),vehMat);m.rotation.order='YXZ';m.castShadow=true;scene.add(m);
-   try{const sd=T.seat||[0,.9,0],sg=seatedGroup(this.C[P.mk].look,sd,!!T.ride);m.add(sg.g||sg)}catch(e){console.warn('mate bike',e)}
+   try{const sd=T.seat||[0,.9,0],sg=seatedGroup(this.wearing(P.mk),sd,!!T.ride);m.add(sg.g||sg)}catch(e){console.warn('mate bike',e)}
    this.fb={m,c:car};const fx=Math.cos(car.yaw),fz=-Math.sin(car.yaw);this.trail=[[car.x-fx*7,car.z-fz*7],[car.x,car.z]];P.R.mesh.visible=false}
   const tr=this.trail,L=tr[tr.length-1];if(Math.hypot(car.x-L[0],car.z-L[1])>.4){tr.push([car.x,car.z]);if(tr.length>200)tr.shift()}
   let need=7,i=tr.length-1,x=car.x,z=car.z,yw=car.yaw;for(;i>0;i--){const a=tr[i],b=tr[i-1],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>=need){const k=need/d;x=a[0]+(b[0]-a[0])*k;z=a[1]+(b[1]-a[1])*k;yw=Math.atan2(-(a[1]-b[1]),a[0]-b[0]);need=0;break}need-=d}
@@ -231,13 +235,13 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  horse(dt){const P=this.mate,on=typeof MODE!=='undefined'&&MODE&&MODE.name==='horse'&&MODE.H&&MODE.H.M;
   if(!on){if(this.fh){try{this.fh.p.remove(this.fh.g)}catch(e){}this.fh=null;const q=player.position;P.x=q.x+1.2;P.z=q.z+.8;P.R.mesh.visible=true}return false}
   const H=MODE.H;if(!this.fh||this.fh.h!==H){if(this.fh)try{this.fh.p.remove(this.fh.g)}catch(e){}let lk=this.C[P.mk].look;try{if(typeof LV2!=='undefined'&&LV2.on&&LV2.out&&LV2.out[P.mk])lk=LV2.out[P.mk].lk}catch(e){}
-   const M=personModel(lk),body=H.M.body;M.g.position.set(0,-.42,-.5);for(const [i,l] of M.legs.entries()){l.rotation.x=-1.3;l.rotation.z=(i?1:-1)*.35}M.arms[0].rotation.x=M.arms[1].rotation.x=-1.1;body.add(M.g);this.fh={g:M.g,p:body,h:H};P.R.mesh.visible=false}
+   const M=personModel(lk),body=H.M.body;M.g.position.set(0,-.42,-.5);for(const [i,l] of M.legs.entries()){l.rotation.x=-1.3;l.rotation.z=(i?1:-1)*.35;if(l.knee)l.knee.rotation.x=1.1}M.arms[0].rotation.x=M.arms[1].rotation.x=-1.1;body.add(M.g);this.fh={g:M.g,p:body,h:H};P.R.mesh.visible=false}
   P.x=H.x;P.z=H.z;return true},
  mateStep(dt){const P=this.mate;if(!P)return;const near=true;if(this.mateKayak&&MODE)return;
   if(this.horse(dt))return;
   if(this.skate(dt))return;
   if(this.bike(dt))return;
-  if(car.driving){if(!P.ride){P.R.mesh.visible=false;try{const T=VT[car.type],q=mateSeat(T),sgp=seatedGroup(this.C[P.mk].look,[q[0],q[1]-T.rideH,q[2]],q[3]);P.ride=sgp.g||sgp;car.body.add(P.ride);P.rideOn=car.body}catch(e){console.warn('mate ride',e);P.ride=1}}return}
+  if(car.driving){if(!P.ride){P.R.mesh.visible=false;try{const T=VT[car.type],q=mateSeat(T),sgp=seatedGroup(this.wearing(P.mk),[q[0],q[1]-T.rideH,q[2]],q[3]);P.ride=sgp.g||sgp;car.body.add(P.ride);P.rideOn=car.body}catch(e){console.warn('mate ride',e);P.ride=1}}return}
   if(!P.ride&&!P.R.mesh.visible){P.R.mesh.visible=true;const s=Math.sin(car.yaw),c=Math.cos(car.yaw);P.x=car.x+s*1.8;P.z=car.z+c*1.8}
   if(P.ride){if(P.ride!==1&&P.rideOn)P.rideOn.remove(P.ride);P.ride=null;P.R.mesh.visible=true;const s=Math.sin(car.yaw),c=Math.cos(car.yaw);P.x=car.x+s*1.8;P.z=car.z+c*1.8}
   /* side by side on the lead's right, holding hands: the partner matches the lead's own steps, then closes the gap */

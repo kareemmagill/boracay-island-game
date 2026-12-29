@@ -40,10 +40,11 @@ const VT=(()=>{const WH='#f2f1ec';
 VT.forEach(T=>{let q=null,f=null;Object.defineProperty(T,'parts',{get(){return q||(q=VSHAPE[T.n]())}});Object.defineProperty(T,'farParts',{get(){return f||(f=SHP.lite(VSHAPE[T.n]).filter(p=>p[0]))}});T.ride=T.ride||0;T.P.wr=T.wr;T.P.len=T.len;T.P.wid=T.wid;T.P.bike=!!T.bike;T.rideH=T.wr+.288});
 //@@ 1660 seatedGroup, _vgeo, vehCi, vehGeo, ORIG_CAR, car.type, car.ci, car.P, _cgeo, CARMAT, carGeo
 /* shins and shoes swing down from the knee, so nobody's feet go through the front */
-function bendKnees(M,a){const c=Math.cos(a),s=Math.sin(a);for(const l of M.legs)for(const m of l.children)if(m.position.y<-.4){const y=m.position.y+.35,z=m.position.z;m.position.y=y*c-z*s-.35;m.position.z=y*s+z*c;m.rotation.x=a}}
+function bendKnees(M,a){if(M.legs[0].knee){for(const l of M.legs)l.knee.rotation.x=a;return}const c=Math.cos(a),s=Math.sin(a);for(const l of M.legs)for(const m of l.children)if(m.position.y<-.4){const y=m.position.y+.35,z=m.position.z;m.position.y=y*c-z*s-.35;m.position.z=y*s+z*c;m.rotation.x=a}}
 function seatedGroup(look,seat,ride){if(look.hat==='basket')look={...look,hat:null};   /* nobody drives with a basket on their head */
  const M=personModel(look),g=new THREE.Group(),sc=ride?.92:.85;g.add(M.g);M.g.rotation.y=Math.PI/2;M.g.scale.setScalar(sc);M.g.position.set(seat[0],seat[1]-.92*sc,seat[2]);bendKnees(M,ride?1.2:1.42);
  if(ride){M.legs.forEach((l,i)=>{l.rotation.x=-.95;l.rotation.z=(i?-1:1)*.18});M.arms.forEach(a=>a.rotation.x=-1.05)}else{M.legs.forEach(l=>l.rotation.x=-Math.PI/2);M.arms.forEach(a=>a.rotation.x=-1.2)}
+ if(M.head){M.still=M.seated=true;M.arms.forEach(a=>{a.rotation.x=ride?-.6:-.7;a.elbow.rotation.x=ride?-.8:-.85})}   /* the same reach, with bent elbows */
  return {g,M}}
 /* where your partner sits: the passenger seat, beside the driver, or astride behind them (4th value 1) */
 function mateSeat(T){const [x,y,z]=T.seat;if(T.n==='tricycle'||T.n==='pedicab'||T.n==='e-trike'||T.n==='golf cart')return [...T.pass[0],0];return T.wh.length>2&&T.n!=='ATV'?[x,y,-z,0]:[x-.48,y+.03,z,1]}
@@ -67,6 +68,9 @@ const _cgeo=new Map();
 function carGeo(ti,ci){const T=VT[ti],k=ti+'|'+(ci%T.cols.length);let G=_cgeo.get(k);if(G)return G;
  const W=_cgeo.get('w'+ti)||{w:SHP.pack(SHP.kit(wheelParts(T,18)).rotateX(-Math.PI/2)),d:mergeGroup(seatedGroup(PLAYER_LOOK,[T.seat[0],T.seat[1]-T.rideH,T.seat[2]],T.ride).g)};_cgeo.set('w'+ti,W);
  G={body:SHP.pack(SHP.kit(inPaint(T,T.cols[ci%T.cols.length])),_vbase,'c'+ti),drv:W.d,wg:W.w};_cgeo.set(k,G);return G}
+/* at the wheel sits whoever you are playing, in what they are wearing: called when you get in, builds only when that has changed */
+function dressDriver(){const T=VT[car.type],d=car.driver,k=car.type+JSON.stringify(PL3D.look||0)+(typeof TAN!=='undefined'?TAN.step10:0);if(!d||d.userData.k===k)return;d.userData.k=k;
+ const g=mergeGroup(seatedGroup(FIG.fromPlayer(PL3D.look),[T.seat[0],T.seat[1]-T.rideH,T.seat[2]],T.ride).g);if(d.userData.own)d.geometry.dispose();d.geometry=g;d.userData.own=1}
 //@@ 1680 dressCar, setCarType
 /* put a type's shape on the vehicle you drive. The roof stays on every one of them: everybody sits under it (2.24) */
 function dressCar(ti,ci){const T=VT[ti];

@@ -217,7 +217,7 @@ function ridesStep(dt){if(where!=='island'||!RIDES)return;if(!RIDES.ready){if(IS
 /* the rider's pose (called from the 3D player update) */
 function ridePose(body,legs,arms,man){const r=pAnim.rd||{};
  if(pAnim.pose==='horse'){const g=r.g||0,v=r.v||0,tp=Math.PI*2,ph=r.ph||0;
-  legs[0].rotation.set(-.5,0,-.42);legs[1].rotation.set(-.5,0,.42);
+  legs[0].rotation.set(-.75,0,-.42);legs[1].rotation.set(-.75,0,.42);legs[0].knee.rotation.x=legs[1].knee.rotation.x=.6;
   const post=g===1?Math.abs(Math.sin(2*tp*ph))*.06:0,fw=g===2?.42:g===1?.15:.04;
   body.position.y=post-(g===2?.06:0);body.rotation.x=fw+(r.pitch||0)*.6;man.rotation.z=(r.lean||0);
   arms[0].rotation.set(-.85-(g===2?.25:0)+Math.sin(tp*ph)*.05*Math.min(1,v/4),0,.18);arms[1].rotation.set(-.85-(g===2?.25:0),0,-.18);
@@ -237,4 +237,5 @@ function ridePose(body,legs,arms,man){const r=pAnim.rd||{};
  legs[1].rotation.set(-.12*p-.22*c-air*.7,0,.3*c);legs[0].rotation.set(kick+.15*p-.22*c-air*.7,0,-.3*c);
  body.position.y=-(.06*p+.14*c)-air*.12+(p?Math.max(0,-s)*.05*p:0);body.rotation.x=.18*p+.16*c+lean*.45*c+air*.25;body.rotation.z=lean*.35*p;
  arms[0].rotation.set(-kick*.6*p,0,-(1.05*c+.15)-(r.wob||0)*Math.sin(t*25)*.4);arms[1].rotation.set(kick*.6*p,0,(1.05*c+.15)+(r.wob||0)*Math.sin(t*25+1)*.4);
+ if(air>0)legs[0].knee.rotation.x=legs[1].knee.rotation.x=1.0;else{const F=PL3D.cur.fig;FIG.stand(F,1,.10+.14*c,.012,.02*c);if(c>.5)FIG.stand(F,0,-.24,.012,.02);else legs[0].knee.rotation.x=.2+.5*Math.max(0,s)}   /* feet on the board, knees give */
 }

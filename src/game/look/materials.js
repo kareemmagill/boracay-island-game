@@ -50,8 +50,8 @@ function instBounds(im,list){const geo=im.geometry;if(!geo.boundingSphere)geo.co
  g.boundingSphere=new THREE.Sphere(new THREE.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),Math.hypot(x1-x0,y1-y0,z1-z0)/2+(gs.radius+gs.center.length())*sm);im.geometry=g}
 //@@ 1650 mergeGroup, concatGeo
 // a person sitting (or astride) in a seat, merged into one vertex-coloured geometry
-function mergeGroup(g){g.updateMatrixWorld(true);const P=[],N=[],C=[];g.traverse(o=>{if(!o.isMesh)return;const geo=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrixWorld);
- const pa=geo.attributes.position,na=geo.attributes.normal,c=o.material.color;for(let i=0;i<pa.count;i++){P.push(pa.getX(i),pa.getY(i),pa.getZ(i));N.push(na.getX(i),na.getY(i),na.getZ(i));C.push(c.r,c.g,c.b)}});
+function mergeGroup(g){g.updateMatrixWorld(true);const P=[],N=[],C=[];g.traverse(o=>{if(!o.isMesh||(o.parent&&o.parent.userData.hide))return;const geo=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrixWorld);
+ const pa=geo.attributes.position,na=geo.attributes.normal,c=o.material.color,ca=o.material.vertexColors&&geo.attributes.color;for(let i=0;i<pa.count;i++){P.push(pa.getX(i),pa.getY(i),pa.getZ(i));N.push(na.getX(i),na.getY(i),na.getZ(i));if(ca)C.push(c.r*ca.getX(i),c.g*ca.getY(i),c.b*ca.getZ(i));else C.push(c.r,c.g,c.b)}});
  const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.Float32BufferAttribute(P,3));out.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));out.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return out}
 function concatGeo(list){const P=[],N=[],C=[];for(const g of list){const a=g.attributes;P.push(...a.position.array);N.push(...a.normal.array);C.push(...a.color.array)}
  const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.Float32BufferAttribute(P,3));out.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));out.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return out}
