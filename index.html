@@ -602,7 +602,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.31',d:'29 Dec 2026',notes:[
+var BUILD={v:'Beta 2.32',d:'29 Dec 2026',notes:[
+  ['Village life: sari-sari store windows with hanging sachets and sweet jars, home-made basketball hoops in cement-filled tyres, motorbikes under tarpaulins, bamboo ladders, fishing nets and floats, meat on the grill, cool boxes, satellite dishes, electric meters, hanging plants and printed banners','drive'],
   ['The woods have a floor now: patches of ferns, gabi with its big leaves, tall cogon grass, red ginger, young coconuts sprouting, and fallen palm fronds with coconuts. Walk or ride straight through them','grove'],
   ['The hedges in front of the beach resorts are leafy instead of plain green boxes','drive'],
   ['The ground between the buildings is real now, not lawn: concrete alleys in the packed villages, bare earth and weeds in the yards, brick paving and clipped gardens at the resorts, sand behind the beaches, fallen leaves in the woods','drive'],
@@ -1392,15 +1393,15 @@ function buildMapDress(D){
    L.plu[N.plu%2].push([px,G(px,pz),pz,R()*6.3,.85+R()*.35]);addCirc(px,pz,.18);take(px,pz);N.plu++;break}}
  /* 2.30: what stands round the houses. Everything leans on a wall, clear of the road, and goes flying when something hits it (KNOCK);
     nothing here blocks the way on foot */
- const YK=yardKits(),YL=YK.map(()=>[]);let nY=0;
+ const YK=yardKits(),YL=YK.map(()=>[]),YH=YK.reduce((a,k)=>a+k.h,0),YS=YK.reduce((a,k)=>a+k.s,0);let nY=0;
  for(const e of LB){const b=e[0],q=b.p,n=q.length/2;if(e[4]<-3600||e[2]>2950)continue;let ar=0;for(let i=0,j=n-1;i<n;j=i++)ar+=q[2*j]*q[2*i+1]-q[2*i]*q[2*j+1];if(Math.abs(ar)<30)continue;const sg=ar>0?1:-1;
-  const home=b.k==='other'||b.k==='house',want=home?(R()<.35?3:R()<.6?2:1):R()<.5?1:0;
+  const home=b.k==='other'||b.k==='house',want=home?(R()<.4?5:R()<.6?3:2):R()<.45?2:R()<.6?1:0;
   for(let w=0;w<want;w++)for(let t=0;t<5;t++){const i=Math.floor(R()*n),j=(i+1)%n,ex=q[2*j]-q[2*i],ey=q[2*j+1]-q[2*i+1],Ln=Math.hypot(ex,ey);if(Ln<2.6)continue;
-   let o=0,x=R();for(;o<YK.length-1;o++){x-=home?YK[o].h:YK[o].s;if(x<0)break}const K=YK[o],nx=ey/Ln*sg,nz=ex/Ln*sg,hw=K.w/2+.1;if(Ln<2*hw+.3)continue;
+   let o=0,x=R()*(home?YH:YS);for(;o<YK.length-1;o++){x-=home?YK[o].h:YK[o].s;if(x<0)break}const K=YK[o],nx=ey/Ln*sg,nz=ex/Ln*sg,hw=K.w/2+.1;if(Ln<2*hw+.3)continue;
    const u=(hw+R()*(Ln-2*hw))/Ln,px=q[2*i]+ex*u+nx*K.d,pz=-(q[2*i+1]+ey*u)+nz*K.d;
    if(!K.wall&&(!off(px,pz,.45+K.w*.3)||taken(px,pz,K.w*.5+.7)||!free(px+nx*.35,pz+nz*.35,.28)||ISL.hill(px,pz)>0))continue;if(K.wall&&inB(px+nx*.5,pz+nz*.5))continue;
-   YL[o].push([px,G(px,pz)+(K.y||0),pz,Math.atan2(nx,nz)+(K.wall?0:(R()-.5)*(K.j==null?.25:K.j)),K.wall?1:.92+R()*.16]);if(!K.wall)take(px,pz);nY++;break}}
- YK.forEach((K,i)=>{const im=place(K.g,YL[i],!K.wall);if(im){im.userData.dress=1;if(!K.wall)KNOCK.reg(im,K.r||.4,'pot')}});ISL.yard=YL.map(l=>l.length);
+   YL[o].push([px,G(px,pz)+(K.y||0),pz,Math.atan2(nx,nz)+(K.wall?0:(R()-.5)*(K.j==null?.25:K.j)),K.wall||K.fix?1:.92+R()*.16]);if(!K.wall)take(px,pz);nY++;break}}
+ YK.forEach((K,i)=>{const im=place(K.g,YL[i],!K.wall);if(im){im.userData.dress=1;im.userData.far=K.fix?120:K.w>2?95:75;if(!K.wall&&!K.fix)KNOCK.reg(im,K.r||.4,'pot')}});ISL.yard=YL.map(l=>l.length);
  const ims=[];let tris=0;const put=(g,list,sh)=>{if(!list.length)return;const im=place(g,list,sh);if(im){im.userData.dress=1;ims.push(im);tris+=g.attributes.position.count/3*list.length}};
  SH.forEach((g,i)=>put(g,L.sh[i],false));put(M.pot,L.pot,false);BU.forEach((g,i)=>put(g,L.bun[i],false));PL.forEach((g,i)=>put(g,L.plu[i],true));
  const spots=L.bun.flat().map(b=>[b[0],b[2],L.sh.flat().filter(q=>Math.hypot(q[0]-b[0],q[2]-b[2])<25).length+L.plu.flat().filter(q=>Math.hypot(q[0]-b[0],q[2]-b[2])<30).length*2]).sort((a,b)=>b[2]-a[2]).slice(0,8).map(q=>q.map(Math.round));
@@ -1417,6 +1418,11 @@ function yardKits(){const B=(x,y,z)=>new THREE.BoxGeometry(x,y,z),C=(a,b,h,n)=>n
    else{o.push([B(.34,.14,.03),c,[x+.18,1.72,0]],[B(.15,.3,.03),c,[x+.09,1.54,0]],[B(.15,.3,.03),c,[x+.27,1.54,0]]);x+=.44}});return kit(o)};
  const hen=(x,z,a,c,t,k)=>{const f=(q,w)=>[x+q*Math.cos(a)*k,z-q*Math.sin(a)*k];const h=f(.17),hd=f(.2),be=f(.265),tl=f(-.19);return[[I(.15*k,k>.6?1:0),c,[x,.2*k,z],[0,a,0],[1.15,.95,.85]],[C(.035*k,.06*k,.16*k,5),c,[h[0],.32*k,h[1]],[0,a,-.25]],[I(.052*k,0),c,[hd[0],.42*k,hd[1]]],[B(.07*k,.05*k,.015*k),'#d8302a',[hd[0],.475*k,hd[1]],[0,a,0]],[B(.05*k,.02*k,.02*k),'#e8a83a',[be[0],.415*k,be[1]],[0,a,0]],[B(.13*k,.17*k,.04*k),t,[tl[0],.31*k,tl[1]],[0,a,.55]],[C(.01*k,.01*k,.12*k,3),'#d99a3a',[x+.03*Math.sin(a),.05*k,z+.04*k]],[C(.01*k,.01*k,.12*k,3),'#d99a3a',[x-.03*Math.sin(a),.05*k,z-.04*k]]]};
  const tin=(x,z,c,h,q)=>{const o=[[C(q,q*.92,h,8),c,[x,h/2,z]],[C(q*.86,q*.86,.02,8),'#4a3626',[x,h,z]]];for(let i=0;i<6;i++){const a=i*1.05+x*9,L=.26+.1*((i*7)%3);o.push([C(.001,.045,L,4),i%2?'#4f9a3e':'#76b850',[x+Math.cos(a)*.07,h+L*.42,z+Math.sin(a)*.07],[Math.sin(a)*.42,0,-Math.cos(a)*.42],[1,1,.4]])}return o};
+ const sari=(c,c2)=>{const o=[[B(2,1.25,.05),c,[0,1.55,.03]],[B(1.7,.95,.03),'#2a221c',[0,1.58,.05]],[B(2.1,.06,.46),'#a9794a',[0,1.05,.22]],[B(2,.95,.05),c,[0,.5,.03]],[B(1.9,.12,.06),c2,[0,.8,.04]],[B(2.35,.03,.8),'#aeb4b8',[0,2.36,.36],[.22,0,0]],[B(.04,.04,.7),'#8a6a42',[-1.05,2.24,.34],[.22,0,0]],[B(.04,.04,.7),'#8a6a42',[1.05,2.24,.34],[.22,0,0]]];
+  for(let i=0;i<9;i++)o.push([B(.014,.95,.014),'#d8d4c8',[-.8+i*.2,1.58,.1]]);for(let i=0;i<2;i++)o.push([B(1.7,.014,.014),'#d8d4c8',[0,1.35+i*.45,.1]]);
+  const Q=['#d8322a','#2f6fc0','#f0c23a','#3a9a50','#e87aa8','#f2efe6','#7a4aa0'];for(let k=0;k<8;k++)for(let i=0;i<5;i++)o.push([B(.09,.11,.012),Q[(k*3+(i>2?k%2:0))%7],[-.77+k*.22,2.0-i*.125,.14+(k%2)*.02],[0,0,(i%2-.5)*.08]]);
+  for(let k=0;k<5;k++)o.push([C(.075,.075,.2,8),['#d9b98a','#c9e0e4','#e8a13a','#d98a9a','#e6e0c8'][k],[-.7+k*.2,1.18,.3]],[C(.078,.078,.035,8),k%2?'#d8322a':'#2f6fc0',[-.7+k*.2,1.295,.3]]);
+  for(let k=0;k<4;k++)o.push([I(.055,0),'#f0ece0',[.5+k*.1,1.12,.3+.05*(k%2)]]);return o};
  const slats=[];for(let i=0;i<9;i++)slats.push([C(.045,.045,1.9,5),i%2?'#c9b26a':'#b89d58',[0,.45,-.42+i*.105],[0,0,P/2]]);for(const x of [-.85,.85])for(const z of [-.4,.4])slats.push([C(.05,.05,.45,5),'#9c8347',[x,.22,z]]);for(const x of [-.85,.85])slats.push([C(.04,.04,.9,5),'#9c8347',[x,.39,0],[P/2,0,0]]);
  const blocks=[];for(let y=0;y<4;y++)for(let i=0;i<(y===3?2:3);i++)blocks.push([B(.39,.19,.3),['#a9a59d','#9a968e','#b5b1a8'][(i+y)%3],[-.42+i*.42+(y%2)*.06,.1+y*.2,0],[0,(i-1)*.05,0]]);
  const husk=[];for(let i=0;i<11;i++){const a=i*2.4,q=.09*Math.sqrt(i)*1.5;husk.push([I(.13,0),['#8a6a42','#a07c4c','#74583a','#9aa04a'][i%4],[Math.cos(a)*q,.1+(i<4?.14:0),Math.sin(a)*q],[i,i*2,0],[1.15,.85,.95]])}
@@ -1434,7 +1440,26 @@ function yardKits(){const B=(x,y,z)=>new THREE.BoxGeometry(x,y,z),C=(a,b,h,n)=>n
   {g:kit([...husk,[C(.016,.016,1.25,4),'#a98a55',[.5,.62,-.1],[-.12,0,.18]],[C(.02,.13,.42,6),'#c9b06a',[.4,.2,-.03],[-.12,0,.18]]]),w:1.2,d:.5,h:.06,s:.04,r:.5},
   {g:kit(slats),w:2.1,d:.62,h:.07,s:.05,r:.8,j:.06},
   {g:kit([[B(.72,.5,.28),'#e6e4de',[0,0,.16]],[C(.19,.19,.02,12),'#4a4e54',[-.12,0,.305],[P/2,0,0]],[C(.05,.05,.03,8),'#8a8e94',[-.12,0,.31],[P/2,0,0]],[B(.04,.05,.34),'#6a6e74',[-.26,-.28,.15]],[B(.04,.05,.34),'#6a6e74',[.26,-.28,.15]],[C(.02,.02,1.4,5),'#d8d4cc',[.4,.5,.03]]]),w:1,d:.0,wall:1,y:2.75,h:0,s:.11},
- ].map((k,i,a)=>k)}
+  /* 2.32: a sari-sari store: a hatch with a grille in the house wall, strips of sachets, jars on the counter, a tin awning */
+  {g:kit(sari('#2f8f6a','#e8c33a')),w:2.5,d:.02,fix:1,j:0,h:.075,s:0},{g:kit(sari('#c8452f','#3f86c2')),w:2.5,d:.02,fix:1,j:0,h:.065,s:0},
+  /* a home-made basketball hoop, its post set in a tyre full of cement */
+  {g:kit([[new THREE.TorusGeometry(.3,.12,6,12),'#23242a',[0,.12,0],[P/2,0,0]],[C(.28,.28,.14,10),'#a9a59d',[0,.1,0]],[C(.05,.06,3,6),'#8a6a45',[0,1.5,0]],[B(1.15,.8,.05),'#e9e4d6',[0,2.85,.08]],[B(.5,.05,.06),'#c8322a',[0,2.62,.085]],[B(.5,.05,.06),'#c8322a',[0,2.98,.085]],[B(.05,.4,.06),'#c8322a',[-.23,2.8,.085]],[B(.05,.4,.06),'#c8322a',[.23,2.8,.085]],[new THREE.TorusGeometry(.22,.018,5,12),'#e0562c',[0,2.55,.34],[P/2,0,0]],[C(.2,.12,.32,8,1),'#eceadf',[0,2.39,.34]],[I(.12,1),'#d9702c',[.45,.12,.3]]]),w:1.2,d:.75,h:.05,s:0,r:.5,j:.08},
+  /* a motorbike asleep under a blue tarpaulin */
+  {g:kit([[C(.27,.27,.09,12),'#1f2024',[-.6,.27,0],[P/2,0,0]],[C(.27,.27,.09,12),'#1f2024',[.6,.27,0],[P/2,0,0]],[I(.5,1),'#2f6fc0',[-.32,.62,0],[0,0,0],[1.15,.8,.62]],[I(.5,1),'#2a65b2',[.28,.66,0],[0,0,0],[1.05,.85,.58]],[I(.3,1),'#3a7ccc',[.5,.98,0],[0,0,0],[.8,.7,1.15]],[B(1.5,.02,.03),'#e4d9b8',[0,.55,.32],[0,0,.06]]]),w:1.8,d:.5,h:.06,s:.04,r:.7,j:.1},
+  /* a bamboo ladder against the wall */
+  {g:kit([[C(.03,.04,3.1,5),'#b89d58',[-.24,1.48,-.02],[-.24,0,0]],[C(.03,.04,3.1,5),'#b89d58',[.24,1.48,-.02],[-.24,0,0]],...[0,1,2,3,4,5,6].map(i=>[C(.022,.022,.52,5),'#9c8347',[0,.38+i*.38,.25-i*.093],[0,0,P/2]])]),w:.8,d:.42,h:.05,s:.02,r:.4,j:.04},
+  /* fishing gear: a heap of green net, floats, poles and an anchor stone */
+  {g:kit([[I(.34,1),'#2f7f72',[-.2,.15,0],[0,.4,0],[1.35,.6,1]],[I(.24,1),'#3a9384',[.2,.13,.1],[0,1,0],[1.3,.6,1]],...[0,1,2,3,4].map(i=>[I(.075,0),i%2?'#e87a2c':'#f1ede0',[-.5+i*.24,.24+.07*(i%2),.2+.05*(i%3)]]),[C(.02,.025,2.5,5),'#b89d58',[.55,1.18,-.12],[-.12,0,.05]],[C(.02,.025,2.3,5),'#a98a4c',[.68,1.08,-.1],[-.13,0,-.04]],[I(.13,0),'#85827b',[.45,.11,.32]]]),w:1.6,d:.42,h:.05,s:0,r:.6},
+  /* ihaw-ihaw: a grill on legs with sticks of meat over the coals, and a fan */
+  {g:kit([[B(1,.16,.36),'#3a3b40',[0,.78,0]],[B(.94,.03,.3),'#d8481c',[0,.85,0]],...[[-.44,-.13],[.44,-.13],[-.44,.13],[.44,.13]].map(([x,z])=>[B(.035,.72,.035),'#55575c',[x,.36,z]]),...[0,1,2,3,4,5,6].flatMap(i=>[[C(.006,.006,.5,3),'#d9c08a',[-.39+i*.13,.9,.06],[P/2,0,0]],[B(.045,.035,.26),i%3?'#8a4520':'#b5652c',[-.39+i*.13,.905,-.02]]]),[C(.13,.13,.012,9),'#d3b878',[.62,.86,.1],[1.2,0,0]],[B(.02,.02,.2),'#8a6a42',[.62,.8,.25]]]),w:1.4,d:.5,h:.01,s:.14,r:.5},
+  /* cool boxes with bottles of water on top */
+  {g:kit([[B(.75,.42,.45),'#e8602c',[-.25,.24,0]],[B(.77,.07,.47),'#f4f1e8',[-.25,.48,0]],[B(.55,.34,.4),'#f5f4ef',[.48,.17,.03]],[B(.57,.05,.42),'#e9e7df',[.48,.36,.03]],...[0,1,2,3].map(i=>[C(.035,.035,.2,6),'#b8dcec',[-.5+i*.13,.61,.02*(i%2)]]),...[0,1,2,3].map(i=>[C(.018,.018,.03,5),'#2f6fc0',[-.5+i*.13,.725,.02*(i%2)]])]),w:1.5,d:.35,h:.01,s:.13,r:.5,j:.1},
+  /* on the wall: a satellite dish; the electric meters; plants in coconut shells; a printed tarpaulin (plain colours, no words) */
+  {g:kit([[C(.03,.03,.35,5),'#8d9298',[0,0,.17],[P/2,0,0]],[C(.36,.07,.12,14,1),'#d9dbdc',[0,.12,.4],[1.0,.3,0]],[C(.36,.36,.012,14),'#c4c8cb',[.0,.135,.41],[1.0,.3,0]],[C(.012,.012,.42,4),'#8d9298',[.08,.2,.58],[1.0,.3,0]],[B(.07,.07,.09),'#44484e',[.14,.3,.74]]]),w:.8,d:0,wall:1,y:3.15,h:.05,s:.05},
+  {g:kit([[B(.95,.5,.04),'#7d6a4c',[0,0,.02]],...[-.3,0,.3].flatMap(x=>[[B(.2,.3,.08),'#8f959a',[x,-.02,.07]],[C(.085,.085,.08,10),'#cfe0e4',[x,.03,.13],[P/2,0,0]],[B(.1,.03,.01),'#33363b',[x,.03,.175]],[C(.012,.012,1.2,4),'#5b6066',[x,.75,.03]]])]),w:1,d:0,wall:1,y:1.65,h:.06,s:.06},
+  {g:kit([[B(1.5,.03,.03),'#8a6a42',[0,.42,.05]],...[-.55,0,.55].flatMap((x,k)=>[[C(.008,.008,.4,3),'#d9c9a0',[x,.22,.1]],[C(.12,.07,.12,7),'#7a5636',[x,0,.13]],...[0,1,2,3,4,5].map(i=>{const a=i*1.05;return[C(.001,.05,.34,4),(i+k)%2?'#4f9a3e':'#7fbb55',[x+Math.cos(a)*.14,.02-.05*(i%2),.15+Math.sin(a)*.1],[Math.sin(a)*1.9,0,-Math.cos(a)*1.9],[1.5,1,1]]})])]),w:1.6,d:0,wall:1,y:1.85,h:.07,s:.05},
+  {g:kit([[B(2.2,.9,.02),'#f2efe6',[0,0,.04]],[B(2.2,.2,.024),'#1f7fb8',[0,.35,.041]],[B(.72,.5,.024),'#f0b32c',[-.66,-.08,.041]],[C(.17,.17,.024,14),'#d8452c',[-.66,-.08,.044],[P/2,0,0]],[B(1.15,.07,.024),'#33566e',[.35,.08,.041]],[B(.95,.05,.024),'#8a9aa6',[.25,-.07,.041]],[B(1.05,.05,.024),'#8a9aa6',[.3,-.19,.041]],[B(2.2,.06,.024),'#d8452c',[0,-.42,.041]]]),w:2.4,d:0,wall:1,y:2.55,h:.04,s:.08},
+ ]}
 /* Real heights, only where the island is really high (2.25). The land everywhere else is still the low plain, so nothing there changes.
    A hill is the real ground smoothed over about 35 m, less a threshold, so slopes begin gently; it fades out at the edge of its oval
    and towards the coast. The heights sit on the same corners as the drawn ground and are read by the same triangles, so feet, wheels,

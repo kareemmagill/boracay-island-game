@@ -4,7 +4,8 @@
 //@@ 0040 BUILD, DEMO, newsRender
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.31',d:'29 Dec 2026',notes:[
+var BUILD={v:'Beta 2.32',d:'29 Dec 2026',notes:[
+  ['Village life: sari-sari store windows with hanging sachets and sweet jars, home-made basketball hoops in cement-filled tyres, motorbikes under tarpaulins, bamboo ladders, fishing nets and floats, meat on the grill, cool boxes, satellite dishes, electric meters, hanging plants and printed banners','drive'],
   ['The woods have a floor now: patches of ferns, gabi with its big leaves, tall cogon grass, red ginger, young coconuts sprouting, and fallen palm fronds with coconuts. Walk or ride straight through them','grove'],
   ['The hedges in front of the beach resorts are leafy instead of plain green boxes','drive'],
   ['The ground between the buildings is real now, not lawn: concrete alleys in the packed villages, bare earth and weeds in the yards, brick paving and clipped gardens at the resorts, sand behind the beaches, fallen leaves in the woods','drive'],
