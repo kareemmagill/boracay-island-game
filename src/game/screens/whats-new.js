@@ -4,7 +4,11 @@
 //@@ 0040 BUILD, DEMO, newsRender
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.29',d:'29 Dec 2026',notes:[
+var BUILD={v:'Beta 2.30',d:'29 Dec 2026',notes:[
+  ['The ground between the buildings is real now, not lawn: concrete alleys in the packed villages, bare earth and weeds in the yards, brick paving and clipped gardens at the resorts, sand behind the beaches, fallen leaves in the woods','drive'],
+  ['Roads and paths are made of the right thing: concrete, bricks, gravel, dirt or sand, from the open street map. Brick pavements along the main road','drive'],
+  ["Eleven new kinds of tree: papaya, bamboo, langka, ipil-ipil, narra, mast trees, traveller\'s palms, anahaw, white and pink kalachuchi and Manila palms. Bushes are bougainvillea, hibiscus and croton",'drive'],
+  ['People live here: washing lines, water drums, plastic chairs, gas bottles, crates, plants in paint tins, bamboo benches, hollow blocks and hens. Hit them and they fly','drive'],
   ['Every house, hotel and shop has been redone: proper window frames and sills, louvres, roller shutters, shopfronts with things in them, doors, stained plaster and glass that reflects the sky','drive'],
   ['Real roofs: corrugated tin with rust, thatch, clay tiles, and eaves that stick out. Balcony railings have bars you can see through, and the black lines round buildings are gone','drive'],
   ['New shade trees: rain trees, flame trees in flower, mango trees with mangoes, feathery agoho, bananas with a bunch on, and the talisay trees at Station 1','talisay'],

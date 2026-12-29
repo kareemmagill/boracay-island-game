@@ -59,7 +59,7 @@ function buildIsland(D){
  {const rawR=(c,r)=>zzR[Math.min(GH-1,Math.max(0,r))*GW+Math.min(GW-1,Math.max(0,c))]/10,HM=makeHills((x,y)=>{const c=(x+SX/2)/SX*GW-.5,r=(SY/2-y)/SY*GH-.5,c0=Math.floor(c),r0=Math.floor(r),fc=c-c0,fr=r-r0;
    return rawR(c0,r0)*(1-fc)*(1-fr)+rawR(c0+1,r0)*fc*(1-fr)+rawR(c0,r0+1)*(1-fc)*fr+rawR(c0+1,r0+1)*fc*fr},flat,GW,GH,SX,SY,D.roads);
   ISL.hill=HM.hill;ISL.hm=HM;ISL.elev=(x,y)=>flat(x,y)+HM.hill(x,-y)}
- Object.assign(ISL,{SX,SY,ready:true});
+ Object.assign(ISL,{SX,SY,D,ready:true});
  const H=(x,y)=>islandH(x,-y);           // display height at data coordinates
 
  // ground texture: sea depth and land colours, then beaches, woods, pools and the coastline
@@ -107,17 +107,42 @@ function buildIsland(D){
  {const N=tg.attributes.normal,HM=ISL.hm;for(let i=0;i<N.count;i++)if(!(HM.F[i]>0||HM.ON[i]||HM.ON[i-1]||HM.ON[i-GW]||HM.ON[i-GW-1]))N.setXYZ(i,0,1,0)}
  // our own ground: the area map is read smoothly and snapped to a small palette, so edges are crisp curves instead of
  // 2.5 m blocks; half-metre grain, wet sand and a lapping foam line are drawn on top in the shader
+ /* 2.30: what the ground is between the buildings. boracay_ground.png (tools/make_ground_map.mjs, worked out from the OpenStreetMap
+    data) says for every 1.7 m: concrete, packed earth, paving, garden, leaf litter, gravel or sand; how each looks is drawn here */
+ const GMAP={value:null},GBOX={value:new THREE.Vector4(-2724,-2977,1.7,0)},GSIZE={value:new THREE.Vector2(1,1)};
+ {const t=new THREE.DataTexture(new Uint8Array([0]),1,1,THREE.LuminanceFormat);t.needsUpdate=true;GMAP.value=t;
+  if(LITE<2)new THREE.TextureLoader().load('boracay_ground.png',q=>{q.format=THREE.LuminanceFormat;q.minFilter=q.magFilter=THREE.NearestFilter;q.generateMipmaps=false;q.flipY=false;q.unpackAlignment=1;GSIZE.value.set(q.image.width,q.image.height);GBOX.value.w=1;GMAP.value=q},undefined,()=>{})}
+ ISL.gmap=GMAP;ISL.gbox=GBOX;
+ const GFN=`float gh(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec2 gr(vec2 p){return vec2(p.x*.87-p.y*.49,p.x*.49+p.y*.87);}                                                   /* the town lies at 29 degrees: slabs and bricks follow the streets */
+vec3 gConc(vec2 p,float n,float n2,float b,float nf){vec2 q=gr(p)/3.1,f=fract(q),e=min(f,1.-f)*3.1;float j=min(e.x,e.y);
+ vec3 c=vec3(.700,.680,.640)*(.94+.10*gh(floor(q)))*(1.+(n-.5)*.16);c*=1.-.20*smoothstep(.52,.72,b);
+ c=mix(c,vec3(.70,.59,.44),smoothstep(.60,.80,n*.6+n2*.4)*.55);return c*(1.-.34*nf*(1.-smoothstep(.015,.05,j)));}
+vec3 gEarth(vec2 p,float n,float n2,float b,float fi,float df){vec3 c=mix(vec3(.655,.555,.425),vec3(.800,.720,.585),clamp(n2*1.5-.25,0.,1.))*(1.+(n-.5)*.26*df+(fi-.5)*.20*df);
+ float g=smoothstep(.57,.62,b+(n-.5)*.30+(fi-.5)*.16);return mix(c,vec3(.455,.585,.285)*(1.+(fi-.5)*.6*df),g*.9);}
+vec3 gPave(vec2 p,float n,float n2,float b,float nf){vec2 q=gr(p)/vec2(.44,.22);q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q),e=min(f,1.-f)*vec2(.44,.22);float j=min(e.x,e.y),t=gh(floor(q));
+ vec3 c=mix(vec3(.745,.610,.515),vec3(.725,.690,.635),smoothstep(.40,.60,n2));c*=1.+(n-.5)*.14+(t-.5)*.20*nf;return c*(1.-.30*nf*(1.-smoothstep(.004,.022,j)))*(1.-.12*smoothstep(.55,.75,b));}
+vec3 gLitter(vec2 p,float n,float n2,float b,float fi,float df){vec3 c=mix(vec3(.420,.365,.255),vec3(.580,.500,.350),clamp(n*1.3-.1,0.,1.));c=mix(c,vec3(.730,.560,.300),step(.70,fi)*df*.6);
+ float g=smoothstep(.40,.52,b+(n-.5)*.42+(fi-.5)*.14);return mix(c,mix(vec3(.330,.490,.235),vec3(.470,.615,.300),n2)*(1.+(fi-.5)*.7*df),g);}
+vec3 gGravel(vec2 p,float n,float n2,float b,float fi,float df){vec3 c=vec3(.775,.710,.600)*(1.+(fi-.5)*.42*df+(n-.5)*.16*df+(n2-.5)*.14);float g=smoothstep(.62,.67,b+(n-.5)*.34);return mix(c,vec3(.480,.600,.300),g*.85);}
+vec3 gBits(vec3 c,vec2 p,float s,float lng,float dens,vec3 a,vec3 b,float amt){vec2 q=p*s,i=floor(q),f=fract(q)-.5;float h=gh(i),h2=gh(i+17.3),g=h*6.28;f-=(vec2(h2,h)-.5)*.5;   /* one pebble, leaf or shell to a square, some squares empty */
+ f=vec2(f.x*cos(g)-f.y*sin(g),f.x*sin(g)+f.y*cos(g));float d=length(f*vec2(1.,lng)),r=.10+.15*h2;return mix(c,mix(a,b,fract(h*7.))*(.85+.3*h2),amt*step(d,r)*step(h,dens));}
+`;ISL.GFN=GFN;
  const groundMat=toon({map:tex});
- groundMat.onBeforeCompile=sh=>{sh.uniforms.uT=PEOPLE_T;sh.uniforms.uWv={value:WAVES};
+ groundMat.onBeforeCompile=sh=>{sh.uniforms.uT=PEOPLE_T;sh.uniforms.uWv={value:WAVES};sh.uniforms.uGk=GMAP;sh.uniforms.uGb=GBOX;sh.uniforms.uGn=GSIZE;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying float vUp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvUp=normal.y;vWP=(modelMatrix*vec4(transformed,1.0)).xyz;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying float vUp;uniform float uT;uniform sampler2D uWv;')
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying float vUp;uniform float uT;uniform sampler2D uWv,uGk;uniform vec4 uGb;uniform vec2 uGn;\nfloat gk(vec2 q){return floor(texture2D(uGk,(q+.5)/uGn).r*8.+.1);}\n'+GFN)
    .replace('#include <map_fragment>',`vec3 c=texture2D(map,vUv).rgb;float h=vWP.y,df=clamp(1.0-length(vWP-cameraPosition)/160.0,0.0,1.0);
-    vec4 w=texture2D(uWv,vWP.xz*.19);float n=w.a+(texture2D(uWv,vWP.zx*.87).a-.5)*.75*df*df,n2=texture2D(uWv,vWP.zx*.017).a;   /* fine grain, and broad patches */
+    vec4 w=texture2D(uWv,vWP.xz*.19);float na=texture2D(uWv,vWP.zx*.87).a,n=w.a+(na-.5)*.75*df*df,n2=texture2D(uWv,vWP.zx*.017).a;   /* fine grain, and broad patches */
     if(h>-0.04){vec3 P[12];P[0]=vec3(.953,.890,.741);P[1]=vec3(.549,.753,.388);P[2]=vec3(.373,.604,.282);P[3]=vec3(.498,.639,.337);P[4]=vec3(.612,.796,.416);P[5]=vec3(.867,.816,.706);
      P[6]=vec3(.902,.796,.690);P[7]=vec3(.639,.608,.549);P[8]=vec3(.816,.741,.596);P[9]=vec3(.435,.733,.369);P[10]=vec3(.373,.863,.941);P[11]=vec3(.478,.643,.525);
      float bd=1e9;int bi=0;for(int i=0;i<12;i++){vec3 d=c-P[i];float e=dot(d,d);if(e<bd){bd=e;bi=i;}}
      for(int i=0;i<12;i++){if(i==bi)c=P[i];}
-     bool sand=bi==0;
+     /* the kind of ground: the four nearest squares vote, so edges run smooth, and noise makes them wander */
+     float kd=0.;if(uGb.w>0.&&bi!=0&&bi!=4&&bi!=7&&bi!=9&&bi!=10){vec2 q0=(vWP.xz-uGb.xy)/uGb.z;float k0=gk(floor(q0));if(df<.45)kd=(q0.x>0.&&q0.y>0.&&q0.x<uGn.x&&q0.y<uGn.y)?k0:0.;else{vec2 q=q0+((w.rg-.5)*1.1+(n-.5)*.35)*((k0==1.||k0==3.||k0==4.)?.12:1.)-.5,f=fract(q),b=floor(q);
+      if(b.x>0.&&b.y>0.&&b.x<uGn.x-2.&&b.y<uGn.y-2.){vec4 k=vec4(gk(b),gk(b+vec2(1.,0.)),gk(b+vec2(0.,1.)),gk(b+1.)),v=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
+       vec4 s=vec4(dot(v,vec4(equal(k,k.xxxx))),dot(v,vec4(equal(k,k.yyyy))),dot(v,vec4(equal(k,k.zzzz))),v.w);kd=k.x;float m=s.x;if(s.y>m){m=s.y;kd=k.y;}if(s.z>m){m=s.z;kd=k.z;}if(s.w>m)kd=k.w;}}if(bi==11&&kd!=3.)kd=0.;}
+     bool sand=bi==0||kd>6.5;if(kd>6.5)c=P[0];float ns=sand?clamp(1.5-length(vWP-cameraPosition)/11.,0.,1.):0.;
      /* the swash: a wave runs up the sand and drains back, its foam edge broken up by noise, a lacy band of bubbles
         behind it, dark wet sand above it and clear turquoise shallows below */
      float wl=.07+.045*sin(uT*.85+vWP.x*.045+vWP.z*.035)+.02*sin(uT*1.9+vWP.x*.13-vWP.z*.07);
@@ -126,9 +151,17 @@ function buildIsland(D){
      if(h<wl)c=mix(c,vec3(.62,.90,.86),clamp((wl-h)*3.0+.25,0.0,.6));
      if(abs(h-wl)<fw)c=mix(c,vec3(.97,.99,1.0),.92);
      else if(h<wl&&h>wl-.11&&fn>.58)c=mix(c,vec3(.93,.98,1.0),.55);
-     if(sand)c=mix(c,vec3(.915,.872,.790),.6)*(1.0+((n-.5)*.17+(w.g-.5)*.10)*df+(n2-.5)*.13);                   // sand: grain, wind ripples, paler and darker stretches
+     if(sand)c=mix(c,vec3(.915,.872,.790),.6)*(1.0+((n-.5)*.17+(w.g-.5)*.10)*df+(n2-.5)*.13),c=ns>0.&&h>.3?gBits(c,vWP.xz,2.6,1.9,.17,vec3(.98,.95,.90),vec3(.68,.54,.36),ns*.85):c;                   // sand: grain, wind ripples, paler and darker stretches
+     else if(kd>.5){float b=texture2D(uWv,vWP.xz*.041).a,fi=clamp((texture2D(uWv,gr(vWP.xz)*.71).a+na-1.)*1.25+.5,0.,1.),nf=clamp(1.4-length(vWP-cameraPosition)/38.,0.,1.);
+      if(kd<1.5)c=gConc(vWP.xz,n,n2,b,nf);else if(kd<2.5)c=gEarth(vWP.xz,n,n2,b,fi,df);else if(kd<3.5)c=gPave(vWP.xz,n,n2,b,nf);
+      else if(kd<4.5)c=vec3(.440,.640,.290)*(1.+(n-.5)*.22*df+(fi-.5)*.30*df+(n2-.5)*.16);else if(kd<5.5)c=gLitter(vWP.xz,n,n2,b,fi,df);else c=gGravel(vWP.xz,n,n2,b,fi,df);
+      float nn=clamp(1.5-length(vWP-cameraPosition)/13.,0.,1.);if(nn>0.){if(kd>4.5&&kd<5.5){c=gBits(c,vWP.xz,6.1,2.3,.75,vec3(.42,.30,.17),vec3(.78,.62,.33),nn);}
+       else if(kd>1.5&&kd<2.5){c=gBits(c,vWP.xz,5.,1.6,.36,vec3(.86,.81,.71),vec3(.52,.42,.29),nn*.9);}
+       else if(kd>5.5){c=gBits(c,vWP.xz,7.5,1.3,.8,vec3(.92,.88,.80),vec3(.60,.55,.47),nn*.85);}
+       else if(kd<1.5)c=gBits(c,vWP.xz,1.9,2.2,.10,vec3(.60,.46,.25),vec3(.45,.55,.27),nn*.9);
+       else if(kd>3.5)c=gBits(c,vWP.xz,8.5,3.2,.55,vec3(.58,.76,.36),vec3(.36,.55,.22),nn*.6);}}
      else if(bi==5||bi==6||bi==7||bi==8)c*=1.0+(n-.5)*.16*df+(n2-.5)*.10;        // paving, rock, building plots
-     else{c*=vec3(.93,.90,.86)*(1.0+((n-.5)*.36+(w.r-.5)*.14)*df+(n2-.5)*.24);c=mix(c,c*vec3(1.20,1.02,.78),clamp((n2-.42)*1.4,0.0,.6));}
+     else{if(bi==1||bi==4)c=mix(c,vec3(.500,.690,.345),.6);c*=vec3(.93,.90,.86)*(1.0+((n-.5)*.36+(w.r-.5)*.14)*df+(n2-.5)*.24);c=mix(c,c*vec3(1.08,.98,.84),clamp((n2-.42)*1.4,0.0,.6));}
      if(vUp<.965){float rk=smoothstep(.0,.10,.945-vUp+(n-.5)*.09+(n2-.5)*.05);c=mix(c,mix(vec3(.50,.43,.33),vec3(.66,.62,.54),clamp(n*1.3-.1,0.0,1.0))*(.86+.3*w.r),rk*.85);}   /* steep: bare earth and rock */   // grass: tufts, and drier patches
     }else{c=mix(c,vec3(.30,.70,.78),clamp(.45-h*.25,0.0,.75));
      /* 1.52: deeper than 1.2 m you swim, so that water is a deeper blue, with a pale lip along the drop-off: wade up to the line.
@@ -169,8 +202,8 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
  const ROADW={primary:[8,'#8f8a94'],secondary:[7.5,'#8f8a94'],tertiary:[6.5,'#9a95a0'],unclassified:[5,'#a7a1a8'],residential:[5,'#a7a1a8'],living_street:[4,'#a7a1a8'],service:[3.5,'#b3adb2'],pedestrian:[4,'#d9cfc0'],track:[3,'#c9b38a'],footway:[1.8,'#e6d3ac'],path:[1.6,'#e0cb9e'],steps:[1.8,'#d4c29e'],cycleway:[2,'#bfe0b8']};
  // road surfaces: one pixel texture, a column per kind of road (4 px to the metre across, repeating along the road)
  const RS={primary:0,secondary:1,tertiary:2,unclassified:3,residential:3,living_street:3,service:4,dmall:5,pedestrian:6,steps:6,footway:7,path:7,track:8,cycleway:9,pier:10};
- const RLIFT=[.17,.16,.15,.13,.125,.13,.12,.115,.115,.115,0];
- const NC=11,CW=32,RTH=64,REP=16;   // texture height = 16 m of road
+ const RLIFT=[.17,.16,.15,.13,.125,.13,.12,.115,.115,.115,0,.115,.125,.115];
+ const NC=14,CW=32,RTH=64,REP=16;   // texture height = 16 m of road
  const roadTex=texCanvas(NC*CW,RTH,(x)=>{
   let sd=7;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
   const px=(c,X,Y,col)=>{x.fillStyle=col;x.fillRect(c*CW+X,Y,1,1)};
@@ -203,6 +236,12 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
   // 10 pier: wooden planks across the walkway
   for(let Y=0;Y<RTH;Y+=3){x.fillStyle=['#a8794c','#9a6d44','#b2845a'][Math.floor(rn()*3)];x.fillRect(10*CW,Y,CW,2);x.fillStyle='#5e432b';x.fillRect(10*CW,Y+2,CW,1)}
   for(const X of [2,29])for(let Y=0;Y<RTH;Y+=6)px(10,X,Y,'#3b2a1c');
+  // 11 concrete footpath: poured in short lengths, darker damp edges
+  fill(11,'#b3ada3',['#a59f95','#bfb9af','#9c968c']);joints(11,'#8b867d',5);for(const X of [0,1,30,31])for(let y=0;y<RTH;y++)if(rn()<.6)px(11,X,y,'#8f8b7c');
+  // 12 dirt lane: coral gravel with two worn wheel tracks
+  fill(12,'#c6b592',['#b5a37f','#d6c8a8','#a8966f']);for(const X0 of [5,21])for(let y=0;y<RTH;y++)for(let X=X0;X<X0+6;X++)if(rn()<.55)px(12,X,y,'#ddd0b2');for(let i=0;i<9;i++){x.fillStyle='#ab9870';x.fillRect(12*CW+4+Math.floor(rn()*22),Math.floor(rn()*60),3,3)}
+  // 13 dirt path: trodden earth, grass creeping in at the edges
+  fill(13,'#b39a72',['#a38a63','#c3ab84','#947c57']);for(const X of [0,1,2,3,28,29,30,31])for(let y=0;y<RTH;y++)if(rn()<.42)px(13,X,y,rn()<.5?'#7f9a52':'#8a8a55');
  });
  roadTex.wrapS=THREE.ClampToEdgeWrapping;roadTex.wrapT=THREE.RepeatWrapping;roadTex.minFilter=THREE.NearestMipmapLinearFilter;roadTex.anisotropy=4;
  const RP=[],RU=[];
@@ -222,7 +261,13 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
     if(flat==null&&v.some(q=>ISL.hill(q[0],q[2])>0)){drape(v,lift);continue}
     for(const k of [0,1,2,2,1,3]){RP.push(v[k][0],v[k][1],v[k][2]);RU.push(v[k][3],v[k][4])}}}
  }
- for(const r of D.roads){const dm=r.c==='pedestrian'&&Math.hypot(r.p[0]+470,r.p[1]+1200)<380,w=dm?7.5:(ROADW[r.c]||[3])[0];ribbon(r.p,w,dm?RS.dmall:RS[r.c]??RS.footway);roadSegs(r.p,w/2,RLIFT[dm?RS.dmall:RS[r.c]??RS.footway])}
+ /* 2.30: what a road is made of: what OpenStreetMap says (r.s), or else what is usual there: concrete among houses, sand by the beach, dirt in the woods */
+ const HC=new Map();for(const b of D.buildings)if(b.p.length>5){const k=Math.floor(b.p[0]/24)*100000+Math.floor(b.p[1]/24);HC.set(k,(HC.get(k)||0)+1)}
+ const homes=(x,y)=>{let n=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)n+=HC.get((Math.floor(x/24)+a)*100000+Math.floor(y/24)+b)||0;return n};
+ const surf=r=>{const c=r.c,s=r.s||'',base=RS[c]??RS.footway,foot=c==='footway'||c==='path'||c==='steps'||c==='pedestrian'||c==='track';if(base<3||c==='cycleway')return base;
+  if(/paving|pebble/.test(s))return foot?RS.pedestrian:base;if(s==='sand')return foot?RS.footway:12;if(/unpaved|ground|dirt|gravel|compacted|grass/.test(s))return c==='track'?RS.track:foot?13:12;if(/concrete|paved|asphalt/.test(s))return c==='pedestrian'?RS.pedestrian:foot?11:base;
+  if(c==='footway'||c==='path'||c==='steps'){const p=r.p,m=(p.length>>2)*2,x=p[m],y=p[m+1];if(ISL.wbSand&&ISL.wbSand(x,-y))return RS.footway;return homes(x,y)>=4||c==='steps'?11:13}return base};
+ for(const r of D.roads){const dm=r.c==='pedestrian'&&Math.hypot(r.p[0]+470,r.p[1]+1200)<380,w=dm?7.5:(ROADW[r.c]||[3])[0],st=dm?RS.dmall:surf(r);ribbon(r.p,w,st);roadSegs(r.p,w/2,RLIFT[st])}
  for(const p of D.piers)ribbon(p.p,4,RS.pier,.7);
  {const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(RP,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(RU,2));geo.computeVertexNormals();
   const m=new THREE.Mesh(geo,toon({map:roadTex,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));m.receiveShadow=true;m.userData.road=1;scene.add(m)}
@@ -233,7 +278,7 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
  const BC={hotel:'#f3a24a',shop:'#ec6a95',food:'#f5d04a',house:'#f2ece0',civic:'#9a8ee0',commercial:'#bccbdc',other:'#e2d9c8'};
  const TIN=['#b5473a','#3f6fae','#4f8f5a','#8b9299','#a7613a','#c9c2b4'],THATCH='#a07d45';
  const BP=[],BCOL=[],BUV=[],BST=[],LP={push(){}};   /* 2.29: no black edge lines on the buildings */ ISL.bl=[];ISL.grid=new Map();
- const tanks=[[],[],[]],acs=[],huts=[];
+ const tanks=[[],[],[]],acs=[],huts=[],APR=[];
  var BLDX={sg:[],aw:0,bal:0,awMax:LOWQ?1600:3200,balMax:LOWQ?6000:16000,rf:0,rfMax:LOWQ?1800:5000};ISL.bldx=BLDX;
  let bseed=3;const br=()=>{bseed=(bseed*16807)%2147483647;return bseed/2147483647};
  // roads that carry vehicles, in data coords (x,y); a 24 m grid of segments with their half widths
@@ -376,9 +421,21 @@ void main(){vec2 dd=uHalf-abs(vW);float ae=max(uFly,1.-smoothstep(-200.,2600.,mi
   }
   const poly=[];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
   for(let i=0;i<n;i++){const x=p[2*i],z=-p[2*i+1];poly.push(x,z);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
-  const id=ISL.bl.push({p:poly,x0,x1,z0,z1,top})-1;
+  const id=ISL.bl.push({p:poly,x0,x1,z0,z1,top})-1;if(b.k!=='hotel'&&LITE<2)APR.push(poly);
   for(let cx=Math.floor(x0/32);cx<=Math.floor(x1/32);cx++)for(let cz=Math.floor(z0/32);cz<=Math.floor(z1/32);cz++){const key=cx*100000+cz;(ISL.grid.get(key)||ISL.grid.set(key,[]).get(key)).push(id)}
  }
+ /* 2.30: a strip of concrete round the foot of each house, as wide as a step, following its walls */
+ {const V=[],I=[];APR.forEach((q,bi)=>{const n=q.length/2;let a=0;for(let i=0,j=n-1;i<n;j=i++)a+=q[2*j]*q[2*i+1]-q[2*i]*q[2*j+1];if(Math.abs(a)<16||q[1]>3600||ISL.hill(q[0],q[1])>0||ISL.hill(q[n&~1],q[(n&~1)+1])>0)return;
+   const s=a>0?1:-1,w=.55+((bi*7919)%97)/97*.75,b0=V.length/3;
+   for(let i=0;i<n;i++){const p=(i+n-1)%n,x=(i+1)%n;let ax=q[2*i]-q[2*p],az=q[2*i+1]-q[2*p+1],bx=q[2*x]-q[2*i],bz=q[2*x+1]-q[2*i+1];const la=Math.hypot(ax,az)||1,lb=Math.hypot(bx,bz)||1;ax/=la;az/=la;bx/=lb;bz/=lb;
+    let mx=az+bz,mz=-ax-bx;const l=Math.hypot(mx,mz)||1;mx/=l;mz/=l;const k=s*w/Math.max(.45,mx*az-mz*ax),X=q[2*i],Z=q[2*i+1],ox=X+mx*k,oz=Z+mz*k;
+    V.push(X,Math.max(islandH(X,Z),.2)+.075,Z,ox,Math.max(islandH(ox,oz),.2)+.065,oz);const c=b0+2*i,d=b0+2*x;if(s>0)I.push(c,d,c+1,d,d+1,c+1);else I.push(c,c+1,d,d,c+1,d+1)}});
+  const g=new THREE.BufferGeometry(),N=new Float32Array(V.length);for(let i=1;i<N.length;i+=3)N[i]=1;g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setIndex(I);
+  const m=toon({color:'#ffffff',side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+  m.onBeforeCompile=sh=>{sh.uniforms.uWv={value:WAVES};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=position;');
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;uniform sampler2D uWv;\n'+GFN).replace('#include <map_fragment>',`float gd=length(vWP-cameraPosition),gf=clamp(1.-gd/160.,0.,1.),n=texture2D(uWv,vWP.xz*.19).a+(texture2D(uWv,vWP.zx*.87).a-.5)*.75*gf*gf;
+    diffuseColor.rgb*=gConc(vWP.xz,n,texture2D(uWv,vWP.zx*.017).a,texture2D(uWv,vWP.xz*.041).a,clamp(1.4-gd/38.,0.,1.))*1.05;`)};
+  m.customProgramCacheKey=()=>'apron';const a=new THREE.Mesh(g,m);a.receiveShadow=true;a.userData.road=1;scene.add(a);ISL.aprons=I.length/3}
  {/* 2.29: the walls. One picture of 8 styles side by side, 128 px for a 3.4 m bay, upper floor above ground floor. What is drawn with
      F and G takes the colour of the house (light greys only); what is drawn with O keeps its own colour. Glass must stay dark and
      bluish: fire looks for texels darker than .36, the night lights for blue ones darker than .55. */

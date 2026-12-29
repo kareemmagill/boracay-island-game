@@ -77,8 +77,9 @@ function buildStreetscape(D){
  // texture: 0 pavement, 1 pavement with a manhole, 2 striped kerb, 3 grey kerb, 4-7 walls
  const NC=8,CW=16,TH=32;
  const tex=texCanvas(NC*CW,TH,(x)=>{let s=7;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};
-  for(const c of [0,1]){x.fillStyle='#bdb7ae';x.fillRect(c*CW,0,CW,TH);for(let i=0;i<120;i++){x.fillStyle=r()<.5?'#b2aca3':'#c8c2b9';x.fillRect(c*CW+Math.floor(r()*CW),Math.floor(r()*TH),1,1)}
-   x.fillStyle='#a39d95';for(let y=0;y<TH;y+=8)x.fillRect(c*CW,y,CW,1);x.fillRect(c*CW+CW-1,0,1,TH);x.fillStyle='#d7d1c8';x.fillRect(c*CW,0,1,TH)}
+  /* 2.30: interlocking paving bricks between two concrete edges, as along the real main road */
+  for(const c of [0,1]){x.fillStyle='#97877c';x.fillRect(c*CW,0,CW,TH);const T=['#bfa595','#b59a89','#c8b1a1','#b8a79b','#c4aa97'];for(let y=0;y<TH;y+=2)for(let X=-(y>>1)%2*2;X<CW;X+=4){x.fillStyle=T[Math.floor(r()*5)];const a=Math.max(0,X),b=Math.min(CW,X+3);if(b>a){x.globalAlpha=1;x.fillRect(c*CW+a,y,b-a,2);x.globalAlpha=.35;x.fillStyle='#8d7c70';x.fillRect(c*CW+a,y,b-a,1);x.globalAlpha=1}}
+   x.fillStyle='#c6c0b6';x.fillRect(c*CW,0,1,TH);x.fillRect(c*CW+CW-1,0,1,TH)}
   x.fillStyle='#5a5660';x.beginPath();x.arc(CW+8,16,5,0,7);x.fill();x.fillStyle='#77737c';x.beginPath();x.arc(CW+8,16,4,0,7);x.fill();x.fillStyle='#5a5660';for(let i=-3;i<=3;i+=2)x.fillRect(CW+5,16+i,7,1);
   for(let y=0;y<TH;y++){x.fillStyle=Math.floor(y/4)%2?'#f2c230':'#25222a';x.fillRect(2*CW,y,CW,1)}
   x.fillStyle='#a8a29a';x.fillRect(3*CW,0,CW,TH);x.fillStyle='#c4beb6';x.fillRect(3*CW,0,CW,2);
