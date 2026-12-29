@@ -600,7 +600,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.20',d:'28 Dec 2026',notes:[
+var BUILD={v:'Beta 2.21',d:'29 Dec 2026',notes:[
+  ['Electrocuted in free roam? That now ends your holiday: every day you had left goes at once and you go straight to the end screen with your holiday score. In Level 1 you still start again near the spot','drive'],
   ['Electrocuted? You still start again near the spot, and now the line crew has been: the wire that got you (and any old dead wires there) is gone and the fallen pole stands again, so nothing is left lying on the road','level1'],
   ['Knock trees down with any car: a tricycle fells small trees (bananas, young palms), a car trees up to about 10 m (rain, flame and mango trees), a van, pickup, jeepney or truck any tree. The heavier and faster you are, the bigger the tree, and felling one slows you down. Crashed traffic and police cars fell trees too, and felled trees grow back once you are far away. On your holiday score a tree pays by its size: ₱200 small, ₱500 medium, ₱800 big','drive'],
   ['Smash the little roadside sari-sari stores: hit one hard enough (a tricycle at about 21 mph, a car at about 13 mph, a van, jeepney or truck at 10 mph or less) and it bursts into dust, tin sheets, planks and goods. It slows you down, scatters people and counts as vandalism; a crew rebuilds it once you are far away','drive'],
@@ -4353,7 +4354,7 @@ function die(cause){
  if(MODE&&MODE.exit)MODE.exit(true);if(car.driving)exitCar();
  CRIME.state='dead';CRIME.stT=0;FIGHT.downT=99;FIGHT.hp=0;pAnim.walk=false;
  const h=CRIME.dest=nearestOf(HOSPITALS,player.position.x,player.position.z);
- fate('dead','HOLIDAY OVER',deathLine(cause));
+ fate('dead','HOLIDAY OVER',deathLine(cause)+(cause==='electrocuted'&&GAME.lives>1?' · a live wire ends your holiday':''));
  CRIME.emit('died',cause);return true}
 function respawn(){
  setTimeout(()=>{const was=CRIME.heat;CRIME.heat=0;CRIME.pts=0;CRIME.last=null;CRIME.calls.length=0;CRIME.copK=0;CRIME.seenT=0;if(was)CRIME.emit('heat',0,was)},0);   /* a new day always starts with no Heat */
@@ -4425,7 +4426,7 @@ const GAME={lives:3,max:3,score:0,lifeAt:0,lifeT:0,tab:'all',
  /* a life just ended: its score is what was earned since it began. A new personal best goes to the BEST LIFE board under the saved name */
  lifeEnd(){const ls0=Math.max(0,this.score-this.lifeAt);(this.lifeS=this.lifeS||[]).push(ls0);setTimeout(()=>toast('Day '+this.lifeS.length+' score: '+this.fmt(ls0),2.6),900);const ls=ls0,dur=Math.round((performance.now()-(this.lifeT||performance.now()))/1000);this.lifeAt=this.score;this.lifeT=performance.now();
   if(ls>0&&dur>=10&&ls>this.bestLife()){try{localStorage.setItem('boracay.bestLife',ls)}catch(_){}this.pendLife={s:ls,d:dur};this.sendLife();if(this.name())setTimeout(()=>toast('New best day!',2.4),3600)}
-  if(!this.name()&&!this.asked)setTimeout(()=>this.ask(),1400)},
+  if(!this.name()&&!this.asked)setTimeout(()=>{if(this.lives>0)this.ask()},1400)},   /* 2.21: once the holiday is over, the end screen asks for the name instead */
  sendLife(){const n=this.name(),p=this.pendLife;if(!n||!p||!NET.lifeLive)return;this.pendLife=null;NET.submit(n,p.s,p.d,'life').then(()=>NET.loadLife()).catch(()=>{})},
  /* the first time you die on this device: ask for a name once, then every new best is saved under it */
  ask(force){if(!force&&(this.asked||this.name())||document.getElementById('nameAsk'))return;this.asked=true;const d=document.createElement('div');d.id='nameAsk';
@@ -4440,11 +4441,11 @@ const GAME={lives:3,max:3,score:0,lifeAt:0,lifeT:0,tab:'all',
  banked(){return typeof SHOPS!=='undefined'?Math.max(0,Math.round(SHOPS.bank)):0},
  add(n){this.score+=Math.max(0,Math.round(n||0))},
  hud(){const e=document.getElementById('lives');if(e)e.innerHTML='<em>DAYS</em>'+Array.from({length:this.max},(_,i)=>'<i class="'+(i<this.lives?'on':'')+'">♥</i>').join('')},
- lose(){if(this.lives<=0)return;this.lives--;this.hud();const f=document.getElementById('fate'),sm=f&&f.lastChild;
+ lose(all){if(this.lives<=0)return;const gone=this.max-this.lives;this.lives=all?0:this.lives-1;this.hud();   /* 2.21: lose(true) takes every day that is left */const f=document.getElementById('fate'),sm=f&&f.lastChild;
   if(!f||!sm)return;const old=f.querySelector('.lx');if(old)old.remove();
   /* big hearts: those lost earlier already crossed out, the one lost now gets slashed, then the count slams in */
   const lx=document.createElement('div'),lost=this.max-this.lives;lx.className='lx';
-  lx.innerHTML=Array.from({length:this.max},(_,i)=>'<i class="'+(i<lost-1?'gone':i===lost-1?'cut':'')+'">♥</i>').join('')+
+  lx.innerHTML=Array.from({length:this.max},(_,i)=>'<i class="'+(i<gone?'gone':i<lost?'cut':'')+'">♥</i>').join('')+
    '<em class="'+(this.lives<=1?'last':'')+'">'+(this.lives?this.lives+(this.lives>1?' DAYS LEFT':' DAY LEFT'):'NO DAYS LEFT')+'</em>';
   f.insertBefore(lx,sm);
   setTimeout(()=>{if(!lx.isConnected)return;const fr=document.getElementById('frame');if(fr){fr.classList.remove('shake','shakeB');void fr.offsetWidth;fr.classList.add('shakeB');setTimeout(()=>fr.classList.remove('shakeB'),700)}},1000)},
@@ -4481,7 +4482,8 @@ const GAME={lives:3,max:3,score:0,lifeAt:0,lifeT:0,tab:'all',
  again(){this.lives=this.max;this.score=0;this.lifeS=[];this.lifeAt=0;this.lifeT=performance.now();this.fin=0;this.done=false;this.saved=false;this.me=-1;this.told=true;this.net=null;this.t0=performance.now();NET.play();
   if(typeof SHOPS!=='undefined'){SHOPS.bank=0;SHOPS.save()}const g=document.getElementById('gover');if(g){g.hidden=true;g.innerHTML=''}this.open=false;
   CRIME.cash=0;if(CRIME.state)respawn();CRIME.cash=2000;CRIME.shown=2000;try{CLOTHES.reset()}catch(e){}if(typeof SCORE!=='undefined')SCORE.reset();ARMS.reset();this.hud();setTimeout(()=>toast('New 3-day holiday · bank your cash to multiply your score!',4.5),4800)}};
-CRIME.on('busted',()=>{GAME.lifeEnd();GAME.lose()});CRIME.on('died',()=>{if(typeof PRAG!=='undefined'&&PRAG.fq){PRAG.after=()=>{GAME.lifeEnd();GAME.lose()};return}GAME.lifeEnd();GAME.lose()});   /* a blast death shows its screen later: score the day after it */
+CRIME.on('busted',()=>{GAME.lifeEnd();GAME.lose()});CRIME.on('died',c=>{const all=c==='electrocuted';   /* 2.21 (Kareem): in free roam a live wire ends the whole holiday: no days are left, so the end screen comes next, not a new day on a beach */
+ if(typeof PRAG!=='undefined'&&PRAG.fq){PRAG.after=()=>{GAME.lifeEnd();GAME.lose(all)};return}GAME.lifeEnd();GAME.lose(all)});   /* a blast death shows its screen later: score the day after it */
 CRIME.on('respawn',()=>{ARMS.newLife();if(GAME.done)return;const n=GAME.max-GAME.lives+1;if(n>1)setTimeout(()=>{if(!CRIME.state&&!GAME.done)toast('Day '+n+' of '+GAME.max+' · Heat cleared',3)},4700)});
 addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if((e.key||'').toLowerCase()==='l')GAME.toggle()});
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#lives');if(b)GAME.toggle()});
