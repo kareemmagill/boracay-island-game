@@ -1,22 +1,11 @@
 // Swimming, the swell and foam, boats you can take, boats that ram each other, beached dinghies and fuel.
 // Each //@@ line starts a part; its number is its place in the game. How this works: src/README.md
 
-//@@ 0200 bangka, M.bangkas, paraw, M.paraws
-// bangka: white outrigger boat with bamboo floats and a canopy
-const bangka=(stripe,roof,len)=>{const L=len,h=[];
- h.push([B(L*.78,.9,1.4),WHITE,[0,.35,0]],[B(L*.16,.75,1),WHITE,[L*.46,.6,0],[0,0,.32]],[B(L*.12,.7,.95),WHITE,[-L*.44,.55,0],[0,0,-.28]],[B(L*.8,.2,1.42),stripe,[0,.62,0]],
-  [CY(.13,.13,L*.95,6),'#d9c27a',[0,.18,3.1],[0,0,Math.PI/2]],[CY(.13,.13,L*.95,6),'#d9c27a',[0,.18,-3.1],[0,0,Math.PI/2]]);
- for(const x of [-L*.28,0,L*.28])h.push([B(.16,.16,6.6),'#6b4b2e',[x,1,0]]);
- if(roof){for(const x of [-L*.2,L*.2])for(const z of [-.6,.6])h.push([CY(.05,.05,1.5),'#ddd',[x,1.55,z]]);h.push([B(L*.5,.08,1.6),roof,[0,2.3,0]])}
- return kit(h)};
-M.bangkas=[bangka('#2f7fd1','#2f7fd1',12),bangka('#e8372c','#f6d34a',11),bangka('#3aa655',null,9),bangka('#f2a51c','#ffffff',13)];
-// paraw: narrow sailing outrigger with a striped sail
-const paraw=cols=>{const h=[[B(7,.55,.7),WHITE,[0,.25,0]],[B(1,.45,.5),WHITE,[3.6,.4,0],[0,0,.35]],[CY(.1,.1,8,6),'#d9c27a',[0,.12,2.4],[0,0,Math.PI/2]],[CY(.1,.1,8,6),'#d9c27a',[0,.12,-2.4],[0,0,Math.PI/2]],
-  [B(.12,.12,5),'#6b4b2e',[1.2,.6,0]],[B(.12,.12,5),'#6b4b2e',[-1.4,.6,0]],[CY(.06,.08,7),'#7b5a3a',[1,3.8,0]]];
- cols.forEach((c,i)=>{const sh=new THREE.Shape();const y0=1.2+i*1.9,y1=y0+1.9,w0=3.4-i*.8,w1=3.4-(i+1)*.8;sh.moveTo(1-w0*.5,y0);sh.lineTo(1+w0*.5,y0);sh.lineTo(1+w1*.5,y1);sh.lineTo(1-w1*.5,y1);
-  h.push([new THREE.ShapeGeometry(sh),c,[0,0,.08]])});
- return kit(h)};
-M.paraws=[paraw(['#e8372c','#f6d34a','#2f7fd1']),paraw(['#ffffff','#e8372c','#ffffff']),paraw(['#3aa655','#f6d34a','#e8372c'])];
+//@@ 0200 M.bangkas, M.paraws
+// the shared boat models (shapes in boat-shapes.js); the sizes below are measured from them, so keep the lengths
+M.bangkas=[BSHAPE.bangka({stripe:'#2f7fd1',roof:'#2f7fd1',len:12,name:'AMIHAN',arm:'#3b86d2',trim:'#f3f1ea'}),BSHAPE.bangka({stripe:'#c9342a',roof:'#f0cf5a',len:11,name:'STA. MARIA',low:'#7e2a24'}),
+ BSHAPE.bangka({stripe:'#2f9a6a',roof:null,len:9,name:'JUN-JUN',low:'#1f6b4c',arm:'#d9c07c'}),BSHAPE.bangka({stripe:'#36b3a6',roof:'#f3f1ea',len:13,name:'PUKA QUEEN',low:'#1f7f78',arm:'#36b3a6'})];
+M.paraws=[BSHAPE.paraw({main:'#1f5fc4',jib:'#1f5fc4',name:'BON VOYAGE'}),BSHAPE.paraw({main:'#f4f2ea',main2:'#5aa9dc',jib:'#f4f2ea',jib2:'#5aa9dc',name:'WHITE WIND',band:'#36b3a6'}),BSHAPE.paraw({main:'#2a78d8',jib:'#d8392c',name:'MICAELLA',band:'#e2542a'})];
 //@@ 0680 BOAT, SEA, seaDepth, seaPB, seaWave, seaDim, SEA_BD, SEA_PD, SEA_PS, SEA_FLAG, SEA_DIVER, _so, …
 // ---------- the sea: swimming, road vehicles that drown, and boats you can take over ----------
 // One steady trade wind from the east-northeast (the Amihan) drives the paraws and the swell. BOAT.wind: {x,z} is the unit
@@ -34,9 +23,9 @@ function seaWave(x,z){const W=BOAT.W,a=x*W.x+z*W.z,b=x*W.z-z*W.x;return .1*Math.
 function seaDim(g,k){g.computeBoundingBox();const b=g.boundingBox,hl=(b.max.x-b.min.x)/2,rr=k?2:2.6;
  return {k,hl,cx:(b.max.x+b.min.x)/2,out:b.max.z-.15,hw:k?.38:.72,rr,q:Math.max(0,hl-rr),deck:k?.53:.8,ry:k?-.1:-.15,bot:k?-.03:-.1,helm:-hl+(k?1:1.7),dr:k?.4:.5,cf:k?.022:.09,cr:k?.09:.06,lf:k?.05:.2,ls:k?3:1.5,kr:k?.14:.05,I:hl*hl/3}}
 const SEA_BD=M.bangkas.map(g=>seaDim(g,0)),SEA_PD=seaDim(M.paraws[0],1);
-// a free paraw's sail swings on its mast: split each model into hull and sail (the sail is its last three quads, 18 vertices)
-const SEA_PS=M.paraws.map(g=>{const n=g.attributes.position.count,sub=(a,b)=>{const o=new THREE.BufferGeometry();for(const k of ['position','normal','color'])o.setAttribute(k,new THREE.Float32BufferAttribute(g.attributes[k].array.slice(a*3,b*3),3));return o};
- const sail=sub(n-18,n);sail.translate(-1,0,0);return {hull:sub(0,n-18),sail}});
+// a free paraw's sail swings on its mast: split each model into hull and sail (the sail is the last part of the model, from userData.sail on)
+const SEA_PS=M.paraws.map(g=>{const n=g.attributes.position.count,n0=g.userData.sail,sub=(a,b)=>{const o=new THREE.BufferGeometry();for(const k of ['position','normal','color'])o.setAttribute(k,new THREE.Float32BufferAttribute(g.attributes[k].array.slice(a*3,b*3),3));return o};
+ const sail=sub(n0,n);sail.translate(-1,0,0);return {hull:sub(0,n0),sail}});
 const SEA_FLAG=kit([[B(.9,.2,.03),'#e8372c',[.45,0,0]]]);   // masthead pennant, streams downwind
 const SEA_DIVER=kit([[ICO(.14),'#c98b5e',[0,.1,.2]],[B(.22,.1,.18),'#3b2a20',[0,.19,.15]],[B(.46,.12,.24),'#e8372c',[0,0,0]],[B(.1,.07,.55),'#c98b5e',[.28,.02,.15]],[B(.1,.07,.55),'#c98b5e',[-.28,.02,-.12]]]);
 const _so=new THREE.Object3D();_so.rotation.order='YZX';const SEA_M0=new THREE.Matrix4().makeScale(0,0,0);

@@ -16,19 +16,20 @@ function copModel(gun,variant){
  if(gun)bx(.07,.24,.11,'#1b1a1f',0,-.68,.05,P.arms[0]);
  return P;
 }
-function copSeated(seat,ride){const M=copModel(false),g=new THREE.Group(),sc=ride?.92:.85;g.add(M.g);M.g.rotation.y=Math.PI/2;M.g.scale.setScalar(sc);M.g.position.set(seat[0],seat[1]-.92*sc,seat[2]);
+function copSeated(seat,ride){const M=copModel(false),g=new THREE.Group(),sc=ride?.92:.85;g.add(M.g);M.g.rotation.y=Math.PI/2;M.g.scale.setScalar(sc);M.g.position.set(seat[0],seat[1]-.92*sc,seat[2]);bendKnees(M,ride?1.2:1.42);
  if(ride){M.legs.forEach((l,i)=>{l.rotation.x=-.95;l.rotation.z=(i?-1:1)*.18});M.arms.forEach(a=>a.rotation.x=-1.05)}else{M.legs.forEach(l=>l.rotation.x=-Math.PI/2);M.arms.forEach(a=>a.rotation.x=-1.2)}
  return g}
-// police vehicles: [VT index, livery band part, light bar base and the two lamp positions]
-const POL_VT={9:{band:[B(3.72,.16,1.63),'#1f4fa8',[0,.8,0]],bar:[B(.42,.08,1.1),'#26252b',[-.4,1.66,0]],lamps:[[-.4,1.75,.3],[-.4,1.75,-.3]],ls:[.34,.13,.42]},
- 10:{band:[B(4.62,.2,1.92),'#1f4fa8',[0,1.12,0]],bar:[B(.45,.08,1.2),'#26252b',[-.45,2.24,0]],lamps:[[-.45,2.33,.32],[-.45,2.33,-.32]],ls:[.36,.13,.46]},
- 6:{band:[B(.52,.1,.32),'#1f4fa8',[.25,.98,0]],bar:[B(.06,.5,.06),'#26252b',[-.62,1.2,0]],lamps:[[-.62,1.5,.09],[-.62,1.5,-.09]],ls:[.1,.12,.12]}};
+// the blue stripe along the doors, with the word for police over it
+const polBand=(w,h,x,y,z,t)=>[1,-1].flatMap(s=>[[B(w,h,.012),'#1f4fa8',[x,y,s*z]],[SHP.word('PULISYA',t),'#f4f1ea',[x,y,s*(z+.009)],[0,s>0?0:Math.PI,0]]]);
+// police vehicles: [VT index, livery band parts, light bar base and the two lamp positions]
+const POL_VT={9:{band:polBand(2.3,.15,0,.72,.806,.12),bar:[B(.42,.08,1.1),'#26252b',[-.4,1.66,0]],lamps:[[-.4,1.75,.3],[-.4,1.75,-.3]],ls:[.34,.13,.42]},
+ 10:{band:polBand(2.85,.2,-.1,.98,.952,.15),bar:[B(.45,.08,1.2),'#26252b',[-.45,2.24,0]],lamps:[[-.45,2.33,.32],[-.45,2.33,-.32]],ls:[.36,.13,.46]},
+ 6:{band:[[B(.3,.09,.29),'#1f4fa8',[.2,.93,0]]],bar:[B(.06,.5,.06),'#26252b',[-.62,1.2,0]],lamps:[[-.62,1.5,.09],[-.62,1.5,-.09]],ls:[.1,.12,.12]}};
 const POL_GEO={};
 function polGeo(ti,crew){const k=ti+'|'+crew;if(POL_GEO[k])return POL_GEO[k];const T=VT[ti],L=POL_VT[ti];
- const parts=T.parts.map(p=>p[1]==='$'?[p[0],'#f4f1ea',...p.slice(2)]:p);parts.push(L.band,L.bar);
- for(const [f,s] of T.wh)parts.push([CY(T.wr,T.wr,T.ww,10),'#2a2830',[f,T.wr,s],[Math.PI/2,0,0]],[CY(T.wr*.5,T.wr*.5,T.ww+.02,8),'#d9d6de',[f,T.wr,s],[Math.PI/2,0,0]]);
- const list=[kit(parts)];if(crew){list.push(mergeGroup(copSeated(T.seat,T.ride)));if(!T.bike)list.push(mergeGroup(copSeated([T.seat[0],T.seat[1],-T.seat[2]],0)))}
- return POL_GEO[k]=concatGeo(list)}
+ const parts=inPaint(T,'#f4f1ea');parts.push(...L.band,L.bar);for(const [f,s] of T.wh)parts.push(...SHP.at(wheelParts(T,12),f,T.wr,s));
+ const list=[SHP.kit(parts)];if(crew){list.push(mergeGroup(copSeated(T.seat,T.ride)));if(!T.bike)list.push(mergeGroup(copSeated([T.seat[0],T.seat[1],-T.seat[2]],0)))}
+ return POL_GEO[k]=SHP.pack(SHP.cat(list))}
 const POL_LAMP={r1:new THREE.MeshBasicMaterial({color:'#ff2a1e'}),r0:new THREE.MeshBasicMaterial({color:'#5a1712'}),b1:new THREE.MeshBasicMaterial({color:'#2f7bff'}),b0:new THREE.MeshBasicMaterial({color:'#17265a'})};
 function polLamps(parent,ti,dy){const L=POL_VT[ti],g=B(...L.ls);return L.lamps.map((p,i)=>{const m=new THREE.Mesh(g,i?POL_LAMP.b0:POL_LAMP.r0);m.position.set(p[0],p[1]-(dy||0),p[2]);parent.add(m);return m})}
 function polFlash(lamps,on,ph){const f=((t+ph)*5|0)%2;lamps[0].material=on&&f?POL_LAMP.r1:POL_LAMP.r0;lamps[1].material=on&&!f?POL_LAMP.b1:POL_LAMP.b0}

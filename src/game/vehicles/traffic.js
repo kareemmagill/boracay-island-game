@@ -171,8 +171,8 @@ if(typeof DMG!=='undefined'&&DMG.on)DMG.on('boom',(x,z)=>TRAF.scare&&TRAF.scare(
 // world vehicles: parked, or driven along the roads with people inside
 const VEH=[],PEDS=[],ABAND=[];   /* ABAND: rides you left behind, oldest first (only the last 10 are kept) */
 function addVeh(ti,ci,x,z,yaw,mode,extra){const ai=mode==='ai',drv=ai?(ti*3+ci)%LOOKS.length:null;
- const g=vehGeo(ti,ci,drv,ai),pl=TRAF.pool.get(g),m=pl&&pl.length?pl.pop():new THREE.Mesh(g,kitMat);m.rotation.order='YXZ';m.castShadow=true;m.receiveShadow=true;m.position.set(x,Math.max(islandH(x,z),.2),z);m.rotation.set(0,yaw,0);scene.add(m);
- const v=Object.assign({ti,ci,x,z,yaw,mode,mesh:m,drv,v:0},extra||{});VEH.push(v);return v}
+ const far=ISL.ready&&Math.hypot(x-focus.x,z-focus.z)>42,g=vehGeo(ti,ci,drv,ai,far),pl=TRAF.pool.get(g),m=pl&&pl.length?pl.pop():new THREE.Mesh(g,vehMat);m.rotation.order='YXZ';m.castShadow=true;m.receiveShadow=true;m.position.set(x,Math.max(islandH(x,z),.2),z);m.rotation.set(0,yaw,0);scene.add(m);
+ const v=Object.assign({ti,ci,x,z,yaw,mode,mesh:m,drv0:drv,drv,v:0,far,gp:ai},extra||{});VEH.push(v);return v}
 //@@ 1710 removeVeh, buildVehicles, stepVehicles
 function removeVeh(v){const j=VEH.indexOf(v);if(j<0)return;scene.remove(v.mesh);VEH.splice(j,1);const g=v.mesh.geometry;(TRAF.pool.get(g)||TRAF.pool.set(g,[]).get(g)).push(v.mesh);const i=TRAF.list.indexOf(v);if(i>=0)TRAF.list.splice(i,1)}
 function buildVehicles(D){
@@ -207,8 +207,12 @@ function buildVehicles(D){
  TRAF.build(D);
  ISL.counts.vehicles={parked:VEH.filter(v=>v.mode==='parked').length,driving:VEH.filter(v=>v.mode==='ai').length};
 }
+/* vehicles near you are drawn in full, the rest in the light version; a few are looked at each frame */
+let _lodI=0;
+function vehDetail(){const n=VEH.length;for(let k=Math.min(n,14);k>0;k--){const v=VEH[_lodI=(_lodI+1)%n];if(v.pol)continue;const d=Math.hypot(v.x-focus.x,v.z-focus.z),far=v.far?d>38:d>44;if(far===!!v.far)continue;v.far=far;v.mesh.geometry=vehGeo(v.ti,v.ci,v.gp?v.drv0:null,v.gp,far)}}
 function stepVehicles(dt){
  if(!ISL.ready||where!=='island')return;
+ vehDetail();
  TRAF.step(dt);
  if(ABAND.length>10){const o=ABAND[0],F=car.driving?car:player.position;if(VEH.indexOf(o)<0||o.mode!=='parked')ABAND.shift();else if(Math.hypot(o.x-F.x,o.z-F.z)>250){ABAND.shift();removeVeh(o)}}
  for(let i=PEDS.length-1;i>=0;i--){const p=PEDS[i];p.t+=dt;const M=p.M;

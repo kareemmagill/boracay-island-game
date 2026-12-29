@@ -107,16 +107,16 @@ var GANG={list:[],props:[],dying:[],COST:1000,HP:[60,80,100,120,150],MAX:25,PER:
  seats(T){const [x,y,z]=T.seat,n=T.n,P=(a,b,c,r)=>[a,b,c,r?1:0];
   if(/bicycle|mountain bike/.test(n))return[];
   if(/scooter|motorbike|e-bike|ATV/.test(n))return[P(x-.45,y+.04,z,1)];
-  if(n==='tricycle')return[P(x+.25,y-.17,-z+.05),P(x-.35,y-.17,-z+.05),P(x-.45,y+.04,z,1)];
+  if(n==='tricycle')return[P(x+.08,y-.22,-z+.05),P(x-.4,y-.22,-z+.05),P(x-.45,y-.02,z,1)];
   if(n==='pedicab')return[P(x+.3,y-.15,-z),P(x-.3,y-.15,-z)];
   if(n==='e-trike')return[P(x-.85,y-.1,-.35),P(x-.85,y-.1,.35),P(x-1.45,y-.1,0)];
   if(n==='box truck')return[P(x,y,-z),P(x,y,0)];
-  const rows=n==='jeepney'||n==='shuttle'?5:n==='van'||n==='multicab'?2:1,out=[P(x,y,-z)];
-  for(let r=0;r<rows;r++){const bx=x-1-r*.9;out.push(P(bx,y,z),P(bx,y,-z));if(rows===1)out.push(P(bx,y,0))}return out},
+  const yb=n==='jeepney'||n==='shuttle'?y:n==='hatchback'?y-.06:y-.12,rows=n==='jeepney'?3:n==='shuttle'?5:n==='van'||n==='multicab'?2:1,out=[P(x,y,-z)];
+  for(let r=0;r<rows;r++){const bx=x-(n==='hatchback'?.68:1)-r*.9;out.push(P(bx,yb,z),P(bx,yb,-z));if(rows===1)out.push(P(bx,yb,0))}return out},
  /* getting in: the top ranks take the free seats (bandanas on), everyone else runs after you; getting out: they climb off beside the vehicle */
  rideSync(drive){const key=drive?car.type:null;if(this.rideKey===key)return;
   for(const m of this.list)if(m.seat){if(m.seat.g.parent)m.seat.g.parent.remove(m.seat.g);m.seat=null;const a=Math.random()*6.283;m.x=car.x+Math.cos(a)*2;m.z=car.z+Math.sin(a)*2;m.g.visible=true;m.hid=false}
-  this.rideKey=key;if(!drive)return;const T=VT[car.type],seats=this.seats(T);let k=0,left=0;
+  this.rideKey=key;if(!drive)return;const T=VT[car.type],mt=typeof STORY!=='undefined'&&STORY.mate?mateSeat(T):null,seats=this.seats(T).filter(q=>!mt||Math.hypot(q[0]-mt[0],q[2]-mt[2])>.42);let k=0,left=0;
   for(const m of this.list){if(m.wait||m.join>0||m.hp<=0||m.burn>0)continue;if(k>=seats.length){left++;continue}const q=seats[k++];
    const S=seatedGroup(m.look||this.LOOKS[0],[q[0],q[1]-(T.rideH||0),q[2]],q[3]);S.M.body.add(ARMS.band());if(m.kind==='sec')this.secVest(S.M);
    S.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noCut=1}});car.body.add(S.g);m.seat=S;m.g.visible=false}

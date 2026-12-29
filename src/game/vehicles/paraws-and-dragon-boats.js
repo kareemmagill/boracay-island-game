@@ -6,33 +6,9 @@
    stern), a tall mast with rigging, the long double boom with the blue sail furled on it, bamboo outriggers on curved arms
    both sides, painted names. Unarmed: SAIL with the crew (₱1,500) and you take the helm; armed: you push one off yourself (Heat). */
 var PARAWS={built:false,err:0,list:[],PRICE:1500,NAMES:['WIND SONG','ONLY SON','KEEP SMILING','SEA BREEZE','LUCKY STAR','TWO BROTHERS','AMIHAN','BLUE MARLIN'],
- model(name,stern){const g=new THREE.Group(),F=FRONTS,W='#f4f3ee',mat=c=>toon({color:c}),bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(B(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
-  /* rebuilt (20 Dec): a slim plywood hull that sweeps up at both ends, a painted waterline band, the tall mast with a big striped
-     sail set on its boom, bamboo outriggers on curved arms and the netting either side where the passengers sit */
-  const HC=stern?'#1f5fa8':'#2a9d8f';
-  bx(6.4,.62,.86,W,0,.32,0);bx(6.42,.12,.88,HC,0,.08,0);bx(6.44,.06,.9,'#d8b04a',0,.62,0);
-  for(const [sx,rz] of [[1,.42],[-1,-.38]]){const e=bx(1.6,.5,.62,W,sx*3.7,.62,0);e.rotation.z=rz;const t=bx(.5,.18,.5,HC,sx*4.4,1.0,0);t.rotation.z=rz*1.2}
-  bx(5.6,.06,.7,'#b88a52',0,.66,0);   /* deck planks */
-  const nt=F.tex(256,48,(c,w,h)=>{c.clearRect(0,0,w,h);c.font='900 30px Impact,system-ui';c.textAlign='center';c.textBaseline='middle';const gr=c.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#e8372c');gr.addColorStop(.5,'#f6d34a');gr.addColorStop(1,'#3aa655');c.fillStyle=stern?gr:'#2a3a4a';c.fillText(name,w/2,h/2)});
-  for(const s of [1,-1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.45),new THREE.MeshBasicMaterial({map:nt,transparent:true,side:THREE.DoubleSide}));p.position.set(stern?-2.2:-1.6,.35,s*.47);if(s<0)p.rotation.y=Math.PI;g.add(p)}
-  const mast=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,9,8),mat('#e8e4d6'));mast.position.set(.8,4.9,0);g.add(mast);
-  /* the sail: a tall triangle from the masthead down to the long boom, in bright stripes */
-  const sc=document.createElement('canvas');sc.width=128;sc.height=256;{const c=sc.getContext('2d'),P=[['#f4efe4','#e8372c','#f6d34a','#2f7fd1'],['#f4efe4','#2a9d8f','#f2832c','#e0489a'],['#f6d34a','#e8372c','#2f7fd1','#f4efe4']][((name||'').length+(stern?1:0))%3];
-   for(let i=0;i<8;i++){c.fillStyle=P[i%4];c.fillRect(0,i*32,128,32)}c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=2;for(let i=1;i<8;i++){c.beginPath();c.moveTo(0,i*32);c.lineTo(128,i*32);c.stroke()}}
-  const stx=new THREE.CanvasTexture(sc),sg=new THREE.BufferGeometry(),top=[.8,9.1,0],ba=[.8,1.5,0],bb=[-5.2,1.15,0];
-  sg.setAttribute('position',new THREE.Float32BufferAttribute([...top,...ba,...bb],3));sg.setAttribute('uv',new THREE.Float32BufferAttribute([1,1,1,0,0,0],2));sg.computeVertexNormals();
-  const sail=new THREE.Mesh(sg,new THREE.MeshLambertMaterial({map:stx,side:THREE.DoubleSide}));sail.castShadow=true;g.add(sail);g.userData.sail=sail;
-  const boom=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,6.2,6),mat('#c9b48a'));boom.rotation.z=Math.PI/2+.06;boom.position.set(-2.2,1.33,0);g.add(boom);
-  const lm=new THREE.LineBasicMaterial({color:'#2a2a2a',transparent:true,opacity:.55}),pts=[];for(const [x,z] of [[4.3,0],[.8,3.3],[.8,-3.3],[-4.2,0]])pts.push(new THREE.Vector3(.8,9.2,0),new THREE.Vector3(x,.7,z));g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),lm));
-  /* outriggers: long bamboo floats on three curved arms each side, a net stretched between hull and float */
-  const net=document.createElement('canvas');net.width=net.height=64;{const c=net.getContext('2d');c.strokeStyle='#efe6cc';c.lineWidth=3;for(let i=0;i<=64;i+=10){c.beginPath();c.moveTo(i,0);c.lineTo(i,64);c.stroke();c.beginPath();c.moveTo(0,i);c.lineTo(64,i);c.stroke()}}
-  const ntx=new THREE.CanvasTexture(net);ntx.wrapS=ntx.wrapT=THREE.RepeatWrapping;ntx.repeat.set(5,2.5);
-  for(const sd of [1,-1]){const fl=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,7.6,7),mat('#e2c98f'));fl.rotation.z=Math.PI/2;fl.position.set(.1,.14,sd*3.3);g.add(fl);
-   for(const tip of [-1,1]){const c2=new THREE.Mesh(new THREE.ConeGeometry(.13,.6,7),mat('#e2c98f'));c2.rotation.z=-tip*Math.PI/2;c2.position.set(.1+tip*4.1,.14,sd*3.3);g.add(c2)}
-   for(const x of [-2.2,.6,2.8]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,3.5,5),mat('#d9c08a'));arm.rotation.x=Math.PI/2;arm.position.set(x,.92,sd*1.72);g.add(arm);
-    const d=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.85,5),mat('#d9c08a'));d.position.set(x,.52,sd*3.3);g.add(d)}
-   const nm=new THREE.Mesh(new THREE.PlaneGeometry(5,2.3),new THREE.MeshBasicMaterial({map:ntx,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));nm.rotation.x=-Math.PI/2;nm.position.set(.3,.9,sd*1.62);g.add(nm)}
-  return g},
+ /* a paraw drawn up at the beach: the same boat as the ones out sailing (boat-shapes.js), a size up, with its own name and sails */
+ _pg:{},model(name,stern){const g=new THREE.Group(),k=name+(stern?1:0),L=[{main:'#1f5fc4',jib:'#f3f1ea'},{main:'#2a78d8',jib:'#f3f1ea',jib2:'#d8392c',band:'#e2542a'},{main:'#1f5fc4',jib:'#1f5fc4',band:'#36b3a6'},{main:'#f4f2ea',main2:'#5aa9dc',jib:'#f4f2ea',band:'#1f5fa8'}],
+   m=new THREE.Mesh(this._pg[k]||(this._pg[k]=BSHAPE.paraw({...L[(name.length+(stern?1:0))%4],name})),kitMat);m.scale.setScalar(1.2);m.castShadow=true;g.add(m);return g},
  /* a dive boat after a photo: blue-and-white tube hull, flat blue canopy on steel posts, orange life jackets hung under it,
     red life rings, a rack of dive tanks along the rail, twin black outboards and a boarding ladder at the stern */
  dive(name){const g=new THREE.Group(),F=FRONTS,mat=c=>toon({color:c}),bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(B(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};

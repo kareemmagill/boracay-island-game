@@ -4,7 +4,10 @@
 //@@ 0040 BUILD, DEMO, newsRender
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.23',d:'29 Dec 2026',notes:[
+var BUILD={v:'Beta 2.24',d:'29 Dec 2026',notes:[
+  ['New look, part 2: every road vehicle is rebuilt from photos of the real ones. E-trikes in green and blue with the big sloping windscreen and the spare on the roof, motor tricycles with the steel sidecar, bent canopy and FOR HIRE board, jeepneys, vans, pickups, scooters. Shiny paint, real wheels, number plates. Like on the real island, most cars are now white','drive'],
+  ['Nobody\'s head sticks out of the roof any more. Your partner used to sit half a metre too high in everything you drove; now you, your partner, the gang and all the passengers sit properly under the roof, hats and all','level1'],
+  ['New bangkas and paraws: painted hulls that sweep up at the bow, bent arms, double bamboo floats, names on the side. The paraws carry the big blue sail with its long boom. The boat Shannon and Tox arrive on is new too','level1'],
   ['New look, part 1: the sea. The water now has ripples, mirrors the sky and glitters under the sun, and in the shallows you can see sunlight dancing on the bottom','rock'],
   ['New look, part 1: the sky and the light. A smooth blue sky with soft clouds, a warmer sun, natural shade, whiter sand and real-looking grass. Only the looks changed: everything plays the same','drive'],
   ['Frame meter: under the mini-map you now see how many frames a second the game really draws (and the detail level, if your phone had to turn it down). Tap it for a 5 second test of how hard your phone is working. Bug reports carry the numbers too','drive'],

@@ -174,25 +174,8 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   {const bx=document.querySelector('#tutH .box');if(bx&&!this.lessonOk)bx.style.background='linear-gradient(0deg,#7bd46a '+Math.round(pr*100)+'%,#fff '+Math.round(pr*100)+'%)'}
   if(done&&!this.lessonOk){this.lessonOk=1;const h=document.getElementById('tutH');if(h)h.classList.add('ok');{const P=document.getElementById('tutP');if(P)P.style.opacity='.3'}try{SFX.P.way()}catch(e){}
    setTimeout(()=>{this.lessonOk=0;if(this.st!=='boat')return;if(k==='swipe'){this.tut=2;this.lesson('pinch')}else{this.tut=3;this.lesson(null);toast('Here we go: Boracay!',2)}},900)}},
- /* a Boracay passenger bangka, open to the sky: a slim painted hull swept up at both ends, bamboo outriggers on curved
-    crossbeams, plank benches, an inboard engine at the stern and a little flag */
- bangka(){const g=new THREE.Group(),L=7.2,N=24,pos=[],col=[],idx=[],C=(h)=>h>.78?[.12,.36,.72]:h<.32?[.72,.16,.14]:[.96,.95,.92];
-  const st=[];for(let i=0;i<=N;i++){const x=-L+2*L*i/N,u=Math.abs(x)/L,w=1.05*Math.sqrt(Math.max(.002,1-Math.pow(u,3.2))),top=1.08+.95*Math.pow(u,3.5)*(x>0?1:.7),bot=.02+.5*Math.pow(u,2.2);st.push([x,w,top,bot])}
-  for(const [x,w,top,bot] of st)for(const [zz,yy] of[[w,top],[w*.97,(top+bot)/2+.18],[w*.55,bot+.05],[0,bot],[-w*.55,bot+.05],[-w*.97,(top+bot)/2+.18],[-w,top]]){pos.push(x,yy,zz);col.push(...C(yy))}
-  for(let i=0;i<N;i++)for(let j=0;j<6;j++){const a=i*7+j,b=a+7;idx.push(a,b,a+1,a+1,b,b+1)}
-  const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));hg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));hg.setIndex(idx);hg.computeVertexNormals();
-  const hull=new THREE.Mesh(hg,toon({color:'#ffffff',vertexColors:true,side:THREE.DoubleSide}));g.add(hull);
-  const bx=(w,h,d,c,x,y,z,ry,rz)=>{const o=new THREE.Mesh(B(w,h,d),toon({color:c}));o.position.set(x,y,z);if(ry)o.rotation.y=ry;if(rz)o.rotation.z=rz;g.add(o);return o};
-  bx(2*L*.86,.05,1.7,'#a87a4a',0,.62,0);   /* the floor boards */
-  bx(2*L*.9,.08,.08,'#1f5fb8',0,1.1,1.03);bx(2*L*.9,.08,.08,'#1f5fb8',0,1.1,-1.03);   /* gunwales */
-  const rows=[];for(let x=3.6;x>-4.6;x-=1.15)rows.push(x);for(const x of rows){bx(.32,.06,1.9,'#c79a62',x,.98,0);bx(.08,.36,.08,'#8a6038',x,.79,.7);bx(.08,.36,.08,'#8a6038',x,.79,-.7)}
-  /* bamboo outriggers (katig) on three curved crossbeams (tarik) */
-  for(const sd of[-1,1]){const k=new THREE.Mesh(CY(.11,.11,11.5,8),toon({color:'#d9c27a'}));k.rotation.z=Math.PI/2;k.position.set(-.3,.28,sd*3.3);g.add(k);
-   for(const x of[-3.4,.4,3.6]){bx(.12,.12,1.35,'#6a4a2a',x,1.22,sd*1.6);const o=bx(.12,.12,1.25,'#6a4a2a',x,.82,sd*2.75);o.rotation.x=sd*.62}}
-  for(const x of[-3.4,.4,3.6])bx(.12,.12,1.9,'#6a4a2a',x,1.24,0);
-  bx(.9,.55,.9,'#3a3d44',-5.6,.95,0);bx(.1,.5,.1,'#2a2a30',-5.9,1.45,.25);   /* engine and exhaust */
-  bx(.05,1.4,.05,'#e8e2d0',6.4,2.2,0);bx(.5,.3,.02,'#e8372c',6.65,2.75,0);   /* bow pole and flag */
-  g.userData={seat:1.02,rows};return g},
+ /* the open passenger bangka they arrive on: its shape is in boat-shapes.js */
+ bangka(){const g=new THREE.Group(),rows=[];for(let x=3.6;x>-4.6;x-=1.15)rows.push(x);const m=new THREE.Mesh(BSHAPE.open(rows),kitMat);m.castShadow=m.receiveShadow=true;g.add(m);g.userData={seat:1.02,rows};return g},
  boatStep(dt){const J=this.J,m=this.bm,T=14;if((this.tut||0)<3){this.t=Math.min(this.t,T*.62);try{this.lessonStep(dt)}catch(e){}}const k=Math.min(1,this.t/T),e=1-Math.pow(1-k,2.2);
   const x=this.B0[0]+(this.B1[0]-this.B0[0])*e,z=this.B0[1]+(this.B1[1]-this.B0[1])*e;m.position.set(x,-.15+seaWave(x,z)*.6,z);m.rotation.set(0,this.byaw,Math.sin(this.t*1.1)*.02);
   if(k<.97&&Math.random()<dt*6)try{seaFx(SEA_FX.disc,x-Math.cos(this.byaw)*7,.06,z+Math.sin(this.byaw)*7,0,0,0,.6,.5,3)}catch(e){}
@@ -227,7 +210,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
  /* on a motorbike the partner follows on a second bike along the lead's own track, 7 m back; it never takes damage */
  bike(dt){const P=this.mate,on=car.driving&&car.spawned&&(typeof LV2!=='undefined'&&LV2.on?this.TWO:this.BIKE).includes(car.type);   /* Level 2: on a bike or motorbike, your partner finds one too and rides close behind */
   if(!on){if(this.fb){scene.remove(this.fb.m);this.fb=null;this.trail=null}return false}
-  if(!this.fb||this.fb.c!==car){if(this.fb)scene.remove(this.fb.m);const ti=car.type,T=VT[ti],m=new THREE.Mesh(vehGeo(ti,car.ci||0,null,false),kitMat);m.rotation.order='YXZ';m.castShadow=true;scene.add(m);
+  if(!this.fb||this.fb.c!==car){if(this.fb)scene.remove(this.fb.m);const ti=car.type,T=VT[ti],m=new THREE.Mesh(vehGeo(ti,car.ci||0,null,false),vehMat);m.rotation.order='YXZ';m.castShadow=true;scene.add(m);
    try{const sd=T.seat||[0,.9,0],sg=seatedGroup(this.C[P.mk].look,sd,!!T.ride);m.add(sg.g||sg)}catch(e){console.warn('mate bike',e)}
    this.fb={m,c:car};const fx=Math.cos(car.yaw),fz=-Math.sin(car.yaw);this.trail=[[car.x-fx*7,car.z-fz*7],[car.x,car.z]];P.R.mesh.visible=false}
   const tr=this.trail,L=tr[tr.length-1];if(Math.hypot(car.x-L[0],car.z-L[1])>.4){tr.push([car.x,car.z]);if(tr.length>200)tr.shift()}
@@ -254,7 +237,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   if(this.horse(dt))return;
   if(this.skate(dt))return;
   if(this.bike(dt))return;
-  if(car.driving){if(!P.ride){P.R.mesh.visible=false;try{const T=VT[car.type],pp=T.pass&&T.pass[0],sd=T.seat||[0,.9,0],seat=pp||[sd[0]-.5,sd[1]+.03,sd[2]];const sgp=seatedGroup(this.C[P.mk].look,seat,!!T.ride);P.ride=sgp.g||sgp;car.body.add(P.ride);P.rideOn=car.body}catch(e){console.warn('mate ride',e);P.ride=1}}return}
+  if(car.driving){if(!P.ride){P.R.mesh.visible=false;try{const T=VT[car.type],q=mateSeat(T),sgp=seatedGroup(this.C[P.mk].look,[q[0],q[1]-T.rideH,q[2]],q[3]);P.ride=sgp.g||sgp;car.body.add(P.ride);P.rideOn=car.body}catch(e){console.warn('mate ride',e);P.ride=1}}return}
   if(!P.ride&&!P.R.mesh.visible){P.R.mesh.visible=true;const s=Math.sin(car.yaw),c=Math.cos(car.yaw);P.x=car.x+s*1.8;P.z=car.z+c*1.8}
   if(P.ride){if(P.ride!==1&&P.rideOn)P.rideOn.remove(P.ride);P.ride=null;P.R.mesh.visible=true;const s=Math.sin(car.yaw),c=Math.cos(car.yaw);P.x=car.x+s*1.8;P.z=car.z+c*1.8}
   /* side by side on the lead's right, holding hands: the partner matches the lead's own steps, then closes the gap */

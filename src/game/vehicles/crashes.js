@@ -263,7 +263,7 @@ function dmgStep(dt){
    while(v.es>=1){v.es-=1;dmgSmoke(v.x+dmgRnd(T.len*.5),v.mesh.position.y+1,v.z+dmgRnd(T.len*.5),true,1.2)}
    if(v.smoke>18)dmgSpread(v,dt);
    if(v.smoke>19){if(typeof bfxTongues==='function')bfxTongues(v._fs||(v._fs=1+Math.random()*50),v.x,v.mesh.position.y+.35,v.z,T.len*.32,2,2.2,1);v.ef=(v.ef||0)+dt*5;while(v.ef>=1){v.ef-=1;dmgFire(v.x+dmgRnd(T.len*.6),v.mesh.position.y+.6,v.z+dmgRnd(T.wid*.6),1.3)}}}}}
- if(DMG.wrecks.length>12){for(let i=0;i<DMG.wrecks.length-12;i++){const v=DMG.wrecks[i];if(Math.hypot(v.x-focus.x,v.z-focus.z)>90||DMG.wrecks.length>20){DMG.wrecks.splice(i,1);i--;v.mesh.material=kitMat;v.mesh.rotation.set(0,0,0);if(VEH.indexOf(v)>=0)removeVeh(v)}}}
+ if(DMG.wrecks.length>12){for(let i=0;i<DMG.wrecks.length-12;i++){const v=DMG.wrecks[i];if(Math.hypot(v.x-focus.x,v.z-focus.z)>90||DMG.wrecks.length>20){DMG.wrecks.splice(i,1);i--;v.mesh.material=vehMat;v.mesh.rotation.set(0,0,0);if(VEH.indexOf(v)>=0)removeVeh(v)}}}
  dmgSlide(dt);dmgFalls(dt);dmgParts(dt);
  DMG.shake=Math.max(0,DMG.shake-dt*1.8);DMG.flash=Math.max(0,DMG.flash-dt*2.2);
  const fo=Math.round(DMG.flash*50)/50;if(fo!==DMG.flShown){DMG.flShown=fo;DMG.fl.style.opacity=fo}

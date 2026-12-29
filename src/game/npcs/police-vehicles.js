@@ -8,7 +8,7 @@ function polRoadSpot(px,pz,r0,r1,bike){const R=TRAF.routes.filter(r=>{if(r.bad||
    const dir=r.one||(Math.random()<.5?1:-1),off=Math.min(r.hw*.5,1.8)*dir,X=x-dz*off,Z=z+dx*off;if(islandElev(X,Z)<.3||ISL.onSand(X,Z)||polView(X,Z,3)&&k<50)continue;
    if(pushOutB(X,Z,1.4))continue;return{x:X,z:Z,yaw:Math.atan2(-dz*dir,dx*dir),r,s,dir}}}return null}
 function addPolCar(at,st,bike){const S=POLICE;if(S.cars.filter(v=>!v.fleet).length>=(st==='patrol'?S.fleetN+6:6))return null;const ti=bike?6:Math.random()<.6?9:10,T=VT[ti];
- const m=new THREE.Mesh(polGeo(ti,true),kitMat);m.rotation.order='YXZ';m.castShadow=true;m.receiveShadow=true;scene.add(m);
+ const m=new THREE.Mesh(polGeo(ti,true),vehMat);m.rotation.order='YXZ';m.castShadow=true;m.receiveShadow=true;scene.add(m);
  const v={ti,ci:0,x:at.x,z:at.z,yaw:at.yaw,mode:'police',mesh:m,drv:null,v:0};
  v.pol={st,crewN:T.bike?1:2,crewIn:T.bike?1:2,crew:[],spd:st==='chase'?8:5,rev:0,revS:1,stk:0,r:at.r||null,s:at.s||0,dir:at.dir||1,wait:0,ph:Math.random(),lamps:polLamps(m,ti),tT:0,tx:at.x,tz:at.z,leave:null,shotT:2};
  VEH.push(v);S.cars.push(v);v.blip=polBlip(v);polPose(v,0);return v}
