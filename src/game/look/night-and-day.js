@@ -289,6 +289,6 @@ var TOD={ph:0,t:0,N:['Morning','Daytime','Sunset','Night'],IC:['🌅','☀️','
   if(!(typeof ATTRACT!=='undefined'&&ATTRACT.on)&&!(typeof STORY!=='undefined'&&STORY.on)&&!(typeof LV2!=='undefined'&&LV2.on)){this.t+=dt;if(this.t>=this.LEN[this.ph])this.go((this.ph+1)%4)}
   if((this.hT=(this.hT||0)-dt)<=0){this.hT=1;this.hud()}
   if(NIGHT.on||!this.base)return;
-  const T=this.target(),k=Math.min(1,dt*.35),B=this.base,u=NIGHT.dome.material.uniforms.uC.value;
+  const T=typeof RAIN!=='undefined'&&RAIN?RAIN.mix(this.target()):this.target(),k=Math.min(1,dt*.35),B=this.base,u=NIGHT.dome.material.uniforms.uC.value;
   u.forEach((c,i)=>c.lerp(T.band[i],k));sun.color.lerp(T.sun,k);sun.intensity+=(T.si-sun.intensity)*k;B.a.color.lerp(T.amb,k);B.a.intensity+=(T.ai-B.a.intensity)*k;
   scene.fog.color.lerp(T.fog,k);if(scene.background&&scene.background.isColor)scene.background.lerp(T.fog,k)}};

@@ -20,7 +20,7 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
   {n:'Far cinematic chase',pitch:21,d:30,yaw:'head',zk:1/24,fk:.62,lk:.5,slow:1},
   {n:'Side view',pitch:12,d:20,yaw:'side',zk:1/22,fk:.8,lk:.5},
   {n:'Drone orbit',pitch:38,d:24,yaw:'orbit',zk:1/20}],
- cut:{P:{value:new THREE.Vector4(0,0,1,0)},Y:{value:new THREE.Vector2(0,1e9)},W:{value:new THREE.Matrix4()}},cutAmt:0,cutN:0,cutScanT:0,
+ cut:{P:{value:new THREE.Vector4(0,0,1,0)},PB:{value:new THREE.Vector4(0,0,1,0)},Y:{value:new THREE.Vector2(0,1e9)},W:{value:new THREE.Matrix4()}},cutAmt:0,cutN:0,cutScanT:0,
  init(){CAMX.i=6;chase.top=false},   /* always the low view: no camera choice any more (a saved one from an older version is ignored) */
  set(i,quiet){const n=CAMX.P.length;CAMX.i=((i%n)+n)%n;chase.top=false;chase.off=0;try{localStorage.setItem(CAMX.key,CAMX.i)}catch(_){}
   if(camMode!=='chase')setCamMode('chase');pcam.up.set(0,1,0);if(!quiet)toast('Camera '+(CAMX.i+1)+'/'+n+' · '+CAMX.P[CAMX.i].n,1.6)},
@@ -67,9 +67,20 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
    pcam.position.set(ax-fx*S.d*.06,ty+S.d,az0-fz*S.d*.06);dmgShake(pcam);pcam.lookAt(ax,ty,az0);
   }else{
    const h=Math.cos(el)*S.d,sx=Math.sin(S.az),sz=Math.cos(S.az),sh=p.sh||0;
-   let cx=ax+sx*h+sz*sh,cz=az0+sz*h-sx*sh,cy=ty0+Math.sin(el)*S.d;cy=Math.max(cy,heightAt(cx,cz)+.8,S.roofAt(cx,cz)+1.2);   // never inside a building: rise over its roof, the see-through does the rest
-   if(S.pt!==S.i){chase.y=cy;S.pt=S.i}chase.y+=(cy-chase.y)*Math.min(1,dt*8);if(Math.abs(cy-chase.y)>20)chase.y=cy;
-   pcam.up.set(0,1,0);pcam.position.set(cx,chase.y,cz);dmgShake(pcam);pcam.lookAt(ax+sz*sh*.6,ty0,az0-sx*sh*.6);
+   /* 2.33: a house in the way no longer turns see-through: the camera tilts up and moves in to the near side of its wall.
+      Only where there is no room at all (hard against a wall on every side, or indoors) do the walls still fade */
+   const hy=ty+.2,indoor=S.solidAt(tx,tz)>ty+.6,min=car.driving?4.6:2.5,at=e=>{const H=Math.cos(e)*S.d,x=ax+sx*H+sz*sh,z=az0+sz*H-sx*sh;return[x,Math.max(ty0+Math.sin(e)*S.d,heightAt(x,z)+.8),z]};
+   S.upK=(S.upK||0)-dt;if(S.upK<=0){S.upK=.1;let e1=0;if(!indoor){const need=Math.max(min,S.d*.5);let bd=-1;for(const a of [0,.22,.44,.7,.95]){const e=Math.min(1.4,el+a),c=at(e),d=S.clear(tx,hy,tz,c[0],c[1],c[2]);if(d>=need){e1=e-el;break}if(d>bd+.8){bd=d;e1=e-el}}}S.upW=e1}
+   S.up=(S.up||0)+((S.upW||0)-(S.up||0))*Math.min(1,dt*(S.upW>(S.up||0)?4:1.2));
+   const C=at(Math.min(1.45,el+S.up)),cx=C[0],cz=C[2],full=Math.hypot(cx-tx,C[1]-hy,cz-tz)||1,cd=indoor?full:S.clear(tx,hy,tz,cx,C[1],cz),fw=Math.min(1,Math.max(min,cd)/full);
+   S.pull=S.pull==null?1:S.pull;S.pull+=(fw-S.pull)*Math.min(1,dt*(fw<S.pull?14:1.8));
+   /* a corner standing right in front of him: moving in can't clear it, so the wall fades there. Head and both hips, 8 times a second */
+   S.edK=(S.edK||0)-dt;if(S.edK<=0){S.edK=.12;const Q=pcam.position,p=player.position,X=Q.x,Y=Q.y,Z=Q.z,hx=S.inVeh()?tx:p.x,hz=S.inVeh()?tz:p.z,l=Math.hypot(X-hx,Z-hz)||1,ox=(Z-hz)/l*.26,oz=-(X-hx)/l*.26;S.edge=!indoor&&S.hid(hx,hy,hz,X,Y,Z)+S.hid(hx+ox,hy-.55,hz+oz,X,Y,Z)+S.hid(hx-ox,hy-.55,hz-oz,X,Y,Z)>1?1:0}
+   S.noRoom=(S.noRoom||0)+((indoor||S.edge||cd<min-.4?1:0)-(S.noRoom||0))*Math.min(1,dt*6);
+   const cy=hy+(C[1]-hy)*S.pull;let px=tx+(cx-tx)*S.pull,pz=tz+(cz-tz)*S.pull;
+   if(S.pt!==S.i){chase.y=cy;S.pt=S.i}chase.y+=(cy-chase.y)*Math.min(1,dt*(S.pull<.98?16:8));if(Math.abs(cy-chase.y)>20)chase.y=cy;
+   if(!indoor){const o=S.offWall(px,chase.y,pz,.55);if(o){px+=o[0];pz+=o[1]}}
+   pcam.up.set(0,1,0);pcam.position.set(px,chase.y,pz);dmgShake(pcam);{const q=Math.min(1,S.pull*1.25);pcam.lookAt(tx+(ax+sz*sh*.6-tx)*q,ty0,tz+(az0-sx*sh*.6-tz)*q)}
   }
   S.ty=ty;S.cutUpdate(dt,tx,ty,tz);
  },
@@ -151,8 +162,23 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
   const k=S.aInit?1-Math.exp(-dt*5):1;S.aInit=1;
   q.pitch+=(Math.min(86.5,m(0))-q.pitch)*k;q.d+=(m(1)-q.d)*k;q.zk+=(m(2)-q.zk)*k;q.sh+=(m(3)-q.sh)*k;q.lk+=(m(4)-q.lk)*k;q.ld+=(m(5)-q.ld)*k;q.fk+=(m(6)-q.fk)*k;
   q.auto=1;return q},
+ /* the height of the house at a spot, its pitched roof included (garden walls don't count) */
+ solidAt(x,z){if(!ISL.ready||where!=='island'||!ISL.grid)return -1e9;const L=ISL.grid.get(Math.floor(x/32)*100000+Math.floor(z/32));if(!L)return -1e9;let top=-1e9;
+  for(const j of L){const B=ISL.bl[j];if(B.top===undefined||B.low||x<B.x0-.3||x>B.x1+.3||z<B.z0-.3||z>B.z1+.3)continue;const p=B.p,m=p.length/2;let c=false;
+   for(let k=0,q=m-1;k<m;q=k++){const xi=p[2*k],zi=p[2*k+1],xj=p[2*q],zj=p[2*q+1];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}
+   if(c){const h=B.top+(B.rise?B.rise*Math.max(0,1-Math.hypot(x-B.cx,z-B.cz)/B.rad):.3);if(h>top)top=h}}return top},
+ /* how far a straight line from the head toward the camera runs before it meets a house (less a little, so the lens stays outside) */
+ clear(ax,ay,az,bx,by,bz){const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz)||1,n=Math.ceil((L+.7)/.45);
+  for(let i=1;i<=n;i++){const d=i*.45,f=d/L;if(CAMX.solidAt(ax+dx*f,az+dz*f)>ay+dy*f-.25)return Math.max(.3,d-.95)}return L},
+ /* 1 when a house stands anywhere on the line, checked every 20 cm near the player */
+ hid(ax,ay,az,bx,by,bz){const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz)||1;for(let d=.2;d<L-.3;d+=d<5?.2:.4){const f=d/L;if(CAMX.solidAt(ax+dx*f,az+dz*f)>ay+dy*f)return 1}return 0},
+ /* push the lens off a wall it would otherwise be touching */
+ offWall(x,y,z,r){if(!ISL.ready||where!=='island'||!ISL.grid)return null;const cx=Math.floor(x/32),cz=Math.floor(z/32);let bx=0,bz=0,bd=r;
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=ISL.grid.get((cx+a)*100000+cz+b);if(!L)continue;for(const j of L){const B=ISL.bl[j];if(B.top===undefined||B.low||y>B.top+.4||x<B.x0-r||x>B.x1+r||z<B.z0-r||z>B.z1+r)continue;
+    const p=B.p,n=p.length/2;for(let k=0,q=n-1;k<n;q=k++){const ex=p[2*q]-p[2*k],ez=p[2*q+1]-p[2*k+1],t=Math.max(0,Math.min(1,((x-p[2*k])*ex+(z-p[2*k+1])*ez)/(ex*ex+ez*ez||1))),qx=x-p[2*k]-ex*t,qz=z-p[2*k+1]-ez*t,d=Math.hypot(qx,qz);if(d<bd&&d>1e-3){bd=d;bx=qx/d*(r-d);bz=qz/d*(r-d)}}}}
+  return bd<r?[bx,bz]:null},
  roofAt(x,z){if(!ISL.ready||where!=='island'||!ISL.grid)return -1e9;const L=ISL.grid.get(Math.floor(x/32)*100000+Math.floor(z/32));if(!L)return -1e9;let top=-1e9;
-  for(const j of L){const B=ISL.bl[j];if(B.top===undefined||B.top<=top||x<B.x0||x>B.x1||z<B.z0||z>B.z1)continue;const p=B.p,m=p.length/2;let c=false;
+  for(const j of L){const B=ISL.bl[j];if(B.top===undefined||B.low||B.top<=top||x<B.x0||x>B.x1||z<B.z0||z>B.z1)continue;const p=B.p,m=p.length/2;let c=false;
    for(let k=0,q=m-1;k<m;q=k++){const xi=p[2*k],zi=p[2*k+1],xj=p[2*q],zj=p[2*q+1];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}if(c)top=B.top}return top},
  // ---- see-through: anything nearer the camera than the player, above his feet and inside a screen circle round him is dithered to ~20%
  cutUpdate(dt,tx,ty,tz){
@@ -164,6 +190,7 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
   S.cutAmt+=((camMode==='chase'&&!flyIn&&!(typeof TOPV!=='undefined'&&TOPV.k>.4)?1:0)-S.cutAmt)*Math.min(1,dt*4);   /* no see-through hole in the top-down view */
   const under=S.roofAt(tx,tz)>ty+.6;S.under+=((under?1:0)-(S.under||0))*Math.min(1,dt*5);
   c.P.value.set((v.x+1)/2*W,(v.y+1)/2*H,Math.max(22,rp*(1.25+1.6*(S.under||0))),S.cutAmt);
+  c.PB.value.copy(c.P.value);c.PB.value.w*=S.top2?1:Math.max(S.noRoom||0,S.under||0);   /* the walls of the houses: only when there is no room */
   c.Y.value.set(depth-(car.driving?2.6:1.1),ty-(car.driving?1.3:1.5)+.35);
   S.cutScanT-=dt;if(S.cutScanT<=0){S.cutScanT=1.5;S.cutScan()}
  },
@@ -173,8 +200,8 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
   scene.traverse(o=>{if(!(o.isMesh||o.isInstancedMesh||o.isLineSegments)||o.userData.noCut||o.material&&o.material.isShaderMaterial)return;
    /* only tall things go see-through (tree foliage, tall buildings): people, cars and small props always stay solid */
    {const g=o.geometry;if(g){if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox,ws=new THREE.Vector3();o.getWorldScale(ws);let raised=false;try{const wb=S._wb||(S._wb=new THREE.Box3());wb.copy(bb).applyMatrix4(o.matrixWorld);const cx=(wb.min.x+wb.max.x)/2,cz=(wb.min.z+wb.max.z)/2;raised=wb.min.y>Math.max(0,heightAt(cx,cz))+2.2&&wb.max.y<60&&!o.isInstancedMesh&&!o.isLineSegments}catch(_){}   /* a roof or canopy over the player's head */
-    if(!raised&&((bb.max.y-bb.min.y)*Math.abs(ws.y)<3.5||Math.max((bb.max.x-bb.min.x)*Math.abs(ws.x),(bb.max.z-bb.min.z)*Math.abs(ws.z))>70)||o.isSkinnedMesh||o.isInstancedMesh&&o.count>40){o.userData.noCut=1;return}
-    const bigB=(bb.max.y-bb.min.y)*Math.abs(ws.y)>=4.5&&Math.max((bb.max.x-bb.min.x)*Math.abs(ws.x),(bb.max.z-bb.min.z)*Math.abs(ws.z))>=12&&!o.parent?.isGroup;   /* a building (the jetty terminal) */
+    if(!o.userData.tall&&(!raised&&((bb.max.y-bb.min.y)*Math.abs(ws.y)<3.5||Math.max((bb.max.x-bb.min.x)*Math.abs(ws.x),(bb.max.z-bb.min.z)*Math.abs(ws.z))>70)||o.isSkinnedMesh||o.isInstancedMesh&&o.count>40&&!(bb.max.y-bb.min.y>=4&&bb.max.x-bb.min.x>=3.5&&bb.max.z-bb.min.z>=3.5))){o.userData.noCut=1;return}
+    const bigB=o.userData.tall||(bb.max.y-bb.min.y)*Math.abs(ws.y)>=4.5&&Math.max((bb.max.x-bb.min.x)*Math.abs(ws.x),(bb.max.z-bb.min.z)*Math.abs(ws.z))>=12&&!o.parent?.isGroup||o.isInstancedMesh&&bb.max.y-bb.min.y>=4&&bb.max.x-bb.min.x>=3.5&&bb.max.z-bb.min.z>=3.5;   /* a building (the jetty terminal), or one of D'Mall's thatched fronts */
     if((raised||bigB)&&!Array.isArray(o.material)&&o.material&&o.material.userData.noCut){const CM=S.cm||(S.cm=new Map());let c=CM.get(o.material);if(!c){c=o.material.clone();c.userData={};CM.set(o.material,c)}o.material=c}   /* a roof built from the shared never-cut kit material gets its own see-through copy */   /* ground, sea, sand, roads and big instanced sets are never cut away */}}
    {const W=S.csW||(S.csW=new WeakMap());if(W.get(o)===o.material)return;W.set(o,o.material)}   /* each mesh once (until its material changes) */for(const m of [].concat(o.material))S.cutMat(m)})},
  cutMat(m){
@@ -182,7 +209,7 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
   m.userData.cut=1;CAMX.cutN++;const prev=m.onBeforeCompile,pk=m.customProgramCacheKey.bind(m),U=CAMX.cut,ps=prev?String(prev):'';
   m.onBeforeCompile=function(s,r){if(prev)prev.call(this,s,r);
    if(s.vertexShader.indexOf('#include <project_vertex>')<0||s.fragmentShader.indexOf('#include <clipping_planes_fragment>')<0)return;
-   s.uniforms.uCutP=U.P;s.uniforms.uCutY=U.Y;s.uniforms.uCutW=U.W;
+   s.uniforms.uCutP=m.userData.wall?U.PB:U.P;s.uniforms.uCutY=U.Y;s.uniforms.uCutW=U.W;
    s.vertexShader='uniform mat4 uCutW;varying float vCutD;varying float vCutY;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvCutD=-mvPosition.z;vCutY=(uCutW*mvPosition).y;');
    s.fragmentShader='uniform vec4 uCutP;uniform vec2 uCutY;varying float vCutD;varying float vCutY;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',
     'if(uCutP.w>.01&&vCutD<uCutY.x+.5){vec2 cd=(gl_FragCoord.xy-uCutP.xy)/uCutP.z;cd.y*=.8;float cq=length(cd);'+
@@ -234,12 +261,12 @@ function camCycle(){if(camMode!=='chase'){setCamMode('chase');CAMX.set(6,true);t
 const curCam=()=>camMode==='chase'?pcam:cam;
 function setCamMode(m){if(m==='map'&&camMode!=='map')tAz=az+wrapA(tAz-az);camMode=m;scene.fog.near=m==='chase'?260:1e5;scene.fog.far=m==='chase'?720:2e5;setView(VIEW);const b=document.getElementById('tCam');if(b)b.classList.toggle('on',m==='map')}
 function setView(v){VIEW=Math.max(18,Math.min(160,v));Object.assign(cam,{left:-VIEW*ASPECT/2,right:VIEW*ASPECT/2,top:VIEW/2,bottom:-VIEW/2});cam.updateProjectionMatrix();
- const s=camMode==='chase'?110:VIEW*1.15;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:1,far:600});sun.shadow.camera.updateProjectionMatrix()}
+ const s=camMode==='chase'?76:VIEW*1.15;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:1,far:600});sun.shadow.camera.updateProjectionMatrix()}
 const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function camBlock(tx,ty,tz,cx,cy,cz){   // fraction of the way to the camera that is clear of buildings
  if(!ISL.ready||where!=='island')return 1;const n=14;
  for(let i=1;i<=n;i++){const f=i/n,x=tx+(cx-tx)*f,z=tz+(cz-tz)*f,y=ty+(cy-ty)*f,L=ISL.grid.get(Math.floor(x/32)*100000+Math.floor(z/32));if(!L)continue;
-  for(const j of L){const B=ISL.bl[j];if(B.top===undefined||y>B.top+.5||x<B.x0||x>B.x1||z<B.z0||z>B.z1)continue;
+  for(const j of L){const B=ISL.bl[j];if(B.top===undefined||B.low||y>B.top+.5||x<B.x0||x>B.x1||z<B.z0||z>B.z1)continue;
    const p=B.p,m=p.length/2;let c=false;for(let k=0,q=m-1;k<m;q=k++){const xi=p[2*k],zi=p[2*k+1],xj=p[2*q],zj=p[2*q+1];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}
    if(c)return Math.max(.12,(i-1.6)/n)}}
  return 1}

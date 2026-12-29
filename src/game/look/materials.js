@@ -10,6 +10,24 @@ const grad=(()=>{const n=32,d=new Uint8Array(n*4);for(let i=0;i<n;i++){const x=(
 grad.minFilter=grad.magFilter=THREE.LinearFilter;grad.generateMipmaps=false;grad.needsUpdate=true;
 /* one small picture that repeats without a seam, shared by the sea, the seabed, the ground and the high cloud:
    red + green = the slope of small waves, blue = their height, alpha = soft cloudy noise. WAVES.fbm(x,y) reads the noise in code (0 to 1) */
+/* 2.33: rain (look/rain.js). x how wet the ground is, y how hard it rains, z how grey the sky is. WETG: wet ground, puddles that mirror
+   the sky and the rings of falling drops; hold = how well this ground holds a puddle. wetWrap adds it to roads and pavings */
+const WET={value:new THREE.Vector4(0,0,0,0)},WSKY={value:new THREE.Color('#a4afb7')},WETT={value:0};
+const WETG=`uniform vec4 uWet;uniform vec3 uWSky;uniform float uWT;
+float wH(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec3 wetC(sampler2D wv,vec3 c,vec3 w,float up,float hold){float W=uWet.x,ds=length(w-cameraPosition),vy=clamp((cameraPosition.y-w.y)/ds,0.,1.);
+ float a=texture2D(wv,w.xz*.043).a*.78+texture2D(wv,w.zx*.19).a*.22,th=mix(.86,.53,W*hold),pd=smoothstep(th,th+.045,a)*step(.985,up)*step(.2,hold)*W,fr=pow(1.-vy,3.),rg=0.;
+ c*=1.-W*(.16+.22*hold);c=mix(c,c*vec3(.94,.98,1.05),W*.6);
+ if(uWet.y>.02&&ds<24.&&up>.9){for(int i=0;i<2;i++){float k=float(i);vec2 q=w.xz*(1.5+k)+k*7.3,d=floor(q);float h=wH(d),x=uWT*(1.2+.6*h)+h*7.,p=fract(x);vec2 f=fract(q)-.5-(vec2(h,wH(d+3.1))-.5)*.45;
+   rg+=(1.-p)*smoothstep(.055,0.,abs(length(f)-p*.34))*step(wH(d+floor(x)*1.7),.25+.65*uWet.y);}rg*=(1.-ds/24.);}
+ c=mix(c,uWSky,clamp(pd*(.34+.6*fr)+W*hold*.30*fr,0.,.9));return c+rg*(.05+.26*pd+.08*hold);}
+`;
+function wetWrap(m,hold){if(!m||m.userData.wet||Array.isArray(m)||m.isShaderMaterial)return;m.userData.wet=1;const prev=m.onBeforeCompile,pk=m.customProgramCacheKey.bind(m);
+ m.onBeforeCompile=function(s,r){if(prev)prev.call(this,s,r);if(s.vertexShader.indexOf('#include <project_vertex>')<0||s.fragmentShader.indexOf('#include <color_fragment>')<0)return;
+  Object.assign(s.uniforms,{uWet:WET,uWSky:WSKY,uWT:WETT,uWw:{value:WAVES}});
+  s.vertexShader='varying vec4 vWw;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 ww=vec4(transformed,1.);vec3 wn=normal;\n#ifdef USE_INSTANCING\nww=instanceMatrix*ww;wn=mat3(instanceMatrix)*wn;\n#endif\nvWw=vec4((modelMatrix*ww).xyz,normalize(mat3(modelMatrix)*wn).y);}');
+  s.fragmentShader='varying vec4 vWw;uniform sampler2D uWw;\n'+WETG+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nif(uWet.x>.001)diffuseColor.rgb=wetC(uWw,diffuseColor.rgb,vWw.xyz,abs(vWw.w),'+hold.toFixed(2)+');')};
+ m.customProgramCacheKey=()=>'wet'+hold+'|'+pk();m.needsUpdate=true}
 const WAVES=(()=>{const n=LITE?128:256,m=n-1,d=new Uint8Array(n*n*4),SN=new Float32Array(n);for(let i=0;i<n;i++)SN[i]=Math.sin(i/n*Math.PI*2);
  let s=17;const rn=()=>(s=(s*16807)%2147483647)/2147483647,W=[];
  for(let i=0;i<30;i++){const k=1.5+i*.42,a=rn()*6.283;W.push([Math.round(Math.cos(a)*k),Math.round(Math.sin(a)*k),rn()*n|0,1/Math.pow(k,1.15)])}

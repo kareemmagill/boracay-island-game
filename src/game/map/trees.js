@@ -267,8 +267,8 @@ var TREES3D={   // var: other modules test typeof TREES3D before this line runs
  BE:new Float32Array(8),BS:new Float32Array(8),BQ:new Float32Array(8),burnN:0,burned:0,stats:{trees:0,near:0,shadow:0,far:0,burned:0,spread:0,drawn:0},
  burning(){return this.burnN}};
 function treesShader(depth){
- return s=>{s.uniforms.uWind=TREES3D.wind;
-  s.vertexShader=(depth?'#ifndef USE_COLOR\nattribute vec3 color;\n#endif\n':'')+'attribute float iChar;uniform float uWind;\n'+(depth?'':'attribute float aLf;varying vec4 vLf;\n')+s.vertexShader.replace('#include <begin_vertex>',(depth?'':'vLf=vec4(position,aLf);\n')+
+ return s=>{s.uniforms.uWind=TREES3D.wind;s.uniforms.uWet=WET;
+  s.vertexShader=(depth?'#ifndef USE_COLOR\nattribute vec3 color;\n#endif\n':'')+'attribute float iChar;uniform float uWind;uniform vec4 uWet;\n'+(depth?'varying vec3 vDp;\n':'attribute float aLf;varying vec4 vLf;\n')+s.vertexShader.replace('#include <begin_vertex>',(depth?'':'vLf=vec4(position,aLf);\n')+
 `vec3 transformed=vec3(position);float tLeaf=step(color.r*1.03,color.g);
 #ifdef USE_INSTANCING
 vec2 tIP=vec2(instanceMatrix[3].x,instanceMatrix[3].z);
@@ -282,7 +282,13 @@ float tFl=tLeaf*sin(uWind*3.1+position.x*1.7+position.z*1.3+tIP.x)*.012*min(tH,8
 if(iChar>.7&&tLeaf>.5&&fract(sin(floor(float(gl_VertexID)/3.)*12.9898)*43758.55)<(iChar-.7)*3.)transformed=vec3(0.,-60.,0.);
 #endif
 `);
-  if(!depth)s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvColor.rgb=mix(vColor.rgb,vec3(.1,.085,.075),clamp(iChar*(color.g>color.r*1.03?1.3:.8),0.,1.));');
+  /* 2.33: dappled light: the leaves let spots of sun through. The spots are worked out where the ray meets the ground, so a hole goes
+     right through the crown, and they drift a little with the wind */
+  if(depth&&!LITE){s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 dw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\ndw=instanceMatrix*dw;\n#endif\nvDp=vec3(dw.x+.6*dw.y,dw.z-.36*dw.y,tLeaf*step(1.6,position.y));}');
+   s.fragmentShader='varying vec3 vDp;uniform float uWind;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ if(vDp.z>.5){vec2 q=vDp.xy+vec2(sin(uWind*1.1+vDp.y*.21),cos(uWind*.83+vDp.x*.17))*.16;vec2 i=floor(q*1.55),f=fract(q*1.55)-.5;vec3 h=fract(vec3(i.xyx)*vec3(.1031,.1030,.0973));h+=dot(h,h.yzx+33.33);vec3 k=fract((h.xxy+h.yzz)*h.zyx);
+  if(length((f-(k.xy-.5)*.5)*vec2(1.,.8+.5*k.x))<.17+.26*k.z&&k.y>.22)discard;}`)}
+  if(!depth)s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvColor.rgb=mix(vColor.rgb,vec3(.1,.085,.075),clamp(iChar*(color.g>color.r*1.03?1.3:.8),0.,1.));\nvColor.rgb=mix(vColor.rgb,vec3(dot(vColor.rgb,vec3(.3,.59,.11))),uWet.z*.22)*(1.-.24*uWet.z);');
   /* 2.29: leaves on the clumps of the shade trees (aLf): a dapple of light and dark, and a ragged edge; both melt away with distance */
   if(!depth)s.fragmentShader='varying vec4 vLf;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  if(vLf.w>.5){vec3 q=vLf.xyz;float w=length(fwidth(q)),k=1.-smoothstep(.05,.22,w);q*=1.25;float a=sin(q.x*7.+2.*sin(q.y*5.))*sin(q.y*8.+2.*sin(q.z*6.))*sin(q.z*7.5+2.*sin(q.x*5.5)),b=sin(q.x*17.+3.*sin(q.z*9.))*sin(q.y*19.+3.*sin(q.x*8.))*sin(q.z*18.+3.*sin(q.y*10.)),n=a*.7+b*.75;

@@ -56,7 +56,7 @@ function loopBody(){
  btnPress=Math.max(0,btnPress-dt*2.5);btnCap.position.y=0.65-Math.min(btnPress,0.5)*0.5;
 
  let vF=0;if(car.spawned)try{vF=stepCar(dt)}catch(e){SAFE.e('car',e)}
- try{stepProps(dt)}catch(e){SAFE.e('props',e)}try{stepLife(dt)}catch(e){SAFE.e('life',e)}try{stepVehicles(dt)}catch(e){SAFE.e('veh',e)}try{PEOPLE_T.value=t;PEOPLE_DODGE.value.set(player.position.x,player.position.z,(typeof car!=='undefined'&&car.driving)||MODE?0:1.7,0)}catch(e){SAFE.e('dodge',e)}try{stepFight(dt)}catch(e){SAFE.e('fight',e)}try{stepCrime(dt)}catch(e){SAFE.e('crime',e)}try{if(MODE&&MODE.step)MODE.step(dt)}catch(e){SAFE.e('mode',e)}try{if(typeof ridesStep==='function')ridesStep(dt)}catch(e){SAFE.e('rides',e)}try{stepHeli(dt)}catch(e){SAFE.e('heli',e)}try{stepDogs(dt)}catch(e){SAFE.e('dogs',e)}try{seaStep(dt)}catch(e){SAFE.e('sea',e)}try{treesStep(dt)}catch(e){SAFE.e('trees',e)}try{stepPeople3D(dt)}catch(e){SAFE.e('people3d',e)}try{MOB.step(dt)}catch(e){SAFE.e('mob',e)}try{dmgStep(dt)}catch(e){SAFE.e('dmg',e)}try{if(typeof polesStep==='function')polesStep(dt)}catch(e){SAFE.e('poles',e)}try{if(typeof SARI!=='undefined')SARI.step(dt)}catch(e){SAFE.e('sari',e)}try{RAG.step(dt)}catch(e){SAFE.e('rag',e)}try{policeStep(dt)}catch(e){SAFE.e('police',e)}try{if(typeof SHOPS!=='undefined')SHOPS.step(dt)}catch(e){SAFE.e('shops',e)}try{if(typeof SVC!=='undefined')SVC.step(dt)}catch(e){SAFE.e('svc',e)}
+ try{stepProps(dt)}catch(e){SAFE.e('props',e)}try{stepLife(dt)}catch(e){SAFE.e('life',e)}try{stepVehicles(dt)}catch(e){SAFE.e('veh',e)}try{PEOPLE_T.value=t;PEOPLE_DODGE.value.set(player.position.x,player.position.z,(typeof car!=='undefined'&&car.driving)||MODE?0:1.7,0)}catch(e){SAFE.e('dodge',e)}try{stepFight(dt)}catch(e){SAFE.e('fight',e)}try{stepCrime(dt)}catch(e){SAFE.e('crime',e)}try{if(MODE&&MODE.step)MODE.step(dt)}catch(e){SAFE.e('mode',e)}try{if(typeof ridesStep==='function')ridesStep(dt)}catch(e){SAFE.e('rides',e)}try{stepHeli(dt)}catch(e){SAFE.e('heli',e)}try{stepDogs(dt)}catch(e){SAFE.e('dogs',e)}try{seaStep(dt)}catch(e){SAFE.e('sea',e)}try{WETT.value=t%600;RAIN.step(dt)}catch(e){SAFE.e('rain',e)}try{DAILY.step(dt)}catch(e){SAFE.e('daily',e)}try{treesStep(dt)}catch(e){SAFE.e('trees',e)}try{stepPeople3D(dt)}catch(e){SAFE.e('people3d',e)}try{MOB.step(dt)}catch(e){SAFE.e('mob',e)}try{dmgStep(dt)}catch(e){SAFE.e('dmg',e)}try{if(typeof polesStep==='function')polesStep(dt)}catch(e){SAFE.e('poles',e)}try{if(typeof SARI!=='undefined')SARI.step(dt)}catch(e){SAFE.e('sari',e)}try{RAG.step(dt)}catch(e){SAFE.e('rag',e)}try{policeStep(dt)}catch(e){SAFE.e('police',e)}try{if(typeof SHOPS!=='undefined')SHOPS.step(dt)}catch(e){SAFE.e('shops',e)}try{if(typeof SVC!=='undefined')SVC.step(dt)}catch(e){SAFE.e('svc',e)}
 
  try{ // hints (2.18: on their own, so a failing hint can never stop the camera)
  let h='';
@@ -83,7 +83,7 @@ function loopBody(){
   else{const p=player.position;tx=p.x;tz=p.z;ty=p.y+1.5;behind=chase.walkBehind;D=9;Hh=3.4}
   try{CAMX.place(dt,tx,ty,tz,behind)}catch(e){SAFE.e('camx',e)}   // camera presets (V): see CAMX
   try{introCam(dt,tx,ty,tz)}catch(e){SAFE.e('intro',e)}try{TOPV.cam(dt,tx,ty,tz)}catch(e){}try{ATTRACT.cam(dt)}catch(e){console.warn('attract',e);ATTRACT.end()}try{STORY.cam(dt)}catch(e){}try{LV2.cam(dt)}catch(e){}try{PRAG.cam(pcam)}catch(e){SAFE.e('pragcam',e)}
-  {const sx=tx-Math.sin(az)*40,sz=tz-Math.cos(az)*40;sun.position.set(sx-120,ty+200,sz+72);sun.target.position.set(sx,ty,sz)}
+  {const sx=tx-Math.sin(az)*40,sz=tz-Math.cos(az)*40;sunAt(sx,ty,sz)}
   try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(pcam)}catch(e){SAFE.e('polecam',e)}try{if(typeof SNIPE!=='undefined')SNIPE.cam()}catch(e){SAFE.e('snipecam',e)}try{PROPCULL.refresh(pcam)}catch(e){SAFE.e('cull',e)}try{FIG.after()}catch(e){SAFE.e('figures',e)}R.render(scene,pcam);FMETER.draw();if(BUGREP.want)BUGREP.shot(R.domElement);drawFlare();(loop.q=1,requestAnimationFrame(loop));return;
  }
  const ox=Math.sin(az)*Math.cos(EL),oy=Math.sin(EL),oz=Math.cos(az)*Math.cos(EL);
@@ -95,7 +95,7 @@ function loopBody(){
   fx=rx*A+ux*B-ox*c;fy=uy*B-oy*c;fz=rz*A+uz*B-oz*c;
  }
  cam.position.set(fx+ox*DIST,fy+oy*DIST,fz+oz*DIST);dmgShake(cam);cam.lookAt(fx,fy,fz);
- sun.position.set(focus.x-120,focus.y+200,focus.z+72);sun.target.position.set(focus.x,focus.y,focus.z);
+ sunAt(focus.x,focus.y,focus.z);
  try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(cam)}catch(e){SAFE.e('polecam',e)}try{PROPCULL.refresh(cam)}catch(e){SAFE.e('cull',e)}try{FIG.after()}catch(e){SAFE.e('figures',e)}R.render(scene,cam);FMETER.draw();if(BUGREP.want)BUGREP.shot(R.domElement);
  (loop.q=1,requestAnimationFrame(loop));
 }

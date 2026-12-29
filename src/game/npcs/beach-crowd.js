@@ -136,6 +136,7 @@ function buildPeople(D){
     if(clear(a,b,.75)){if(off){w[0]=[a[0],w[0][1],a[1]];w[1]=[b[0],w[1][1],b[1]];moved++}add(a,b);kept.push(w);done=true;break}}
    if(!done)dropped++}
   walkers.length=0;walkers.push(...kept);ISL.counts.walkSep={moved,dropped}}
+ try{ISL.counts.daily=dailyLife(walkers,Rl,H)}catch(e){console.warn('daily life',e)}
  const wm=peopleMesh(walkSheet.tex,walkers,{uCols:walkSheet.per,uRows:ND,uFrames:6,uStride:1.5,uFps:0,uW:WW,uH:WH},{},true);
  const am=peopleMesh(walkSheet.tex,Array.from({length:64},()=>[[0,-1000,0],[0,0,1],[0,0,0,0]]),{uCols:walkSheet.per,uRows:ND,uFrames:6,uStride:1.5,uFps:0,uW:WW,uH:WH},{ACTOR:1},true);
  am.geometry.instanceCount=0;for(const k of ['iA','iB','iP'])am.geometry.attributes[k].setUsage(THREE.DynamicDrawUsage);

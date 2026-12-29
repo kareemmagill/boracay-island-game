@@ -13,7 +13,7 @@
    4. the ground, roads, buildings, landmarks and props multiply in the shade: the ground and anything near it take it as is, walls
       take it from 0.7 m out in front of them and fade it out with height (higher up in narrow alleys and courtyards).
    A 1 km window around the player at 1 m and the coarse map are the only textures. Trees knocked down or burnt keep their shade. */
-var AO={ver:'ao5',res:.5,out:1,blk:64,tile:512,rad:9,str:.85,ready:false,cached:false,ms:{},blocks:new Map(),nbx:0,nbz:0,x0:0,z0:0,
+var AO={ver:'ao5',res:.5,out:1,blk:64,tile:512,rad:9,str:.74,ready:false,cached:false,ms:{},blocks:new Map(),nbx:0,nbz:0,x0:0,z0:0,
  win:null,winN:1024,wx:1e9,wz:1e9,coarse:null,cN:8,abort:false,mats:new Set(),
  U:{uAOw:{value:null},uAOw0:{value:new THREE.Vector4(0,0,1/1024,0)},uAOc:{value:null},uAOc0:{value:new THREE.Vector4(0,0,1,1)},uAOs:{value:0}}};
 {const w=new THREE.DataTexture(new Uint8Array([255]),1,1,THREE.LuminanceFormat);w.needsUpdate=true;AO.U.uAOw.value=w;
@@ -32,7 +32,7 @@ function aoWrap(m){if(!m||AO.mats.has(m)||m.isShaderMaterial||m.transparent&&m.o
     vec2 sp=vAOw.xz+nW.xz*0.7,wq=(sp-uAOw0.xy)*uAOw0.z;
     float a=(wq.x>0.001&&wq.y>0.001&&wq.x<0.999&&wq.y<0.999)?texture2D(uAOw,wq).r:texture2D(uAOc,(sp-uAOc0.xy)*uAOc0.zw).r;
     float ao=mix(a,1.0,smoothstep(0.05,1.2+5.5*(1.0-a),vAOw.y-gy));
-    diffuseColor.rgb*=mix(1.0,ao,uAOs*step(-0.3,vAOw.y));}`)};
+    ao=mix(1.0,ao,uAOs*step(-0.3,vAOw.y));diffuseColor.rgb*=pow(vec3(ao),vec3(1.06,1.0,.92));}   /* 2.33: deeper and cooler in the narrow lanes */`)};
  m.customProgramCacheKey=()=>'ao|'+pk();m.needsUpdate=true}
 /* everything that stands still on the island and is drawn as a plain mesh */
 function aoStatics(){const out=[],flat=[],HX=ISL.SX/2,HZ=ISL.SY/2,skip=new Set(),add=o=>{if(o&&o.traverse)o.traverse(q=>skip.add(q))};

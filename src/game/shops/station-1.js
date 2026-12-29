@@ -148,6 +148,7 @@ var HAVA={built:false,err:0,sel:0,lastT:-9,
   for(let i=0;i<8;i++)b(.18,.3,.04,['#f2c230','#e8a0b8','#e86a2a','#3a8ad0'][i%4],1.62+(i%2)*.36,.7+(i>>1)*.3,-.53);
   for(const x of [-3.6,-2.6]){b(.75,.08,.7,'#2a6ad0',x,.45,1.2);b(.75,.9,.08,'#2a6ad0',x,.85,.9);for(const dx of [-.35,.35])b(.08,.5,.6,'#2a6ad0',x+dx,.6,1.2)}
   for(let r=0;r<3;r++)for(let k=0;k<6;k++)b(.22,.04,.45,['#2a8a3a','#f2c230','#1d2a5a'][r],-4.3+k*.27,.3+r*.32,2.2);b(1.8,1,.08,'#2a6ad0',-3.6,.6,2.45);
+  g.traverse(o=>{if(o.isMesh)o.userData.tall=1});/* its walls may go see-through, so you never lose sight of the player inside */
   const P=new THREE.Vector3(0,0,-.6);g.localToWorld(P);this.p=P;for(const lx of [-2.4,0,2.4]){const Q=new THREE.Vector3(lx,0,-.9);g.localToWorld(Q);WALKIN.push({x:Q.x,z:Q.z,r:2})}{const Q=new THREE.Vector3(0,0,.6);g.localToWorld(Q);WALKIN.push({x:Q.x,z:Q.z,r:1.6})}
   try{if(SHOPLAB.list)SHOPLAB.list.push({x:P.x,z:P.z,n:'Javaianas',ic:'🩴',col:'#d03a4a'});MAP.labels.push({n:'🩴 Javaianas',x:P.x,z:P.z,shop:1})}catch(e){}
   HINTS.unshift(()=>{if(!this.near())return '';if(NIGHT&&NIGHT.on)return 'Javaianas: closed for the night';const o=this.OPT[this.sel];return 'Javaianas shoe shop: '+o[0]+', ₱'+o[1].toLocaleString()+', Status +'+o[2]+'. '+(APP||usedTouch?'Tap':'Press E:')+' SHOES for the next pair, double-tap to buy'});

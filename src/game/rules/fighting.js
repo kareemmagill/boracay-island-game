@@ -87,6 +87,7 @@ function stepFight(dt){sepActors();ARMS.step(dt);
    if(car.driving||MODE||FIGHT.downT>0||a.t<=0||d>28){a.st='flee';a.t=6}
    else{if(d>1.1){vx=-dx/d;vz=-dz/d;sp=d>4?4.6:1.8}else{a.dx=-dx/d;a.dz=-dz/d}
     a.cool-=dt;if(d<=1.45&&a.cool<=0){a.cool=1.1+Math.random()*.6;a.punchT=.28;a.hand=a.hand?0:1;hurtPlayer(2+Math.random()*2,-dx/d,-dz/d)}}}
+  else if(a.cov){const cx=a.cov[0]-a.x,cz=a.cov[1]-a.z,cd=Math.hypot(cx,cz);if(cd>.35&&(a.covT-=dt)>0){vx=cx/cd;vz=cz/cd;sp=a.run*.85}else{a.dx=a.cov[2];a.dz=a.cov[3]}}   /* 2.33: running for cover from the rain, then waiting it out */
   else{a.wa+=(Math.random()-.5)*dt;vx=Math.cos(a.wa);vz=Math.sin(a.wa);sp=1.1}
   if(sp>0){const l=Math.hypot(vx,vz)||1;vx/=l;vz/=l;const nx=a.x+vx*sp*dt,nz=a.z+vz*sp*dt;
    if(!blocked(nx,nz)){a.x=nx;a.z=nz}else if(!blocked(nx,a.z))a.x=nx;else if(!blocked(a.x,nz))a.z=nz;else{const o=pushOutB(a.x,a.z,.5);if(o){a.x+=o[0]*.3;a.z+=o[1]*.3}const s=(a.ph<.5?1:-1)*sp*dt,px=a.x-vz*s,pz=a.z+vx*s;if(!blocked(px,pz)){a.x=px;a.z=pz}else a.wa+=1.7+Math.random()}

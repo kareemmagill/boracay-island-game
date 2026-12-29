@@ -6,9 +6,9 @@
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#dcf0f6');   // horizon haze: the fog and the sky dome's lowest band
 /* 2.23: shade is lit by the sky (cool, from above) and the sand (warm, from below); the sun is a little stronger, so there is more between light and shade */
-scene.add(new THREE.AmbientLight('#8f9cc8',0.36));
+scene.add(new THREE.AmbientLight('#98a6d0',0.58));
 const hemi=new THREE.HemisphereLight('#d8ecff','#e6c79c',.26);scene.add(hemi);
-const sun=new THREE.DirectionalLight('#fff1dc',0.78);
+const sun=new THREE.DirectionalLight('#ffebcb',0.74)   /* 2.33: stronger and warmer, with darker shade to match */;
 /* what the sky, the sea and the clouds share: where the sun stands, its colour, whether it is up, the sky's colours, and a tint for unlit water */
 var SKYU={uSunD:{value:new THREE.Vector3(0,.115,1).normalize()},uSunC:{value:new THREE.Color('#fff1dc')},uSunI:{value:1},uC:{value:null},uTint:{value:new THREE.Color(1,1,1)}};
 /* the colour grade (2.23), worked into every material as it is drawn, so it needs no extra pass: a touch more colour, soft highlights
@@ -28,7 +28,19 @@ if(THREE.ShaderChunk.fog_fragment.indexOf('fogUp')<0||THREE.ShaderChunk.fog_vert
 THREE.ShaderChunk.fog_fragment=THREE.ShaderChunk.fog_fragment.replace('float fogFactor = smoothstep( fogNear, fogFar, fogDepth );','float fogFactor=max(smoothstep(fogNear,fogFar,fogDepth),.2*smoothstep(fogNear*.12,fogNear*1.3,fogDepth));');
 sun.castShadow=true; sun.shadow.mapSize.set(LITE?512:LOWQ?1024:2048,LITE?512:LOWQ?1024:2048);
 Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:140});
-sun.shadow.bias=-0.0001;sun.shadow.normalBias=0.12; scene.add(sun,sun.target);
+sun.shadow.bias=-0.0001;sun.shadow.normalBias=0.2; scene.add(sun,sun.target);
+/* 2.33: the shadows fade out at the rim of the sun's box instead of stopping at a line... */
+{const C=THREE.ShaderChunk.shadowmap_pars_fragment,i=C.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'),j=C.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )');
+ if(i>0&&j>i)THREE.ShaderChunk.shadowmap_pars_fragment=C.slice(0,i)+`#if defined( SHADOWMAP_TYPE_PCF )
+ /* a smooth three-dot-wide blur: 16 looks, one fewer than the one it replaces, and no weave in the edges */
+ vec2 sT=1.0/shadowMapSize,sB=shadowCoord.xy*shadowMapSize-.5,sF=fract(sB);sB=(floor(sB)-.5)*sT;vec4 wx=vec4(1.-sF.x,1.,1.,sF.x),wy=vec4(1.-sF.y,1.,1.,sF.y);shadow=0.;
+ for(int j=0;j<4;j++){vec2 q=sB+vec2(0.,float(j)*sT.y);vec4 r=vec4(texture2DCompare(shadowMap,q,shadowCoord.z),texture2DCompare(shadowMap,q+vec2(sT.x,0.),shadowCoord.z),texture2DCompare(shadowMap,q+vec2(2.*sT.x,0.),shadowCoord.z),texture2DCompare(shadowMap,q+vec2(3.*sT.x,0.),shadowCoord.z));shadow+=dot(r,wx)*(j==0?wy.x:j==3?wy.w:1.);}
+ shadow/=9.;
+`+C.slice(j);else console.warn('shadow filter not applied')}
+THREE.ShaderChunk.shadowmap_pars_fragment=THREE.ShaderChunk.shadowmap_pars_fragment.replace('return shadow;','vec2 sEd=abs(shadowCoord.xy-.5);return mix(shadow,1.0,smoothstep(.40,.5,max(sEd.x,sEd.y)));');
+/* ...and the box moves in whole dots of the shadow picture, so edges stand still while you walk */
+const sunAt=(()=>{const D=new THREE.Vector3(-120,200,72),n=D.clone().normalize(),r=new THREE.Vector3(0,1,0).cross(n).normalize(),u=n.clone().cross(r),p=new THREE.Vector3();
+ return (x,y,z)=>{const c=sun.shadow.camera,t=(c.right-c.left)/sun.shadow.mapSize.x;p.set(x,y,z);const a=p.dot(r),b=p.dot(u);p.addScaledVector(r,Math.round(a/t)*t-a).addScaledVector(u,Math.round(b/t)*t-b);sun.target.position.copy(p);sun.position.copy(p).add(D)}})();
 //@@ 1750 scene.fog
 scene.fog=new THREE.Fog(scene.background.getHex(),260,720);
 //@@ 1770 updateSky, drawFlare
@@ -105,10 +117,10 @@ void main(){vec3 d=normalize(vP);float f=pow(clamp(d.y/.6,0.,1.),.55)*8.;vec3 c=
  flare.frustumCulled=false;const fScene=new THREE.Scene(),fCam=new THREE.Camera();fScene.add(flare);
  function updateSky(){
   const on=camMode==='chase',dt=Math.min(.1,Math.max(0,t-SK.lastT));SK.lastT=t;
-  {const nt=typeof NIGHT!=='undefined'&&NIGHT.on;SKYU.uSunI.value=nt?0:1;SKYU.uSunC.value.copy(sun.color);hemi.intensity=nt?.05:.26;hemi.color.copy(BAND[3]).lerp(wht,.55);hemi.groundColor.copy(gSand).lerp(sun.color,.3);
+  {const nt=typeof NIGHT!=='undefined'&&NIGHT.on;SKYU.uSunI.value=nt?0:1-WET.value.z;SKYU.uSunC.value.copy(sun.color);hemi.intensity=nt?.05:.26;hemi.color.copy(BAND[3]).lerp(wht,.55);hemi.groundColor.copy(gSand).lerp(sun.color,.3);
    if(nt)SKYU.uTint.value.setRGB(.24,.28,.5);else SKYU.uTint.value.setRGB(1,Math.min(1,.62+.4*sun.color.g),Math.min(1,.62+.44*sun.color.b));
-   cLit.copy(wht).lerp(sun.color,.55);cSh.copy(cLit).multiplyScalar(.7).lerp(BAND[4],.34)}
-  dome.visible=sunM.visible=clouds.visible=on;if(typeof NIGHT!=='undefined'){NIGHT.dome=dome;if(NIGHT.on)NIGHT.frame(sunM,clouds,on?curCam():null)}if(!on){SK.vis=0;return}
+   cLit.copy(wht).lerp(sun.color,.55);cSh.copy(cLit).multiplyScalar(.7).lerp(BAND[4],.34);if(WET.value.z>0){cLit.lerp(BAND[2],WET.value.z*.75);cSh.lerp(BAND[7],WET.value.z*.8)}}
+  dome.visible=clouds.visible=on;sunM.visible=on&&WET.value.z<.45;if(typeof NIGHT!=='undefined'){NIGHT.dome=dome;if(NIGHT.on)NIGHT.frame(sunM,clouds,on?curCam():null)}if(!on){SK.vis=0;return}
   const c=curCam(),p=c.position;c.updateMatrixWorld();dome.position.copy(p);
   dir.set(sun.position.x-sun.target.position.x,0,sun.position.z-sun.target.position.z);
   const hl=Math.hypot(dir.x,dir.z)||1,ce=Math.cos(SK.sunEl);dir.set(dir.x/hl*ce,Math.sin(SK.sunEl),dir.z/hl*ce);
@@ -125,7 +137,7 @@ void main(){vec3 d=normalize(vP);float f=pow(clamp(d.y/.6,0.,1.),.55)*8.;vec3 c=
   if(vv.z<-1){vv.applyMatrix4(c.projectionMatrix);const e=Math.max(Math.abs(vv.x),Math.abs(vv.y));want=Math.min(1,Math.max(0,(1.12-e)/.3));
    if(want>0&&camBlock(p.x,p.y,p.z,p.x+dir.x*160,p.y+dir.y*160,p.z+dir.z*160)<1)want=0;
    const asp=c.aspect||ASPECT,cen=1-Math.min(1,Math.hypot(vv.x,vv.y));fU.uSun.value.set(vv.x*asp,vv.y);fU.uAsp.value=asp;fU.uGlare.value=.35+1.3*cen*cen}
-  SK.vis+=(want-SK.vis)*Math.min(1,dt*5);if(SK.vis<.003)SK.vis=0;fU.uVis.value=SK.vis}
+  SK.vis+=(want-SK.vis)*Math.min(1,dt*5);if(SK.vis<.003)SK.vis=0;fU.uVis.value=SK.vis*(1-WET.value.z)}
  function drawFlare(){   // after the main render, into the same (low-res) canvas, without clearing it
   if(camMode!=='chase'||SK.vis<=0||(typeof NIGHT!=='undefined'&&NIGHT.on))return;const ac=R.autoClear;R.autoClear=false;R.render(fScene,fCam);R.autoClear=ac}
  return {updateSky,drawFlare};

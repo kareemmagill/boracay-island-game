@@ -458,4 +458,5 @@ function s3Swim(dt){const sw=!MODE&&!car.driving&&SEA.sw&&!CRIME.state;let el=S3
 //@@ 1340 no boat shadows
 
 /* no boat shadows: every 2 s, anything floating on the water (top-level scene objects over the sea, below 4 m) stops casting shadows */
-setInterval(()=>{if(typeof scene==='undefined'||typeof islandElev!=='function')return;for(const o of scene.children){const p=o.position;if(p.y>4||p.y<-6||o.userData.nbs)continue;if(islandElev(p.x,p.z)>-.05)continue;o.userData.nbs=1;o.traverse(m=>{if(m.isMesh)m.castShadow=false})}},2000);
+setInterval(()=>{if(typeof scene==='undefined'||typeof islandElev!=='function')return;for(const o of scene.children){const p=o.position;if(p.y>4||p.y<-6||o.userData.nbs||p.x===0&&p.z===0)continue;   /* 2.33: things that hold their places inside themselves (trees, houses, props) sit at 0,0, which is sea: they used to lose their shadows here */
+  if(islandElev(p.x,p.z)>-.05)continue;o.userData.nbs=1;o.traverse(m=>{if(m.isMesh)m.castShadow=false})}},2000);

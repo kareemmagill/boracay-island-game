@@ -253,7 +253,7 @@ function buildDmallShops(D){
  const paL=[],poL=[],beL=[];
  for(const [x0,z0,h,rot] of DMX.palms){const q=roomy(x0,z0,1);if(!q)continue;const [x,z]=q,y=G(x,z);poL.push([x,y,z,rot]);paL.push([x,y+.42,z,rot,h]);addCirc(x,z,1);out.props.push([x,z])}
  for(const [x0,z0,yaw] of DMX.benches){const q=roomy(x0,z0,.8);if(!q)continue;const [x,z]=q,c=Math.cos(yaw),s=-Math.sin(yaw);beL.push([x,G(x,z),z,yaw]);addCirc(x+c*.5,z+s*.5,.45);addCirc(x-c*.5,z-s*.5,.45);out.props.push([x,z])}
- place(palmG,paL);KNOCK.reg(place(potG,poL),.5,'pot');KNOCK.reg(place(benchG,beL),1,'bench');
+ {const pm=place(palmG,paL);if(pm)pm.userData.tall=1}/* 1 m tall, scaled up: tells the camera it may go see-through */KNOCK.reg(place(potG,poL),.5,'pot');KNOCK.reg(place(benchG,beL),1,'bench');
  ISL.counts.dmallModel={blocks:BK.length,shops:DMX.shops.length,snapped,loose,names:nNames,palms:paL.length,benches:beL.length,tris:P.length/9|0};
  return out;
 }
