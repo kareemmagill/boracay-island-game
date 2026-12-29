@@ -16,8 +16,11 @@ const FIG=(()=>{
  /* ---- collecting the points of each joint ---- */
  let G,at,col=new THREE.Color();
  const NAMES=['body','head','hat','lids','leg0','leg1','knee0','knee1','arm0','arm1','el0','el1'],OFF={head:HEAD,hat:HEAD,lids:HEAD,knee0:KNEE,knee1:KNEE,el0:ELB,el1:ELB};
- const to=k=>{at=G[k]||(G[k]={P:[],N:[],C:[],I:[],M:[],dy:OFF[k]||0})};
- const pt=(p,n,c)=>{at.P.push(p[0],p[1]-at.dy,p[2]);at.N.push(n[0],n[1],n[2]);at.C.push(c.r,c.g,c.b)};
+ const to=k=>{at=G[k]||(G[k]={P:[],N:[],C:[],F:[],I:[],M:[],dy:OFF[k]||0})};
+ /* cloth: the points of a shirt, dress or swimsuit carry what it is and how bright its colour was, so that CLOTH (npcs/people-models.js) can print on it.
+    1 T-shirt or vest, 2 holiday shirt, 3 polo or long sleeves, 4 dress, 5 swimsuit, 6 swimming trunks; +8 on a sleeve */
+ let cl=0;const KIND={tee:1,tank:1,shirt:2,polo:3,long:3,dress:4,bikini:5,swim:5},cloth=(k,c,sl)=>{if(!k||!c){cl=0;return}const q=new THREE.Color(c);cl=k+(sl?8:0)+.9*Math.min(.99,Math.max(.03,q.r,q.g,q.b))};
+ const pt=(p,n,c)=>{at.P.push(p[0],p[1]-at.dy,p[2]);at.N.push(n[0],n[1],n[2]);at.C.push(c.r,c.g,c.b);at.F.push(cl)};
  /* a sheet of points f(i/nu, j/nv) -> [x,y,z], smooth. wrap: the sides join. Turned the right way out by its volume, or to face o.out */
  function sheet(f,nu,nv,c,o){o=o||{};const W=o.wrap!==false,m=W?nu:nu+1,Q=[],N=[],I=[];
   for(let j=0;j<=nv;j++)for(let i=0;i<m;i++){Q.push(f(i/nu,j/nv));N.push([0,0,0])}
@@ -158,20 +161,20 @@ const FIG=(()=>{
  /* a figure for the crowd: the same person in about a fifth of the triangles */
  function lite(o){G={};o.skin=sun(o.skin,.83);o.hair=sun(o.hair,.86);const Bd=bodyOf(o),T=Bd.tor,ak=(o.ak=Bd.arm),lk=Bd.leg,S=o.skin,F=shape(FACE[o.fem?'f':'m']),k=o.topKind,c=o.top,b=o.bottomKind,Z=shape(T);
   const tube=(R,Y,n,col,d,cap)=>sheet((u,v)=>{const y=Y[Math.round(v*(Y.length-1))];return cap&&v===1?[0,y,0]:R(u*TAU,y,d)},n,Y.length-1,col);
-  to('body');const full=['shirt','polo','tee','long','rash'].includes(k),half=['tank','jersey','dress','swim'].includes(k),lo=k==='swim'||k==='dress'?.93:.915;
-  if(full){tube(Z,[lo,1.0,1.10,1.26,1.385,1.447,1.470],8,c,.012);tube(Z,[1.455,1.545],6,S)}
-  else{tube(Z,half?[1.26,1.385,1.447,1.475,1.545]:[.92,1.0,1.10,1.26,1.385,1.447,1.475,1.545],8,S);if(half){tube(Z,[lo,1.0,1.10,1.26,1.335],8,c,.012);for(const s of [-1,1])for(const f of [0,180])band(Z,1.32,1.425,c,(f?180-s*36:s*36)-12,(f?180-s*36:s*36)+12,1,.012)}
-   if(k==='bikini'){tube(Z,[1.232,1.305],8,c,.006);for(const s of [-1,1])band(Z,1.30,1.41,c,s*30-5,s*30+5,1)}}
+  to('body');const full=['shirt','polo','tee','long','rash'].includes(k),half=['tank','jersey','dress','swim'].includes(k),lo=o.bottomKind==='skirt'?.985:k==='swim'||k==='dress'?.93:.915;
+  const kd=KIND[k]||0;if(full){cloth(kd,c);tube(Z,[lo,1.0,1.10,1.26,1.385,1.447,1.470],10,c,.012);cloth();tube(Z,[1.455,1.545],6,S)}
+  else{tube(Z,half?[1.26,1.385,1.447,1.475,1.545]:[.92,1.0,1.10,1.26,1.385,1.447,1.475,1.545],8,S);if(half){cloth(kd,c);tube(Z,[lo,1.0,1.10,1.26,1.335],10,c,.012);for(const s of [-1,1])for(const f of [0,180])band(Z,1.32,1.425,c,(f?180-s*36:s*36)-12,(f?180-s*36:s*36)+12,1,.012);cloth()}
+   if(k==='bikini'){cloth(kd,c);tube(Z,[1.232,1.305],8,c,.006);cloth();for(const s of [-1,1])band(Z,1.30,1.41,c,s*30-5,s*30+5,1)}}
   if(o.trim&&(half||k==='polo'))band(Z,k==='polo'?1.42:.95,k==='polo'?1.462:1.0,o.trim,null,null,8,.016);
   if(o.print&&full)for(const [a,y] of [[35,1.30],[-40,1.12],[150,1.25],[215,1.08],[90,1.08],[-100,1.28]])spot(Z,a,y,15,.034,o.print,5,.017);
   if(k==='jersey')patch(Z,[[-14,1.16],[14,1.16],[14,1.29],[-14,1.29]],o.trim||'#f4efe4',.014);
-  const cloth=b&&b!=='none',pc=cloth?o.bottom:k==='bikini'?o.bottom||c:k==='swim'?c:S;tube(shape(Bd.pel),[.83,.87,.95],8,pc,cloth?.016:.005);if(cloth)band(Z,.93,.985,o.bottom,null,null,8,full?.004:.013);
+  const clad=b&&b!=='none',pc=clad?o.bottom:k==='bikini'?o.bottom||c:k==='swim'?c:S;tube(shape(Bd.pel),[.83,.87,.95],8,pc,clad?.016:.005);if(clad)band(Z,.93,.985,o.bottom,null,null,8,full?.004:.013);
   const flare=(y0,y1,r0,r1,col)=>sheet((u,v)=>{const a=u*TAU,e=mix(r1,r0,v);return[sin(a)*e*1.12,mix(y1,y0,v),cos(a)*e*.86]},9,2,col);
-  if(b==='skirt')flare(.99,.56,.155,.245,o.bottom);if(b==='sarong')flare(.99,.24,.155,.215,o.bottom);if(k==='dress')flare(1.02,.50,.140,.255,c);
-  for(const i of [0,1]){to('leg'+i);const L=shape(fat(THIGH,lk)),long=b==='pants'||b==='long',e=b==='trunks'?-.17:-.31;if(long)tube(L,[-.475,-.42,-.24,-.03,.05],6,o.bottom,.012);else{const sh=b==='shorts'||b==='trunks';tube(L,sh?[-.475,-.42,e+.03]:[-.475,-.42,-.24,-.03,.05],6,S);if(sh)tube(L,[e,-.03,.05],6,o.bottom,.024)}
+  if(b==='skirt')flare(.99,.56,.155,.245,o.bottom);if(b==='sarong')flare(.99,.24,.155,.215,o.bottom);if(k==='dress'){cloth(kd,c);flare(1.02,.50,.140,.255,c);cloth()}
+  for(const i of [0,1]){to('leg'+i);const L=shape(fat(THIGH,lk)),long=b==='pants'||b==='long',e=b==='trunks'?-.17:-.31;if(long)tube(L,[-.475,-.42,-.24,-.03,.05],6,o.bottom,.012);else{const sh=b==='shorts'||b==='trunks';tube(L,sh?[-.475,-.42,e+.03]:[-.475,-.42,-.24,-.03,.05],6,S);if(sh){if(b==='trunks')cloth(6,o.bottom);tube(L,[e,-.03,.05],6,o.bottom,.024);cloth()}}
    to('knee'+i);tube(shape(fat(SHIN,lk)),[-.875,-.76,-.55,-.44,-.388],6,long?o.bottom:S,long?.012:0);const fc=long&&!o.bare?'#2a2226':S,w=.045*lk+.004;sheet((u,v)=>{const a=u*TAU,j=Math.round(v*2),z=[-.055,.05,.16][j],r=[.7,1.05,.5][j],h=[.05,.042,.014][j];return[sin(a)*w*r,-.892+h*.5+cos(a)*h*.55,z]},5,2,fc);if(!long&&!o.bare)box(w*2.3,.016,.225,o.sole||'#3a2a20',0,-.900,.052)
-   to('arm'+i);const A=shape(fat(ARM,ak)),ls=k==='long'||k==='rash';if(ls||full)tube(A,ls?[-.303,-.20,-.05,.012,.024]:[-.19,-.05,.012,.024],6,c,.013,1);if(!ls)tube(A,full?[-.303,-.255,-.16]:[-.303,-.20,-.05,.012,.021],6,S,0,!full);
-   to('el'+i);const E=shape(fat(FORE,ak));if(ls){tube(E,[-.49,-.34,-.24],5,c,.011);tube(E,[-.643,-.59,-.47],5,S)}else tube(E,[-.643,-.59,-.51,-.34,-.24],5,S)}
+   to('arm'+i);const A=shape(fat(ARM,ak)),ls=k==='long'||k==='rash';if(ls||full){cloth(kd,c,1);tube(A,ls?[-.303,-.20,-.05,.012,.024]:[-.19,-.05,.012,.024],7,c,.013,1);cloth()}if(!ls)tube(A,full?[-.303,-.255,-.16]:[-.303,-.20,-.05,.012,.021],6,S,0,!full);
+   to('el'+i);const E=shape(fat(FORE,ak));if(ls){cloth(kd,c,1);tube(E,[-.49,-.34,-.24],6,c,.011);cloth();tube(E,[-.643,-.59,-.47],5,S)}else tube(E,[-.643,-.59,-.51,-.34,-.24],5,S)}
   if(o.pack){to('body');box(.29,.40,.15,o.pack,0,1.19,-.20);straps(Z,o.pack)}
   to('head');tube(F,[1.500,1.535,1.63,1.73,1.80,1.836],8,S);const dk='#1b1622';
   if(o.shades){for(const s of [-1,1])patch(F,[[s*7,1.690],[s*38,1.692],[s*36,1.660],[s*10,1.658]],'#15131a',.013)}else for(const s of [-1,1]){spot(F,s*22,1.672,6,.011,dk,4,.004);patch(F,[[s*10,1.711],[s*32,1.706],[s*31,1.713],[s*10,1.721]],shade(o.hair||'#2a1e18',.8),.004)}
@@ -219,12 +222,12 @@ const FIG=(()=>{
 
  /* ---- clothes ---- */
  function top(o,T,A,D,q){const k=o.topKind,c=o.top,n=q>1?16:10,S=o.skin,G2=shape(T,.012);
-  if(k==='none'||!k)return;
+  if(k==='none'||!k)return;const kd=q<2&&KIND[k]||0;
   if(k==='offshoulder'){/* Shannon: a soft black top worn off the shoulders, gathered in folds */
    skin(G2,c,n,.945,1.300);
    sheet((u,v)=>{const a=u*TAU,j=Math.round(v*4),y=[1.232,1.262,1.300,1.330,1.322][j],e=[.024,.036,.034,.018,.004][j]+.005*sin(a*9+j)*(j<3?1:.3),p=shape(T)(a,y,e);return[p[0]*(1+.10*Math.abs(sin(a))),y+.006*sin(a*5)-(j<2?.010*Math.abs(sin(a)):0),p[2]]},q>1?22:12,4,(u,v)=>v>.3&&v<.7&&sin(u*TAU*9+2)>.3?shade(c,1.10):c);
    for(const i of [0,1]){to('arm'+i);const R=shape(fat(ARM,o.ak||1),.016);sheet((u,v)=>{const a=u*TAU,j=Math.round(v*4),y=[-.205,-.185,-.120,-.078,-.082][j],e=[.012,.020,.014,.004,-.010][j]+.004*sin(a*6+j*1.7)*(j<3?1:0);return R(a,y,e).map((x,m)=>m===1?y+.008*sin(a*2+1):x)},q>1?12:8,4,c)}to('body');return}
-  if(k==='bikini'||k==='swim'){if(k==='swim')skin(shape(T,.006),c,n,.93,1.300);else band(shape(T,.004),1.232,1.305,c,null,null,n);for(const s of [-1,1])band(shape(T,.004),1.295,1.41,c,s*30-4,s*30+4,1);if(o.trim&&k==='swim')band(shape(T,.008),1.06,1.10,o.trim,null,null,n);return}
+  if(k==='bikini'||k==='swim'){cloth(kd,c);if(k==='swim')skin(shape(T,.006),c,n,.93,1.300);else band(shape(T,.004),1.232,1.305,c,null,null,n);cloth();for(const s of [-1,1])band(shape(T,.004),1.295,1.41,c,s*30-4,s*30+4,1);if(o.trim&&k==='swim')band(shape(T,.008),1.06,1.10,o.trim,null,null,n);return}
   const shirt=k==='shirt'||k==='polo'||k==='tee'||k==='long'||k==='rash',open=k==='shirt'&&o.open;
   if(open){/* an unbuttoned holiday shirt: hangs open, the collar turned back */
    const op=y=>mix(15,34,clamp((y-1.0)/.40,0,1)),Y=[.905,.96,1.04,1.12,1.20,1.27,1.33,1.385,1.42,1.45];
@@ -232,29 +235,29 @@ const FIG=(()=>{
    for(const s of [-1,1]){sheet((u,v)=>{const y=mix(1.452,1.315,v),a=s*mix(op(y)-3,op(y)+mix(26,4,v),u)*DEG;return shape(T)(a,y,.029+.006*(1-u))},2,3,shade(c,1.12),{wrap:false,out:[0,.2,1]});
     sheet((u,v)=>{const y=mix(.905,1.31,v),a=s*(op(y)+mix(-1.5,2.5,u))*DEG;return shape(T)(a,Math.max(.925,y),.026+(y<1.1?.016*(1.1-y)/.2:0)).map((x,m)=>m===1?y:x)},1,4,shade(c,.72),{wrap:false,out:[0,0,1]})}
    print(o,(a,y,l)=>shape(T)(a,Math.max(.925,y),.022+(y<1.1?.016*(1.1-y)/.2:0)+(l||0)),[48,312],q)}
-  else if(k==='tank'||k==='jersey'){skin(G2,c,n,.915,1.335);for(const s of [-1,1])for(const f of [0,180])band(G2,1.32,1.43,c,(f?180-s*38:s*38)-13,(f?180-s*38:s*38)+13,2);if(k==='jersey'){band(shape(T,.014),.918,.95,o.trim||'#f4efe4',null,null,n);patch(shape(T,.012),[[-14,1.17],[14,1.17],[14,1.28],[-14,1.28]],o.trim||'#f4efe4')}}
-  else if(k==='dress'){skin(G2,c,n,.99,1.335);for(const s of [-1,1])for(const f of [0,180])band(G2,1.32,1.43,c,(f?180-s*34:s*34)-8,(f?180-s*34:s*34)+8,2)}
-  else{const lo=k==='tee'||k==='shirt'?.905:.93;sheet((u,v)=>{const Y=[lo,1.0,1.08,1.17,1.26,1.33,1.385,1.42,1.452],y=Y[Math.round(v*8)],a=u*TAU;return shape(T)(a,Math.max(.925,y),k==='rash'?.007:.014+(y<1.1&&k!=='polo'?.012*(1.1-y)/.2:0)).map((x,m)=>m===1?y:x)},n,8,c);
+  else if(k==='tank'||k==='jersey'){cloth(kd,c);skin(G2,c,n,.915,1.335);for(const s of [-1,1])for(const f of [0,180])band(G2,1.32,1.43,c,(f?180-s*38:s*38)-13,(f?180-s*38:s*38)+13,2);cloth();if(k==='jersey'){band(shape(T,.014),.918,.95,o.trim||'#f4efe4',null,null,n);patch(shape(T,.012),[[-14,1.17],[14,1.17],[14,1.28],[-14,1.28]],o.trim||'#f4efe4')}}
+  else if(k==='dress'){cloth(kd,c);skin(G2,c,n,.99,1.335);for(const s of [-1,1])for(const f of [0,180])band(G2,1.32,1.43,c,(f?180-s*34:s*34)-8,(f?180-s*34:s*34)+8,2);cloth()}
+  else{const lo=o.bottomKind==='skirt'?.985:k==='tee'||k==='shirt'?.905:.93;cloth(kd,c);sheet((u,v)=>{const Y=[lo,1.0,1.08,1.17,1.26,1.33,1.385,1.42,1.452],y=Y[Math.round(v*8)],a=u*TAU;return shape(T)(a,Math.max(.925,y),k==='rash'?.007:.014+(y<1.1&&k!=='polo'?.012*(1.1-y)/.2:0)).map((x,m)=>m===1?y:x)},n,8,c);
    if(k==='shirt'){band(shape(T,.020),.915,1.40,shade(c,.86),-3,3,1);for(const s of [-1,1])patch(shape(T,.018),[[s*4,1.375],[s*30,1.455],[s*42,1.43],[s*22,1.365]],shade(c,1.14),.006);print(o,(a,y,l)=>shape(T)(a,Math.max(.925,y),.016+(y<1.1?.012*(1.1-y)/.2:0)+(l||0)),[14,346],q)}
    if(k==='polo'){for(const s of [-1,1])patch(shape(T,.018),[[s*2,1.40],[s*34,1.458],[s*48,1.435],[s*20,1.38]],o.trim||shade(c,1.14),.006);band(shape(T,.016),1.32,1.40,o.trim||shade(c,.86),-3,3,1)}
-   if(k==='tee')band(shape(T,.016),1.440,1.456,shade(c,.82),null,null,n)}
-  if(shirt)for(const i of [0,1]){to('arm'+i);const R=shape(fat(ARM,o.ak||1),k==='rash'?.006:.013),lg=k==='long'||k==='rash',e=lg?-.27:open?-.215:-.185;skinSleeve(R,c,q,e,k);if(o.print&&q>1){const P=(a,y,l)=>R(a,y,.006+(l||0));for(const [a,y] of [[70,-.05],[190,-.11],[300,-.15],[20,-.15]])flower(P,a,y,13,.022,o.print,shade(o.print,.6))}
-   if(lg){to('el'+i);skinSleeve(shape(fat(FORE,o.ak||1),k==='rash'?.006:.011),c,q,-.49,k,-.245)}}to('body')}
+   if(k==='tee')band(shape(T,.016),1.440,1.456,shade(c,.82),null,null,n);cloth()}
+  if(shirt)for(const i of [0,1]){to('arm'+i);const R=shape(fat(ARM,o.ak||1),k==='rash'?.006:.013),lg=k==='long'||k==='rash',e=lg?-.27:open?-.215:-.185;cloth(kd,c,1);skinSleeve(R,c,q,e,k);cloth();if(o.print&&q>1){const P=(a,y,l)=>R(a,y,.006+(l||0));for(const [a,y] of [[70,-.05],[190,-.11],[300,-.15],[20,-.15]])flower(P,a,y,13,.022,o.print,shade(o.print,.6))}
+   if(lg){to('el'+i);cloth(kd,c,1);skinSleeve(shape(fat(FORE,o.ak||1),k==='rash'?.006:.011),c,q,-.49,k,-.245);cloth()}}to('body')}
  const skinSleeve=(R,c,q,e,k,t)=>{const Y=t==null?[e,e+.01,mix(e,-.02,.35),mix(e,-.02,.7),-.02,.013,.021]:[e,mix(e,t,.3),mix(e,t,.6),t-.01,t];sheet((u,v)=>{const j=Math.round(v*(Y.length-1)),y=Y[j];return t==null&&j===Y.length-1?[0,y,0]:R(u*TAU,y,t==null&&j<2&&k!=='rash'?.008:0)},q>1?12:7,Y.length-1,(u,v)=>v<.01?shade(c,.8):c)};
  /* big hibiscus flowers printed on the cloth */
  const flower=(P,a,y,r,h,c,m)=>{for(let i=0;i<5;i++){const q=i/5*TAU+a,x=cos(q),z=sin(q);patch(P,[[a,y],[a+(x*.7-z*.42)*r,y+(z*.7+x*.42)*h],[a+x*1.08*r,y+z*1.08*h],[a+(x*.7+z*.42)*r,y+(z*.7-x*.42)*h]],c,.004)}spot(P,a,y,r*.28,h*.28,m,5,.0055)};
  const print=(o,P,lim,q)=>{if(!o.print||!q)return;const L=q>1?[[52,1.33],[80,1.16],[58,1.01],[118,1.28],[105,1.03],[150,1.12],[172,1.31],[180,.99],[208,1.14],[236,1.29],[252,1.02],[284,1.17],[304,1.34],[300,1.00]]:[[32,1.27],[42,1.05],[92,1.14],[158,1.30],[190,1.10],[225,1.28],[268,1.05],[318,1.17],[335,1.33],[340,1.00]];
   for(const [a,y] of L)if(a>lim[0]&&a<lim[1])flower(P,a,y,14,.036,o.print,shade(o.print,.62))};
  function bottom(o,Bd,T,q,lk){const k=o.bottomKind,c=o.bottom||o.skin,n=q>1?16:10,S=o.skin,P=shape(Bd.pel),W=shape(T);
-  const cloth=k&&k!=='none',pc=cloth||o.topKind==='bikini'||o.topKind==='swim'?(k==='none'||!k?(o.topKind==='bikini'?o.bottom||o.top:o.top):c):S;
-  skin(shape(Bd.pel,cloth&&k!=='brief'?.014:.005),pc,n);
+  const clad=k&&k!=='none',pc=clad||o.topKind==='bikini'||o.topKind==='swim'?(k==='none'||!k?(o.topKind==='bikini'?o.bottom||o.top:o.top):c):S;
+  skin(shape(Bd.pel,clad&&k!=='brief'?.014:.005),pc,n);
   if(k==='shorts'||k==='pants'||k==='trunks'||k==='skirt'||k==='sarong'){band(shape(T,.010),.925,o.high?1.03:.985,c,null,null,n,.004);band(shape(T,.014),o.high?1.005:.962,o.high?1.034:.988,shade(c,.84),null,null,n,.004)}
   else if(pc!==S)band(shape(T,.004),.925,.965,pc,null,null,n);
   if((k==='shorts'||k==='trunks')&&q>1&&(o.open||!o.topKind||o.topKind==='none'||o.topKind==='bikini'))for(const s of [-1,1])patch(shape(T,.018),[[s*1,.978],[s*4,.980],[s*7,.915],[s*4.5,.913]],'#f4efe4',.004);
   const flare=(y0,y1,r0,r1,m)=>sheet((u,v)=>{const a=u*TAU,y=mix(y1,y0,v),e=mix(r1,r0,v);return[sin(a)*e*1.12*(1+.05*sin(a*7)*(1-v)),y,cos(a)*e*.86*(1+.05*sin(a*7)*(1-v))]},n,m,c);
-  if(k==='skirt')flare(.99,.56,.155,.245,3);if(k==='sarong')flare(.99,.24,.155,.215,4);if(o.topKind==='dress'){const c0=c;sheet((u,v)=>{const a=u*TAU,y=mix(.50,1.02,v),e=mix(.255,.140,v);return[sin(a)*e*1.1*(1+.05*sin(a*7)*(1-v)),y,cos(a)*e*.84*(1+.05*sin(a*7)*(1-v))]},n,4,o.top)}
+  if(k==='skirt')flare(.99,.56,.155,.245,3);if(k==='sarong')flare(.99,.24,.155,.215,4);if(o.topKind==='dress'){if(q<2)cloth(4,o.top);sheet((u,v)=>{const a=u*TAU,y=mix(.50,1.02,v),e=mix(.255,.140,v);return[sin(a)*e*1.1*(1+.05*sin(a*7)*(1-v)),y,cos(a)*e*.84*(1+.05*sin(a*7)*(1-v))]},n,4,o.top);cloth()}
   for(const i of [0,1]){to('leg'+i);const L=shape(fat(THIGH,lk));
-   if(k==='shorts'||k==='trunks'){const e=k==='trunks'?-.17:o.high?-.20:-.31;skin(L,S,q>1?10:7,-.475,Math.min(-.1,e+.06));sheet((u,v)=>{const Y=[e,e+.012,mix(e,.03,.33),mix(e,.03,.66),.03,.055],j=Math.round(v*5);return L(u*TAU,Math.min(.05,Y[j]),[.026,.028,.022,.016,.014,.004][j]).map((x,m)=>m===1?Y[j]:x)},q>1?12:8,5,(u,v)=>v<.01?shade(c,.78):c);
+   if(k==='shorts'||k==='trunks'){const e=k==='trunks'?-.17:o.high?-.20:-.31;skin(L,S,q>1?10:7,-.475,Math.min(-.1,e+.06));if(q<2&&k==='trunks')cloth(6,c);sheet((u,v)=>{const Y=[e,e+.012,mix(e,.03,.33),mix(e,.03,.66),.03,.055],j=Math.round(v*5);return L(u*TAU,Math.min(.05,Y[j]),[.026,.028,.022,.016,.014,.004][j]).map((x,m)=>m===1?Y[j]:x)},q>1?12:8,5,(u,v)=>v<.01?shade(c,.78):c);cloth();
     if(o.flowers&&q>1)for(const [a,y] of [[i?60:-60,-.10],[i?100:-100,-.23],[i?20:-20,-.21],[180,-.16]])flower((a2,y2,l)=>L(a2,y2,.024+(l||0)),a,y,15,.034,o.flowers,shade(o.flowers,.6))}
    else if(k==='pants')skin(shape(fat(THIGH,lk),.012),c,q>1?10:7);else skin(L,S,q>1?10:7);
    to('knee'+i);const H=shape(fat(SHIN,lk),k==='pants'?.012:0);if(k==='pants'){skin(H,c,q>1?10:7);band(H,-.862,-.835,shade(c,.8),null,null,8)}else skin(H,S,q>1?10:7);
@@ -307,9 +310,9 @@ const FIG=(()=>{
  /* finished shapes are kept: the partner, the driver and the character you play share them */
  const store=new Map();
  function parts(o,q){const k=q+JSON.stringify(o);let r=store.get(k);if(!r){r=q?build(Object.assign({},o),q):lite(Object.assign({},o));store.set(k,r);if(store.size>40)store.delete(store.keys().next().value)}return r}
- const geoOf=L=>{let n=0,m=0;for(const p of L){n+=p.P.length;m+=p.I.length}const g=new THREE.BufferGeometry(),P=new Float32Array(n),N=new Float32Array(n),C=new Float32Array(n),I=new Uint16Array(m);let a=0,b=0;
-  for(const p of L){P.set(p.P,a);N.set(p.N,a);C.set(p.C,a);for(let i=0;i<p.I.length;i++)I[b+i]=p.I[i]+a/3;a+=p.P.length;b+=p.I.length}
-  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setIndex(new THREE.BufferAttribute(I,1));return g};
+ const geoOf=L=>{let n=0,m=0;for(const p of L){n+=p.P.length;m+=p.I.length}const g=new THREE.BufferGeometry(),P=new Float32Array(n),N=new Float32Array(n),C=new Float32Array(n),K=new Float32Array(n/3),I=new Uint16Array(m);let a=0,b=0;
+  for(const p of L){P.set(p.P,a);N.set(p.N,a);C.set(p.C,a);K.set(p.F,a/3);for(let i=0;i<p.I.length;i++)I[b+i]=p.I[i]+a/3;a+=p.P.length;b+=p.I.length}
+  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setAttribute('aCl',new THREE.BufferAttribute(K,1));g.setIndex(new THREE.BufferAttribute(I,1));return g};
  /* add(box, to) may add more to a joint: weapons in the hand */
  function model(o,q,more){q=q==null?2:q;const R=parts(o,q),Bd=bodyOf(o);let X=null;if(more){G={};more(to,box,ball,strand);X=G;G=null}
   const grp=(p,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g},g=new THREE.Group(),body=grp(g,0,0,0),head=grp(body,0,HEAD,0),lids=q>1?grp(head,0,0,0):null;

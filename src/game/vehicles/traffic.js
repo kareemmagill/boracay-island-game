@@ -19,7 +19,7 @@ const TRAF=(()=>{
  const MAIN=[8,30,7,13,10,14,16,1,0,9,9,4,.5,1.5,.5,1.5,5,4,0,5],LANE=[.3,6,5,2,.5,30,28,10,4,.5,.6,0,2,0,1,0,.6,.4,0,22],VCAP=[11,7.5,7,9,10,9.5,11,4.5,3,11,11,9.5,5,8.5,8,8.5,11,11,5,7.5];
  const S={list:[],pool:new Map(),routes:[],cells:new Map(),R0:150,R1:330,ROUT:400,RFAR:520,CAP:150,tgt:0,tk:0,cx:null,cz:null,on:true};
  const cand=[],OB=new Float32Array(48*6),OR=[],SDO=[1],SDP=[-1,1],SDL=[-1],EXW=[0,.3,.6],fr=new THREE.Frustum(),pm=new THREE.Matrix4(),sp=new THREE.Sphere();
- let X=0,Z=0,TX=1,TZ=0,CX=0,CZ=0,nOB=0;
+ let X=0,Z=0,TX=1,TZ=0,CX=0,CZ=0,nOB=0,D2=1;
  // centre and unit tangent of route r at distance s (straight on past either end); h caches the segment in h.i (or h.j)
  function at(r,s,h,j){const c=r.cum,n=c.length-1;let i=h?(j?h.j:h.i)||1:1;if(i>n)i=n;while(i<n&&c[i]<s)i++;while(i>1&&c[i-1]>s)i--;if(h){if(j)h.j=i;else h.i=i}
   const a=r.pts[i-1],b=r.pts[i],L=c[i]-c[i-1],f=(s-c[i-1])/L;TX=(b[0]-a[0])/L;TZ=(b[1]-a[1])/L;X=a[0]+(b[0]-a[0])*f;Z=a[1]+(b[1]-a[1])*f}
@@ -29,6 +29,17 @@ const TRAF=(()=>{
  // where across the road a vehicle likes to be (+ = right of the centre line): the right lane, motorbikes a little right of
  // its middle and weaving, bicycles and pedicabs at the kerb
  function pref(ti,r,kq,ph){const T=VT[ti],L=Math.min(r.hw*.5,1.8),M=r.hw-T.wid/2-.15;return ti===7||ti===8||T.kerb?Math.max(L,M-.15):T.bike?Math.min(M,L+kq+.22*Math.sin(t*.45+ph)):Math.min(L,M)}
+ /* 2.28 (Kareem: bicycles jerked round corners): the roads are straight pieces joined at angles, so whatever is placed right on the line
+    snaps round at each joint. Two- and three-wheelers now STEER: (LX,LZ) is where the traffic says they should be, (AX,AZ) a point a
+    little further along their way; they turn towards it no faster than a real one could, and only ever move the way they face */
+ S.steer=(v,LX,LZ,AX,AZ,sp,rm,dt)=>{
+  const ex=LX-v.x,ez=LZ-v.z,D=Math.hypot(ex,ez);if(D>9){v.x=LX;v.z=LZ;v.yaw=Math.atan2(-(AZ-LZ),AX-LX);v.yr=0;v.lag=0;return}
+  let fx=Math.cos(v.yaw),fz=-Math.sin(v.yaw);const ax=AX-v.x,az=AZ-v.z,L=Math.max(1.2,Math.hypot(ax,az)),er=wrapA(Math.atan2(-az,ax)-v.yaw),al=ex*fx+ez*fz;
+  const tn=Math.abs(er)>1,m=tn?(D>.5?Math.max(sp*.6,Math.min(sp+1,2.2)):sp):Math.max(sp*.5,sp+Math.max(-2,Math.min(2.6,D>.25||sp>.3?al*.9:0))),mx=Math.min(2.2,m/rm),
+   ds=Math.max(-mx,Math.min(mx,Math.abs(er)>1.4?Math.sign(er)*mx:2.2*m*Math.sin(er)/L)),q=7*dt;
+  v.yr=(v.yr||0)+Math.max(-q,Math.min(q,ds-(v.yr||0)));if(Math.abs(v.yr)>mx+.02)v.yr=Math.sign(v.yr)*Math.max(mx,Math.abs(v.yr)-12*dt);
+  v.yaw=wrapA(v.yaw+v.yr*dt);fx=Math.cos(v.yaw);fz=-Math.sin(v.yaw);v.x+=fx*m*dt;v.z+=fz*m*dt;v.lag=D;
+  if(D>.5){const T=VT[v.ti],h=T.len*.3,c=ISL.circ;ISL.circ=null;for(const k of [h,-h]){const o=pushOutB(v.x+fx*k,v.z+fz*k,T.wid*.45);if(o){v.x+=o[0];v.z+=o[1]}}ISL.circ=c}};   /* a wide turn never goes through a wall */
  S.build=D=>{
   const rts=S.routes,J=new Map(),key=(x,z)=>Math.round(x*2)*1e5+Math.round(z*2);rts.length=0;S.cells.clear();
   for(const w of D.roads){const k=CL[w.c];if(!k||w.p[1]<-3600)continue;const pts=[],cum=[0];
@@ -124,7 +135,7 @@ const TRAF=(()=>{
   at(r,v.s,v);const cx=X,cz=Z,tx=TX,tz=TZ,hx=tx*d,hz=tz*d,hy=Math.atan2(-hz,hx),nx=v.nx,ra=nx!==undefined?(v.at-v.s)*d:1e9,q=v.off*d;
   // cruising speed on this road, less for the bend ahead and for the turn (or turning round) at the end
   if(v.panic>0)v.panic-=dt;const pan=v.panic>0,small=T.bike||T.wid<1.45;
-  let v0=Math.min(VCAP[v.ti],r.vl)*v.vm*(pan?1.7:1);const La=Math.min(5+v.v*1.6,d>0?r.len-v.s:v.s);
+  let v0=Math.min(VCAP[v.ti],r.vl)*v.vm*(pan?1.7:1);if(v.lag>1.6)v0=Math.min(v0,v.lag>3?.5:Math.max(1.4,v0*(1-(v.lag-1.6)*.4)));const La=Math.min(5+v.v*1.6,d>0?r.len-v.s:v.s);
   if(La>2){at(r,v.s+d*La,v,1);const c=tx*TX+tz*TZ;if(c<.995)v0=Math.min(v0,Math.sqrt(2.2*La/Math.acos(Math.max(-1,c))))}
   if(nx!==undefined){const vt=nx?(nx.ang<.35?v0:Math.max(2.5,Math.sqrt(13/nx.ang))):1.5;v0=Math.min(v0,Math.sqrt(vt*vt+4.4*Math.max(0,ra-1)))}
   // the nearest thing ahead that overlaps our strip of road
@@ -153,12 +164,15 @@ const TRAF=(()=>{
   v.off=nq*d;v.s+=v.v*d*dt;
   // stuck behind something that will not move: turn round; nose to nose with crossing traffic: squeeze through
   if(v.v<.3){v.wait+=dt;const w1=pan?1.2:small?3:9,w2=pan?1:small?2.5:8;if(L>=0){const fl=OB[L*6+5];if(v.wait>w1&&(fl&64||pan||small&&v.wait>w1*2)&&G<8){if(canTurn(v))uturn(v)}else if(v.wait>w2&&(fl&34||small)){v.ghost=2.5;v.gv=OR[L]}}}else v.wait=0;v.ghost=Math.max(0,v.ghost-dt);
-  at(v.r,v.s,v);v.x=X-TZ*v.off;v.z=Z+TX*v.off;let sl=Math.atan2((nq-q)/dt,Math.max(v.v,3));
+  at(v.r,v.s,v);const px=X-TZ*v.off,pz=Z+TX*v.off;let sl=Math.atan2((nq-q)/dt,Math.max(v.v,3));
   // into the next road, or round at the end of this one
   if(v.nx!==undefined&&v.r===r&&v.dir===d){const r2=(v.at-v.s)*d;if(v.nx===null){if(r2<.4&&canTurn(v)){uturn(v);sl=0}}else if(r2<=(v.nx.ang>.5?1.5:0)){enter(v,v.nx);sl=0}}
   // face along the road, slanted by any drift across it; motorbikes lean into turns
-  const y0=v.yaw;if(v.v>.05||sl)v.yaw+=wrapA(Math.atan2(-TZ*v.dir,TX*v.dir)-sl-v.yaw)*Math.min(1,dt*6);
-  const yr=wrapA(v.yaw-y0)/dt,lean=T.bike?Math.max(-.4,Math.min(.4,-yr*v.v*.06))+Math.sin(t*.7+v.ph)*.03:0;
+  const y0=v.yaw;
+  {const D=v.dir,rm=T.bike?1.5:small?1.9:Math.max(2.2,T.len*.62),o=v.off*D,LA=Math.max(small?1.7:T.len*.6,Math.min(6,(small?1.1:T.len*.45)+v.v*.42)),n=v.nx,e=n?(v.at-v.s)*D:1e9;
+   if(n&&e<LA){at(n.r,n.s+n.dir*(LA-Math.max(0,e)));D2=n.dir;const w=Math.min(o,n.r.hw-.4);S.steer(v,px,pz,X-TZ*D2*w,Z+TX*D2*w,v.v,rm,dt)}
+   else{at(v.r,v.s+D*LA);S.steer(v,px,pz,X-TZ*v.off,Z+TX*v.off,v.v,rm,dt)}}
+  const yr=wrapA(v.yaw-y0)/dt,lean=T.bike?(v.ln=(v.ln||0)+(Math.max(-.42,Math.min(.42,-yr*v.v*.075))-(v.ln||0))*Math.min(1,dt*5))+Math.sin(t*.7+v.ph)*.03:0;
   v.mesh.position.set(v.x,Math.max(islandH(v.x,v.z),.2)+v.r.lift+Math.sin(t*9+v.s)*.015*Math.min(1,v.v),v.z);hillTilt(v.mesh,v.x,v.z,v.yaw,VT[v.ti].len,lean,VT[v.ti].bike)}
  // gunfire, shootings and explosions send nearby traffic fleeing
  S.scare=(x,z,r)=>{for(const v of S.list){const d=Math.hypot(v.x-x,v.z-z);if(d<r){v.panic=6+Math.random()*4;if((VT[v.ti].bike||VT[v.ti].wid<1.45)&&d<r*.5&&v.v<2&&canTurn(v)&&Math.random()<.6)uturn(v)}}};

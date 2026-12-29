@@ -34,11 +34,11 @@ function polFlash(lamps,on,ph){const f=((t+ph)*5|0)%2;lamps[0].material=on&&f?PO
 //@@ 0860 COP3D
 /* COP3D: officers near the player are full rigged 3D characters, like the crowd's 3D twins (see P3D).
    The officer sprites read COP3D.U as their uNear: (focus x, focus z, radius, band). Inside the radius the sprite is gone and a
-   pooled 3D officer (copModel + rigModel, with the crowd's dark outline shell) stands in its place; over the band the two split
+   pooled 3D officer (copModel + rigModel) stands in its place; over the band the two split
    the pixels with the same screen dither, so there is no popping line. The pose comes from the same state the sprite frame does
    (c.fr: 0-5 walk, 6 aim, 7 grab, 8 reel, 9 stand, 10 guard, 11 jab) but is smoothed: walk and run cycles follow c.wd and the
    speed, aiming shows the pistol with a recoil kick and a muzzle flash on every shot, arrests reach out to cuff.
-   Cost: N pooled officers (8 on phones, 14 elsewhere), two draw calls each while visible, no allocation per frame. */
+   Cost: N pooled officers (8 on phones, 14 elsewhere), one draw call each while visible, no allocation per frame. */
 var COP3D={U:{value:new THREE.Vector4(0,0,-1e6,5)},N:LOWQ?8:14,pool:[],L:[],T:new Float32Array(15),made:0,fired:0,on:true,err:0,flash:null,fT:0,v:new THREE.Vector3(),n:0,
  mk(k){
   const P=copModel(false,k),gg=new THREE.Group();P.arms[0].add(gg);
@@ -47,12 +47,6 @@ var COP3D={U:{value:new THREE.Vector4(0,0,-1e6,5)},N:LOWQ?8:14,pool:[],L:[],T:ne
   const F={value:0},DI='if(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=uCopF)discard;',
    fade=s=>{s.uniforms.uCopF=F;s.fragmentShader='uniform float uCopF;\n'+s.fragmentShader.replace('void main() {','void main() {\n'+DI)};
   const m=r.mesh.material,ob=m.onBeforeCompile;m.onBeforeCompile=s=>{ob(s);fade(s)};m.customProgramCacheKey=()=>'cop3dBody';m.userData.noCut=1;
-  const fk={uniforms:{},vertexShader:'#include <beginnormal_vertex>\n#include <begin_vertex>'};ob(fk);const UP=fk.uniforms.uPart,pre=fk.vertexShader.split('\n')[0]+'\n';
-  const om=toon({color:'#1b1622',side:THREE.BackSide});om.userData.noCut=1;
-  om.onBeforeCompile=s=>{s.uniforms.uPart=UP;s.vertexShader=pre+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=(rigM()*vec4(objectNormal,0.)).xyz;')
-   .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=(rigM()*vec4(transformed,1.)).xyz+normalize(objectNormal)*.022;');fade(s)};
-  om.customProgramCacheKey=()=>'cop3dOutline';
-  const ol=new THREE.Mesh(r.mesh.geometry,om);ol.frustumCulled=false;ol.userData.noCut=1;r.mesh.add(ol);
   r.mesh.userData.noCut=1;r.mesh.visible=false;scene.add(r.mesh);
   return {k,P,r,gg,F,c:null,keep:false,yaw:0,J:new Float32Array(15),cat:-1,catT:0,pc:null,rec:0,fl:false}},
  init(){if(this.pool.length)return;

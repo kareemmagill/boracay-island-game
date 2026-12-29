@@ -1,34 +1,36 @@
 // Turns the people near the camera into real 3D figures.
 // Each //@@ line starts a part; its number is its place in the game. How this works: src/README.md
 
-//@@ 1040 P3D, P3D_RES, P3D_TOW, P3D_GLSL, P3D_FRAG, P3D_LIGHT, P3D_KILL, p3dLookGeo, p3dInst, p3dGrid, p3dAdd, …
+//@@ 1040 P3D, P3D_TOW, P3D_GLSL, P3D_FRAG, P3D_LIGHT, P3D_KILL, p3dLookGeo, p3dInst, p3dGrid, p3dAdd, …
 // ---------- people up close: real 3D figures near the camera focus, sprites further away ----------
 // Everyone in the crowd within P3D.r metres (about 50) of the camera focus is drawn as a real 3D toon figure
 // (the same FIG figures as the sprites, so looks, colours and children's scale match), animated on the graphics card by
 // joint: walk and run with bending knees and elbows, each look's own manner (FIG.MAN), guard / punch / reel, lying and
 // sitting on towels, knocked down. The few nearest to you get the more detailed figure (P3D.near).
 // One InstancedBufferGeometry per look (6 draw calls + 6 shadow draws + 1 for towels) and one shared toon material;
-// each figure carries a 1-pixel back-face outline shell in the same mesh. The handover is done in the shaders:
+// 2.28: no dark outline any more; shirts, dresses and swimwear are printed by CLOTH (people-models.js) from the person's own
+// number (iP.x; -1 = the colours of the look), which also makes them slimmer or broader. The handover is done in the shaders:
 // PEOPLE_NEAR (declared with PEOPLE_T) = (focus x, focus z, radius R, band) is shared by every crowd sprite shader and the 3D shader, both
 // compute where the person is from the same numbers, and over the band [R-band, R] the sprite and the 3D figure
 // split the pixels with the same screen dither (no popping line, never both, never neither). The CPU only
 // gathers who is near (grid buckets) and writes their instance data each frame into preallocated arrays.
 // Budget: at most P3D.budget figures and P3D.tris triangles; when a crowd is denser than that, R shrinks.
-// API: P3D.on (false = all sprites), P3D.R, P3D.band, P3D.budget, P3D.tris, P3D.outline, P3D.n/triN/r (stats).
+// API: P3D.on (false = all sprites), P3D.R, P3D.band, P3D.budget, P3D.tris, P3D.n/triN/r (stats).
 // Anyone drawn in ISL.crowd.actorMesh / fightMesh / bodies (iA,iB,iP as before) gets a 3D twin automatically;
 // the look index picks the 3D model (LOOKS entries added before initPeople3D get their own; others use look%n).
-const P3D={R:50,band:5,margin:.6,budget:LOWQ?140:200,tris:LOWQ?60000:110000,near:LOWQ?6:10,nearR:16,outline:1,on:true,r:0,n:0,triN:0,meshes:null};
-const P3D_RES={value:new THREE.Vector3(640,360,1)};
+const P3D={R:50,band:5,margin:.6,budget:LOWQ?140:200,tris:LOWQ?60000:110000,near:LOWQ?9:16,nearR:22,on:true,r:0,n:0,triN:0,meshes:null};
 const P3D_TOW=[['#e8372c','#f4efe4'],['#2f7fd1','#f6d34a'],['#3aa655','#f4efe4'],['#e0489a','#f6d34a'],['#f2832c','#2b2b33'],['#7fc8b8','#f4efe4'],['#6a2ca0','#f2c230'],['#f6d34a','#1f8fa8']];
 const P3D_MAN={value:FIG.MAN.flat().map(a=>new THREE.Vector4(...a))};
-/* aPart: 0 root, 1 body, 2-3 thighs, 4-5 upper arms, 6 hat, 7-8 shins, 9-10 forearms, 11 head. aHull: 1 for the outline shell, plus twice the look's manner */
-const P3D_GLSL=`attribute vec3 iA;attribute vec3 iB;attribute vec4 iP;attribute vec4 iM;attribute float aPart;attribute float aHull;
-uniform vec4 uDodge;uniform float uTime;uniform vec4 uNear;uniform vec3 uRes;uniform vec4 uMan[${FIG.MAN.length*4}];varying float vFade;varying float vHull;float p3Kill;float p3H;
+/* aPart: 0 root, 1 body, 2-3 thighs, 4-5 upper arms, 6 hat, 7-8 shins, 9-10 forearms, 11 head. aMan: the look's manner */
+const P3D_GLSL=`attribute vec3 iA;attribute vec3 iB;attribute vec4 iP;attribute vec4 iM;attribute float aPart;attribute float aMan;
+uniform vec4 uDodge;uniform float uTime;uniform vec4 uNear;uniform vec4 uMan[${FIG.MAN.length*4}];varying float vFade;float p3Kill;
+/* slimmer or broader, everything but the head */
+vec3 p3Fat(){float f=aPart>10.5||(aPart>5.5&&aPart<6.5)||iP.x<0.?1.:.93+.15*fract(iP.x*37.7);return vec3(f,1.,f);}
 mat3 p3X(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
 mat3 p3Y(float a){float c=cos(a),s=sin(a);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);}
 mat3 p3Z(float a){float c=cos(a),s=sin(a);return mat3(c,s,0.,-s,c,0.,0.,0.,1.);}
 void p3Xf(out mat3 M,out vec3 T,float cut){
- float man=floor(aHull*.5+.01);p3H=aHull-2.*man;
+ float man=aMan;
  vec3 pos;float fy=0.,sp=iP.y;vec2 dir;
  if(iM.x<.5){vec3 d=iB-iA;float L=max(length(d.xz),.001);float k=fract(uTime*sp/(2.*L)+iP.x)*2.;float f=k<1.?k:2.-k;pos=iA+d*f;dir=(k<1.?1.:-1.)*d.xz;vec2 dd_=pos.xz-uDodge.xy;float dl_=length(dd_);if(dl_<uDodge.z){vec2 nd_=length(dir)>1e-5?normalize(dir):vec2(0.,1.),pp_=vec2(nd_.y,-nd_.x);float sd_=dot(dd_,pp_)<0.?-1.:1.,s_=1.-dl_/uDodge.z;pos.xz+=pp_*sd_*(uDodge.z-dl_)*1.15;pos.y+=s_*s_*.3;}}
  else{pos=iA;dir=iB.xz;}
@@ -67,7 +69,7 @@ void p3Xf(out mat3 M,out vec3 T,float cut){
  M=Mb*p3X(r.x)*p3Z(r.y);T=tb+Mb*(leg?vec3(sd?.1:-.1,.92,0.):vec3(sd?.243:-.243,1.42,0.));
  if(low){T+=M*vec3(0.,leg?-.43:-.27,0.);if(leg)M=M*p3X(sd?k1:k0);else{vec2 e=sd?a1.zw:a0.zw;M=M*p3X(e.x)*p3Z(e.y);}}}
 `;
-const P3D_FRAG=`varying float vFade;varying float vHull;float p3Ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+const P3D_FRAG=`varying float vFade;float p3Ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 `;
 // lit like the baked sprites (lightScene: the key light fixed to the camera, upper left), so the handover does not
 // change a figure's shading; the sun's shadow map still darkens the key light under palms and awnings
@@ -78,21 +80,17 @@ p3s=getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,d
 reflectedLight.directDiffuse=material.diffuseColor*vec3(.85,.803,.733)*p3g*mix(.45,1.,p3s);reflectedLight.indirectDiffuse=material.diffuseColor*vec3(.379,.349,.549);
 `;
 const P3D_KILL='gl_Position=vec4(0.,0.,2.,1.);';
-// one look as a single indexed geometry, a number on every point for the joint it follows, plus a back-face shell (reversed winding, aHull=1)
-// that the shader pushes out by a pixel in screen space for the dark outline; painted details (eyes, prints, straps) have no shell.
+// one look as a single indexed geometry, a number on every point for the joint it follows (aPart) and what cloth it is (aCl).
 // The shader's joints are at fixed places, so the small differences in hip and shoulder width are built into the points.
 function p3dLookGeo(L,q){
- const M=personModel(L,q),o=M.look,G=FIG.parts(o,q),Bd=FIG.bodyOf(o),J={body:1,leg0:2,leg1:3,arm0:4,arm1:5,hat:6,knee0:7,knee1:8,el0:9,el1:10,head:11},P=[],N=[],C=[],K=[],H=[],I=[],mn=2*(o.man||0);disposeScene(M.g);let tri=0;
- for(const k in J){const g=G[k];if(!g||!g.I.length)continue;const s=/0$/.test(k)?-1:/1$/.test(k)?1:0,dx=!s?0:s*(/leg|knee/.test(k)?Bd.hip-.1:Bd.sh-.243),n=g.P.length/3;
-  for(let h=0;h<2;h++){const b0=P.length/3,A=h?g.M:g.I;if(h&&!A.length)continue;let map=null,used=n;
-   if(h){map=new Int32Array(n).fill(-1);used=0;for(const i of A)if(map[i]<0)map[i]=used++}
-   const put=i=>{P.push(g.P[i*3]+dx,g.P[i*3+1],g.P[i*3+2]);N.push(g.N[i*3],g.N[i*3+1],g.N[i*3+2]);if(h)C.push(.106,.086,.133);else C.push(g.C[i*3],g.C[i*3+1],g.C[i*3+2]);K.push(J[k]);H.push(h+mn)};
-   if(h){const inv=new Int32Array(used);for(let i=0;i<n;i++)if(map[i]>=0)inv[map[i]]=i;for(const i of inv)put(i);for(let t=0;t<A.length;t+=3)I.push(b0+map[A[t]],b0+map[A[t+2]],b0+map[A[t+1]])}
-   else{for(let i=0;i<n;i++)put(i);for(const i of A)I.push(b0+i)}tri+=A.length/3}}
+ const M=personModel(crowdLook(L),q),o=M.look,G=FIG.parts(o,q),Bd=FIG.bodyOf(o),J={body:1,leg0:2,leg1:3,arm0:4,arm1:5,hat:6,knee0:7,knee1:8,el0:9,el1:10,head:11},P=[],N=[],C=[],K=[],H=[],F=[],I=[],mn=o.man||0;disposeScene(M.g);
+ for(const k in J){const g=G[k];if(!g||!g.I.length)continue;const s=/0$/.test(k)?-1:/1$/.test(k)?1:0,dx=!s?0:s*(/leg|knee/.test(k)?Bd.hip-.1:Bd.sh-.243),n=g.P.length/3,b0=P.length/3;
+  for(let i=0;i<n;i++){P.push(g.P[i*3]+dx,g.P[i*3+1],g.P[i*3+2]);N.push(g.N[i*3],g.N[i*3+1],g.N[i*3+2]);C.push(g.C[i*3],g.C[i*3+1],g.C[i*3+2]);K.push(J[k]);H.push(mn);F.push(g.F[i]||0)}
+  for(const i of g.I)I.push(b0+i)}
  const geo=new THREE.InstancedBufferGeometry();geo.setIndex(I);
  geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
- geo.setAttribute('aPart',new THREE.Float32BufferAttribute(K,1));geo.setAttribute('aHull',new THREE.Float32BufferAttribute(H,1));
- return {geo,tri};
+ geo.setAttribute('aPart',new THREE.Float32BufferAttribute(K,1));geo.setAttribute('aMan',new THREE.Float32BufferAttribute(H,1));geo.setAttribute('aCl',new THREE.Float32BufferAttribute(F,1));
+ return {geo,tri:I.length/3};
 }
 function p3dInst(geo,cap,specs){const o={};for(const [k,n] of specs){const a=new THREE.InstancedBufferAttribute(new Float32Array(cap*n),n);a.setUsage(THREE.DynamicDrawUsage);geo.setAttribute(k,a);o[k]=a}geo.instanceCount=0;return o}
 function p3dGrid(n,X,Z,cs){   // CSR buckets of static points
@@ -108,17 +106,16 @@ function initPeople3D(){try{p3dInit()}catch(e){console.warn('people3d',e);P3D.me
 function p3dInit(){
  const C=ISL.crowd;if(!C)return;const S=P3D,V=LOOKS.length,CAP=256;
  const mat=toon({vertexColors:true});
- mat.onBeforeCompile=s=>{Object.assign(s.uniforms,{uDodge:PEOPLE_DODGE,uTime:PEOPLE_T,uNear:PEOPLE_NEAR,uRes:P3D_RES,uMan:P3D_MAN});
-  s.vertexShader=P3D_GLSL+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nmat3 pM;vec3 pT;p3Xf(pM,pT,uNear.z);objectNormal=normalize(pM*objectNormal);vHull=p3H;')
-   .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=pM*transformed+pT;')
-   .replace('#include <project_vertex>','#include <project_vertex>\nif(p3Kill>.5||(p3H>.5&&uRes.z<=0.))'+P3D_KILL+'else if(p3H>.5){vec2 cn=(projectionMatrix*vec4(transformedNormal,0.)).xy*uRes.xy;float l=length(cn);if(l>1e-6)gl_Position.xy+=cn/l*2.*uRes.z/uRes.xy*gl_Position.w;}');
-  s.fragmentShader=P3D_FRAG+s.fragmentShader.replace('#include <clipping_planes_fragment>','if(p3Ign(gl_FragCoord.xy)>=vFade)discard;\n#include <clipping_planes_fragment>')
-   .replace('#include <lights_fragment_begin>',P3D_LIGHT).replace('#include <lights_fragment_maps>','').replace('#include <lights_fragment_end>','')
-   .replace('#include <tonemapping_fragment>','if(vHull>.5)gl_FragColor.rgb=vec3(.106,.086,.133);\n#include <tonemapping_fragment>')};
+ mat.onBeforeCompile=s=>{CLOTH.put(s);Object.assign(s.uniforms,{uDodge:PEOPLE_DODGE,uTime:PEOPLE_T,uNear:PEOPLE_NEAR,uMan:P3D_MAN});
+  s.vertexShader=CLOTH.VS+P3D_GLSL+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nmat3 pM;vec3 pT;p3Xf(pM,pT,uNear.z);objectNormal=normalize(pM*objectNormal);')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nclothV(position,color,iP.x);transformed=pM*(transformed*p3Fat())+pT;')
+   .replace('#include <project_vertex>','#include <project_vertex>\nif(p3Kill>.5)'+P3D_KILL);
+  s.fragmentShader=CLOTH.FS+P3D_FRAG+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=clothF(diffuseColor.rgb);').replace('#include <clipping_planes_fragment>','if(p3Ign(gl_FragCoord.xy)>=vFade)discard;\n#include <clipping_planes_fragment>')
+   .replace('#include <lights_fragment_begin>',P3D_LIGHT).replace('#include <lights_fragment_maps>','').replace('#include <lights_fragment_end>','')};
  const dmat=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});
- dmat.onBeforeCompile=s=>{Object.assign(s.uniforms,{uDodge:PEOPLE_DODGE,uTime:PEOPLE_T,uNear:PEOPLE_NEAR,uRes:P3D_RES,uMan:P3D_MAN});
-  s.vertexShader=P3D_GLSL+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nmat3 pM;vec3 pT;p3Xf(pM,pT,uNear.z-uNear.w*.5);transformed=pM*transformed+pT;')
-   .replace('#include <project_vertex>','#include <project_vertex>\nif(p3Kill>.5||p3H>.5)'+P3D_KILL)};
+ dmat.onBeforeCompile=s=>{Object.assign(s.uniforms,{uDodge:PEOPLE_DODGE,uTime:PEOPLE_T,uNear:PEOPLE_NEAR,uMan:P3D_MAN});
+  s.vertexShader=P3D_GLSL+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nmat3 pM;vec3 pT;p3Xf(pM,pT,uNear.z-uNear.w*.5);transformed=pM*(transformed*p3Fat())+pT;')
+   .replace('#include <project_vertex>','#include <project_vertex>\nif(p3Kill>.5)'+P3D_KILL)};
  const mk=(L,q,CAP)=>{const {geo,tri}=p3dLookGeo(L,q),at=p3dInst(geo,CAP,[['iA',3],['iB',3],['iP',4],['iM',4]]),m=new THREE.Mesh(geo,mat);
   m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.customDepthMaterial=dmat;m.visible=false;scene.add(m);return {m,geo,tri,at,n:0,cap:CAP}};
  S.looks=LOOKS.map(L=>mk(L,0,CAP));S.fine=LOOKS.map(L=>mk(L,1,S.near));   /* the crowd, and the same people for the nearest few */
@@ -162,7 +159,7 @@ function stepPeople3D(dt){
   // promoted people: whatever the actor, fight-pose and knocked-down sprite meshes hold this frame
   for(let k=2;k<4;k++){const g=k===2?C.actorMesh.geometry:C.fightMesh.geometry,A=g.attributes.iA.array,P=g.attributes.iP.array;
    for(let i=0;i<g.instanceCount;i++){const d=Math.hypot(A[i*3]-fx,A[i*3+2]-fz);if(d<rq)add(d,k,i,P[i*4+2]%NL)}}
-  {const B=C.bodies,A=B.C.array,Y=B.Y.array;for(let i=0;i<B.geo.instanceCount;i++){const d=Math.hypot(A[i*3]-fx,A[i*3+2]-fz);if(d<rq)add(d,4,i,(Y[i*2+1]-2*V)%NL)}}
+  {const B=C.bodies,A=B.C.array,Y=B.Y.array;for(let i=0;i<B.geo.instanceCount;i++){const d=Math.hypot(A[i*3]-fx,A[i*3+2]-fz);if(d<rq)add(d,4,i,(Math.floor(Y[i*2+1])-2*V)%NL)}}
  }
  const nc=S.nc;
  // radius: the largest (whole metre) that keeps within the figure and triangle budgets; grows back slowly
@@ -172,17 +169,17 @@ function stepPeople3D(dt){
  let tr=Math.floor(Rm);while(tr>0){const b=Math.min(nb,Math.floor(tr+mg));if(hc[b]<=S.budget&&ht[b]<=S.tris)break;tr--}
  let rf=S.nearR;while(rf>0&&hc[Math.min(nb,rf-1)]>S.near)rf--;S.rf=rf;
  S.r=tr<S.r?tr:Math.min(tr,S.r+dt*6);const r=S.r,rc=r+mg;
- PEOPLE_NEAR.value.set(fx,fz,r,S.band);P3D_RES.value.set(R.domElement.width,R.domElement.height,S.outline);
+ PEOPLE_NEAR.value.set(fx,fz,r,S.band);
  for(let j=0;j<NL;j++)S.looks[j].n=S.fine[j].n=0;const TW=S.towel;TW.n=0;let n=0,tri=0;
  const AM=C.actorMesh.geometry.attributes,FM=C.fightMesh.geometry.attributes,WP=C.wAttr.array,LC=C.lie.C.array,LY=C.lie.Y.array,BC=C.bodies.C.array,BY=C.bodies.Y.array;
  for(let j=0;j<nc;j++){if(cd[j]>=rc)continue;const l=(cd[j]<rf?S.fine:S.looks)[cl[j]];if(l.n>=l.cap)continue;const i=ci[j],k=ck[j],o=l.n++,A=l.at.iA.array,Bb=l.at.iB.array,P=l.at.iP.array,M=l.at.iM.array;n++;tri+=l.tri;
   if(k===0){const q=C.walkers[i],dy=q[3]||0;A[o*3]=q[0][0];A[o*3+1]=q[0][1]-dy;A[o*3+2]=q[0][2];Bb[o*3]=q[1][0];Bb[o*3+1]=q[1][1]-dy;Bb[o*3+2]=q[1][2];
    P[o*4]=WP[i*4];P[o*4+1]=WP[i*4+1];P[o*4+2]=0;P[o*4+3]=WP[i*4+3];M[o*4]=0;M[o*4+1]=0;M[o*4+2]=0;M[o*4+3]=1}
   else if(k===1){const s=LY[i*2+1],v=s%V,lie=s<V,yaw=LY[i*2];A[o*3]=LC[i*3];A[o*3+1]=LC[i*3+1]-.2;A[o*3+2]=LC[i*3+2];Bb[o*3]=Bb[o*3+1]=Bb[o*3+2]=0;
-   P[o*4]=0;P[o*4+1]=0;P[o*4+2]=lie?(v%2)+(v%3===0?2:0)+(v%3===1?4:0)+(v%4<2?8:0):v%3;P[o*4+3]=1;M[o*4]=1;M[o*4+1]=lie?4:5;M[o*4+2]=yaw;M[o*4+3]=!lie&&v%2?1:0;
+   P[o*4]=lieSeed(LC[i*3],LC[i*3+2]);P[o*4+1]=0;P[o*4+2]=lie?(v%2)+(v%3===0?2:0)+(v%3===1?4:0)+(v%4<2?8:0):v%3;P[o*4+3]=1;M[o*4]=1;M[o*4+1]=lie?4:5;M[o*4+2]=yaw;M[o*4+3]=!lie&&v%2?1:0;
    if((lie||v%2===0)&&TW.n<TW.cap){const u=TW.n++,TA=TW.at.iT.array,TU=TW.at.iU.array;TA[u*4]=A[o*3];TA[u*4+1]=A[o*3+1];TA[u*4+2]=A[o*3+2];TA[u*4+3]=yaw;TU[u*2]=lie?5:3;TU[u*2+1]=lie?v%8:(v+1)%8;tri+=60}}
-  else if(k===4){const v=(BY[i*2+1]-2*V)%V;A[o*3]=BC[i*3];A[o*3+1]=Math.max(BC[i*3+1]-.24,gy(BC[i*3],BC[i*3+2]));A[o*3+2]=BC[i*3+2];Bb[o*3]=Bb[o*3+1]=Bb[o*3+2]=0;
-   P[o*4]=0;P[o*4+1]=0;P[o*4+2]=0;P[o*4+3]=1;M[o*4]=1;M[o*4+1]=6;M[o*4+2]=BY[i*2];M[o*4+3]=0}
+  else if(k===4){A[o*3]=BC[i*3];A[o*3+1]=Math.max(BC[i*3+1]-.24,gy(BC[i*3],BC[i*3+2]));A[o*3+2]=BC[i*3+2];Bb[o*3]=Bb[o*3+1]=Bb[o*3+2]=0;
+   P[o*4]=bodySeed(BY[i*2+1]);P[o*4+1]=0;P[o*4+2]=0;P[o*4+3]=1;M[o*4]=1;M[o*4+1]=6;M[o*4+2]=BY[i*2];M[o*4+3]=0}
   else{const g=k===2?AM:FM,GA=g.iA.array,GB=g.iB.array,GP=g.iP.array;for(let e=0;e<3;e++){A[o*3+e]=GA[i*3+e];Bb[o*3+e]=GB[i*3+e]}
    P[o*4]=GP[i*4];P[o*4+1]=k===2?GP[i*4+1]:0;P[o*4+2]=0;P[o*4+3]=GP[i*4+3];M[o*4]=1;M[o*4+1]=k===2?0:1+GP[i*4+1];M[o*4+2]=k===3&&FIGHT.pz?FIGHT.pz[i]:0;M[o*4+3]=1}}
  for(let j=0;j<NL;j++){p3dFlush(S.looks[j]);p3dFlush(S.fine[j])}p3dFlush(TW);

@@ -302,7 +302,7 @@ function horseZap(h){h.dead=1;h.v=0;h.st='dead';const m=h.M.mesh,fx=Math.cos(h.y
 /* 2.11: a traffic car on a live wire: sparks, it stops dead and smokes, and the driver jumps out already on fire, runs and drops */
 function vehZap(v){try{v.zapd=1;const T=VT[v.ti],sd=Math.random()<.5?1:-1,ax=Math.sin(v.yaw)*sd,az=Math.cos(v.yaw)*sd,g=gy(v.x,v.z);
   poleSparks(v.x,g+1,v.z,26,1.6);poleSfx('zap',v.x,v.z,1.6);for(let q=0;q<6;q++)dmgSmoke(v.x+dmgRnd(T.len*.4),g+1.2,v.z+dmgRnd(T.wid*.4),true,1.2);
-  const a={x:v.x+ax*(T.wid/2+.6),z:v.z+az*(T.wid/2+.6),y:g,dx:ax,dz:az,hp:100,st:'calm',look:Math.abs(v.drv|0)%LOOKS.length,src:null,ph:Math.random(),spd:0,stun:0,t:4,wa:Math.random()*6.28,cool:.5,run:4.6+Math.random()*1.6,hp0:35,brave:false};   /* 2.18: the full set a crowd person has (run speed, wander, cooldown), or they glitch when they run */
+  const a={x:v.x+ax*(T.wid/2+.6),z:v.z+az*(T.wid/2+.6),y:g,dx:ax,dz:az,hp:100,st:'calm',look:Math.abs(v.drv|0)%LOOKS.length,src:null,ph:-1,spd:0,stun:0,t:4,wa:Math.random()*6.28,cool:.5,run:4.6+Math.random()*1.6,hp0:35,brave:false};   /* 2.18: the full set a crowd person has (run speed, wander, cooldown), or they glitch when they run */
   FIGHT.actors.push(a);
   const nv=addVeh(v.ti,v.ci,v.x,v.z,v.yaw,'parked');if(nv){try{nv.hp=dmgMax(nv)*.2}catch(e){}nv.smk=45;nv.noFire=1;nv.zapd=1;ABAND.push(nv)}removeVeh(v);
   zapActor(a);const e=POLES.zap[POLES.zap.length-1];if(e&&e.a===a){e.full=true;e.jt=.7}}catch(err){console.warn('vehZap',err)}}

@@ -3,7 +3,7 @@
 
 //@@ 1060 PL3D
 // the player as a real 3D figure: the sprite sheet's model (straw hat, teal shirt with yellow flowers, shades), one
-// merged draw call per weapon variant (rigModel), a dark back-face outline, posed every frame from pAnim / FIGHT
+// merged draw call per weapon variant (rigModel), posed every frame from pAnim / FIGHT
 const PL3D={ok:null,v:{},cur:null,
  /* 2.08: throw away the built models so the next frame builds the new look (Level 2 called this, but it was missing, so Shannon kept the old speedos model) */
  rebuild(){for(const k in this.v){const v=this.v[k];try{player.remove(v.g);v.rig.mesh.geometry.dispose()}catch(e){}}this.v={};this.cur=null;this.ok=null},
@@ -17,14 +17,7 @@ const PL3D={ok:null,v:{},cur:null,
     if(wk==='gun'||wk==='fire'){box(.075,.3,.09,'#2a2830',0,-.72,0);box(.06,.08,.15,'#3a3640',0,-.6,-.09);if(wk==='fire'){box(.18,.18,.18,'#ffd24a',0,-.98,0);box(.09,.09,.09,'#fff6c8',0,-.98,0)}}}),
     man=M.g,{body,legs,arms}=M;
    const rig=rigModel(man);rig.mesh.material.userData.noCut=1;rig.mesh.userData.noCut=1;rig.mesh.castShadow=true;
-   // the rig's matrix uniform drives the outline shell too
-   const {U,pre}=rig;
-   const om=toon({color:'#1b1622',side:THREE.BackSide});om.userData.noCut=1;
-   om.onBeforeCompile=s=>{s.uniforms.uPart=U;s.vertexShader=pre+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=(rigM()*vec4(objectNormal,0.)).xyz;')
-    .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=(rigM()*vec4(transformed,1.)).xyz+normalize(objectNormal)*.013;')};
-   om.customProgramCacheKey=()=>'pl3dOutline'+rig.max;
-   const ol=new THREE.Mesh(rig.mesh.geometry,om);ol.frustumCulled=false;ol.userData.noCut=1;
-   const g=new THREE.Group();g.add(rig.mesh,ol);g.visible=false;player.add(g);return {man,body,legs,arms,rig,g,fig:M}};
+   const g=new THREE.Group();g.add(rig.mesh);g.visible=false;player.add(g);return {man,body,legs,arms,rig,g,fig:M}};
   for(const k of ['none','knife','gun','fire','kite','rifle'])PL3D.v[k]=make(k);
  },
  update(){

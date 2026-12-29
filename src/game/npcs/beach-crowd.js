@@ -4,7 +4,7 @@
 //@@ 0280 PEOPLE_DODGE, PEOPLE_T, PEOPLE_DIRS, PEOPLE_NEAR
 // ---------- people on White Beach: 2.5D sprites ----------
 // Walkers on the beach path and the wet sand, sunbathers on towels and swimmers off the beach. Each is a small
-// 3D figure rendered once into pixel sprites with a dark outline: walkers from 64 directions in a 6-frame walk,
+// 3D figure rendered once into pixel sprites: walkers from 64 directions in a 6-frame walk,
 // swimmers in a 4-frame crawl, sunbathers from straight above so they lie flat on the sand. The walkers and
 // swimmers move on the graphics card: each goes back and forth along its own short stretch of beach.
 const PEOPLE_DODGE={value:new THREE.Vector4(0,0,0,0)},PEOPLE_T={value:0},PEOPLE_DIRS=64,PEOPLE_NEAR={value:new THREE.Vector4(0,0,0,5)};   // PEOPLE_NEAR: focus x,z, 3D radius, fade band (see initPeople3D)   // viewing angles baked per people sprite (the rows of each sheet)
@@ -14,9 +14,9 @@ function buildPeople(D){
  let rl=977;const Rl=()=>{rl=(rl*48271)%2147483647;return rl/2147483647},LF=p=>lookFor(p,Rl);
  const V=LOOKS.length;
  // --- walkers: PEOPLE_DIRS directions x 6 frames for each look; one model per look, re-posed for every cell
- const WH=2.3,WW=WH*40/60,ND=PEOPLE_DIRS;
+ const WH=2.3,WW=WH*40/60,ND=32;   /* 2.28: 32 directions, not 64: these pictures are only seen beyond 45 m now, and it halves their memory */
  const wsc=lightScene(),wcam=new THREE.OrthographicCamera(-WW/2,WW/2,WH*.58,-WH*.42,.1,20),E=.42;wcam.position.set(0,Math.sin(E)*8+WH*.42,Math.cos(E)*8);wcam.lookAt(0,WH*.42,0);
- const wr=LOOKS.map(o=>{const P=personModel(o,0),r=rigModel(P.g);r.P=P;wsc.add(r.mesh);return r});
+ const wr=LOOKS.map(o=>{const P=personModel(crowdLook(o),0),r=rigModel(P.g,null,1);r.P=P;wsc.add(r.mesh);return r});
  const walkSheet=bakePaged(V,6,ND,32,48,(col,row)=>{
   const v=Math.floor(col/6),f=col%6,P=wr[v].P;wr.forEach((r,i)=>{r.mesh.visible=i===v});P.g.rotation.y=row*Math.PI*2/ND;
   const ph=(f+.5)/6*Math.PI*2;P.legs[0].rotation.x=Math.sin(ph)*.5;P.legs[1].rotation.x=-P.legs[0].rotation.x;P.arms[0].rotation.x=-Math.sin(ph)*.45;P.arms[1].rotation.x=-P.arms[0].rotation.x;P.body.position.y=Math.abs(Math.cos(ph))*.04;P.bake=[Math.sin(ph),Math.cos(ph),P.man];
@@ -66,9 +66,9 @@ function buildPeople(D){
   root.add(P.g);if(v%2===0){const tc=TOW[(v+1)%8];for(let k=0;k<3;k++){const t=new THREE.Mesh(B(.85,.03,.42),toon({color:tc[k%2]}));t.position.set(0,.015,-.3+k*.42);root.add(t)}}
   const r=rigModel(root);lsc.add(r.mesh);lr.push(r)});
  // knocked down: on the back, arms flung out, no towel
- LOOKS.forEach((L,v)=>{const root=new THREE.Group(),P=personModel(Object.assign({},L,{hat:null}),0);P.still=true;P.legs[0].rotation.x=-.35;P.legs[0].knee.rotation.x=.65;P.head.rotation.y=.5;P.g.rotation.x=-Math.PI/2;P.g.position.set(0,.13,.95);
-  P.arms[0].rotation.z=-1.25;P.arms[1].rotation.z=1.1;P.legs[0].rotation.z=-.18;P.legs[1].rotation.z=.12;root.add(P.g);const r=rigModel(root);lsc.add(r.mesh);lr.push(r)});
- const LND=ND/2,lieSheet=bakePaged(lr.length,NE,LND,40,40,(col,row)=>{
+ LOOKS.forEach((L,v)=>{const root=new THREE.Group(),P=personModel(Object.assign({},crowdLook(L),{hat:null}),0);P.still=true;P.legs[0].rotation.x=-.35;P.legs[0].knee.rotation.x=.65;P.head.rotation.y=.5;P.g.rotation.x=-Math.PI/2;P.g.position.set(0,.13,.95);
+  P.arms[0].rotation.z=-1.25;P.arms[1].rotation.z=1.1;P.legs[0].rotation.z=-.18;P.legs[1].rotation.z=.12;root.add(P.g);const r=rigModel(root,null,1);lsc.add(r.mesh);lr.push(r)});
+ const LND=32,lieSheet=bakePaged(lr.length,NE,LND,40,40,(col,row)=>{
   const v=Math.floor(col/NE),e=LELEV[col%NE],a=row*Math.PI*2/LND;lr.forEach((r,i)=>{r.mesh.visible=i===v});
   lcam.position.set(Math.sin(a)*Math.cos(e)*10,Math.sin(e)*10,Math.cos(a)*Math.cos(e)*10);lcam.lookAt(0,.2,0);
   /* the lamp goes round with the camera, as it does for the 3D figures: left where it was, people seen from the far side came out grey */
@@ -147,19 +147,20 @@ function buildPeople(D){
   Ls.forEach((q,i)=>{C.set([q[0],q[1]+.2,q[2]],i*3);Y.set([q[3],q[4]],i*2)});
   const base=new THREE.PlaneGeometry(1,1),g=new THREE.InstancedBufferGeometry();g.index=base.index;g.attributes.position=base.attributes.position;g.attributes.uv=base.attributes.uv;
   g.setAttribute('iC',new THREE.InstancedBufferAttribute(C,3));g.setAttribute('iY',new THREE.InstancedBufferAttribute(Y,2));g.instanceCount=n;
-  const mat=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),pgU(lieSheet.tex),{uCols:{value:lieSheet.per},uS:{value:LS},uNear:PEOPLE_NEAR}),fog:true,side:THREE.DoubleSide,
-   vertexShader:`uniform float uCols,uS;uniform vec4 uNear;attribute vec3 iC;attribute vec2 iY;varying vec2 vUv;varying float vFade;varying float vPg;
+  const mat=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),pgU(lieSheet.tex),{uCols:{value:lieSheet.per},uS:{value:LS},uNear:PEOPLE_NEAR,uPal:CLOTH.U.uPal}),fog:true,side:THREE.DoubleSide,
+   vertexShader:`uniform float uCols,uS;uniform vec4 uNear;attribute vec3 iC;attribute vec2 iY;varying vec2 vUv;varying float vFade;varying float vPg;varying vec3 vTint;
+   ${CLOTH.FAR}
    #include <fog_pars_vertex>
-   void main(){float nd=length(iC.xz-uNear.xy);vFade=clamp((uNear.z-nd)/uNear.w,0.,1.);if(vFade>=1.){gl_Position=vec4(0.,0.,2.,1.);return;}vec3 tc=cameraPosition-iC;vec2 n=length(tc.xz)>.001?normalize(tc.xz):vec2(0.,1.);
+   void main(){float sd=fract(iY.y);vTint=sd<.004?vec3(1.):clFar((sd-.01)/.98);float nd=length(iC.xz-uNear.xy);vFade=clamp((uNear.z-nd)/uNear.w,0.,1.);if(vFade>=1.){gl_Position=vec4(0.,0.,2.,1.);return;}vec3 tc=cameraPosition-iC;vec2 n=length(tc.xz)>.001?normalize(tc.xz):vec2(0.,1.);
     float a=atan(n.x,n.y)-iY.x,row=mod(floor(a/${(Math.PI*2/LND).toFixed(8)}+.5)+${LND*64}.,${LND}.),el=atan(tc.y,length(tc.xz)),ei=0.;${LELEV.slice(1).map((e,i)=>`if(el>${((LELEV[i]+e)/2).toFixed(4)})ei=${i+1}.;`).join('')}
-    float cc=iY.y*${NE}.+ei;vPg=floor((cc+.5)/uCols);cc-=vPg*uCols;vUv=vec2((cc+uv.x)/uCols,1.-(row+1.-uv.y)/${LND}.);
+    float cc=floor(iY.y)*${NE}.+ei;vPg=floor((cc+.5)/uCols);cc-=vPg*uCols;vUv=vec2((cc+uv.x)/uCols,1.-(row+1.-uv.y)/${LND}.);
     vec4 mvPosition=viewMatrix*vec4(iC,1.);mvPosition.xy+=position.xy*uS;mvPosition.xyz+=(projectionMatrix[2][3]==0.?vec3(0.,0.,1.):normalize(-mvPosition.xyz))*(1.3*clamp((.6-uv.y)*2.,0.,1.));
     gl_Position=projectionMatrix*mvPosition;
     #include <fog_vertex>
    }`,
-   fragmentShader:`varying vec2 vUv;varying float vFade;varying float vPg;${pgGLSL(lieSheet.tex)}float p3Ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+   fragmentShader:`varying vec2 vUv;varying float vFade;varying float vPg;varying vec3 vTint;${pgGLSL(lieSheet.tex)}float p3Ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
    #include <fog_pars_fragment>
-   void main(){if(vFade>0.&&p3Ign(gl_FragCoord.xy)<vFade)discard;vec4 c=pg(vUv);if(c.a<.5)discard;gl_FragColor=vec4(c.rgb,1.);
+   void main(){if(vFade>0.&&p3Ign(gl_FragCoord.xy)<vFade)discard;vec4 c=pg(vUv);if(c.a<.5)discard;gl_FragColor=vec4(c.a<.9?c.rgb*1.11*vTint:c.rgb,1.);
    #include <fog_fragment>
    }`});
   const m=new THREE.Mesh(g,mat);m.frustumCulled=false;scene.add(m);

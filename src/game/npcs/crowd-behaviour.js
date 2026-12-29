@@ -29,7 +29,7 @@ function promote(c){
  let look,yaw=0;
  if(c.kind==='w'){C.wAttr.array[c.i*4+3]=0;C.wAttr.needsUpdate=true;look=C.walkers[c.i][2][2];yaw=Math.atan2(c.dx,c.dz)}
  else{C.lie.C.array[c.i*3+1]=-1000;C.lie.C.needsUpdate=true;look=C.lie.Y.array[c.i*2+1]%C.V;yaw=C.lie.Y.array[c.i*2]}
- const a={x:c.x,z:c.z,y:gy(c.x,c.z),dx:Math.sin(yaw),dz:Math.cos(yaw),look,hp:35,hp0:35,st:'calm',t:4,spd:0,wa:Math.random()*6.28,cool:.5,run:4.6+Math.random()*1.6,brave:Math.random()<.3,src:c,ph:Math.random()};
+ const a={x:c.x,z:c.z,y:gy(c.x,c.z),dx:Math.sin(yaw),dz:Math.cos(yaw),look,hp:35,hp0:35,st:'calm',t:4,spd:0,wa:Math.random()*6.28,cool:.5,run:4.6+Math.random()*1.6,brave:Math.random()<.3,src:c,ph:c.kind==='w'?C.walkers[c.i][2][0]:lieSeed(c.x,c.z)};   /* 2.28: they keep their own shirt */
  A.push(a);return a;
 }
 function demote(a){const C=ISL.crowd,c=a.src;
@@ -51,9 +51,9 @@ function knockDown(a,fx,fz){
  if(FIGHT.bodies.indexOf(a)>=0)return;   /* already down */
  if(FIGHT.bodies.length>=B.cap){const old=FIGHT.bodies.shift();const i=FIGHT.actors.indexOf(old);if(i>=0)FIGHT.actors.splice(i,1)}
  FIGHT.bodies.push(a);
- FIGHT.bodies.forEach((b,i)=>{B.C.array.set([b.x,b.y+.24,b.z],i*3);B.Y.array.set([b.bodyYaw??(b.bodyYaw=Math.atan2(-fx,-fz)+(Math.random()-.5)),2*C.V+b.look],i*2)});
+ FIGHT.bodies.forEach((b,i)=>{B.C.array.set([b.x,b.y+.24,b.z],i*3);B.Y.array.set([b.bodyYaw??(b.bodyYaw=Math.atan2(-fx,-fz)+(Math.random()-.5)),2*C.V+b.look+(b.ph>=0?.01+.98*b.ph:0)],i*2)});
  B.C.needsUpdate=B.Y.needsUpdate=true;B.geo.instanceCount=FIGHT.bodies.length;if(typeof RAG!=='undefined'&&RAG.list.length)RAG.sync();
-  if(!a.surv){splat(a.x,a.z,.25,.85+Math.random()*.4);BTRK.pool(a.x,a.z)}   /* 2.15: a death leaves a pool you can drive or walk through */
+  if(bleeds(a)){splat(a.x,a.z,.25,.85+Math.random()*.4);BTRK.pool(a.x,a.z)}   /* 2.15: a death leaves a pool you can drive or walk through */
  }
  function hitActor(a,W,fx,fz){
  if(!(typeof GANG!=='undefined'&&GANG._hit))a.provT=t;   /* you started it: your gang may now join in */

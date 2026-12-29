@@ -4,7 +4,13 @@
 //@@ 0040 BUILD, DEMO, newsRender
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.27',d:'29 Dec 2026',notes:[
+var BUILD={v:'Beta 2.28',d:'29 Dec 2026',notes:[
+  ['The dark lines round people are gone: everyone on the beach, the police and you','drive'],
+  ['New shirts all over the island. Stripes, checks, tie-dye, palm leaves, hibiscus, zigzags and eight printed T-shirts in sixteen colours, so you hardly ever see the same one twice','drive'],
+  ['Eight new people: a long-haired lad who came for a week, a grandad with a camera, a girl photographing her lunch and more. People are also slimmer or broader than each other','drive'],
+  ['Bikes, tricycles and cars steer round corners smoothly instead of snapping to a new angle. Police patrols too','drive'],
+  ['Only serious crashes draw blood. Knock someone over at under about 25 mph and they get up and shout at you, or run','drive'],
+  ['Blood trails are about a metre long and fade in seconds'],
   ['New look, part 5: everyone else on the island. 34 new characters replace the old crowd: backpackers, grandmas in sun hats, surfers with dreadlocks, dads with cameras and sunburn. They come in different builds and ages, with real faces, proper hair, knees and elbows','drive'],
   ['Everyone has their own manner. Some stroll, some strut, some shuffle. Stand near them and they check their phone, fold their arms, shade their eyes or look around','drive'],
   ['The people who work here look the part: taho sellers with the pole on the shoulder, tour ladies with arm sleeves and a bag, security in fitted vests, police with belts and badges, lifeguards, the band at Red Coconut, kite riders','hawkers'],

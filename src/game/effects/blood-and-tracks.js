@@ -2,30 +2,32 @@
 // Each //@@ line starts a part; its number is its place in the game. How this works: src/README.md
 
 //@@ 0350 BLOOD
-const BLOOD={max:600,n:0,decN:0,grow:[]};
+const BLOOD={max:600,n:0,decN:0,grow:[],D:[]};
+/* 2.28 (Kareem): only a serious crash bleeds. Somebody who gets up again (surv) or was only knocked over (dry) leaves nothing on the road */
+const bleeds=a=>!(a&&(a.surv||a.dry)),HARD=11;   /* m/s, about 25 mph: slower than this and whoever you hit gets up again */
 //@@ 0370 spray, splat, BTRK, stepBlood
 function spray(x,y,z,dx,dz,n,force){
  for(let i=0;i<n&&BLOOD.n<BLOOD.max;i++){const j=BLOOD.n++,a=Math.random()*6.283,s=Math.random()*1.4;
   BLOOD.pos[j*3]=x;BLOOD.pos[j*3+1]=y;BLOOD.pos[j*3+2]=z;
   BLOOD.vel[j*3]=dx*force*(.4+Math.random())+Math.cos(a)*s;BLOOD.vel[j*3+1]=.8+Math.random()*2.4;BLOOD.vel[j*3+2]=dz*force*(.4+Math.random())+Math.sin(a)*s;BLOOD.life[j]=1.6}
 }
-function splat(x,z,r,grow){
+function splat(x,z,r,grow,life){
  if(islandElev(x,z)<-.05)return;
- const i=BLOOD.decN++%400;_v.set(x,gy(x,z)+.035,z);_q.setFromAxisAngle(_up,Math.random()*6.28);_s.set(r,1,r*(.7+Math.random()*.5));
+ const i=BLOOD.decN++%400;_v.set(x,gy(x,z)+.035,z);_q.setFromAxisAngle(_up,Math.random()*6.28);_s.set(r,1,r*(.7+Math.random()*.5));BLOOD.D[i]={i,x,y:_v.y,z,q:_q.clone(),a:r,b:_s.z,t:life||(grow>.5?24:12)};
  BLOOD.dec.setMatrixAt(i,_m4.compose(_v,_q,_s));BLOOD.dec.count=Math.min(400,Math.max(BLOOD.dec.count,i+1));BLOOD.dec.instanceMatrix.needsUpdate=true;
  BLOOD.grow=BLOOD.grow.filter(q=>q.i!==i);if(grow)BLOOD.grow.push({i,x,z,y:_v.y,r,max:grow,rot:Math.random()*6.28});
 }
-/* 2.15 BTRK (Kareem): drive or walk through a pool of blood and you leave a short red track behind you:
-   two tyre lines from a car or bike (about 7 m), footprints on foot (about 5 m), fading as they go */
+/* 2.15 BTRK (Kareem): drive or walk through a pool of blood and you leave a short red track behind you, two tyre lines or
+   footprints. 2.28: only about a metre of it, gone again after a few seconds */
 var BTRK={pools:[],car:0,foot:0,d:0,lx:0,lz:0,side:0,
  pool(x,z){this.pools.push({x,z,t:t});if(this.pools.length>30)this.pools.shift()},
  step(dt){if(!this.pools.length||!STARTED)return;const drv=car.driving,x=drv?car.x:player.position.x,z=drv?car.z:player.position.z;
-  for(const q of this.pools){if(t-q.t>240)continue;if(Math.hypot(q.x-x,q.z-z)<(drv?1.7:1.1)){if(drv)this.car=7;else this.foot=5}}
+  for(const q of this.pools){if(t-q.t>20||q.u)continue;if(Math.hypot(q.x-x,q.z-z)<(drv?1.7:1.1)){q.u=1;if(drv)this.car=1.1;else this.foot=1.4}}
   const m=Math.hypot(x-this.lx,z-this.lz);if(m>6){this.lx=x;this.lz=z;return}this.d+=m;this.lx=x;this.lz=z;
-  if(drv&&this.car>0){if(this.d<.22)return;this.car-=this.d;this.d=0;const y=car.yaw,rx=Math.sin(y),rz=Math.cos(y),w=.62,r=.06+.08*Math.min(1,this.car/5);
-   splat(x+rx*w,z+rz*w,r,0);splat(x-rx*w,z-rz*w,r,0)}
+  if(drv&&this.car>0){if(this.d<.22)return;this.car-=this.d;this.d=0;const y=car.yaw,rx=Math.sin(y),rz=Math.cos(y),w=.62,r=.05+.05*Math.min(1,this.car);
+   splat(x+rx*w,z+rz*w,r,0,5);splat(x-rx*w,z-rz*w,r,0,5)}
   else if(!drv&&this.foot>0){if(this.d<.55)return;this.foot-=this.d;this.d=0;const y=pAnim&&pAnim.head!=null?pAnim.head:0,rx=Math.cos(y),rz=-Math.sin(y),sd=(this.side^=1)?.13:-.13;
-   splat(x+rx*sd,z+rz*sd,.045+.035*Math.min(1,this.foot/3),0)}
+   splat(x+rx*sd,z+rz*sd,.045+.035*Math.min(1,this.foot/1.4),0,5)}
   else this.d=0}};
 function stepBlood(dt){
  const P=BLOOD.pos,Vv=BLOOD.vel,L=BLOOD.life;
@@ -35,8 +37,13 @@ function stepBlood(dt){
   if(P[j*3+1]<g+.03||L[j]<=0){if(L[j]>0&&Math.random()<.3)splat(P[j*3],P[j*3+2],.05+Math.random()*.09);
    const k=--BLOOD.n;P[j*3]=P[k*3];P[j*3+1]=P[k*3+1];P[j*3+2]=P[k*3+2];Vv[j*3]=Vv[k*3];Vv[j*3+1]=Vv[k*3+1];Vv[j*3+2]=Vv[k*3+2];L[j]=L[k];j--}}
  BLOOD.pts.geometry.attributes.position.needsUpdate=true;BLOOD.pts.geometry.setDrawRange(0,BLOOD.n);BLOOD.pts.material.size=camMode==='chase'?.12:.12*R.domElement.height/VIEW;   // the map camera is orthographic: there size is in pixels
- for(const q of BLOOD.grow){if(q.r>=q.max)continue;q.r=Math.min(q.max,q.r+dt*.18);_v.set(q.x,q.y,q.z);_q.setFromAxisAngle(_up,q.rot);_s.set(q.r,1,q.r*.8);BLOOD.dec.setMatrixAt(q.i,_m4.compose(_v,_q,_s));BLOOD.dec.instanceMatrix.needsUpdate=true}
+ for(const q of BLOOD.grow){if(q.r>=q.max)continue;q.r=Math.min(q.max,q.r+dt*.18);_v.set(q.x,q.y,q.z);_q.setFromAxisAngle(_up,q.rot);_s.set(q.r,1,q.r*.8);BLOOD.dec.setMatrixAt(q.i,_m4.compose(_v,_q,_s));BLOOD.dec.instanceMatrix.needsUpdate=true;const d=BLOOD.D[q.i];if(d){d.a=q.r;d.b=q.r*.8;d.q.copy(_q)}}
  BLOOD.grow=BLOOD.grow.filter(q=>q.r<q.max);
+ /* every mark dries up: after its time it shrinks away */
+ let ch=false;for(let i=0;i<BLOOD.D.length;i++){const d=BLOOD.D[i];if(!d||(d.t-=dt)>1.5)continue;ch=true;
+  if(d.t<=0){BLOOD.D[i]=null;_s.set(0,0,0)}else{const k=d.t/1.5;_s.set(d.a*k,1,d.b*k)}
+  BLOOD.dec.setMatrixAt(i,_m4.compose(_v.set(d.x,d.y,d.z),d.q,_s))}
+ if(ch)BLOOD.dec.instanceMatrix.needsUpdate=true;
 }
 //@@ 2420 TRACKS
 /* TRACKS: marks left behind for a minute, then fading (Kareem): tyre tracks in the sand from cars, bikes and bicycles,

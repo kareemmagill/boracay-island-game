@@ -24,10 +24,11 @@ function polRoute(v,dt,vmax){const P=v.pol,T=VT[v.ti];let r=P.r;if(!r)return fal
  // stop for whatever is ahead (traffic, the player, parked cars); turn round if it never clears
  const fx=Math.cos(v.yaw),fz=-Math.sin(v.yaw),ah=T.len/2+2.5,clr=polFree(v,v.x+fx*ah,v.z+fz*ah,T.wid/2)&&(car.driving?Math.hypot(car.x-(v.x+fx*ah),car.z-(v.z+fz*ah))>(VT[car.type]?VT[car.type].len:4)/2+1.5:Math.hypot(player.position.x-(v.x+fx*ah),player.position.z-(v.z+fz*ah))>2.2);
  if(!clr){P.spd=Math.max(0,P.spd-12*dt);P.wait+=dt;if(P.wait>7){P.dir=-P.dir;P.wait=0}}else{P.wait=0;P.spd+=Math.max(-8*dt,Math.min(3*dt,vmax-P.spd))}
- P.s+=P.spd*P.dir*dt;
+ if(v.lag>1.6)P.spd=Math.min(P.spd,v.lag>3?.5:2);P.s+=P.spd*P.dir*dt;
  if(P.s>r.len||P.s<0){let L=(P.s>r.len?r.e1:r.e0).filter(o=>!o.r.bad&&(T.bike||o.r.hw>=2.4));if(v.fleet&&L.some(o=>o.r.rank>=2))L=L.filter(o=>o.r.rank>=2);if(L.length){const o=L[Math.floor(Math.random()*L.length)];P.r=r=o.r;P.s=o.s;P.dir=o.dir}else{P.dir=-P.dir;P.s=Math.max(0,Math.min(r.len,P.s))}}
  const [x,z,dx,dz]=routeAt(r,P.s),off=(T.bike?Math.min(r.hw*.5,1.8)+.3:Math.min(r.hw*.5,1.8))*P.dir,X=x-dz*off,Z=z+dx*off;
- const w=Math.atan2(-dz*P.dir,dx*P.dir),y0=v.yaw;v.x+=(X-v.x)*Math.min(1,dt*4);v.z+=(Z-v.z)*Math.min(1,dt*4);v.yaw+=wrapA(w-v.yaw)*Math.min(1,dt*5);P.yr=wrapA(v.yaw-y0)/dt;return true}
+ const [x2,z2,dx2,dz2]=routeAt(r,P.s+P.dir*Math.max(T.len*.6,1.2+P.spd*.45));   /* 2.28: they steer round the bends like the traffic */
+ TRAF.steer(v,X,Z,x2-dz2*off,z2+dx2*off,P.spd,T.bike?1.5:2.6,dt);P.yr=v.yr;return true}
 // a police car's way to (tx,tz): straight if the road ahead is open, else along the roads (A*, refreshed every 2.5 s)
 const POL_DRIVE=new Set(['primary','secondary','tertiary','unclassified','residential','service','living_street']);
 function polCarTo(v,tx,tz){const P=v.pol;if(Math.hypot(tx-v.x,tz-v.z)<12||polLos(v.x,v.z,tx,tz,1.1)){P.nav=null;return[tx,tz]}

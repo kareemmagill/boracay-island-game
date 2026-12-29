@@ -27,9 +27,9 @@ const dmgF=v=>v>2.5?1.7*Math.pow(v-2.5,1.5):0;
    deceleration of Δv/0.08: below Δv 4 m/s (about 5 g) nothing breaks, above it the damage climbs steeply. A heavy vehicle that gives a
    light one (a third of its mass or less) a jolt of 3.8 m/s or more knocks it over on its side */
 const dmgDv=dv=>dv>4?2.2*Math.pow(dv-4,1.5):0,dmgTippy=v=>v&&!v.wk&&!v.tipped&&v.mode!=='wreck'&&DMG_M[v.ti]<=.5;
-function dmgTip(v,ux,uz,sp){try{const T=VT[v.ti],fx=Math.cos(v.yaw),fz=-Math.sin(v.yaw),side=(-ux*fz+uz*fx)>0?1:-1;let nv=v;
-  if(v.mode==='ai'){if(v.drv!=null){const g=gy(v.x,v.z),a={x:v.x+ux*(T.wid/2+.5),z:v.z+uz*(T.wid/2+.5),y:g,dx:ux,dz:uz,hp:100,st:'calm',look:Math.abs(v.drv|0)%LOOKS.length,src:null,ph:Math.random(),spd:0,stun:0,t:4,wa:Math.random()*6.28,cool:.5,run:4.6+Math.random()*1.6,hp0:35,brave:false};   /* 2.18: the full set a crowd person has (run speed, wander, cooldown), or they glitch when they run */
-    FIGHT.actors.push(a);knockDown(a,ux,uz);RAG.start(a,ux*sp*.8,uz*sp*.8,sp*.6,3);CRIME.emit('hit',a,DMG.W)}
+function dmgTip(v,ux,uz,sp,cl){try{const T=VT[v.ti],fx=Math.cos(v.yaw),fz=-Math.sin(v.yaw),side=(-ux*fz+uz*fx)>0?1:-1;let nv=v;
+  if(v.mode==='ai'){if(v.drv!=null){const g=gy(v.x,v.z),a={x:v.x+ux*(T.wid/2+.5),z:v.z+uz*(T.wid/2+.5),y:g,dx:ux,dz:uz,hp:100,st:'calm',look:Math.abs(v.drv|0)%LOOKS.length,src:null,ph:-1,spd:0,stun:0,t:4,wa:Math.random()*6.28,cool:.5,run:4.6+Math.random()*1.6,hp0:35,brave:false};   /* 2.18: the full set a crowd person has (run speed, wander, cooldown), or they glitch when they run */
+    const c=cl!=null?cl:sp,surv=dmgLives(c);if(surv)a.surv={t:0,soft:c<6};FIGHT.actors.push(a);knockDown(a,ux,uz);RAG.start(a,ux*sp*.8,uz*sp*.8,sp*.6,surv?2.2:3);if(surv)SURV.push(a);else CRIME.emit('hit',a,DMG.W)}
    nv=addVeh(v.ti,v.ci,v.x,v.z,v.yaw,'parked');if(!nv)return;nv.hp=v.hp;nv.noFire=1;ABAND.push(nv);removeVeh(v)}
   nv.tipped=1;nv.hy=T.wid*.4;nv.mesh.rotation.x=side*1.45;dmgPlace(nv);dmgSetVel(nv,ux*sp*.35,uz*sp*.35,dmgRnd(.6));
   dmgSpark(nv.x,gy(nv.x,nv.z)+.4,nv.z,10);DMG.stats.topple++;DMG.stats.tip=(DMG.stats.tip||0)+1}catch(e){console.warn('tip',e)}}   // damage from an impact at v m/s
@@ -85,7 +85,7 @@ function dmgPair(a,b,o){
  dmgVel(b);const bx=DMG.tvx,bz=DMG.tvz;dmgVel(a);const ax=DMG.tvx,az=DMG.tvz,rvn=(ax-bx)*nx+(az-bz)*nz;
  if(rvn<0){const J=-1.2*rvn/(1/ma+1/mb);dmgSetVel(a,ax+J/ma*nx,az+J/ma*nz,dmgRnd(J/ma*.3));if(!fb)dmgSetVel(b,bx-J/mb*nx,bz-J/mb*nz,dmgRnd(J/mb*.3));
   const dva=J/ma,dvb=J/mb;dmgHit(a,dmgDv(dva)*(fb?.5:1));if(!fb)dmgHit(b,dmgDv(dvb));   /* 2.11: damage by the jolt each one feels (Newton) */
-  if(!fb&&dvb>=3.8&&ma>=3*mb&&dmgTippy(b))dmgTip(b,-nx,-nz,dvb);else if(!fb&&dva>=3.8&&mb>=3*ma&&dmgTippy(a))dmgTip(a,nx,nz,dva)}
+  if(!fb&&dvb>=3.8&&ma>=3*mb&&dmgTippy(b))dmgTip(b,-nx,-nz,dvb,-rvn);else if(!fb&&dva>=3.8&&mb>=3*ma&&dmgTippy(a))dmgTip(a,nx,nz,dva,-rvn)}
  dmgMove(a,o[0]*wa,o[1]*wa);if(!fb)dmgMove(b,-o[0]*(1-wa),-o[1]*(1-wa));
 }
 // sliding vehicles: friction, spin, walls, and shoving whatever they run into
@@ -135,18 +135,19 @@ let accT=-9;function accScare(x,z,dmg,wall){if(t-accT<1)return;const sev=Math.mi
 if(sev>.4&&typeof TRAF!=='undefined'&&TRAF.scare)try{TRAF.scare(x,z,30+sev*25)}catch(e){}}
 /* 2.15 SURV: riders who come off at low speed. After about 2.5 s on the ground they get up, angry: most come at you
    with their fists, the rest run off. A second hit while they are down still counts */
+const dmgLives=c=>c<12||(c<16&&Math.random()<(16-c)/4);
 const SURV=[];function survStep(dt){for(let i=SURV.length-1;i>=0;i--){const a=SURV[i],k=a.surv;if(!k||!FIGHT.actors.includes(a)){SURV.splice(i,1);continue}
   k.t+=dt;if(k.t<2.4||(a.rag&&a.rag.rest<.4&&k.t<4.5))continue;
   if(a.rag)RAG.end(a.rag);const bi=FIGHT.bodies.indexOf(a);if(bi>=0){FIGHT.bodies.splice(bi,1);const C=ISL.crowd,B=C.bodies;
    FIGHT.bodies.forEach((b,j)=>{B.C.array.set([b.x,b.y+.24,b.z],j*3);B.Y.array.set([b.bodyYaw||0,2*C.V+b.look],j*2)});B.C.needsUpdate=B.Y.needsUpdate=true;B.geo.instanceCount=FIGHT.bodies.length;RAG.sync()}
-  const k2=k;a.surv=null;a.hp=65;a.y=gy(a.x,a.z);a.provT=t;a.stun=.4;SURV.splice(i,1);
+  const k2=k;a.surv=null;a.dry=0;a.hp=65;a.y=gy(a.x,a.z);a.provT=t;a.stun=.4;SURV.splice(i,1);
   if(k.soft){a.st='flee';a.t=3+Math.random()*2;a.soft=1;try{toast(['"Watch where you\'re going!"','"Hoy! Careful!"','"Aray ko! Slow down!"'][Math.random()*3|0],1.4)}catch(e){}}   /* a gentle knock: up, a shout, and off they go */
-  else if(Math.random()<.6){a.st='fight';a.t=20;a.cool=.5;try{toast(['"Hoy! You crazy?!"','"You knocked me off my bike!"','"Come here, you!"','"My scooter! You\'re dead!"'][Math.random()*4|0],1.6)}catch(e){}}
+  else if(Math.random()<.6){a.st='fight';a.t=20;a.cool=.5;try{toast((k.foot?['"Hoy! You crazy?!"','"I was walking here!"','"Come here, you!"','"Are you blind?!"']:['"Hoy! You crazy?!"','"You knocked me off my bike!"','"Come here, you!"','"My scooter! You\'re dead!"'])[Math.random()*4|0],1.6)}catch(e){}}
   else{a.st='flee';a.t=10+Math.random()*5}}}
-function dmgEject(v,ax,az,sp,cl){try{const T=VT[v.ti],g=gy(v.x,v.z),a={x:v.x+ax*(T.wid/2+.4),z:v.z+az*(T.wid/2+.4),y:g,dx:ax,dz:az,hp:100,st:'calm',look:Math.abs(v.drv|0)%LOOKS.length,src:null,ph:Math.random(),spd:0,stun:0,t:4,wa:Math.random()*6.28,cool:.5,run:4.6+Math.random()*1.6,hp0:35,brave:false};   /* 2.18: the full set a crowd person has (run speed, wander, cooldown), or they glitch when they run */
+function dmgEject(v,ax,az,sp,cl){try{const T=VT[v.ti],g=gy(v.x,v.z),a={x:v.x+ax*(T.wid/2+.4),z:v.z+az*(T.wid/2+.4),y:g,dx:ax,dz:az,hp:100,st:'calm',look:Math.abs(v.drv|0)%LOOKS.length,src:null,ph:-1,spd:0,stun:0,t:4,wa:Math.random()*6.28,cool:.5,run:4.6+Math.random()*1.6,hp0:35,brave:false};   /* 2.18: the full set a crowd person has (run speed, wander, cooldown), or they glitch when they run */
    /* 2.15/2.17 (Kareem): a light knock is not fatal. Judged on how fast you hit them (closing speed): under about 27 mph (12 m/s) they
       live; 12-16 m/s, a coin toss; faster, dead. A gentle one (under 6 m/s) just gets up, dusts off and walks away */
-   const c=cl!=null?cl:sp,surv=c<12||(c<16&&Math.random()<(16-c)/4);
+   const c=cl!=null?cl:sp,surv=dmgLives(c);
    if(surv)a.surv={t:0,soft:c<6};FIGHT.actors.push(a);knockDown(a,ax,az);RAG.start(a,ax*sp,az*sp,sp,surv?2.4:3.8);if(surv){SURV.push(a);scare(a.x,a.z,22,12,8)}else{CRIME.emit('hit',a,DMG.W);DMG.stats.runKill++;scare(a.x,a.z,20,10,8)}
   const nv=addVeh(v.ti,v.ci,v.x,v.z,v.yaw,'parked');if(nv){nv.hp=surv?Math.max(v.hp||0,dmgMax(nv)*(a.surv&&a.surv.soft?.9:.7)):Math.max(v.hp||0,dmgMax(nv)*.3);if(nv.hp<dmgMax(nv)*.5)nv.smk=14;   /* 2.17: a light knock leaves the bike in one piece, no smoke */nv.noFire=1;ABAND.push(nv);if(T.wid<=.7){nv.tipped=1;nv.hy=T.wid*.35;nv.mesh.rotation.x=(Math.random()<.5?1:-1)*1.45;dmgPlace(nv);dmgSetVel(nv,ax*sp*.3,az*sp*.3,dmgRnd(1))}}   /* 2.12 (bug #35): a bike or scooter is left lying on its side, apart from its rider */   /* 2.11: only smokes if the hit really hurt it */removeVeh(v)}catch(e){console.warn('eject',e)}}
 function dmgCarVeh(){
@@ -161,13 +162,13 @@ function dmgCarVeh(){
    if(!fixed){const cx=car.x+fx*q*bk-nx*rc-v.x,cz=car.z+fz*q*bk-nz*rc-v.z,I=m2*(T.len*T.len+T.wid*T.wid)/12;
     dmgSetVel(v,ox-J/m2*nx,oz-J/m2*nz,Math.max(-3,Math.min(3,(cz*(-J*nx)-cx*(-J*nz))/I*.6)))}
    const dv1=J/m1,dv2=J/m2;   /* 2.11: Newton: the same impulse J on both, each jolted by Δv = J/m */
-   if(!fixed&&dv2>=3.8&&m1>=3*m2&&dmgTippy(v)&&v!==car)ej.push([v,-nx,-nz,dv2,1]);
+   if(!fixed&&dv2>=3.8&&m1>=3*m2&&dmgTippy(v)&&v!==car)ej.push([v,-nx,-nz,dv2,1,-rvn]);
    else if(!fixed&&(dv2>6||VT[v.ti].wid<=.7&&dv2>2.2)&&v.mode==='ai'&&v.drv!=null&&RIDE_T.has(v.ti)&&v!==car)ej.push([v,-nx,-nz,Math.min(14,dv2*1.3),0,-rvn]);
    const f1=dmgDv(dv1)*(fixed?.5:1),f2=fixed?0:dmgDv(dv2);if(f1>0||f2>0){dmgHit(car,f1);if(!fixed)dmgHit(v,f2);if(car.driving)accScare(car.x,car.z,Math.max(f1,f2),fixed);
     dmgSpark(car.x-nx*rc+fx*q*bk,heightAt(car.x,car.z)+.7,car.z-nz*rc+fz*q*bk,Math.min(16,(-rvn)|0));if(car.driving)DMG.shake=Math.max(DMG.shake,Math.min(.5,-rvn*.03))}}
   else if(fixed||v.mode==='ai'&&!v.sl)wa=1;
   car.x+=bo[0]*wa;car.z+=bo[1]*wa;if(wa<1){dmgMove(v,-bo[0]*(1-wa),-bo[1]*(1-wa));dmgPlace(v)}}
- for(const e of ej)if(VEH.indexOf(e[0])>=0){if(e[4])dmgTip(e[0],e[1],e[2],e[3]);else dmgEject(e[0],e[1],e[2],e[3],e[5])}
+ for(const e of ej)if(VEH.indexOf(e[0])>=0){if(e[4])dmgTip(e[0],e[1],e[2],e[3],e[5]);else dmgEject(e[0],e[1],e[2],e[3],e[5])}
 }
 // ---- people and dogs in the way
 function dmgRun(){
@@ -180,14 +181,16 @@ function dmgRun(){
  /* 2.18 (Kareem): the jetty crowd can be run over too: whoever the vehicle touches steps out of the jetty show as an ordinary person, then is hit like anyone else */
  try{const J=typeof SB!=='undefined'&&SB.jetty;if(J&&J.people)J.people.forEach((Q,k)=>{if(Q.st==='hide'||Q.st==='gone'||!Q.R.mesh.visible||Math.abs(Q.x-car.x)>R||Math.abs(Q.z-car.z)>R)return;
    const o=capsulePush(Q.x,Q.z,.3,car.x,car.z,car.yaw,P.len,P.wid);if(!o)return;const hd=Q.hd||0;
-   const a={x:Q.x,z:Q.z,y:gy(Q.x,Q.z),dx:Math.sin(hd),dz:Math.cos(hd),hp:100,st:'calm',look:k%LOOKS.length,src:null,ph:Math.random(),spd:0,stun:0,t:4,wa:Math.random()*6.28,cool:.5,run:4.6+Math.random()*1.6,hp0:35,brave:false};   /* 2.18: the full set a crowd person has (run speed, wander, cooldown), or they glitch when they run */
+   const a={x:Q.x,z:Q.z,y:gy(Q.x,Q.z),dx:Math.sin(hd),dz:Math.cos(hd),hp:100,st:'calm',look:k%LOOKS.length,src:null,ph:-1,spd:0,stun:0,t:4,wa:Math.random()*6.28,cool:.5,run:4.6+Math.random()*1.6,hp0:35,brave:false};   /* 2.18: the full set a crowd person has (run speed, wander, cooldown), or they glitch when they run */
    Q.st='hide';Q.flee=0;Q.R.mesh.visible=false;if(Q.kind!=='arr'){Q.st='gone';Q.t0=J.t+60}FIGHT.actors.push(a);dmgRunOne(a,o,sp,ux,uz)})}catch(e){console.warn('jetty run',e)}
  if(typeof DOG!=='undefined'&&DOG.ready)for(const d of DOG.list){if(!d.on||d.far||d.dead||Math.abs(d.x-car.x)>R||Math.abs(d.z-car.z)>R)continue;if(!dogCar(d.x,d.z,.15))continue;
-  if(sp>4)dmgDogDown(d,ux,uz);else if(d.st!=='flee'){d.st='flee';d.thx=car.x;d.thz=car.z;d.t=2+Math.random()*2;d.fs=7;d.fo=0;d.melee=false;d.buddy=null}}
+  if(sp>4)dmgDogDown(d,ux,uz,sp<HARD);else if(d.st!=='flee'){d.st='flee';d.thx=car.x;d.thz=car.z;d.t=2+Math.random()*2;d.fs=7;d.fo=0;d.melee=false;d.buddy=null}}
 }
 function dmgRunOne(a,o,sp,ux,uz){
  if(sp>4){const th=Math.min(2.5,sp*.12),nx=a.x+ux*th+o[0],nz=a.z+uz*th+o[1];if(!blocked(nx,nz)){a.x=nx;a.z=nz}
-  spray(a.x,a.y+1,a.z,ux,uz,Math.min(30,8+sp*1.3|0),1+sp*.1);CRIME.emit('hit',a,DMG.W);knockDown(a,ux,uz);RAG.start(a,ux*sp,uz*sp,sp);DMG.stats.runKill++;
+  /* 2.28 (Kareem: not every crash is bloody, only serious ones): below about 25 mph they are bowled over, no blood, and get up again */
+  const lite=sp<HARD;if(lite&&!a.cop)a.surv={t:0,soft:sp<8,foot:1};a.dry=lite?1:0;
+  if(!lite)spray(a.x,a.y+1,a.z,ux,uz,Math.min(30,8+sp*1.3|0),1+sp*.1);if(!a.surv)CRIME.emit('hit',a,DMG.W);knockDown(a,ux,uz);RAG.start(a,ux*sp,uz*sp,sp,a.surv?1.6:0);if(a.surv)SURV.push(a);DMG.stats.runKill++;
   if(car.driving)crime(a.cop?'copmurder':sp>11?'murder':'hitrun',a.x,a.z,{victim:a});
   scare(a.x,a.z,24,10,9);car.vx*=.95;car.vz*=.95}
  else{a.x+=o[0];a.z+=o[1];DMG.stats.runShove++;if(a.st==='calm'){a.st='flee';a.t=6+Math.random()*4}}
