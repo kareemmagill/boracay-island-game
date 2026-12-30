@@ -150,6 +150,12 @@ function dmgEject(v,ax,az,sp,cl){try{const T=VT[v.ti],g=gy(v.x,v.z),a={x:v.x+ax*
    const c=cl!=null?cl:sp,surv=dmgLives(c);
    if(surv)a.surv={t:0,soft:c<6};FIGHT.actors.push(a);knockDown(a,ax,az);RAG.start(a,ax*sp,az*sp,sp,surv?2.4:3.8);if(surv){SURV.push(a);scare(a.x,a.z,22,12,8)}else{CRIME.emit('hit',a,DMG.W);DMG.stats.runKill++;scare(a.x,a.z,20,10,8)}
   const nv=addVeh(v.ti,v.ci,v.x,v.z,v.yaw,'parked');if(nv){nv.hp=surv?Math.max(v.hp||0,dmgMax(nv)*(a.surv&&a.surv.soft?.9:.7)):Math.max(v.hp||0,dmgMax(nv)*.3);if(nv.hp<dmgMax(nv)*.5)nv.smk=14;   /* 2.17: a light knock leaves the bike in one piece, no smoke */nv.noFire=1;ABAND.push(nv);if(T.wid<=.7){nv.tipped=1;nv.hy=T.wid*.35;nv.mesh.rotation.x=(Math.random()<.5?1:-1)*1.45;dmgPlace(nv);dmgSetVel(nv,ax*sp*.3,az*sp*.3,dmgRnd(1))}}   /* 2.12 (bug #35): a bike or scooter is left lying on its side, apart from its rider */   /* 2.11: only smokes if the hit really hurt it */removeVeh(v)}catch(e){console.warn('eject',e)}}
+/* 2.35 (bug #50): the ride bounces off what it hits: thrown back along the line of the blow (further the harder you hit, less off
+   something light), swung round if it was caught on a corner, a hop, and a moment with no drive before you can push on again.
+   cl: closing speed, ov: how fast the other one is now moving along the normal, arm: how far from the middle the blow landed */
+function dmgBounce(cl,nx,nz,w,ov,arm){const want=Math.min(7.5,1.1+cl*.42)*w,have=car.vx*nx+car.vz*nz-ov;if(want>have){car.vx+=(want-have)*nx;car.vz+=(want-have)*nz}
+ car.bnc=Math.max(car.bnc||0,Math.min(.6,.2+cl*.03)*w);car.grip=Math.min(car.grip||14,3);car.vy+=Math.min(1.6,cl*.14)*w;
+ car.swv=Math.max(-2,Math.min(2,(car.swv||0)+Math.max(-1.7,Math.min(1.7,arm*want*.32))));DMG.bounce={cl,want,t}}
 function dmgCarVeh(){
  const P=car.P,fx=Math.cos(car.yaw),fz=-Math.sin(car.yaw),q=Math.max(0,P.len/2-P.wid/2),rc=P.wid/2,m1=DMG_M[car.type],ej=[];
  for(const v of VEH){const T=VT[v.ti],R=P.len/2+T.len/2+1;if(Math.abs(v.x-car.x)>R||Math.abs(v.z-car.z)>R)continue;
@@ -161,6 +167,7 @@ function dmgCarVeh(){
   if(rvn<0){if(PEACE&&-rvn>5.5&&car.driving)STORY.crash(v.x,v.z);   /* Level 1: a gentle bump at a junction is not a crash */const J=-1.2*rvn/(1/m1+1/m2);car.vx+=J/m1*nx;car.vz+=J/m1*nz;
    if(!fixed){const cx=car.x+fx*q*bk-nx*rc-v.x,cz=car.z+fz*q*bk-nz*rc-v.z,I=m2*(T.len*T.len+T.wid*T.wid)/12;
     dmgSetVel(v,ox-J/m2*nx,oz-J/m2*nz,Math.max(-3,Math.min(3,(cz*(-J*nx)-cx*(-J*nz))/I*.6)))}
+   if(car.driving&&-rvn>1.2)dmgBounce(-rvn,nx,nz,Math.min(1,m2/m1*1.4),fixed?0:ox*nx+oz*nz-J/m2,q*bk*(fz*nx-fx*nz));
    const dv1=J/m1,dv2=J/m2;   /* 2.11: Newton: the same impulse J on both, each jolted by Δv = J/m */
    if(!fixed&&dv2>=3.8&&m1>=3*m2&&dmgTippy(v)&&v!==car)ej.push([v,-nx,-nz,dv2,1,-rvn]);
    else if(!fixed&&(dv2>6||VT[v.ti].wid<=.7&&dv2>2.2)&&v.mode==='ai'&&v.drv!=null&&RIDE_T.has(v.ti)&&v!==car)ej.push([v,-nx,-nz,Math.min(14,dv2*1.3),0,-rvn]);

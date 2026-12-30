@@ -610,7 +610,19 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.34',d:'30 Dec 2026',notes:[
+var BUILD={v:'Beta 2.35',d:'30 Dec 2026',notes:[
+  ['Trees and houses stay solid when you drive past them, no more dotted see-through patches','drive'],
+  ['Hit another vehicle and you bounce off it: thrown back, swung round, with a moment to recover. The damage is the same as before','drive'],
+  ['Put your suitcases on the tricycle and they come off with you when you get out, and the rack is left empty','drive'],
+  ['The wormhole has its own sound, and the road is clear when you come out the other side','drive'],
+  ['Holding the bug button pauses the game, so nobody can cuff you while you report, and the police give you 3 seconds afterwards','drive'],
+  ['Police always move their legs when they move, also while reaching out to grab you','drive'],
+  ['Dinner looks like dinner: everyone rests their hands on the table, eats, drinks, talks with their hands and looks at whoever is speaking, and the waiter writes on his pad','level2'],
+  ['The Nigi Nigi beach sign and the hotel gate have proper little thatched roofs','level2'],
+  ['A slim gold pointer and small gold marks on the ground instead of the big yellow arrow in Level 2','level2'],
+  ['Swimming: Shannon does the breaststroke, Tox does the crawl, a little apart, and each leaves a wake','level2'],
+  ['The yellow marker over the sunbed goes away as soon as you lie down','level2'],
+  ['Going from one level to the next uses about 40% less memory, to stop phones cutting the game off in between','drive'],
   ['Crashing and reloading: the game now needs far less memory, above all while it loads, which is when phones were closing it. If your phone still cuts it off, the next run starts by itself with lighter graphics','drive'],
   ['Boats leave a real wake: churned white water behind the stern, two foamy arms spreading out and ripples between them, on bangkas, ferries, catamarans, dinghies and speedboats, and on the bangka that brings you in','level1'],
   ['Catamarans leave two trails of foam, one behind each hull','catwake'],
@@ -1085,7 +1097,15 @@ const R=new THREE.WebGLRenderer({canvas:cv,antialias:false});
 /* the phone's graphics memory ran out (Chrome drops the 3D and the page goes white): switch to Light mode and reload, once */
 function gpuName(){try{const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)}catch(_){return '?'}}
 var GPU_NAME='';
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();console.error('webgl context lost');const was=LITE;try{if(was<2)localStorage.setItem('boracay.lite',String(was+1))}catch(_){}
+/* 2.35: going from one level to the next loads the page again, and the phone kept the old level in memory while the new one was
+   loading: two at once was enough to have the page cut off. So the old one lets go of everything the moment it is left */
+/* and it takes the old page's place instead of following it: a page left behind for Safari's Back button stays in memory whole (measured:
+   1,285 MB after the change, 900 MB this way) */
+function goPage(q){location.replace(location.pathname+q)}
+window.LEAVING=false;function letGo(){if(window.LEAVING)return;window.LEAVING=true;try{scene.traverse(o=>{const g=o.geometry;if(g&&g.attributes){for(const k in g.attributes){const a=g.attributes[k];if(a.array)a.array=new Float32Array(0);if(a.data)a.data.array=new Float32Array(0)}if(g.index)g.index.array=new Uint16Array(0)}})}catch(_){}
+ try{const x=R.getContext().getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(_){}try{cv.width=cv.height=1}catch(_){}try{if(SFX.ctx)SFX.ctx.close()}catch(_){}}
+addEventListener('pagehide',letGo);addEventListener('pageshow',()=>{if(window.LEAVING)location.reload()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.LEAVING)location.reload()});
+cv.addEventListener('webglcontextlost',e=>{if(window.LEAVING)return;e.preventDefault();console.error('webgl context lost');const was=LITE;try{if(was<2)localStorage.setItem('boracay.lite',String(was+1))}catch(_){}
  const info=' · '+(GPU_NAME||'?')+' · light '+was+' · '+(typeof STORY!=='undefined'&&STORY.on?'L1 '+STORY.st:'')+' · '+(navigator.deviceMemory||'?')+' GB';
  const box=document.createElement('div');box.id='loadFail';box.innerHTML=(was>=2?'<b>Graphics trouble</b><p>Your phone\'s graphics stopped, even in Extra-light mode. Close other browser tabs and apps, then tap TRY AGAIN. If it keeps happening, send a screenshot of this box.</p><button>TRY AGAIN</button><small>'+info.replace(/[<>&]/g,'')+'</small>':'<b>Switching to '+(was?'Extra-light':'Light')+' mode</b><p>Your phone ran out of graphics memory. Reloading with lighter graphics…</p><small>'+info.replace(/[<>&]/g,'')+'</small>');(document.getElementById('frame')||document.body).appendChild(box);
  const b=box.querySelector('button');if(b)b.onclick=()=>location.reload();else setTimeout(()=>location.reload(),1800)},false);
@@ -3766,7 +3786,7 @@ const FIG=(()=>{
  /* called with the figure posed for this frame; returns after changing it, undo() puts it back */
  function live(M){const L=M.L,keep=M.keep||(M.keep=[]),now=performance.now()/1000,dt=Math.min(.1,Math.max(0,now-L.seen)),{legs,arms,head,body}=M;L.seen=now;if(!keep.length)for(const n of [legs[0],legs[1],legs[0].knee,legs[1].knee,arms[0],arms[1],arms[0].elbow,arms[1].elbow,head,body])keep.push(n,n.quaternion.clone(),n.position.y);else for(let i=0;i<keep.length;i+=3){keep[i+1].copy(keep[i].quaternion);keep[i+2]=keep[i].position.y}
   if(M.bake){/* one frame of the flat pictures: s and c are the sine and cosine of the step */const [s,c,id]=M.bake;for(const i of [0,1]){legs[i].knee.rotation.x=.06+Math.max(0,i?c:-c)*.72*MAN[id][2][3];legs[i].rotation.x*=MAN[id][2][3];arms[i].elbow.rotation.x=-(.18+.30*Math.max(0,i?-s:s))}manner(M,id,s,1,0);return}
-  if(M.still){if(M.lids)M.lids.visible=!!M.asleep;if(M.seated&&M.hero){/* riding along: blinks and looks about */L.t+=dt;L.bl-=dt;if(L.bl<-.11)L.bl=1.6+Math.random()*3.4;if(M.lids)M.lids.visible=L.bl<0;const T=L.t+L.ph;head.rotation.y+=clamp(sin(T*.37)*.6+sin(T*.83)*.35,-.8,.8);head.rotation.x+=.04*sin(T*.6)}return}
+  if(M.still){if(M.lids)M.lids.visible=!!M.asleep;if(M.seated&&M.hero){/* riding along: blinks and looks about */L.t+=dt;L.bl-=dt;if(L.bl<-.11)L.bl=1.6+Math.random()*3.4;if(M.lids)M.lids.visible=L.bl<0;if(M.dn)return;const T=L.t+L.ph;head.rotation.y+=clamp(sin(T*.37)*.6+sin(T*.83)*.35,-.8,.8);head.rotation.x+=.04*sin(T*.6)}return}
   const x=legs[0].rotation.x,dx=x-L.x;L.x=x;const mv=Math.abs(dx)>1e-4&&Math.abs(x+legs[1].rotation.x)<.02;L.amp=Math.max(Math.abs(x),L.amp*Math.pow(.2,dt));L.w+=((mv?1:0)-L.w)*Math.min(1,dt*9);
   /* knees: the leg coming forward bends, the one on the ground is straight */
   for(const i of [0,1]){const l=legs[i],kn=l.knee;if(kn.rotation.x)continue;const s=i?-dx:dx,a=l.rotation.x,pk=Math.sqrt(Math.max(0,L.amp*L.amp-a*a)),want=mv?(s<0?.10+pk*1.45:.06+Math.max(0,a)*.35):0;L.k[i]+=(want-L.k[i])*Math.min(1,dt*22);if(L.k[i]>.003)kn.rotation.x=L.k[i]}
@@ -6366,6 +6386,7 @@ const TRAF=(()=>{
  function spawn(warp){if(!cand.length)return false;const q=cand[Math.floor(Math.random()*cand.length)];if(Math.random()*.28>q.w)return false;
   const r=q.r,d=r.one||(Math.random()<.5?1:-1),ti=pick(r.rank>=2?MAIN:LANE),T=VT[ti];if(tooBig(T,r))return false;
   const kq=(Math.random()-.3)*.6,ph=Math.random()*6.3,off=pref(ti,r,kq,ph)*d;at(r,q.s);const px=X-TZ*off,pz=Z+TX*off,yaw=Math.atan2(-TZ*d,TX*d);
+  if(S.quiet&&t<S.quiet.t&&Math.hypot(px-S.quiet.x,pz-S.quiet.z)<S.quiet.r)return false;   /* 2.35: just out of a wormhole */
   if(!warp&&Math.hypot(px-CX,pz-CZ)<300&&seen(px,pz,T.len/2+2))return false;
   if(islandElev(px,pz)<.3||ISL.onSand(px,pz))return false;
   const fx=Math.cos(yaw),fz=-Math.sin(yaw),hl=Math.max(0,T.len/2-T.wid/2);for(let k=-1;k<=1;k++)if(pushOutB(px+fx*hl*k,pz+fz*hl*k,T.wid/2+.3))return false;
@@ -6778,7 +6799,7 @@ const _so=new THREE.Object3D();_so.rotation.order='YZX';const SEA_M0=new THREE.M
 // foam discs, rings and spray drops: one instanced mesh each, used as a ring buffer; particles shrink away instead of fading
 function seaPool(geo,n,col,op){const m=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false}),n),a=m.instanceMatrix.array;
  a.fill(0);for(let i=0;i<n;i++)a[i*16+15]=1;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.renderOrder=3;m.visible=false;scene.add(m);return {m,n,i:0,on:0,d:new Float32Array(n*10)}}
-const SEA_FX={disc:seaPool(new THREE.CircleGeometry(1,8).rotateX(-Math.PI/2),240,'#f2fbff',.8),ring:seaPool(new THREE.RingGeometry(.8,1,14).rotateX(-Math.PI/2),48,'#e8f8ff',.75),drop:seaPool(new THREE.BoxGeometry(.14,.14,.14),120,'#ffffff',.9)};
+const SEA_FX={disc:seaPool(new THREE.CircleGeometry(1,8).rotateX(-Math.PI/2),240,'#f2fbff',.8),ring:seaPool(new THREE.RingGeometry(.9,1,36).rotateX(-Math.PI/2),48,'#e8f8ff',.42),drop:seaPool(new THREE.BoxGeometry(.14,.14,.14),120,'#ffffff',.9)};
 function seaFx(P,x,y,z,vx,vy,vz,s,gs,life){const o=P.i*10,d=P.d;d[o]=x;d[o+1]=y;d[o+2]=z;d[o+3]=vx;d[o+4]=vy;d[o+5]=vz;d[o+6]=s;d[o+7]=gs;d[o+8]=0;d[o+9]=life;P.i=(P.i+1)%P.n;P.on=1}
 function seaFxStep(P,dt,g){if(!P.on)return;const d=P.d,a=P.m.instanceMatrix.array;let live=0;
  for(let i=0;i<P.n;i++){const o=i*10;if(d[o+9]<=0)continue;const q=i*16;d[o+8]+=dt;
@@ -6791,15 +6812,20 @@ function seaSplash(x,z,n,sp){for(let i=0;i<n;i++){const a=Math.random()*6.283,r=
   seaFx(SEA_FX.drop,x+Math.cos(a)*r*.6,.15,z+Math.sin(a)*r*.6,Math.cos(a)*v*.6,2+Math.random()*2.5+sp*.5,Math.sin(a)*v*.6,.8+Math.random()*.7,0,2)}
  seaFx(SEA_FX.ring,x,.07,z,0,0,0,.4,2+sp*.4,1.2);seaFx(SEA_FX.disc,x,.06,z,0,0,0,.5,1+sp*.3,1.6)}
 
+/* 2.35 (bug #56): the water round a swimmer: a soft V and a line of broken water behind (the boats' wake, person-sized), drops where a hand
+   goes in and where the feet kick. Two of them at once, 'swim1' the player and 'swim2' the partner */
+const SWIM_D={cx:.35,hl:.75,hw:.2,man:1};
+function swimWater(key,x,z,h,v,br,ph,dt){const s=Math.sin(h),c=Math.cos(h);if(v>.7)WAKE.boat(key,x,z,Math.atan2(-c,s),v,SWIM_D);
+ const o=swimWater[key]||(swimWater[key]={n:0}),drop=(a,q,n,up)=>{for(let i=0;i<n;i++)seaFx(SEA_FX.drop,x+s*a+c*q+(Math.random()-.5)*.2,.08,z+c*a-s*q+(Math.random()-.5)*.2,s*v*.5+(Math.random()-.5)*.5,up*(.6+Math.random()*.6),c*v*.5+(Math.random()-.5)*.5,.22+Math.random()*.22,0,.9)};
+ if(v>.45){const n=Math.floor(br?ph+.18:ph*2.3+.1);if(n!==o.n){o.n=n;if(br)drop(-1,0,3,.9);else drop(1.05,n%2?.24:-.24,4,1.2)}if(!br&&Math.random()<dt*9)drop(-1,(Math.random()-.5)*.3,2,1.3)}}
 // ---- swimming (called from the walking code): hulls push the player aside, ripples round him, the swim pose
 function seaFoot(dt,wd,sw,mv){const p=player.position;
  if(sw)pAnim.pose='swim';else if(pAnim.pose==='swim')pAnim.pose=undefined;
  if(where!=='island'||!ISL.ready)return;
  const ex=ISL.SX/2-50.5,ez=ISL.SY/2-50.5;if(Math.abs(p.x)>ex)p.x=Math.sign(p.x)*ex;if(Math.abs(p.z)>ez)p.z=Math.sign(p.z)*ez;   // the map edge, out at sea
  if(wd>.1)seaHull(p,.45);
- if(wd>.2&&(sw||mv)){SEA.rip-=dt;if(SEA.rip<=0){SEA.rip=sw?(mv?.42:1.25):.32;seaFx(SEA_FX.ring,p.x,.07,p.z,0,0,0,sw?.35:.3,sw?1.1:1.3,sw?1.4:1);
-   if(sw&&SEA.sv>1)seaFx(SEA_FX.disc,p.x-Math.sin(SEA.sh)*.7,.06,p.z-Math.cos(SEA.sh)*.7,0,0,0,.22,.3,1.2)}
-  if(sw&&SEA.sv>2.4&&Math.random()<dt*5)seaFx(SEA_FX.drop,p.x-Math.sin(SEA.sh)*.9,.12,p.z-Math.cos(SEA.sh)*.9,0,1.5+Math.random(),0,.8,0,1)}
+ if(sw){swimWater('swim1',p.x,p.z,SEA.sh,SEA.sv>.35?SEA.sv:0,!!PL3D.swB,PL3D.swP||0,dt);SEA.rip=0}
+ else if(wd>.2&&mv){SEA.rip-=dt;if(SEA.rip<=0){SEA.rip=.34;seaFx(SEA_FX.ring,p.x,.07,p.z,0,0,0,.22,.9,.9)}}
  else SEA.rip=0}
 // after getting out of something: standing (or wading) on the bottom, or swimming at the surface
 function seaLand(){const p=player.position,d=seaDepth(p.x,p.z);SEA.sw=d>1.1;SEA.sv=0;if(SEA.sw){p.y=.05;pAnim.pose='swim'}else{p.y=heightAt(p.x,p.z);if(pAnim.pose==='swim')pAnim.pose=undefined}}
@@ -7225,7 +7251,7 @@ void main(){float d=abs(vA.x),b=vA.y,arm=vA.z,st=vA.w,hw=vB.x,ou=vB.y,ln=vB.z,tw
    let o=null;for(const q of S)if(q.key===key){o=q;break}
    if(!o){let bs=1e9;for(const q of S){const sc=q.key?(q.live?1e6-Math.hypot(q.x-focus.x,q.z-focus.z):1e3+q.t):0;if(sc<bs){bs=sc;o=q}}if(o.key&&o.live&&Math.hypot(hx-focus.x,hz-focus.z)>Math.hypot(o.x-focus.x,o.z-focus.z))return;o.key=key;o.n=0;o.h=0}
    if(o.n&&Math.hypot(hx-o.x,hz-o.z)>12)o.n=0;   /* it was moved, not sailed */
-   o.x=hx;o.z=hz;o.nx=s;o.nz=c;o.v=sp;o.hw=Math.max(.35,D.hw||.8);o.out=out||0;o.tw=tw||0;o.ln=D.hl*1.88;o.life=Math.min(13,6.5+D.hl*.22);o.live=1;o.t=this.T;this.on=1},
+   o.x=hx;o.z=hz;o.nx=s;o.nz=c;o.v=sp;o.man=D.man?1:0;o.hw=D.man?D.hw:Math.max(.35,D.hw||.8);o.out=out||0;o.tw=tw||0;o.ln=D.hl*1.88;o.life=D.man?4.2:Math.min(13,6.5+D.hl*.22);o.live=1;o.t=this.T;this.on=1},
   put(o,x,z,nx,nz,v,t){const i=o.h*6,q=o.q;q[i]=x;q[i+1]=z;q[i+2]=nx;q[i+3]=nz;q[i+4]=v;q[i+5]=t;o.h=(o.h+1)%M;if(o.n<M-1)o.n++},
   step(dt){this.T+=dt;if(!this.on)return;const T=this.T;let vi=0,rows=0,ii=0,any=0;
    for(const o of S){if(!o.key)continue;
@@ -7234,7 +7260,7 @@ void main(){float d=abs(vA.x),b=vA.y,arm=vA.z,st=vA.w,hw=vB.x,ou=vB.y,ln=vB.z,tw
     while(o.n&&T-o.q[((o.h-o.n+M)%M)*6+5]>o.life)o.n--;
     if(!o.n){if(!o.live)o.key=null;o.live=0;continue}any=1;const r0=rows;let cnt=0;
     for(let j=o.live?-1:0;j<o.n;j++){let x,z,nx,nz,v,age;if(j<0){x=o.x;z=o.z;nx=o.nx;nz=o.nz;v=o.v;age=0}else{const i=((o.h-1-j+M)%M)*6,q=o.q;x=q[i];z=q[i+1];nx=q[i+2];nz=q[i+3];v=q[i+4];age=T-q[i+5]}
-     const b=v*age,sp=.36*Math.pow(Math.min(1,8/v),.45),arm=o.hw*.55+b*sp,half=Math.max(arm+.3+b*.05,o.out+.5,o.tw+o.hw*.5),f=1-age/o.life,st=Math.min(1,Math.max(0,(v-.5)/3.2))*Math.min(1,f*1.7);
+     const b=v*age,sp=.36*Math.pow(Math.min(1,8/v),.45),arm=o.hw*.55+b*sp*(o.man?.62:1),half=Math.max(arm+.3+b*.05,o.out+.5,o.tw+o.hw*.5),f=1-age/o.life,st=Math.min(1,Math.max(0,(v-.5)/3.2))*Math.min(1,f*1.7)*(o.man?.62*f:1);   /* a swimmer's wake: narrower, thinner, gone sooner */
      for(let k=0;k<K;k++){const d=U[k]*half;V[vi]=x+nx*d;V[vi+1]=.075;V[vi+2]=z+nz*d;V[vi+3]=d;V[vi+4]=b;V[vi+5]=arm;V[vi+6]=st;V[vi+7]=o.hw;V[vi+8]=o.out;V[vi+9]=o.ln;V[vi+10]=o.tw;vi+=F}
      rows++;cnt++}
     for(let r=r0;r<r0+cnt-1;r++)for(let k=0;k<K-1;k++){const a=r*K+k,c=a+K;I[ii++]=a;I[ii++]=c;I[ii++]=a+1;I[ii++]=a+1;I[ii++]=c;I[ii++]=c+1}
@@ -8454,8 +8480,10 @@ var COP3D={U:{value:new THREE.Vector4(0,0,-1e6,5)},N:LOWQ?8:14,pool:[],L:[],T:ne
   const dp=Math.hypot(px-c.x,pz-c.z);
   if(CRIME.state==='arrested'&&dp<3.2){fr=7;tx=px-c.x;tz=pz-c.z}   /* the arrest: reach out and cuff */
   const beat=CRIME.state==='arrested'&&CRIME.hard&&dp<4.2&&(CRIME.stT||0)>.8;if(beat){fr=13;tx=px-c.x;tz=pz-c.z}
-  const sp=c.spd||0,moving=fr<6;let cat=moving?0:fr;
-  if(moving){const ph=(((c.wd||0)/1.5)%1)*Math.PI*2,run=Math.min(1,Math.max(0,(sp-2)/4.5)),A=.48+.4*run,sw=Math.sin(ph);
+  /* 2.35 (bug #49): the legs go by how far the officer really moved, whatever else he is doing (reaching out, aiming, being pushed along) */
+  const mvd=s.mc===c&&dt>0?Math.min(9,Math.hypot(c.x-s.mx,c.z-s.mz)/dt):0;if(s.mc!==c)s.wk=c.wd||0;s.mc=c;s.mx=c.x;s.mz=c.z;s.mv=(s.mv||0)+(mvd-(s.mv||0))*Math.min(1,dt*10);
+  const sp=c.spd||0,moving=fr<6,wlk=!moving&&fr!==13&&s.mv>.5;s.wk+=(moving?Math.max(s.mv,sp):s.mv)*dt;s.wkT=wlk?(s.wkT||0)+dt:0;let cat=moving?0:fr;
+  if(moving){const ph=((s.wk/1.5)%1)*Math.PI*2,run=Math.min(1,Math.max(0,(sp-2)/4.5)),A=.48+.4*run,sw=Math.sin(ph);
    T[0]=sw*A;T[2]=-T[0];T[4]=-sw*(.42+.45*run)-.3*run;T[7]=sw*(.42+.45*run)-.3*run;T[6]=.06;T[9]=-.06;
    T[10]=.05+.16*run;T[12]=Math.abs(Math.cos(ph))*(.035+.06*run);
    if(c.gun&&!c.sec){T[4]=-1.05-.1*run;T[5]=0;T[6]=.12;T[14]=1;cat=12}}
@@ -8468,9 +8496,10 @@ var COP3D={U:{value:new THREE.Vector4(0,0,-1e6,5)},N:LOWQ?8:14,pool:[],L:[],T:ne
   else if(fr===11){T[4]=-1.62;T[6]=.04;T[7]=-1.2;T[9]=-.45;T[11]=-.42;T[13]=.13;T[0]=-.47;T[2]=.25}
   else{const b=Math.sin(tt*1.7+(c.ph||0)*6.283);T[12]=b*.008;T[6]=.05+b*.02;T[9]=-.05-b*.02;T[4]=b*.03;T[7]=-b*.03;
    if(c.gun&&!c.sec){T[4]=-.35;T[6]=.08;T[14]=1}}
+  if(wlk){const ph=((s.wk/1.5)%1)*Math.PI*2,run=Math.min(1,Math.max(0,(s.mv-2)/4.5)),A=.34+.54*run;T[0]=Math.sin(ph)*A;T[2]=-T[0];T[12]=Math.abs(Math.cos(ph))*(.03+.06*run)}
   if(cat!==s.cat){s.cat=cat;s.catT=0}else s.catT+=dt;
   if(s.fresh){s.fresh=false;J.set(T)}
-  else{const k=(cat===0||cat===12)&&s.catT>.18?1:1-Math.exp(-dt*14);for(let i=0;i<14;i++)J[i]+=(T[i]-J[i])*k;J[14]=T[14]}
+  else{const k=(cat===0||cat===12)&&s.catT>.18?1:1-Math.exp(-dt*14);for(let i=0;i<14;i++)J[i]+=(T[i]-J[i])*k;J[14]=T[14];if(s.wkT>.15){J[0]=T[0];J[2]=T[2];J[12]=T[12]}}
   const ty=Math.atan2(tx,tz);let dy=ty-s.yaw;dy-=Math.round(dy/(Math.PI*2))*Math.PI*2;s.yaw+=dy*Math.min(1,dt*12);
   P.legs[0].rotation.set(J[0],0,J[1]);P.legs[1].rotation.set(J[2],0,J[3]);
   P.arms[0].rotation.set(J[4],J[5],J[6]);P.arms[1].rotation.set(J[7],J[8],J[9]);
@@ -8665,6 +8694,7 @@ let grab=0,pull=false,seen=false;
   else if(c.cs==='leave'){if(heat>0&&c.sees&&(!CRIME.solo||c===CRIME.soloCop)){c.cs='resp'}else{c.gun=false;copMove(c,-dx+Math.cos(c.wa)*.3,-dz+Math.sin(c.wa)*.3,2.2,dt);sp=c.spd;if(d>60&&!polView(c.x,c.z)||d>150){dropCop(c);continue}}}
   if(Math.hypot(c.x-px,c.z-pz)>420&&c.cs!=='resp'&&!c.beat){dropCop(c);continue}
   {const h=heightAt(c.x,c.z);c.y=(h<0?islandElev(c.x,c.z):h)+.02}
+  /* 2.35: and the flat ones far away: whoever is moving is walking */{const mv=c.qx!=null&&dt>0?Math.hypot(c.x-c.qx,c.z-c.qz)/dt:0;c.qx=c.x;c.qz=c.z;if(fr<0&&sp<=.3&&mv>.8&&mv<12){c.wd+=mv*dt;sp=mv}}
   if(fr<0)fr=sp>.3?Math.floor(((c.wd/1.5)%1)*6):c.gun&&c.cs==='resp'?6:9;
   if(c.pT>0){c.pT-=dt;fr=11}else if(fr===7&&heat>=2&&!car.driving&&FIGHT.downT<=0)fr=c.pc!=null&&c.pc<.22?8:10;   // guard, a lean back to wind up, the jab
   c.fr=fr;if(n<24){IA.set([c.x,c.y,c.z],n*3);IB.set([c.dx,0,c.dz],n*3);IP.set([c.ph,fr,c.vk||0,1],n*4);n++}
@@ -9074,10 +9104,11 @@ function policeStep(dt){
  // cuffs: an officer holding on to you on foot (sprinting breaks free); at the door of a car that has stopped
  const need=heat>=3?3:2;S.grabN=R.grab;if(S.shoutT>0)S.shoutT-=dt;
  if(S.tackleT>0){S.tackleT-=dt;FIGHT.downT=Math.max(FIGHT.downT,.3);if(S.tackleT<=0&&!CRIME.state){if(S.cops.some(c=>c.hp>0&&c.st!=='down'&&Math.hypot(c.x-px,c.z-pz)<3)){S.busts++;bust()}else{S.arrestT=0;FIGHT.downT=0}}}
- else if(R.grab>=need&&!CRIME.state&&S.pv<5.8){   /* sprinting (7 m/s) breaks free */S.arrestT+=dt*(FIGHT.downT>0?3:1);if(S.arrestT>=1.1){S.arrestT=0;S.tackleT=1.3;FIGHT.downT=1.6;pAnim.walk=false;
+ else if(R.grab>=need&&!CRIME.state&&S.pv<5.8&&!(S.graceT>0)){   /* sprinting (7 m/s) breaks free */S.arrestT+=dt*(FIGHT.downT>0?3:1);if(S.arrestT>=1.1){S.arrestT=0;S.tackleT=1.3;FIGHT.downT=1.6;pAnim.walk=false;
    if(typeof knockDownPlayer==='function')knockDownPlayer();toast('Tackled! Face down in the sand',1.6);const fr=document.getElementById('frame');if(fr){fr.classList.remove('shake');void fr.offsetWidth;fr.classList.add('shake')}}}
  else S.arrestT=Math.max(0,S.arrestT-dt*2);
- if(R.pull&&!CRIME.state){if(S.pullT===0)toast('Police at the door: drive off or get pulled out',1.6);S.pullT+=dt;if(S.pullT>=1.6){S.pullT=0;S.busts++;bust()}}else S.pullT=Math.max(0,S.pullT-dt);
+ if(S.graceT>0)S.graceT-=dt;   /* 2.35: a breath after a bug report */
+ if(R.pull&&!CRIME.state&&!(S.graceT>0)){if(S.pullT===0)toast('Police at the door: drive off or get pulled out',1.6);S.pullT+=dt;if(S.pullT>=1.6){S.pullT=0;S.busts++;bust()}}else S.pullT=Math.max(0,S.pullT-dt);
  // the helicopter: searchlight on the player, a marksman firing down
  polHeliStep(dt,px,pz);
  if(heat>=5&&S.shotAt&&HELI.mode==='police'&&!CRIME.state&&(S.heliShot-=dt)<=0){S.heliShot=1.8+Math.random()*1.5;const d=Math.hypot(HELI.x-px,HELI.z-pz);if(d<45){POLICE.fw='uzi';polFire(HELI.x,HELI.y-1.2,HELI.z,d*.6,car.driving,12)}}
@@ -9262,6 +9293,12 @@ function dmgEject(v,ax,az,sp,cl){try{const T=VT[v.ti],g=gy(v.x,v.z),a={x:v.x+ax*
    const c=cl!=null?cl:sp,surv=dmgLives(c);
    if(surv)a.surv={t:0,soft:c<6};FIGHT.actors.push(a);knockDown(a,ax,az);RAG.start(a,ax*sp,az*sp,sp,surv?2.4:3.8);if(surv){SURV.push(a);scare(a.x,a.z,22,12,8)}else{CRIME.emit('hit',a,DMG.W);DMG.stats.runKill++;scare(a.x,a.z,20,10,8)}
   const nv=addVeh(v.ti,v.ci,v.x,v.z,v.yaw,'parked');if(nv){nv.hp=surv?Math.max(v.hp||0,dmgMax(nv)*(a.surv&&a.surv.soft?.9:.7)):Math.max(v.hp||0,dmgMax(nv)*.3);if(nv.hp<dmgMax(nv)*.5)nv.smk=14;   /* 2.17: a light knock leaves the bike in one piece, no smoke */nv.noFire=1;ABAND.push(nv);if(T.wid<=.7){nv.tipped=1;nv.hy=T.wid*.35;nv.mesh.rotation.x=(Math.random()<.5?1:-1)*1.45;dmgPlace(nv);dmgSetVel(nv,ax*sp*.3,az*sp*.3,dmgRnd(1))}}   /* 2.12 (bug #35): a bike or scooter is left lying on its side, apart from its rider */   /* 2.11: only smokes if the hit really hurt it */removeVeh(v)}catch(e){console.warn('eject',e)}}
+/* 2.35 (bug #50): the ride bounces off what it hits: thrown back along the line of the blow (further the harder you hit, less off
+   something light), swung round if it was caught on a corner, a hop, and a moment with no drive before you can push on again.
+   cl: closing speed, ov: how fast the other one is now moving along the normal, arm: how far from the middle the blow landed */
+function dmgBounce(cl,nx,nz,w,ov,arm){const want=Math.min(7.5,1.1+cl*.42)*w,have=car.vx*nx+car.vz*nz-ov;if(want>have){car.vx+=(want-have)*nx;car.vz+=(want-have)*nz}
+ car.bnc=Math.max(car.bnc||0,Math.min(.6,.2+cl*.03)*w);car.grip=Math.min(car.grip||14,3);car.vy+=Math.min(1.6,cl*.14)*w;
+ car.swv=Math.max(-2,Math.min(2,(car.swv||0)+Math.max(-1.7,Math.min(1.7,arm*want*.32))));DMG.bounce={cl,want,t}}
 function dmgCarVeh(){
  const P=car.P,fx=Math.cos(car.yaw),fz=-Math.sin(car.yaw),q=Math.max(0,P.len/2-P.wid/2),rc=P.wid/2,m1=DMG_M[car.type],ej=[];
  for(const v of VEH){const T=VT[v.ti],R=P.len/2+T.len/2+1;if(Math.abs(v.x-car.x)>R||Math.abs(v.z-car.z)>R)continue;
@@ -9273,6 +9310,7 @@ function dmgCarVeh(){
   if(rvn<0){if(PEACE&&-rvn>5.5&&car.driving)STORY.crash(v.x,v.z);   /* Level 1: a gentle bump at a junction is not a crash */const J=-1.2*rvn/(1/m1+1/m2);car.vx+=J/m1*nx;car.vz+=J/m1*nz;
    if(!fixed){const cx=car.x+fx*q*bk-nx*rc-v.x,cz=car.z+fz*q*bk-nz*rc-v.z,I=m2*(T.len*T.len+T.wid*T.wid)/12;
     dmgSetVel(v,ox-J/m2*nx,oz-J/m2*nz,Math.max(-3,Math.min(3,(cz*(-J*nx)-cx*(-J*nz))/I*.6)))}
+   if(car.driving&&-rvn>1.2)dmgBounce(-rvn,nx,nz,Math.min(1,m2/m1*1.4),fixed?0:ox*nx+oz*nz-J/m2,q*bk*(fz*nx-fx*nz));
    const dv1=J/m1,dv2=J/m2;   /* 2.11: Newton: the same impulse J on both, each jolted by Δv = J/m */
    if(!fixed&&dv2>=3.8&&m1>=3*m2&&dmgTippy(v)&&v!==car)ej.push([v,-nx,-nz,dv2,1,-rvn]);
    else if(!fixed&&(dv2>6||VT[v.ti].wid<=.7&&dv2>2.2)&&v.mode==='ai'&&v.drv!=null&&RIDE_T.has(v.ti)&&v!==car)ej.push([v,-nx,-nz,Math.min(14,dv2*1.3),0,-rvn]);
@@ -9867,7 +9905,7 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
    S.pull=S.pull==null?1:S.pull;S.pull+=(fw-S.pull)*Math.min(1,dt*(fw<S.pull?14:1.8));
    /* a corner standing right in front of him: moving in can't clear it, so the wall fades there. Head and both hips, 8 times a second */
    S.edK=(S.edK||0)-dt;if(S.edK<=0){S.edK=.12;const Q=pcam.position,p=player.position,X=Q.x,Y=Q.y,Z=Q.z,hx=S.inVeh()?tx:p.x,hz=S.inVeh()?tz:p.z,l=Math.hypot(X-hx,Z-hz)||1,ox=(Z-hz)/l*.26,oz=-(X-hx)/l*.26;S.edge=!indoor&&S.hid(hx,hy,hz,X,Y,Z)+S.hid(hx+ox,hy-.55,hz+oz,X,Y,Z)+S.hid(hx-ox,hy-.55,hz-oz,X,Y,Z)>1?1:0}
-   S.noRoom=(S.noRoom||0)+((indoor||S.edge||cd<min-.4?1:0)-(S.noRoom||0))*Math.min(1,dt*6);
+   S.noRoom=(S.noRoom||0)+((indoor||(car.driving?cd<2.6:S.edge||cd<min-.4)?1:0)-(S.noRoom||0))*Math.min(1,dt*6);
    const cy=hy+(C[1]-hy)*S.pull;let px=tx+(cx-tx)*S.pull,pz=tz+(cz-tz)*S.pull;
    if(S.pt!==S.i){chase.y=cy;S.pt=S.i}chase.y+=(cy-chase.y)*Math.min(1,dt*(S.pull<.98?16:8));if(Math.abs(cy-chase.y)>20)chase.y=cy;
    if(!indoor){const o=S.offWall(px,chase.y,pz,.55);if(o){px+=o[0];pz+=o[1]}}
@@ -9981,6 +10019,8 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
   S.cutAmt+=((camMode==='chase'&&!flyIn&&!(typeof TOPV!=='undefined'&&TOPV.k>.4)?1:0)-S.cutAmt)*Math.min(1,dt*4);   /* no see-through hole in the top-down view */
   const under=S.roofAt(tx,tz)>ty+.6;S.under+=((under?1:0)-(S.under||0))*Math.min(1,dt*5);
   c.P.value.set((v.x+1)/2*W,(v.y+1)/2*H,Math.max(22,rp*(1.25+1.6*(S.under||0))),S.cutAmt);
+  /* 2.35 (bug #48): trees and houses you drive past stay solid; on a ride only a roof right overhead still opens up */
+  if(car.driving)c.P.value.w*=S.under||0;
   c.PB.value.copy(c.P.value);c.PB.value.w*=S.top2?1:Math.max(S.noRoom||0,S.under||0);   /* the walls of the houses: only when there is no room */
   c.Y.value.set(depth-(car.driving?2.6:1.1),ty-(car.driving?1.3:1.5)+.35);
   S.cutScanT-=dt;if(S.cutScanT<=0){S.cutScanT=1.5;S.cutScan()}
@@ -10009,6 +10049,21 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
     'if(bay+.0625>ca+.0001)discard;}\n#include <clipping_planes_fragment>')};
   m.customProgramCacheKey=()=>'cut|'+pk()+'|'+ps;m.needsUpdate=true}
 };
+/* 2.35 (bug #56): the two strokes, face down in the water with the body's own up pointing ahead. ph counts strokes.
+   br: breaststroke (Shannon): a long glide, the hands sweep out and round under the chin while the head comes up to breathe, the heels are
+   drawn up and the legs kick round and together. Otherwise the crawl (Tox): one arm reaching over the water while the other pulls, the
+   body rolling with it and the feet fluttering. Not moving: upright, treading water */
+const SWIM_A=[[0,.07,1.93,.07],[.26,.07,1.95,.05],[.46,.50,1.70,.13],[.60,.40,1.40,.30],[.70,.11,1.34,.30],[.84,.07,1.66,.18],[1,.07,1.93,.07]];
+function swimStroke(M,br,ph,mv){const {body,legs,arms,head}=M,E=x=>x<=0?0:x>=1?1:x*x*(3-2*x),P2=Math.PI/2;
+ for(const o of [body,head,...arms,...legs])if(o)o.rotation.set(0,0,0);for(const a of arms)a.elbow.rotation.set(0,0,0);for(const l of legs)l.knee.rotation.set(0,0,0);
+ if(!mv){const s=Math.sin(ph*5),c=Math.cos(ph*5);body.position.set(0,-1.28+.03*s,0);body.rotation.x=.12;
+  arms.forEach((a,i)=>{const q=i?1:-1;a.rotation.set(-.75+.14*c,0,q*(.95+.3*s));a.elbow.rotation.x=-.55});legs.forEach((l,i)=>{const w=Math.sin(ph*5+i*Math.PI);l.rotation.set(-.55+.3*w,0,(i?1:-1)*.22);l.knee.rotation.x=.8-.45*w});if(head)head.rotation.x=-.12;return}
+ if(br){const u=ph%1;let k=0;while(u>SWIM_A[k+1][0])k++;const A=SWIM_A[k],N=SWIM_A[k+1],f=E((u-A[0])/(N[0]-A[0])),g=j=>A[j]+(N[j]-A[j])*f,up=E((u-.40)/.2)*(1-E((u-.66)/.22)),dr=E((u-.52)/.2)*(1-E((u-.76)/.13)),sp=E((u-.62)/.12)*(1-E((u-.84)/.14));
+  body.rotation.x=P2-.05-.17*up;body.position.set(0,-.04-.05*up,-.95);if(head)head.rotation.x=-.42-.35*up;
+  for(const i of [0,1]){const q=i?1:-1;FIG.reach(M,i,q*g(1),g(2),g(3),q,.1,-.35,1);legs[i].rotation.set(-.85*dr,0,q*(.42*dr+.5*sp));legs[i].knee.rotation.x=1.45*dr}}
+ else{const a=(ph*1.15%1)*Math.PI*2;body.position.set(0,-.02,-.95);body.rotation.set(P2-.03,.34*Math.sin(a),0);if(head)head.rotation.set(-.3,-.5*Math.max(0,Math.sin(a)),0);
+  arms.forEach((m,i)=>{const w=(a+(i?Math.PI:0))%(Math.PI*2);m.rotation.set(-Math.PI+w,0,(i?1:-1)*(w>Math.PI?.28*Math.sin(w-Math.PI):.05));m.elbow.rotation.x=w>Math.PI?-1.25*Math.sin(w-Math.PI):-.55*Math.sin(w)});
+  legs.forEach((l,i)=>{const w=Math.sin(a*3+i*Math.PI);l.rotation.x=.2*w;l.knee.rotation.x=.16+.14*Math.cos(a*3+i*Math.PI)})}}
 // the player as a real 3D figure: the sprite sheet's model (straw hat, teal shirt with yellow flowers, shades), one
 // merged draw call per weapon variant (rigModel), posed every frame from pAnim / FIGHT
 const PL3D={ok:null,v:{},cur:null,
@@ -10040,8 +10095,7 @@ const PL3D={ok:null,v:{},cur:null,
   M.fig.asleep=ko;M.fig.still=cuf||ko||pAnim.pose==='zap';M.fig.busy=!!(pAnim.pose||w||atk>=0||pAnim.pat||pAnim.pick||pAnim.guard>t||(typeof SNIPE!=='undefined'&&SNIPE.on));
   SPR.blob.visible=!sw&&!ko&&!bt&&pAnim.pose!=='horse'&&pAnim.pose!=='wbike';
   if(pAnim.pose==='zap'&&typeof zapPose==='function')zapPose(body,legs,arms,man);else if(cuf)PL3D.cuffPose(body,legs,arms);else if(ko){body.rotation.x=-Math.PI/2;body.position.set(0,.13,.95);arms[0].rotation.z=-1.25;arms[1].rotation.z=1.1;legs[0].rotation.z=-.18;legs[1].rotation.z=.12}
-  else if(sw){if(pAnim.walk){body.rotation.x=Math.PI/2;body.position.set(0,0,-.95);const a=-Math.PI+(t*3%4)*Math.PI/2*1;arms[0].rotation.x=a;arms[1].rotation.x=a+Math.PI;legs[0].rotation.x=Math.sin(t*9)*.25;legs[1].rotation.x=-legs[0].rotation.x}
-   else{const k=(Math.sin(t*3.2)+1)/2;body.position.y=-1.25;arms[0].rotation.z=-(1.15+k*.3);arms[1].rotation.z=1.15+k*.3;arms[0].rotation.x=arms[1].rotation.x=-.35;legs[0].rotation.x=-.2+k*.55;legs[1].rotation.x=.35-k*.55}}
+  else if(sw){const d=Math.max(0,Math.min(.1,t-(PL3D.swT||0)));PL3D.swT=t;PL3D.swP=(PL3D.swP||0)+d*(pAnim.walk?.75+SEA.sv*.2:.8);PL3D.swB=(typeof LV2!=='undefined'&&LV2.on?LV2.lead:typeof STORY!=='undefined'&&STORY.on?STORY.lead:null)==='sharon';swimStroke(M.fig,PL3D.swB,PL3D.swP,pAnim.walk)}
   else if(typeof SNIPE!=='undefined'&&SNIPE.on){body.rotation.x=Math.PI/2;body.position.set(0,.18,-.85);arms[0].rotation.set(-2.95,0,.12);arms[1].rotation.set(-2.75,0,-.25);legs[0].rotation.z=-.1;legs[1].rotation.z=.1}
   else if(kt){const k=pAnim.walk?1:0;body.rotation.x=-(.3+k*.14);arms[0].rotation.x=arms[1].rotation.x=-1.15-k*.1;legs[0].rotation.x=-.35;legs[1].rotation.x=.3}
   else if(pAnim.pose==='horse'||pAnim.pose==='skate')ridePose(body,legs,arms,man);
@@ -12262,6 +12316,8 @@ var SFX=(function(){
   boom(x,z){const o=out(x,z,1.6,2.6,240);nz(o,2.2,1.4,'lowpass',1100,50,.6,0,true,.01);tone(o,'sine',75,26,1.4,1.1);nz(o,.35,.9,'lowpass',4500,500);nz(o,1.2,.25,'highpass',2500,4000,.7,.2,false,.05)},
   thud(x,z,v){const o=out(x,z,v||1,.5);tone(o,'sine',95,38,.3,.8);nz(o,.18,.5,'lowpass',500,120)},
   crash(x,z,k){const o=out(x,z,Math.min(1.4,.4+k*.08),.9);nz(o,.45,.9,'lowpass',2600,200,.8);tone(o,'sine',80,35,.35,.8);nz(o,.6,.3,'highpass',3000,5000,2,.05)},
+  /* 2.35 (bug #52): through a wormhole: sucked in, a rising warble, a thump as you come out, and a shimmer dying away */
+  worm(){const o=out(null,null,1.3,1.9);if(!o)return;nz(o,.55,.75,'bandpass',260,4200,2.4,0,false,.32);tone(o,'sine',80,920,.52,.42,0);tone(o,'triangle',121,1390,.52,.2,.02);tone(o,'sine',560,46,.42,.85,.5);nz(o,.8,.55,'lowpass',4600,220,1,.5);[1568,2093,2637,3136].forEach((f,i)=>tone(o,'sine',f,f*.99,.5,.11,.58+i*.08))},
   way(){const o=out(null,null,.8,1);tone(o,'triangle',1319,1319,.12,.24,0);tone(o,'triangle',1976,1976,.22,.22,.09)},
 coin(n){const o=out(null,null,.8,1);const f=[1568,2093,2637];const k=n>300?3:n>80?2:1;for(let i=0;i<k;i++)tone(o,'triangle',f[i],f[i],.16,.28,i*.07);nz(o,.05,.08,'highpass',6000,6000,1)},
   till(){const o=out(null,null,1,1.4);nz(o,.12,.4,'bandpass',900,400,1.2);tone(o,'triangle',2093,2093,.5,.35,.12);tone(o,'triangle',2637,2637,.7,.3,.2);for(let i=0;i<5;i++)tone(o,'triangle',rnd(1800,3200),0,.08,.12,.3+i*.05)},
@@ -13584,7 +13640,7 @@ var ROADAS={on:true,dl:0,w:0,
   if(av>10)this.dl=vL*(1-Math.min(.5,dt*2.2*w));
  }};
 function stepCar(dt){
- const I=car.driving?driveInput():{acc:0,brk:0,steer:0,hand:true};
+ const I=car.driving?driveInput():{acc:0,brk:0,steer:0,hand:true};if(car.bnc>0){car.bnc-=dt;I.acc=I.brk=0;I.hand=false}   /* 2.35: just bounced off something: no drive for a moment */
  const sub=4,h=dt/sub;
  for(let n=0;n<sub;n++){
   const fx=Math.cos(car.yaw),fz=-Math.sin(car.yaw),lx=Math.sin(car.yaw),lz=Math.cos(car.yaw);
@@ -13734,6 +13790,9 @@ const VSHAPE=(()=>{const {rb,loft,body,slab,pipe,curve,arc,pan,ext,rr,word,lathe
    [rb(.62,.17,.42,.08),'#e9e4d2',[x+.1,y+.085,z-.22]],[rb(.62,.17,.42,.08),'#e2dcc6',[x+.08,y+.085,z+.22]],[rb(.6,.16,.44,.08),'#ece7d8',[x+.1,y+.24,z-.02]],[B(.3,.006,.16),'#c4281c',[x+.1,y+.325,z-.02]],[rb(.5,.05,.5,.025),'#2b62b8',[x-.2,y+.29,z+.1],[.06,0,.32]],[rb(.26,.34,.22,.05),'#e8f1f5',[x-.52,y+.17,z-.2]],[CY(.03,.03,.04,8),'#2f7fd1',[x-.52,y+.36,z-.2]],strap(x+.26,y,z,.9,.33),strap(x-.06,y,z,.9,.33)]
   :[   /* bamboo poles lashed along one side, a crate of empties, a rolled mat */
    ...[[-.40,.04],[-.32,.045],[-.24,.04],[-.36,.115],[-.28,.115]].map(([q,h],i)=>[CY(.036,.032,1.86-i%3*.13,7),['#c9ab62','#b99a52','#d4b873'][i%3],[x-.06+i%2*.05,y+h,z+q],[0,0,P2]]),[rb(.42,.26,.32,.02),'#b8321f',[x+.22,y+.13,z+.1]],...[0,1,2,3,4,5].map(i=>[CY(.026,.03,.1,7),'#4a2e17',[x+.09+(i%3)*.13,y+.29,z+.02+(i/3|0)*.16]]),[CY(.09,.09,.74,9),'#7fae7a',[x-.26,y+.09,z+.3],[0,0,P2]],[CY(.03,.03,.75,6),'#4d7a55',[x-.26,y+.09,z+.3],[0,0,P2]],strap(x+.56,y,z-.32,.26,.15,'#d8b53a'),strap(x-.62,y,z-.32,.26,.15,'#d8b53a')];
+ /* 2.35 (bug #51): Shannon's red case and Tox's blue one, strapped flat on the rack while the two of them ride (CASES.roof) */
+ S.guest=(x,y,z)=>[...[['#e8372c',-.24],['#2f6fb0',.24]].flatMap(([c,q])=>[[rb(.6,.23,.43,.05),c,[x,y+.115,z+q]],[B(.045,.236,.436),'#1b1622',[x+.17,y+.116,z+q]],[B(.045,.236,.436),'#1b1622',[x-.17,y+.116,z+q]],[pipe([[x+.29,y+.11,z+q-.09],[x+.36,y+.12,z+q-.09],[x+.36,y+.12,z+q+.09],[x+.29,y+.11,z+q+.09]],.012,4),DK],...[-1,1].map(s=>[CY(.045,.045,.05,8),DK,[x-.31,y+.06,z+q+s*.15],[P2,0,0]])]),strap(x+.05,y,z,.98,.236,'#d8b53a')];
+ S.guestAt={'e-trike':[.28,2.1,0],tricycle:[-.12,2.08,.13]};
  S.roof={'e-trike':k=>load((k+1)%3,.28,2.1,0),tricycle:k=>load(k%3,-.12,2.08,.13)};
 
  /* the electric trike: one big windscreen, a rounded nose over the front wheel, open doorways, two benches, a spare tyre on the roof */
@@ -13878,12 +13937,14 @@ const inPaint=(T,col,far)=>(far?T.farParts:T.parts).map(p=>p[1]==='$'?[p[0],col,
 const _wheelG=new Map();
 function wheelParts(T,n){const k=T.n+n;let w=_wheelG.get(k);if(!w){const f=()=>SHP.wheel(T.wr,T.ww,VWHEEL[T.n],n);_wheelG.set(k,w=n?f():SHP.lite(f))}return w}
 /* a whole vehicle in one piece. far: the light version drawn beyond about 40 m */
-function vehGeo(ti,ci,driver,pass,far){const T=VT[ti],c=ci%T.cols.length,k=ti+'|'+c+'|'+(driver==null?'-':driver)+'|'+!!(pass&&T.pass)+(far?'f':'');let g=_vgeo.get(k);if(g)return g;
- const parts=inPaint(T,T.cols[c],far).concat(VSHAPE.roof[T.n]?roofLoad(T,c,far):[]);for(const [f,s] of T.wh)parts.push(...SHP.at(wheelParts(T,far?0:12),f,T.wr,s));
+/* 2.35: a tricycle that has been ridden has an empty rack: its colour number has BARE added (a multiple of every colour count) */
+const BARE=840;
+function vehGeo(ti,ci,driver,pass,far){const T=VT[ti],c=ci%T.cols.length,ld=!!VSHAPE.roof[T.n]&&ci<BARE,k=ti+'|'+c+(ci>=BARE?'b':'')+'|'+(driver==null?'-':driver)+'|'+!!(pass&&T.pass)+(far?'f':'');let g=_vgeo.get(k);if(g)return g;
+ const parts=inPaint(T,T.cols[c],far).concat(ld?roofLoad(T,c,far):[]);for(const [f,s] of T.wh)parts.push(...SHP.at(wheelParts(T,far?0:12),f,T.wr,s));
  const list=[SHP.kit(parts)];
  if(driver!=null)list.push(mergeGroup(seatedGroup(regLook(driver),T.seat,T.ride).g));
  if(pass&&T.pass)T.pass.forEach((q,i)=>list.push(mergeGroup(seatedGroup(regLook(driver+2+i),q,0).g)));
- g=SHP.pack(SHP.cat(list),driver==null?_vbase:null,ti+(far?'f':'')+(VSHAPE.roof[T.n]?'r'+c:''));_vgeo.set(k,g);return g}
+ g=SHP.pack(SHP.cat(list),driver==null?_vbase:null,ti+(far?'f':'')+(ld?'r'+c:''));_vgeo.set(k,g);return g}
 /* what is tied to a tricycle's roof rack: goes by the colour, so not every one carries the same */
 const _roofG=new Map();function roofLoad(T,c,far){const k=T.n+c+(far?'f':'');let L=_roofG.get(k);if(!L){const f=()=>VSHAPE.roof[T.n](c);L=(far?SHP.lite(f):f()).filter(p=>p&&p[0]);_roofG.set(k,L)}return L}
 // the player's vehicle: swap the model and handling on the shared physics object
@@ -13891,7 +13952,7 @@ car.type=0;car.ci=0;car.P=VT[0].P;
 const _cgeo=new Map();
 function carGeo(ti,ci){const T=VT[ti],k=ti+'|'+(ci%T.cols.length);let G=_cgeo.get(k);if(G)return G;
  const W=_cgeo.get('w'+ti)||{w:SHP.pack(SHP.kit(wheelParts(T,18)).rotateX(-Math.PI/2)),d:mergeGroup(seatedGroup(PLAYER_LOOK,[T.seat[0],T.seat[1]-T.rideH,T.seat[2]],T.ride).g)};_cgeo.set('w'+ti,W);
- G={body:SHP.pack(SHP.kit(inPaint(T,T.cols[ci%T.cols.length]).concat(VSHAPE.roof[T.n]?roofLoad(T,ci%T.cols.length):[])),_vbase,'c'+ti+(VSHAPE.roof[T.n]?'r'+ci%T.cols.length:'')),drv:W.d,wg:W.w};_cgeo.set(k,G);return G}
+ G={body:SHP.pack(SHP.kit(inPaint(T,T.cols[ci%T.cols.length])),_vbase,'c'+ti),drv:W.d,wg:W.w};_cgeo.set(k,G);return G}
 /* at the wheel sits whoever you are playing, in what they are wearing: called when you get in, builds only when that has changed */
 function dressDriver(){const T=VT[car.type],d=car.driver,k=car.type+JSON.stringify(PL3D.look||0)+(typeof TAN!=='undefined'?TAN.step10:0);if(!d||d.userData.k===k)return;d.userData.k=k;
  const g=mergeGroup(seatedGroup(FIG.fromPlayer(PL3D.look),[T.seat[0],T.seat[1]-T.rideH,T.seat[2]],T.ride).g);if(d.userData.own)d.geometry.dispose();d.geometry=g;d.userData.own=1}
@@ -13907,7 +13968,7 @@ function dressCar(ti,ci){const T=VT[ti];
 dressCar(0,0);
 /* the two tricycles lurch in corners */
 const TRIKES={1:1,2:1};
-function setCarType(ti,ci){const T=VT[ti];car.type=ti;car.ci=ci;car.P=T.P;car.P=l1P(car.P);car.trike=!!TRIKES[ti];dressCar(ti,ci)}
+function setCarType(ti,ci){const T=VT[ti];if(VSHAPE.roof[T.n])ci=ci%BARE+BARE;car.type=ti;car.ci=ci;car.P=T.P;car.P=l1P(car.P);car.trike=!!TRIKES[ti];dressCar(ti,ci)}
 // world vehicles: parked, or driven along the roads with people inside
 const VEH=[],PEDS=[],ABAND=[];   /* ABAND: rides you left behind, oldest first (only the last 10 are kept) */
 function addVeh(ti,ci,x,z,yaw,mode,extra){const ai=mode==='ai',drv=ai?(ti*3+ci)%LOOKS.length:null;
@@ -15382,6 +15443,13 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   scene.add(g);this.portG=g},
  /* Nigi Nigi Nu Noos: a Balinese-style garden resort. The map already has its footprint (a 6 m block): dress it as two
     storeys of dark timber and white render under a tall, steep thatched roof, with a carved entrance gate and its name board */
+ /* 2.35 (bug #54): a small thatched roof: two slopes of three overlapping layers of cogon grass, a bundled ridge, crossed bamboo at each end.
+    w along the ridge, d front to back, h high; it sits on y=0. One mesh */
+ thatch(w,d,h,mat){const G=new THREE.Group(),a=Math.atan2(h,d/2),L=Math.hypot(h,d/2),put=(geo,c,x,y,z,rx,rz)=>{const m=new THREE.Mesh(geo,toon({color:c}));m.position.set(x,y,z);m.rotation.set(rx||0,0,rz||0);G.add(m)},CY=(r,l)=>new THREE.CylinderGeometry(r,r,l,7);
+  for(const s of[-1,1]){for(let i=0;i<3;i++){const u=(i+.5)/3,l=L/3*1.42;put(B(w-i*.05,.1,l),['#a3854c','#b4965a','#c4a86c'][i],0,h*u+.05+i*.012,s*(d/2)*(1-u),s*(a-.09));put(B(w-i*.05+.02,.045,.05),'#8a6e3e',0,h*(i/3)+.055+i*.012,s*((d/2)*(1-i/3)+.015),0)}
+   for(const e of[-1,1])put(CY(.04,L+.5),'#7a5a30',e*(w/2+.02),h/2+.1,s*d/4*.92,s*(a-Math.PI/2))}
+  put(CY(.1,w+.12),'#8a6e3e',0,h+.1,0,0,Math.PI/2);const n=Math.max(3,Math.round(w/.9));for(let i=0;i<n;i++)put(B(.07,.17,.3),'#6e5228',-w/2+.25+i*(w-.5)/(n-1),h+.1,0);
+  const r=new THREE.Mesh(mergeGroup(G),mat||kitMat);r.castShadow=true;return r},
  hotel(){const D=ISL.D;if(!D)return;const b=D.buildings.find(q=>/Nigi Nigi Nu Noos/i.test(q.n||''));if(!b)return;
   const n=b.p.length/2,P=[];for(let i=0;i<n;i++)P.push([b.p[2*i],-b.p[2*i+1]]);let cx=0,cz=0;for(const q of P){cx+=q[0]/n;cz+=q[1]/n}
   const e0=[P[1][0]-P[0][0],P[1][1]-P[0][1]],e1=[P[2][0]-P[1][0],P[2][1]-P[1][1]],L0=Math.hypot(...e0),L1=Math.hypot(...e1);let ry=Math.atan2(-e0[1],e0[0]);
@@ -15392,13 +15460,13 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   for(const sx of[-1,1])for(const sz of[-1,1])bx(.32,6.2,.32,'#4a2e1c',sx*(W/2+.05),3.1,sz*(Dp/2+.05));
   for(let k=-2;k<=2;k++){bx(.9,1.3,.06,'#3b2a20',k*(W/5),4.8,Dp/2+.03);bx(.9,1.6,.06,'#3b2a20',k*(W/5),1.6,Dp/2+.03)}
   /* the steep thatch: a four-sided pyramid, the eaves well out past the walls, with a second little roof cap on top */
-  const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(W,Dp)*.86,5.2,4,1),M('#b89a5e'));roof.rotation.y=Math.PI/4;roof.scale.set(W/Math.max(W,Dp),1,Dp/Math.max(W,Dp));roof.position.y=6.1+2.6;g.add(roof);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(W,Dp)*.86,5.2,4,1).rotateY(Math.PI/4),M('#b89a5e'));roof.scale.set(W/Math.max(W,Dp),1,Dp/Math.max(W,Dp));roof.position.y=6.1+2.6;g.add(roof);
   const cap=new THREE.Mesh(new THREE.ConeGeometry(.9,1.2,4),M('#8a6e3e'));cap.rotation.y=Math.PI/4;cap.position.y=11.6;g.add(cap);
   /* the gate and name board on the path side, and frangipani and palms in the garden */
   const nt=this.tex(512,128,(c,w,h)=>{c.fillStyle='#3b2a20';c.fillRect(0,0,w,h);c.strokeStyle='#d8b56a';c.lineWidth=6;c.strokeRect(6,6,w-12,h-12);c.fillStyle='#f6e7c2';c.textAlign='center';c.textBaseline='middle';
    c.font='bold 46px Georgia,serif';c.fillText('Nigi Nigi Nu Noos',w/2,52);c.font='italic 26px Georgia,serif';c.fillText('"e" Nu Nu Noos · Beach Resort',w/2,98)});
   const gz=Dp/2+3.2;for(const sx of[-1,1])bx(.7,3,.7,'#7a6a58',sx*2.2,1.5,gz);bx(5.4,.5,.9,'#5a3a24',0,3.2,gz);
-  const gr=new THREE.Mesh(new THREE.ConeGeometry(3.6,1.6,4),M('#b89a5e'));gr.rotation.y=Math.PI/4;gr.scale.set(1,1,.45);gr.position.set(0,4.2,gz);gr.material=gr.material.clone();gr.material.transparent=true;g.add(gr);this.gateRoof=gr;
+  const gr=this.thatch(6.2,2.3,1.15,toon({vertexColors:true,flatShading:true,side:THREE.DoubleSide,transparent:true}));gr.position.set(0,3.42,gz);g.add(gr);this.gateRoof=gr;
   const nb=new THREE.Mesh(new THREE.PlaneGeometry(3.6,.9),new THREE.MeshBasicMaterial({map:nt}));nb.position.set(0,2.5,gz+.4);g.add(nb);
   const nb2=nb.clone();nb2.rotation.y=Math.PI;nb2.position.z=gz-.4;g.add(nb2);
   for(const [x,z] of[[-W/2-2,Dp/2+1.5],[W/2+2,Dp/2+1.2],[-W/2-1.5,-Dp/2-1],[W/2+1.8,-Dp/2-1.4]]){bx(.18,1.6,.18,'#6a5a4a',x,.8,z);const f=new THREE.Mesh(new THREE.IcosahedronGeometry(.9,0),M('#3f8a3c'));f.position.set(x,1.9,z);g.add(f);
@@ -15409,7 +15477,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   /* more Nigi Nigi signs wherever you come into the resort: at the road entrance and at the beach entrance */
   this.signs=[];const post=(x,z,face)=>{if(pushOutB(x,z,1.4))return;const sg=new THREE.Group(),y=heightAt(x,z);sg.position.set(x,y,z);sg.rotation.y=face;
    const p=(w,h,d,col,px,py,pz)=>{const m=new THREE.Mesh(B(w,h,d),M(col));m.position.set(px,py,pz);m.castShadow=true;sg.add(m)};for(const sx of[-1,1])p(.22,2.6,.22,'#4a2e1c',sx*1.75,1.3,0);p(4,.14,.4,'#5a3a24',0,2.65,0);
-   const r=new THREE.Mesh(new THREE.ConeGeometry(2.6,.9,4),M('#b89a5e'));r.rotation.y=Math.PI/4;r.scale.set(1,1,.3);r.position.y=3.15;sg.add(r);
+   const r=this.thatch(4.5,1.35,.6);r.position.y=2.7;sg.add(r);
    for(const k of[1,-1]){const b=new THREE.Mesh(new THREE.PlaneGeometry(3.3,.82),new THREE.MeshBasicMaterial({map:nt}));b.position.set(0,1.95,k*.13);if(k<0)b.rotation.y=Math.PI;sg.add(b)}
    p(3.4,.9,.2,'#3b2a20',0,1.95,0);scene.add(sg);this.signs.push(sg);try{addCirc(x+Math.cos(face)*1.75,z-Math.sin(face)*1.75,.25,0);addCirc(x-Math.cos(face)*1.75,z+Math.sin(face)*1.75,.25,0)}catch(e){}};
   try{const q=navSnap(navGraph('veh'),cx,cz);if(q){const dx=q.x-cx,dz=q.z-cz,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;let x=q.x-ux*3.2,z=q.z-uz*3.2;
@@ -15530,15 +15598,17 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   if(P.ride){if(P.ride!==1&&P.rideOn)P.rideOn.remove(P.ride);P.ride=null;P.R.mesh.visible=true;const s=Math.sin(car.yaw),c=Math.cos(car.yaw);P.x=car.x+s*1.8;P.z=car.z+c*1.8}
   /* side by side on the lead's right, holding hands: the partner matches the lead's own steps, then closes the gap */
   const p=player.position,hd=pAnim.head||0,tx=p.x-Math.cos(hd)*.62,tz=p.z+Math.sin(hd)*.62,dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);
-  const lp=this.lp||[p.x,p.z],vx=(p.x-lp[0])/Math.max(dt,1e-3),vz=(p.z-lp[1])/Math.max(dt,1e-3);this.lp=[p.x,p.z];const lv=Math.min(9,Math.hypot(vx,vz));
-  if(d>25){P.x=tx;P.z=tz}else{const k=Math.min(1,dt*(d>3?2:5));let nx=P.x+(lv<9?vx*dt:0)+dx*k,nz=P.z+(lv<9?vz*dt:0)+dz*k;const o=pushOutB(nx,nz,.25);if(o){nx+=o[0];nz+=o[1]}P.x=nx;P.z=nz}
-  const walking=lv>.3||d>.6;P.hd=d>1.5?Math.atan2(dx,dz):hd;if(walking)P.ph+=dt*Math.max(lv,1.2)*2.6;
-  const M=P.M,swim=typeof SEA!=='undefined'&&SEA.sw&&seaDepth(P.x,P.z)>.9;
-  if(swim){/* in the sea: side by side with the lead, a metre and a half to the right, doing the crawl */
-   const sh=SEA.sh||hd,sx=p.x-Math.cos(sh)*1.5,sz=p.z+Math.sin(sh)*1.5;P.x+=(sx-P.x)*Math.min(1,dt*3);P.z+=(sz-P.z)*Math.min(1,dt*3);P.hd=sh;P.ph+=dt*(1.5+(SEA.sv||0)*1.6);this.hold=false;
-   M.g.position.set(P.x,-.62+Math.sin(P.ph*2)*.04,P.z);M.g.rotation.set(0,sh,0);M.body.rotation.x=1.32;M.body.position.y=.55;
-   const a=P.ph*2.2;M.arms[0].rotation.set(-Math.PI+Math.sin(a)*2.4,0,0);M.arms[1].rotation.set(-Math.PI-Math.sin(a)*2.4,0,0);M.legs[0].rotation.x=Math.sin(a*2)*.35;M.legs[1].rotation.x=-Math.sin(a*2)*.35;P.R.pose();return}
-  if(M.body.rotation.x){M.body.rotation.x=0;M.body.position.y=0}
+  const lp=this.lp||[p.x,p.z],vx=(p.x-lp[0])/Math.max(dt,1e-3),vz=(p.z-lp[1])/Math.max(dt,1e-3);this.lp=[p.x,p.z];const lv=Math.min(9,Math.hypot(vx,vz)),swim=typeof SEA!=='undefined'&&SEA.sw&&seaDepth(P.x,P.z)>.9;
+  if(d>25){P.x=tx;P.z=tz}else if(!swim){const k=Math.min(1,dt*(d>3?2:5));let nx=P.x+(lv<9?vx*dt:0)+dx*k,nz=P.z+(lv<9?vz*dt:0)+dz*k;const o=pushOutB(nx,nz,.25);if(o){nx+=o[0];nz+=o[1]}P.x=nx;P.z=nz}
+  const walking=lv>.3||d>.6;if(!swim)P.hd=d>1.5?Math.atan2(dx,dz):hd;if(walking)P.ph+=dt*Math.max(lv,1.2)*2.6;
+  const M=P.M;
+  if(swim){/* 2.35 (bug #56): in the sea, each with their own water: about two and a half metres off the lead's right, drifting a little nearer and
+     further, ahead and behind. Shannon does the breaststroke, Tox the crawl */
+   const sh=SEA.sh||hd,T=this.t+(LV2.t||0),of=2.5+.35*Math.sin(T*.37),al=-.35+.55*Math.sin(T*.23+1),sx=p.x-Math.cos(sh)*of+Math.sin(sh)*al,sz=p.z+Math.sin(sh)*of+Math.cos(sh)*al,ox=P.x,oz=P.z,q=Math.min(1,dt*1.8);
+   P.x+=(lv<9?vx*dt*.9:0)+(sx-P.x)*q;P.z+=(lv<9?vz*dt*.9:0)+(sz-P.z)*q;const pv=Math.min(5,Math.hypot(P.x-ox,P.z-oz)/Math.max(dt,1e-3));P.sv=(P.sv||0)+(pv-(P.sv||0))*Math.min(1,dt*4);
+   P.hd=P.swm?P.hd+wrapA(sh-P.hd)*Math.min(1,dt*2.5):sh;P.swm=1;this.hold=false;const br=P.mk==='sharon',mv=P.sv>.45;P.sw=(P.sw||1.3)+dt*(mv?.75+P.sv*.2:.8);
+   M.g.position.set(P.x,p.y+Math.sin(T*1.9)*.03,P.z);M.g.rotation.set(0,P.hd,0);swimStroke(M,br,P.sw,mv);P.R.pose();swimWater('swim2',P.x,P.z,P.hd,mv?P.sv:0,br,P.sw,dt);return}
+  if(P.swm){P.swm=0;for(const o of [...M.arms,...M.legs,...M.arms.map(a=>a.elbow),...M.legs.map(l=>l.knee),M.body,M.head])if(o)o.rotation.set(0,0,0);M.body.position.set(0,0,0)}
   this.hold=d<1;M.arms[1].rotation.z=this.hold?.42:0;sbPose(P,walking,near);if(this.hold)M.arms[1].rotation.x*=.3;P.R.pose()},
  /* the lead's right hand reaches for the partner's (after the player model has been posed this frame) */
  hands(){if(!(this.on||typeof LV2!=='undefined'&&LV2.on)||!this.mate||car.driving||!this.hold||!PL3D.cur||!PL3D.cur.arms)return;const A=PL3D.cur.arms[0];A.rotation.z=-.42;A.rotation.x*=.3;if(PL3D.cur.rig&&PL3D.cur.rig.pose)PL3D.cur.rig.pose()},
@@ -15670,7 +15740,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   const tl=document.getElementById('tally');if(tl)tl.hidden=true;f.hidden=false;
   /* a proper congratulations moment: the buttons only come up after a few seconds, so a tap that was walking you in can't skip it */
   {const sb=f.querySelector('.sBtns');if(sb){sb.style.visibility='hidden';sb.style.opacity='0';setTimeout(()=>{sb.style.visibility='';sb.style.transition='opacity .6s';sb.style.opacity='1'},5000)}}
-  try{this.l1send()}catch(e){console.warn('l1 board',e)}document.getElementById('sNext').onclick=e=>{e.stopPropagation();location.search='?level2'};document.getElementById('sAgain').onclick=e=>{e.stopPropagation();location.search='?level1'};document.getElementById('sFree').onclick=e=>{e.stopPropagation();if(PROG.n<PROG.FREE){toast(PROG.why(null),3);return}this.free()}}},
+  try{this.l1send()}catch(e){console.warn('l1 board',e)}document.getElementById('sNext').onclick=e=>{e.stopPropagation();goPage('?level2')};document.getElementById('sAgain').onclick=e=>{e.stopPropagation();goPage('?level1')};document.getElementById('sFree').onclick=e=>{e.stopPropagation();if(PROG.n<PROG.FREE){toast(PROG.why(null),3);return}this.free()}}},
  /* back to the tricycle terminal at the jetty, ready to get a ride */
  /* Level 1 steering helper: the ride is steered toward a point a little way ahead along the route; your own steering still wins,
     and the further you drift off the route the harder it pulls you back */
@@ -15736,7 +15806,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{for(const v of VEH)if(v){v.burnT=null;if(v.broke&&v!==this.cpV){v.broke=0;v.hp=dmgMax(v)}}}catch(e){}
   try{for(const o of BFIRE.on)bfxEnd(o);BFIRE.on.length=0;BFIRE.heat.clear()}catch(e){}try{DMG.n=0;DMG.mesh.count=0}catch(e){}try{SARI.fixAll()}catch(e){}},
  fail(why){if(!this.on||this.st==='done')return;this.st='done';this.card(null);setTimeout(()=>{const f=document.getElementById('fate');if(!f)return;const sm=f.querySelector('small');if(sm)sm.innerHTML=(sm.innerHTML||'')+'<br><span class="sBtns"><button id="sAgain">TRY AGAIN</button></span>';
-  const b=document.getElementById('sAgain');if(b)b.onclick=e=>{e.stopPropagation();location.search='?level1'}},600)},
+  const b=document.getElementById('sAgain');if(b)b.onclick=e=>{e.stopPropagation();goPage('?level1')}},600)},
  free(){try{WORM.clear()}catch(e){}try{navGraph('veh').blockCh=null}catch(e){}try{NET.fr=true;NET.event('ffa')}catch(e){}const f=document.getElementById('fate');if(f)f.hidden=true;this.on=false;PEACE=false;this.lock=false;document.body.classList.remove('story','stickHint');
   for(const g of this.bars||[])scene.remove(g);for(const r of this.closedR||[])r.closed=0;this.pts=null;if(this.mate){if(this.mate.ride&&this.mate.ride!==1&&this.mate.rideOn)this.mate.rideOn.remove(this.mate.ride);scene.remove(this.mate.R.mesh)}this.mate=null;toast('Free roam: the whole island is open',2.5)},
  /* ---- HUD: a tutorial card (title, text, OK) and a corner button ---- */
@@ -15779,10 +15849,13 @@ var CASES={l:[],
   for(const x of[-.14,.14]){const w=add(new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.05,8),M('#1b1622')),x,.055,-.09);w.rotation.z=Math.PI/2}
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noCut=1}});scene.add(g);return g},
  set(list){this.clear();for(const [c,get] of list)this.l.push({g:this.make(c),get,x:null,z:null})},
- clear(){for(const o of this.l)scene.remove(o.g);this.l=[]},
+ clear(){for(const o of this.l)scene.remove(o.g);this.l=[];if(this.rm)this.rm.visible=false},
+ /* 2.35 (bug #51): up on the tricycle's rack while they ride, back in their hands the moment they get off */
+ roof(){const T=VT[car.type],at=VSHAPE.guestAt[T.n];let m=this.rm;if(!(at&&car.driving&&car.spawned)){if(m)m.visible=false;return}
+  if(!m||m.parent!==car.body||this.rt!==T.n){if(m&&m.parent)m.parent.remove(m);const G=this.rg||(this.rg={});m=this.rm=new THREE.Mesh(G[T.n]||(G[T.n]=SHP.pack(SHP.kit(VSHAPE.guest(...at)))),vehMat);m.position.y=-T.rideH;m.castShadow=true;this.rt=T.n;car.body.add(m)}m.visible=true},
  /* 2.34 (bug #46): the case hangs on the hand like a trailer on its hook: always the same arm's length away, swinging round behind in a
     turn, never trailing after. Each on its owner's outer side. Tipped onto its wheels while they walk, stood up when they stop */
- step(dt){for(const o of this.l){let s=null;try{s=o.get()}catch(e){}o.g.visible=!!s;if(!s){o.a=null;continue}
+ step(dt){this.roof();for(const o of this.l){let s=null;try{s=o.get()}catch(e){}o.g.visible=!!s;if(!s){o.a=null;continue}
   const sd=s.sd||1,hx=s.x+Math.cos(s.hd)*.27*sd,hz=s.z-Math.sin(s.hd)*.27*sd,v=o.hx==null?0:Math.hypot(hx-o.hx,hz-o.hz)/Math.max(dt,1e-3);o.hx=hx;o.hz=hz;
   if(o.a==null)o.a=s.hd;o.a+=wrapA(s.hd-o.a)*(1-Math.exp(-dt*(v>.3?7:3)));o.k=(o.k||0)+((v>.3?1:0)-(o.k||0))*(1-Math.exp(-dt*8));
   const L=.24+.34*o.k,x=hx-Math.sin(o.a)*L,z=hz-Math.cos(o.a)*L;o.g.position.set(x,Math.max(0,heightAt(x,z)),z);o.g.rotation.set(0,o.a,0);o.g.rotateX(.5*o.k)}},
@@ -15803,16 +15876,16 @@ var DLG={el:null,typing:null,next:null,voice:{},
  open(){if(this.el)return this.el;if(!this._any){this._any=1;document.addEventListener('click',e=>this.any(e),true)}const d=document.createElement('div');d.id='dlg';const stop=e=>e.stopPropagation();for(const ev of['pointerdown','pointerup','touchstart','touchend','mousedown'])d.addEventListener(ev,stop);
   d.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('button'))return;if(this.typing){this.typing();return}if(this.next){const f=this.next;this.next=null;f()}});
   (document.getElementById('frame')||document.body).appendChild(d);this.el=d;return d},
- close(){if(this.el)this.el.remove();this.el=null;this.typing=this.next=null},
+ close(){this.cur=null;if(this.el)this.el.remove();this.el=null;this.typing=this.next=null},
  blip(k){try{const S=SFX;if(!S||!S.on||!S.ctx)return;const c=S.ctx,W=this.who[k]||this.who.mike,o=c.createOscillator(),g=c.createGain(),t0=c.currentTime;o.type=W.w;o.frequency.value=W.f[0]+Math.random()*(W.f[1]-W.f[0]);
   g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.05,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+.07);o.connect(g);g.connect(S.master||c.destination);o.start(t0);o.stop(t0+.08)}catch(e){}},
  /* one line: resolves when the player taps after the text has finished typing */
- line(k,txt){const d=this.open(),W=this.who[k]||{n:k};
+ line(k,txt){this.cur=k;const d=this.open(),W=this.who[k]||{n:k};
   d.classList.toggle('dBig',!!this.big);d.innerHTML=this.face(k)+'<div class="dBody"><b>'+W.n+'</b><p></p><em class="dNext">NEXT ▶</em></div>';const p=d.querySelector('p'),m=d.querySelector('.dMouth'),em=d.querySelector('em');em.style.visibility='hidden';
   return new Promise(res=>{let i=0;const iv=setInterval(()=>{i++;p.textContent=txt.slice(0,i);if(m)m.classList.toggle('o',i%4<2&&/[a-z]/i.test(txt[i-1]||''));if(i%3===1&&/\S/.test(txt[i-1]||''))this.blip(k);if(i>=txt.length)done()},30);
    const done=()=>{clearInterval(iv);p.textContent=txt;if(m)m.classList.remove('o');this.typing=null;em.style.visibility='visible';this.next=res};this.typing=done})},
  /* answer buttons under the last line: resolves with the index picked */
- ask(k,opts){const d=this.open();d.classList.toggle('dBig',!!this.big);d.innerHTML=this.face(k)+'<div class="dBody"><b>'+((this.who[k]||{}).n||'')+'</b><div class="dOpts"></div></div>';const o=d.querySelector('.dOpts');
+ ask(k,opts){this.cur=null;const d=this.open();d.classList.toggle('dBig',!!this.big);d.innerHTML=this.face(k)+'<div class="dBody"><b>'+((this.who[k]||{}).n||'')+'</b><div class="dOpts"></div></div>';const o=d.querySelector('.dOpts');
   return new Promise(res=>{opts.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();this.blip(k);res(i)};o.appendChild(b)})})}};
 
 /* ================= LEVEL 2 · DAY 1: CHECK-IN AT NIGI NIGI =================
@@ -15838,7 +15911,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   const posts=[[-RW/2+.3,-RD/2+.3],[RW/2-.3,-RD/2+.3],[-RW/2+.3,RD/2-.3],[RW/2-.3,RD/2-.3],[0,-RD/2+.3],[0,RD/2-.3]];
   for(const [x,z] of posts){bx(.28,3.3,.28,'#5a3a24',x,1.65,z);addCirc(P[0]+rx*(-x)+fx*z,P[1]+rz*(-x)+fz*z,.3,0)}
   bx(RW+.4,.25,.3,'#5a3a24',0,3.3,RD/2-.3);bx(RW+.4,.25,.3,'#5a3a24',0,3.3,-RD/2+.3);
-  const roof=new THREE.Mesh(new THREE.ConeGeometry(RW*.82,2.8,4),Mt('#b89a5e'));roof.rotation.y=Math.PI/4;roof.scale.set(1,1,RD/RW);roof.position.y=4.75;roof.castShadow=true;roof.material.transparent=true;g.add(roof);this.roof=roof;
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(RW*.82,2.8,4).rotateY(Math.PI/4),Mt('#b89a5e'));roof.scale.set(1,1,RD/RW);roof.position.y=4.75;roof.castShadow=true;roof.material.transparent=true;g.add(roof);this.roof=roof;
   /* the bar along the back, bottles on it, and a board over the front */
   bx(4.2,1.1,.7,'#4a2e1c',-2.2,.6,-RD/2+1);bx(4.4,.08,.9,'#d8b56a',-2.2,1.18,-RD/2+1);
   for(let k=0;k<9;k++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.34,6),Mt(['#3a8a3c','#8a5a24','#d8d2c4'][k%3]));b.position.set(-3.8+k*.4,1.38,-RD/2+.82);g.add(b)}
@@ -15877,7 +15950,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   DEMO._put(s0[0],s0[1],Math.atan2(m0[0]-s0[0],m0[1]-s0[1]));player.visible=true;
   this.mate=sbPerson(STORY.lk(mk),null);Object.assign(this.mate,{x:s0[0]+1,z:s0[1]+.6,st:'walk',hd:0,mk});this.mate.R.mesh.visible=true;STORY.mate=this.mate;
   this.mike=sbPerson(this.MIKE,null);Object.assign(this.mike,{x:m0[0],z:m0[1],hd:Math.atan2(fc[0]-m0[0],fc[1]-m0[1])});this.mike.R.mesh.visible=true;try{CASES.couple(this.mate)}catch(e){}
-  const mk2=new THREE.Mesh(new THREE.ConeGeometry(.42,.8,4),new THREE.MeshBasicMaterial({color:'#ffd34d'}));mk2.rotation.x=Math.PI;scene.add(mk2);this.mark=mk2;this.target=null;
+  const mk2=new THREE.Mesh(new THREE.ConeGeometry(.2,.42,20),new THREE.MeshBasicMaterial({color:'#ffce4a',transparent:true,opacity:.92}));mk2.rotation.x=Math.PI;scene.add(mk2);this.mark=mk2;this.target=null;
   this.st='meet';if(this.lvl===3)this.day3().catch(e=>console.warn('day3',e));else this.run()},
  goTo(p){this.target=p?{x:p[0],z:p[1]}:null;if(this.bc){this.bc.visible=!!p;if(p)this.bc.position.set(p[0],heightAt(p[0],p[1]),p[1])}},
  until(f){return new Promise(r=>{this.wait={f,r}})},
@@ -15921,10 +15994,36 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
  standUp(){for(const g of this.seated||[])scene.remove(g);this.seated=[];const s=this.L2W(-1.2,2.8),m=this.L2W(1,3);DEMO._put(s[0],s[1],0);player.visible=true;Object.assign(this.mate,{x:m[0],z:m[1]});this.mate.R.mesh.visible=true;
   const mk=this.L2W(0,.75);Object.assign(this.mike,{x:mk[0],z:mk[1]});this.mike.R.mesh.visible=true;this.mikeTo=null},
  /* the Nigi Nigi waiter (blue shirt, like his portrait) stands at the open end of the table while you order */
+ /* 2.35 (bug #53): at the table. Everybody rests their hands on it and does one thing at a time: a forkful, a sip, a word with the hands
+    going, or just sitting back and listening, looking at whoever is talking. The hands are placed by point (metres in the figure's own
+    frame: x to their left, y up, z forward), the elbows follow */
+ dine(dt){const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),din=this.st==='dinner'||this.st==='sunset',G=this.guests||[],gn=G[0]&&Math.hypot(G[0].position.x-pcam.position.x,G[0].position.z-pcam.position.z)<32;if(!din&&!gn)return;
+  this.sip=Math.max(0,(this.sip||0)-dt);const own=(din?this.seated:this.mikeSeat)||[],who=din?[this.lead,this.mk,'mike']:['mike'],food=!!(this.props&&this.props.length),spk=DLG.typing?DLG.cur:null,E=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+  const sg=spk==='waiter'&&this.wtr?this.wtr:own[who.indexOf(spk)]||null;
+  [...own,...G].forEach((g,i)=>{const M=g.userData.M;if(!M||!M.head)return;const me=i<own.length,k=me?who[i]:'g'+(i-own.length),talk=me?!!spk&&spk===k:(this.t*.19+i*.5)%1<.42&&i-own.length<2;
+   let S=M.dn;if(!S){S=M.dn={a:'rest',t:0,d:.6+i*.55,R:[-.2,1.1,.42],L:[.17,1.1,.44],hy:0,hx:0,b:0,ph:i*2.1,n:0};const T=c=>toon({color:c}),hold=(a,geo,c,x,y,z,rx)=>{const m=new THREE.Mesh(geo,T(c));m.position.set(x,y,z);m.rotation.x=rx;m.userData.noCut=1;M.arms[a].elbow.add(m);return m};
+    S.fork=hold(0,new THREE.CylinderGeometry(.007,.013,.2,5),'#d9dde2',.02,-.36,.09,1.25);S.cup=hold(1,new THREE.CylinderGeometry(.034,.038,.2,8),i%2?'#8a5a24':'#3a8a3c',-.01,-.37,.06,.5);S.cup.visible=false}
+   S.t+=dt;if(S.a!=='talk'&&talk){S.a='talk';S.t=0;S.d=9}else if(S.a==='talk'&&!talk){S.a='rest';S.t=0;S.d=.8+Math.random()}
+   else if(me&&this.sip>2.6&&!S.sp&&S.a!=='talk'){S.a='sip';S.t=-i*.25;S.d=2.4;S.sp=1}
+   else if(S.t>S.d){S.t=0;const q=Math.random();S.n++;if(S.a!=='rest'){S.a='rest';S.d=1.4+Math.random()*2.6}else if(q<.55&&(food||!me)){S.a='bite';S.d=2.1}else if(q<.78){S.a='sip';S.d=2.4}else{S.a='back';S.d=2.5+Math.random()*2.5}}
+   if(this.sip<=0)S.sp=0;const u=Math.max(0,S.t)/S.d,T=this.t+S.ph;let r=[-.2,1.1,.42],l=[.17,1.1,.44],hx=.06,b=.05+.012*Math.sin(T*1.6),sp=9;
+   if(S.a==='bite'){const m=E((u-.32)/.2)*(1-E((u-.68)/.24)),d=E(u/.2)*(1-E((u-.3)/.12));r=[-.2+.15*m+.08*d,1.1+.47*m+.03*d,.42-.2*m+.09*d];hx=.2*d+.16*m;b+=.07*d+.05*m}
+   else if(S.a==='sip'){const m=E((u-.12)/.26)*(1-E((u-.68)/.24));l=[.17-.13*m,1.12+.42*m,.44-.17*m];hx=.06-.2*m;b-=.05*m}
+   else if(S.a==='talk'){const w=Math.sin(T*3.1),v=Math.sin(T*4.3+1);r=[-.27-.05*w,1.24+.07*v,.42+.03*w];if((T*.21)%1<.45)l=[.27+.05*v,1.22+.06*w,.42];hx=.02+.05*v;b+=.03}
+   else if(S.a==='back'){r=[-.15,1.02,.27];l=[.13,1.03,.28];b-=.07}
+   const q=1-Math.exp(-dt*sp);for(let j=0;j<3;j++){S.R[j]+=(r[j]-S.R[j])*q;S.L[j]+=(l[j]-S.L[j])*q}S.b+=(b-S.b)*q*.6;
+   /* eyes on whoever speaks; otherwise the plate, a neighbour, the sea */
+   const tg=sg&&sg!==g?sg.position:me?own[(i+1+(S.n>>1)%2)%own.length].position:G[(i-own.length)^1]&&i-own.length<2?G[(i-own.length)^1].position:null;let hy=.35*Math.sin(T*.31);
+   if(tg&&tg!==g.position&&(sg||S.a!=='bite'))hy=clamp(wrapA(Math.atan2(tg.x-g.position.x,tg.z-g.position.z)-g.rotation.y-Math.PI/2),-.95,.95)*(sg||talk?1:.6);if(S.a==='bite')hy*=.25;
+   S.hy+=(hy-S.hy)*(1-Math.exp(-dt*4));S.hx+=(hx-S.hx)*(1-Math.exp(-dt*7));
+   M.body.rotation.x=S.b;M.head.rotation.set(S.hx+(talk?.04*Math.sin(T*5):0),S.hy,0);for(const a of M.arms){a.rotation.set(0,0,0);a.elbow.rotation.set(0,0,0)}
+   FIG.reach(M,0,S.R[0],S.R[1],S.R[2],-.75,-.7,-.15,1);FIG.reach(M,1,S.L[0],S.L[1],S.L[2],.75,-.7,-.15,1);S.fork.visible=S.a==='bite';S.cup.visible=S.a==='sip'&&u>.06&&u<.95});
+  const W=this.wtrM;if(this.wtr&&W&&din){const wr=!!DLG.el&&!spk?1:0;this.wW=(this.wW||0)+(wr-(this.wW||0))*(1-Math.exp(-dt*6));const k=this.wW,s=Math.sin(this.t*9)*.018*k;for(const a of W.arms){a.rotation.set(0,0,0);a.elbow.rotation.set(0,0,0)}
+   FIG.reach(W,1,.13,1.06,.26,.8,-.7,-.2,1);FIG.reach(W,0,-.02-.12*(1-k)+s,1.17-.1*(1-k),.34-.06*(1-k),-.8,-.7,-.2,1);W.head.rotation.set(.1+.26*k,(1-k)*.2*Math.sin(this.t*.6),0);W.body.rotation.x=.03}},
  waiterOn(on){if(this.wtr){scene.remove(this.wtr);this.wtr=null}if(!on)return;const R=this.R,bk=on==='back',w=bk?this.L2W(-2.3,-.2):this.L2W(-.95,.45),t=this.L2W(-.3,1.5);
   const P=personModel({skin:'#9a6a44',top:'#2a5ad0',topKind:'tee',bottom:'#2a2a30',bottomKind:'pants',hair:'#111',hat:null});
-  P.g.position.set(w[0],R.y+.02,w[1]);P.g.rotation.y=Math.atan2(t[0]-w[0],t[1]-w[1]);
-  const pad=new THREE.Mesh(B(.26,.34,.03),toon({color:'#f2ede0'}));pad.position.set(.12,1.05,.3);pad.rotation.x=-.6;P.g.add(pad);
+  P.g.position.set(w[0],R.y+.02,w[1]);P.g.rotation.y=Math.atan2(t[0]-w[0],t[1]-w[1]);P.still=true;this.wtrM=P;
+  const pad=new THREE.Mesh(B(.26,.34,.03),toon({color:'#f2ede0'}));pad.position.set(.10,1.12,.33);pad.rotation.x=-.95;P.g.add(pad);
   P.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noCut=1}});scene.add(P.g);this.wtr=P.g},
  food(i){const R=this.R,Mt=c=>toon({color:c});for(const x of[-.5,.5,0]){const w=this.L2W(x,x?1.6:1.25),p=new THREE.Mesh(new THREE.CylinderGeometry(.17,.15,.04,10),Mt('#f4f1ea'));p.position.set(w[0],R.y+.84,w[1]);scene.add(p);(this.props=this.props||[]).push(p);
   const f=new THREE.Mesh(B(.18,.06,.12),Mt(['#d9a066','#6a3a1c','#e8b04a'][i]));f.position.set(w[0],R.y+.88,w[1]);scene.add(f);this.props.push(f)}},
@@ -16094,8 +16193,9 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   const bedNear=(x0,z0,mn)=>{let b=null,bd=400;try{for(const w of LOUNGE.list){if(!w.xs||w.off)continue;for(const x of w.xs){if(x==null)continue;const X=w.x+w.ux*x+w.fx*.75,Z=w.z+w.uz*x+w.fz*.75,d=Math.hypot(X-x0,Z-z0);if(d<bd&&d>(mn||0)){bd=d;b=[X,Z]}}}}catch(e){}return b};
   const q0=player.position;let sb=bedNear(q0.x,q0.z,0);if(!sb)sb=this.land(drop[0]+3,drop[1]-25,1);this.st='sunbed';this.goTo(sb);
   STORY.card('Sunburnt!','The midday sun is fierce and your health is low. Lie on a sunbed to get it back.',1,8);
-  await this.until(()=>{if(this.near(sb,3)&&!LOUNGE.slot()){const q=player.position,nb=bedNear(q.x,q.z,0);if(nb&&Math.hypot(nb[0]-sb[0],nb[1]-sb[1])>1){sb=nb;this.goTo(sb)}}return !!LOUNGE.slot()||!!LOUNGE.lie});STORY.card('Sunbathe',(usedTouch||APP?'Tap the yellow SUNBATHE button':'Press E')+' to rent the sunbed (₱150) and lie down. Resting brings your health back.',1,10);this.lieT=0;
-  await this.until(()=>{if(LOUNGE.lie)this.lieT+=1/60;return LOUNGE.lie&&(FIGHT.hp>=99||this.lieT>4)});this.goTo(null);FIGHT.hp=100;this.setT(1,14);STORY.card(null);toast('Health full: lekker!',1.8);this.talk(true);
+  await this.until(()=>{if(this.near(sb,3)&&!LOUNGE.slot()){const q=player.position,nb=bedNear(q.x,q.z,0);if(nb&&Math.hypot(nb[0]-sb[0],nb[1]-sb[1])>1){sb=nb;this.goTo(sb)}}return !!LOUNGE.slot()||!!LOUNGE.lie});if(!LOUNGE.lie)STORY.card('Sunbathe',(usedTouch||APP?'Tap the yellow SUNBATHE button':'Press E')+' to rent the sunbed (₱150) and lie down. Resting brings your health back.',1,10);
+  /* 2.35 (bug #57): the yellow marker goes the moment you lie down; getting up early no longer leaves you stuck under it */
+  await this.until(()=>!!LOUNGE.lie);this.goTo(null);STORY.card(null);{const l0=performance.now();await this.until(()=>FIGHT.hp>=99||!LOUNGE.lie||performance.now()-l0>3500)}FIGHT.hp=100;this.setT(1,14);STORY.card(null);toast('Health full: lekker!',1.8);this.talk(true);
   /* trouble: a police officer walks up the beach */
   const p=player.position,c1p=this.land(p.x+2,p.z-24,1),cop=this.npc(this.COP,c1p[0],c1p[1]);this.talkTo=cop;this.npcTo(cop,[p.x+.8,p.z-2.2],1.5);this.st='cop';const cT0=performance.now();
   await this.until(()=>{const d=Math.hypot(cop.x-p.x,cop.z-p.z);if(d<2.6)return true;if(performance.now()-cT0>12000){cop.x=p.x+.8;cop.z=p.z-2.2;return true}const o=(this.npcs||[]).find(q=>q.P===cop);if(o&&!o.to&&d>=2.6)o.to=[p.x+.8,p.z-2.2];return false});   /* never wait forever: after 12 s he is simply there */
@@ -16124,7 +16224,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   const fe=document.getElementById('fate');if(!fe)return;fe.className='win l1w';fe.querySelector('b').textContent='LEVEL 2 COMPLETE';const sp=Math.max(0,this.spent0-CRIME.cash);
   fe.querySelector('small').innerHTML=STORY.C[this.mk].n+' is in jail!<br>Spent ₱'+sp.toLocaleString('en-US')+' · Beach cred '+(this.cred?'★'.repeat(this.cred):'none')+' · Mike\'s tips '+Object.keys(this.tips).length+' of 4<br><i>Next: get the bail money and break '+STORY.C[this.mk].n+' out</i>'+UNLOCK.html([['bangka','Bangkas'],['paraw','Sailing bangkas']],'Free roam is open too')+'<span class="sBtns"><button id="sNext3">LEVEL 3: BAIL ▸</button><button id="sAgain">PLAY AGAIN</button><button id="sFree">FREE-FOR-ALL ▸</button></span>';
   const tl=document.getElementById('tally');if(tl)tl.hidden=true;fe.hidden=false;
-  document.getElementById('sAgain').onclick=e=>{e.stopPropagation();location.search='?level2'};document.getElementById('sNext3').onclick=e=>{e.stopPropagation();location.search='?level3'};document.getElementById('sFree').onclick=e=>{e.stopPropagation();this.free()}},
+  document.getElementById('sAgain').onclick=e=>{e.stopPropagation();goPage('?level2')};document.getElementById('sNext3').onclick=e=>{e.stopPropagation();goPage('?level3')};document.getElementById('sFree').onclick=e=>{e.stopPropagation();this.free()}},
  rideStep(dt){const m=this.bm,P=this.bpath;if(!m||!P)return;this.rideT+=dt;const T=24,k=Math.min(1,this.rideT/T),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,f=e*(P.length-1),i=Math.min(P.length-2,Math.floor(f)),u=f-i;
   const x=P[i][0]+(P[i+1][0]-P[i][0])*u,z=P[i][1]+(P[i+1][1]-P[i][1])*u;let wv=0;try{wv=seaWave(x,z)*.6}catch(e){}m.position.set(x,-.15+wv,z);const yw=Math.atan2(-(P[i+1][1]-P[i][1]),P[i+1][0]-P[i][0]);this.byaw+=(yw-this.byaw)*Math.min(1,dt*2);m.rotation.set(0,this.byaw,Math.sin(this.rideT*1.1)*.02);
   try{let G=null;m.traverse(o=>{if(!G&&o.isMesh&&o.geometry.attributes.position.count>300)G=o.geometry});const h=this.wkP;if(G&&h&&dt>0){const D=WAKE.dim(G),v=Math.hypot(x-h[0],z-h[1])/dt;WAKE.boat(m,x,z,this.byaw,v,D,D.out)}this.wkP=[x,z]}catch(e){}},
@@ -16162,20 +16262,25 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
    const T=this.target;this.bc.visible=!!T&&!STORY.lock;if(T)this.bc.position.set(T.x,heightAt(T.x,T.z),T.z)}catch(e){}
   if((this.cT=(this.cT||0)-dt)<=0){this.cT=2;try{this.clearSpot()}catch(e){}}
   /* at dinner they eat and drink: forks up to the mouth, glasses raised after every round */
-  if(this.st==='dinner'||this.st==='sunset'){this.sip=Math.max(0,(this.sip||0)-dt);let i=0;for(const g of this.seated||[]){const M=g.userData.M;if(!M)continue;const ph=(this.t*.55+i*.37)%1,bite=this.props&&this.props.length?Math.max(0,Math.sin(Math.min(1,ph/.3)*Math.PI)):0;
-    M.arms[1].rotation.x=-1.2-bite*.95;M.arms[0].rotation.x=-1.2-(this.sip>0?Math.max(0,Math.sin((this.sip/3)*Math.PI))*1.5:0);if(M.head)M.head.rotation.x=-bite*.15;i++}}
+  try{this.dine(dt)}catch(e){if(!this.dineE){this.dineE=1;console.warn('dine',e)}}
   /* the restaurant roof fades away while you sit and eat, so it never blocks the view */
   if(this.roof){const want=(this.st==='dinner'||this.st==='sunset'||this.st==='eat'&&this.near(this.L2W(0,1.6),9))?.0:1,m=this.roof.material;m.opacity+=(want-m.opacity)*Math.min(1,dt*3);this.roof.visible=m.opacity>.03;m.depthWrite=m.opacity>.9}
   /* the target arrow bobs over where to go */
   if(this.mark){const T=this.target;this.mark.visible=!!T;if(T)this.mark.position.set(T.x,heightAt(T.x,T.z)+2.4+Math.sin(this.t*3)*.25,T.z)}
   /* lost? a big arrow over your head points the way, and a trail of dots on the ground leads there */
-  try{const T=this.target||(this.st!=='done'&&STORY.HG?{x:STORY.HG.cx,z:STORY.HG.cz}:null),q=player.position,dd=T?Math.hypot(T.x-q.x,T.z-q.z):0,show=!!T&&dd>10&&player.visible&&!STORY.lock;
-   if(!this.wayA){const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:'#ffd34d',depthTest:false}),k=new THREE.MeshBasicMaterial({color:'#1b1622',depthTest:false});
-    const h=new THREE.Mesh(new THREE.ConeGeometry(.55,1,4),m);h.rotation.x=Math.PI/2;h.position.z=.55;const st=new THREE.Mesh(B(.36,.12,1),m);st.position.z=-.3;const o=new THREE.Mesh(new THREE.ConeGeometry(.66,1.15,4),k);o.rotation.x=Math.PI/2;o.position.z=.55;o.scale.set(1,1,1);o.renderOrder=998;h.renderOrder=st.renderOrder=999;g.add(o,h,st);scene.add(g);this.wayA=g;
-    this.wayD=[];for(let i=0;i<10;i++){const d=new THREE.Mesh(new THREE.CircleGeometry(.28,10),m);d.rotation.x=-Math.PI/2;d.renderOrder=997;scene.add(d);this.wayD.push(d)}}
+  try{const T=this.target||(this.st!=='done'&&!this.d2&&!LOUNGE.lie&&STORY.HG?{x:STORY.HG.cx,z:STORY.HG.cz}:null),q=player.position,dd=T?Math.hypot(T.x-q.x,T.z-q.z):0,show=!!T&&dd>10&&player.visible&&!STORY.lock;
+   /* 2.35 (bug #55): a slim folded pointer like a compass needle, light and dark gold with a fine cream edge, instead of the big block arrow */
+   if(!this.wayA){const g=new THREE.Group(),mt=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthTest:false,depthWrite:false,fog:false,side:THREE.DoubleSide}),
+     half=(s,e)=>{const h=new THREE.Shape();h.moveTo(0,.60+e*1.7);h.quadraticCurveTo(s*(.07+e),.50,s*(.10+e),.38);h.lineTo(s*(.33+e),-.30);h.quadraticCurveTo(s*(.36+e),-.43-e,s*(.24+e*.4),-.38-e);h.lineTo(0,-.23-e);h.closePath();return new THREE.ShapeGeometry(h,8).rotateX(-Math.PI/2).rotateY(Math.PI)},
+     add=(geo,m,r)=>{const q=new THREE.Mesh(geo,m);q.renderOrder=r;q.frustumCulled=false;g.add(q)};
+    const ed=mt('#fff6dc',.95);add(half(1,.035),ed,998);add(half(-1,.035),ed,998);add(half(1,0),mt('#ffd766',1),999);add(half(-1,0),mt('#f0ac2b',1),999);scene.add(g);this.wayA=g;
+    const cv=new THREE.Shape();cv.moveTo(-.2,-.1);cv.lineTo(0,.12);cv.lineTo(.2,-.1);cv.lineTo(.2,-.2);cv.lineTo(0,.02);cv.lineTo(-.2,-.2);cv.closePath();const cg=new THREE.ShapeGeometry(cv).rotateX(-Math.PI/2).rotateY(Math.PI),m=new THREE.MeshBasicMaterial({color:'#ffd766',transparent:true,opacity:.8,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+    this.wayD=[];for(let i=0;i<10;i++){const d=new THREE.Mesh(cg,m);d.renderOrder=5;scene.add(d);this.wayD.push(d)}}
    this.wayA.visible=show;for(const d of this.wayD)d.visible=false;
-   if(show){const ux=(T.x-q.x)/dd,uz=(T.z-q.z)/dd;this.wayA.position.set(q.x,q.y+3.1+Math.sin(this.t*4)*.15,q.z);this.wayA.rotation.y=Math.atan2(ux,uz);
-    const n=Math.min(this.wayD.length,Math.floor((dd-3)/3));for(let i=0;i<n;i++){const s2=3+i*3+((this.t*2)%3),x=q.x+ux*s2,z=q.z+uz*s2,d=this.wayD[i];d.position.set(x,heightAt(x,z)+.08,z);d.visible=true;d.scale.setScalar(1-i*.06)}}}catch(e){}
+   if(show){const ux=(T.x-q.x)/dd,uz=(T.z-q.z)/dd;this.wayA.position.set(q.x,q.y+2.75+Math.sin(this.t*2.4)*.05,q.z);
+    /* laid flat it points the way; tipped a little toward the camera so its shape shows */
+    {const cx=pcam.position.x-q.x,cz=pcam.position.z-q.z,cl=Math.hypot(cx,cz)||1,Q=this.wQ||(this.wQ=new THREE.Quaternion()),A=this.wV||(this.wV=new THREE.Vector3());this.wYw=this.wYw==null?Math.atan2(ux,uz):this.wYw+wrapA(Math.atan2(ux,uz)-this.wYw)*Math.min(1,dt*8);this.wayA.quaternion.setFromAxisAngle(A.set(cz/cl,0,-cx/cl),.62).multiply(Q.setFromAxisAngle(A.set(0,1,0),this.wYw))}
+    const n=Math.min(this.wayD.length,Math.floor((dd-3)/3));for(let i=0;i<n;i++){const s2=3+i*3+((this.t*2)%3),x=q.x+ux*s2,z=q.z+uz*s2,d=this.wayD[i];d.position.set(x,heightAt(x,z)+.08,z);d.visible=true;d.rotation.y=Math.atan2(ux,uz);d.scale.setScalar(1.25-i*.07)}}}catch(e){}
   /* stay near the resort tonight */
   const H=STORY.HG,p=player.position;if(H&&this.st!=='done'&&!this.d2&&!['shop','swim','sail','sunbed','asleep'].includes(this.st)){const d=Math.hypot(p.x-H.cx,p.z-H.cz);if(d>85){const k=85/d;p.x=H.cx+(p.x-H.cx)*k;p.z=H.cz+(p.z-H.cz)*k;if(!(this.fT>this.t)){this.fT=this.t+4;toast("Mike's waiting for you at Nigi Nigi: follow the yellow arrow",2)}}}
   /* a few beers: a wobbly walk */
@@ -16186,7 +16291,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   if(this.dipCam){const c=this.dipCam;pcam.position.set(c.px,c.py,c.pz);pcam.lookAt(c.lx,c.ly,c.lz);return}
   if(this.st==='ride'&&this.bm){const b=this.bm.position,a=this.byaw+ORB.a,fx=Math.cos(a),fz=-Math.sin(a);pcam.position.set(b.x-fx*13+fz*9,b.y+5.5,b.z-fz*13-fx*9);pcam.lookAt(b.x+fx*4,b.y+1.2,b.z+fz*4);return}
   if((this.st==='dinner'||this.st==='sunset')&&R){const T=this.L2W(0,1.4),y=R.y;
-   if(this.st==='dinner'){const c=this.L2W(.6,4.4),a=ORB.a,ox=c[0]-T[0],oz=c[1]-T[1],ca=Math.cos(a),sa=Math.sin(a);pcam.position.set(T[0]+ox*ca-oz*sa,y+2.1,T[1]+ox*sa+oz*ca);pcam.lookAt(T[0],y+.95,T[1])}
+   if(this.st==='dinner'){const c=this.L2W(1.5,4.3),a=ORB.a,ox=c[0]-T[0],oz=c[1]-T[1],ca=Math.cos(a),sa=Math.sin(a);pcam.position.set(T[0]+ox*ca-oz*sa,y+2.1,T[1]+ox*sa+oz*ca);pcam.lookAt(T[0],y+.95,T[1])}
    else{const k=Math.min(1,this.t/6),B0=STORY.BEACH||{x:R.P[0]-70,z:R.P[1]},bx=B0.x+9,gy=Math.max(0,heightAt(bx,B0.z));pcam.position.set(bx,gy+2.4+k*1.2,B0.z+6-k*12);pcam.lookAt(B0.x-200,gy+1-k*3,B0.z)}}   /* a cut to the beach, looking west into the sunset over White Beach */
   /* asleep on the sunbeds: a slow, steady shot from the side and above, so the Zzz and the thief creeping in are both in view */
   else if(this.st==='asleep'&&this.bedCam){const C=this.bedCam,k=Math.min(1,(this.t-C.t0)/8),a=ORB.a,ca=Math.cos(a),sa=Math.sin(a),ox=C.ux*6.5-C.fx*4,oz=C.uz*6.5-C.fz*4,gy=Math.max(0,heightAt(C.x,C.z));
@@ -16319,7 +16424,7 @@ Object.assign(LV2,{BAIL:30000,
   const how={bail:'paid the bail',bribe:'bribed the desk officer',break:'broke '+STORY.C[this.mk].n+' out'}[this.how]||'got '+STORY.C[this.mk].n+' out';
   fe.querySelector('small').innerHTML=STORY.C[this.mk].n+' is free: you '+how+'.<br>Dogs in your pack '+PET.pets().length+' · Banked ₱'+Math.round(SHOPS.bank||0).toLocaleString('en-US')+'<br><i>Next: the Bulabog Bullies</i><p class="ffa" style="margin:.6em 0;color:#ffe9a8;font-size:.95em"><b>No Level 4 yet.</b> The island is yours: a free-for-all, at your own risk.</p><span class="sBtns"><button id="sAgain">PLAY AGAIN</button><button id="sFree">FREE-FOR-ALL ▸</button></span>';
   const tl=document.getElementById('tally');if(tl)tl.hidden=true;fe.hidden=false;
-  document.getElementById('sAgain').onclick=e=>{e.stopPropagation();location.search='?level3'};document.getElementById('sFree').onclick=e=>{e.stopPropagation();this.free()}}
+  document.getElementById('sAgain').onclick=e=>{e.stopPropagation();goPage('?level3')};document.getElementById('sFree').onclick=e=>{e.stopPropagation();this.free()}}
 });
 Object.assign(LV2.CALL,{morning3:'I am at the Nigi Nigi gate, boet. Follow the marker.',bank3:'Walk into the bank by the yellow marker and tap DEPOSIT.',dogs3:'Walk up to a beach dog and give it a pat. Three of them.',
  pick3:'Creep up behind a tourist and lift the wallet. Sunbathers on their fronts are easiest.',gun3:'Nonoy is by the yellow marker. Five thousand cash for the pistol.',holdup3:'Gun out, stand at the restaurant till and hold ROB TILL.',
@@ -16372,15 +16477,18 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
   b.style.cssText='position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 92px);z-index:60;font:900 11px system-ui;padding:5px 8px;border:2px solid #1b1622;border-radius:10px;background:#fff;color:#1b1622;box-shadow:2px 2px 0 #1b1622;opacity:.8;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none';
   let t0=0,raf=0,snap=null;const HOLD=1000,paint=k=>{b.style.background=k>0?'linear-gradient(90deg,#ff5a5a '+Math.round(k*100)+'%,#fff '+Math.round(k*100)+'%)':'#fff'},
    stop=e=>{e.stopPropagation();e.preventDefault&&e.cancelable&&e.preventDefault()},
-   end=done=>{cancelAnimationFrame(raf);const held=t0&&performance.now()-t0;t0=0;paint(0);if(!done&&held>0&&held<HOLD)try{toast('Hold the 🐞 button for a second to report a bug',1.6)}catch(e){}},
+   end=done=>{cancelAnimationFrame(raf);const held=t0&&performance.now()-t0;t0=0;this.down=0;paint(0);if(!done&&held>0&&held<HOLD)try{toast('Hold the 🐞 button for a second to report a bug',1.6)}catch(e){}},
    tick=()=>{if(!t0)return;const k=(performance.now()-t0)/HOLD;paint(Math.min(1,k));if(k>=1){end(true);this.press(snap);return}raf=requestAnimationFrame(tick)};
-  b.addEventListener('pointerdown',e=>{stop(e);snap=this.snap();t0=performance.now();try{b.setPointerCapture(e.pointerId)}catch(_){}raf=requestAnimationFrame(tick)});
+  b.addEventListener('pointerdown',e=>{stop(e);snap=this.snap();t0=performance.now();this.down=1;try{b.setPointerCapture(e.pointerId)}catch(_){}raf=requestAnimationFrame(tick)});
   b.addEventListener('pointerup',e=>{stop(e);end(false)});b.addEventListener('pointercancel',()=>end(true));b.addEventListener('pointerleave',()=>end(true));
   for(const ev of['touchstart','touchend','mousedown','mouseup','click','contextmenu'])b.addEventListener(ev,stop);
   (document.getElementById('frame')||document.body).appendChild(b)},
  /* the canvas is only readable right after it is drawn, so the frame loop calls shot() when want is set */
  shot(cv){this.want=0;try{const w=480,h=Math.round(w*cv.height/cv.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(cv,0,0,w,h);this.shotURL=c.toDataURL('image/jpeg',.6)}catch(e){this.shotURL=null}
   if(this.pend){const f=this.pend;this.pend=null;f()}},
+ /* true while the button is held or the report is open: the game stands still and goes quiet. Afterwards the police give you 3 seconds */
+ hold(){const on=!!(this.down||this.want||this.pend||document.getElementById('bugBox'));if(on!==!!this.hd){this.hd=on;try{const S=SFX;if(S.master&&S.ctx)S.master.gain.setTargetAtTime(on?0:S.on?S.vol:0,S.ctx.currentTime,.05)}catch(e){}
+   if(!on){this.rk=0;try{POLICE.arrestT=POLICE.pullT=0;POLICE.graceT=3}catch(e){}}}return on},
  press(s0){if(document.getElementById('bugBox'))return;const s=s0||this.snap();this.want=1;this.pend=()=>this.box(s);setTimeout(()=>{if(this.pend){const f=this.pend;this.pend=null;f()}},600)},
  /* what you typed is kept on the phone until it is sent, so a restart doesn't lose it */
  draft(v){try{if(v&&v.trim())localStorage.setItem('boracay.bugDraft',v);else localStorage.removeItem('boracay.bugDraft')}catch(e){}},
@@ -16443,7 +16551,7 @@ var JUMP={want:null,ff:false,skip:null,
  L:[{lv:1,n:'Level 1',cps:[['boat','Bangka'],['pick','Pick who'],['walk','Walk to trikes'],['drive','On the trike'],['arrive','Drop-off'],['done','Mike check-in']]},
   {lv:2,n:'Level 2',cps:[['meet','Meet Mike'],['dinner','Dinner'],['shop','Beach shop'],['swim','Swim'],['sail','Paraw'],['sunbed','Sunbed'],['morning','Day 2'],['toboat','To the boat'],['sailme','Sail'],['shop#2','Shop 2'],['sunbed#2','Sunbed 2'],['cop','The cop'],['arrest','Arrest'],['done','End']]},
   {lv:3,n:'Level 3',cps:[['morning3','Morning'],['bank3','Bank'],['dogs3','Dogs'],['pick3','Pickpocket'],['gun3','Nonoy'],['holdup3','Hold-up'],['raise3','Raise bail'],['station3','Station'],['break3','Breakout'],['home3','Home'],['evening3','Evening'],['done','End']]}],
- go(lv,cp){try{sessionStorage.setItem('boracay.jump',JSON.stringify({lv,cp}))}catch(e){}location.search='?level'+lv},
+ go(lv,cp){try{sessionStorage.setItem('boracay.jump',JSON.stringify({lv,cp}))}catch(e){}goPage('?level'+lv)},
  ui(d){const w=document.createElement('div');w.style.cssText='margin-top:10px;border-top:2px dashed #1b1622;padding-top:8px';
   /* 2.01: folded away under its own button, and each checkpoint needs two taps, so a stray tap while typing a report can't restart the game */
   w.innerHTML='<button id="jmpOpen" style="width:100%;font:800 13px system-ui;padding:7px;border:2px dashed #1b1622;border-radius:10px;background:#fff;color:#1b1622">⏭ Jump to a checkpoint…</button><div id="jmpList" hidden><div style="font-size:11px;margin:6px 0 4px">Skip ahead: restarts the game at that point. Tap a checkpoint, then tap it again to confirm</div>'+this.L.map(l=>'<div style="margin:5px 0"><div style="font:800 12px system-ui;margin-bottom:3px">'+l.n+'</div><div style="display:flex;flex-wrap:wrap;gap:4px">'+l.cps.map(c=>'<button data-lv="'+l.lv+'" data-cp="'+c[0]+'" style="font:700 12px system-ui;padding:5px 7px;border:2px solid #1b1622;border-radius:8px;background:#fff;color:#1b1622">'+c[1]+'</button>').join('')+'</div></div>').join('')+'</div>';
@@ -16534,11 +16642,15 @@ var WORM={g:[],dbg:null,tex:null,
  step(dt){if(!this.g.length)return;const veh=car.driving&&car.spawned,p=player.position,x=veh?car.x:p.x,z=veh?car.z:p.z;
   for(const g of this.g){g.ra.disc.rotation.z-=dt*2.6;g.rb.disc.rotation.z+=dt*1.4;g.cd=Math.max(0,g.cd-dt);
    if(g.cd>0)continue;const dx=x-g.a[0],dz=z-g.a[1];if(dx*dx+dz*dz<4.6*4.6)this.warp(g,veh)}},
- warp(g,veh){g.cd=4;const [x,z]=g.b,[ux,uz]=g.db,ox=x+ux*6,oz=z+uz*6;
+ /* 2.35 (bug #52): nothing to run into on the far side: traffic is taken off the road 80 m ahead of the exit and 35 m behind, anything
+    left standing in the lane too, and no new traffic turns up there for 6 seconds */
+ clearExit(ox,oz,ux,uz){let n=0;for(const v of VEH.slice()){if(v===car||v.pol||v.story)continue;const dx=v.x-ox,dz=v.z-oz,al=dx*ux+dz*uz,la=Math.abs(dz*ux-dx*uz);
+   if(v.mode==='ai'?al>-35&&al<80&&la<14:!v.wk&&al>-5&&al<32&&la<2){removeVeh(v);n++}}TRAF.quiet={x:ox+ux*25,z:oz+uz*25,r:70,t:t+6};return n},
+ warp(g,veh){g.cd=4;const [x,z]=g.b,[ux,uz]=g.db,ox=x+ux*6,oz=z+uz*6;try{this.cleared=this.clearExit(ox,oz,ux,uz)}catch(e){console.warn('worm exit',e)}
   if(veh){const sp=Math.max(4,Math.hypot(car.vx,car.vz));car.x=ox;car.z=oz;car.yaw=Math.atan2(-uz,ux);car.yr=0;car.vx=ux*sp;car.vz=uz*sp}
   else{player.position.x=ox;player.position.z=oz;try{TAPGO.stop()}catch(e){}}
   try{const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none;background:radial-gradient(circle,#fff 0%,#c9b6ff 45%,#5fd3f0 100%);opacity:.95;transition:opacity .7s';document.body.appendChild(f);requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.opacity='0'}));setTimeout(()=>f.remove(),900)}catch(e){}
-  try{SFX.P.way()}catch(e){}toast('WORMHOLE! '+Math.round(g.sb-g.sa)+' m of empty road skipped',2.4)},
+  try{SFX.P.worm()}catch(e){}toast('WORMHOLE! '+Math.round(g.sb-g.sa)+' m of empty road skipped',2.4)},
  clear(){for(const g of this.g)for(const r of [g.ra,g.rb]){scene.remove(r.G);r.G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}this.g.length=0}};
 {const ev=enterVeh;enterVeh=function(v){const was=car.driving&&car.spawned?car:null,r=ev.apply(this,arguments);try{if(car.driving&&[1,2,8].includes(car.type)&&car!==was){if(chase.zoomFoot==null)chase.zoomFoot=chase.zoom;chase.zoom=1}}catch(e){}   /* 2.07 (bug #25): on a trike the camera starts at Kareem's ideal follow distance */try{if(car.driving&&car.spawned&&car!==was&&typeof LV2!=='undefined'&&LV2.on&&WP.goal)setTimeout(faceRoute,60)}catch(e){}return r}}
 try{BUGREP.flag()}catch(e){}setTimeout(()=>{try{BUGREP.init()}catch(e){console.warn('bugrep',e)}},0);
@@ -18246,6 +18358,8 @@ function loopBody(){
  if(AO.busy){clock.getDelta();(loop.q=1,requestAnimationFrame(loop));return}   /* 2.25: the shading is being worked out behind the loading screen: drawing the game as well made that ten times slower */
  if(window.__SIDE){clock.getDelta();(loop.q=1,requestAnimationFrame(loop));return}   /* 2.11: device held sideways: paused behind the turn-upright screen */
  if(typeof SVC!=='undefined'&&SVC.hold){clock.getDelta();(loop.q=1,requestAnimationFrame(loop));return}   /* a hotel / hospital / pharmacy card or the check-in fade is up: paused */
+ /* 2.35 (bug #49): reporting a bug pauses the game, from the moment the button is held: nobody can cuff you while you type */
+ if(typeof BUGREP!=='undefined'&&BUGREP&&BUGREP.hold()){clock.getDelta();const k=R.domElement.width*1e4+R.domElement.height;if(BUGREP.want||k!==BUGREP.rk){BUGREP.rk=k;R.render(scene,curCam());if(BUGREP.want)BUGREP.shot(R.domElement)}(loop.q=1,requestAnimationFrame(loop));return}
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);(loop.q=1,requestAnimationFrame(loop));return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0)*(typeof POLES!=='undefined'&&POLES.slow||typeof STORY!=='undefined'&&STORY.dying?.35:1);t+=dt;FIG.before();
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
@@ -18334,7 +18448,7 @@ function loopBody(){
 
 /* 2.18 (bugs #38/#41): a safety net round each frame. Any error inside a frame used to stop the frames for good: the picture froze
    while the sound, the horn and the buttons carried on. Now the error is still logged (and shows in bug reports), and the game keeps going */
-function loop(){loop.q=loop.capped=FMETER.drew=0;const f0=performance.now();try{loopBody();FMETER.end(f0,loop.capped)}catch(e){loop.err=(loop.err|0)+1;if(loop.err<=5)setTimeout(()=>{throw e},0);try{R.render(scene,curCam())}catch(_){}}if(!loop.q)requestAnimationFrame(loop)}
+function loop(){if(window.LEAVING)return;loop.q=loop.capped=FMETER.drew=0;const f0=performance.now();try{loopBody();FMETER.end(f0,loop.capped)}catch(e){loop.err=(loop.err|0)+1;if(loop.err<=5)setTimeout(()=>{throw e},0);try{R.render(scene,curCam())}catch(_){}}if(!loop.q)requestAnimationFrame(loop)}
 size();setView(48);loop();
 // warm-up, a vehicle type per idle moment once the island is up, so taking one later does not stall a frame
 setTimeout(function warm(){if(!ISL.ready){setTimeout(warm,2000);return}let ti=0;const idle=window.requestIdleCallback||(f=>setTimeout(f,120));

@@ -76,7 +76,7 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
    S.pull=S.pull==null?1:S.pull;S.pull+=(fw-S.pull)*Math.min(1,dt*(fw<S.pull?14:1.8));
    /* a corner standing right in front of him: moving in can't clear it, so the wall fades there. Head and both hips, 8 times a second */
    S.edK=(S.edK||0)-dt;if(S.edK<=0){S.edK=.12;const Q=pcam.position,p=player.position,X=Q.x,Y=Q.y,Z=Q.z,hx=S.inVeh()?tx:p.x,hz=S.inVeh()?tz:p.z,l=Math.hypot(X-hx,Z-hz)||1,ox=(Z-hz)/l*.26,oz=-(X-hx)/l*.26;S.edge=!indoor&&S.hid(hx,hy,hz,X,Y,Z)+S.hid(hx+ox,hy-.55,hz+oz,X,Y,Z)+S.hid(hx-ox,hy-.55,hz-oz,X,Y,Z)>1?1:0}
-   S.noRoom=(S.noRoom||0)+((indoor||S.edge||cd<min-.4?1:0)-(S.noRoom||0))*Math.min(1,dt*6);
+   S.noRoom=(S.noRoom||0)+((indoor||(car.driving?cd<2.6:S.edge||cd<min-.4)?1:0)-(S.noRoom||0))*Math.min(1,dt*6);
    const cy=hy+(C[1]-hy)*S.pull;let px=tx+(cx-tx)*S.pull,pz=tz+(cz-tz)*S.pull;
    if(S.pt!==S.i){chase.y=cy;S.pt=S.i}chase.y+=(cy-chase.y)*Math.min(1,dt*(S.pull<.98?16:8));if(Math.abs(cy-chase.y)>20)chase.y=cy;
    if(!indoor){const o=S.offWall(px,chase.y,pz,.55);if(o){px+=o[0];pz+=o[1]}}
@@ -190,6 +190,8 @@ const CAMX={i:0,az:0,sp:0,vx:0,vz:0,lx:0,lz:0,d:0,pt:0,fv:0,lt:null,orb:0,key:'b
   S.cutAmt+=((camMode==='chase'&&!flyIn&&!(typeof TOPV!=='undefined'&&TOPV.k>.4)?1:0)-S.cutAmt)*Math.min(1,dt*4);   /* no see-through hole in the top-down view */
   const under=S.roofAt(tx,tz)>ty+.6;S.under+=((under?1:0)-(S.under||0))*Math.min(1,dt*5);
   c.P.value.set((v.x+1)/2*W,(v.y+1)/2*H,Math.max(22,rp*(1.25+1.6*(S.under||0))),S.cutAmt);
+  /* 2.35 (bug #48): trees and houses you drive past stay solid; on a ride only a roof right overhead still opens up */
+  if(car.driving)c.P.value.w*=S.under||0;
   c.PB.value.copy(c.P.value);c.PB.value.w*=S.top2?1:Math.max(S.noRoom||0,S.under||0);   /* the walls of the houses: only when there is no room */
   c.Y.value.set(depth-(car.driving?2.6:1.1),ty-(car.driving?1.3:1.5)+.35);
   S.cutScanT-=dt;if(S.cutScanT<=0){S.cutScanT=1.5;S.cutScan()}

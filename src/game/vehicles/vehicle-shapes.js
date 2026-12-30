@@ -63,6 +63,9 @@ const VSHAPE=(()=>{const {rb,loft,body,slab,pipe,curve,arc,pan,ext,rr,word,lathe
    [rb(.62,.17,.42,.08),'#e9e4d2',[x+.1,y+.085,z-.22]],[rb(.62,.17,.42,.08),'#e2dcc6',[x+.08,y+.085,z+.22]],[rb(.6,.16,.44,.08),'#ece7d8',[x+.1,y+.24,z-.02]],[B(.3,.006,.16),'#c4281c',[x+.1,y+.325,z-.02]],[rb(.5,.05,.5,.025),'#2b62b8',[x-.2,y+.29,z+.1],[.06,0,.32]],[rb(.26,.34,.22,.05),'#e8f1f5',[x-.52,y+.17,z-.2]],[CY(.03,.03,.04,8),'#2f7fd1',[x-.52,y+.36,z-.2]],strap(x+.26,y,z,.9,.33),strap(x-.06,y,z,.9,.33)]
   :[   /* bamboo poles lashed along one side, a crate of empties, a rolled mat */
    ...[[-.40,.04],[-.32,.045],[-.24,.04],[-.36,.115],[-.28,.115]].map(([q,h],i)=>[CY(.036,.032,1.86-i%3*.13,7),['#c9ab62','#b99a52','#d4b873'][i%3],[x-.06+i%2*.05,y+h,z+q],[0,0,P2]]),[rb(.42,.26,.32,.02),'#b8321f',[x+.22,y+.13,z+.1]],...[0,1,2,3,4,5].map(i=>[CY(.026,.03,.1,7),'#4a2e17',[x+.09+(i%3)*.13,y+.29,z+.02+(i/3|0)*.16]]),[CY(.09,.09,.74,9),'#7fae7a',[x-.26,y+.09,z+.3],[0,0,P2]],[CY(.03,.03,.75,6),'#4d7a55',[x-.26,y+.09,z+.3],[0,0,P2]],strap(x+.56,y,z-.32,.26,.15,'#d8b53a'),strap(x-.62,y,z-.32,.26,.15,'#d8b53a')];
+ /* 2.35 (bug #51): Shannon's red case and Tox's blue one, strapped flat on the rack while the two of them ride (CASES.roof) */
+ S.guest=(x,y,z)=>[...[['#e8372c',-.24],['#2f6fb0',.24]].flatMap(([c,q])=>[[rb(.6,.23,.43,.05),c,[x,y+.115,z+q]],[B(.045,.236,.436),'#1b1622',[x+.17,y+.116,z+q]],[B(.045,.236,.436),'#1b1622',[x-.17,y+.116,z+q]],[pipe([[x+.29,y+.11,z+q-.09],[x+.36,y+.12,z+q-.09],[x+.36,y+.12,z+q+.09],[x+.29,y+.11,z+q+.09]],.012,4),DK],...[-1,1].map(s=>[CY(.045,.045,.05,8),DK,[x-.31,y+.06,z+q+s*.15],[P2,0,0]])]),strap(x+.05,y,z,.98,.236,'#d8b53a')];
+ S.guestAt={'e-trike':[.28,2.1,0],tricycle:[-.12,2.08,.13]};
  S.roof={'e-trike':k=>load((k+1)%3,.28,2.1,0),tricycle:k=>load(k%3,-.12,2.08,.13)};
 
  /* the electric trike: one big windscreen, a rounded nose over the front wheel, open doorways, two benches, a spare tyre on the roof */

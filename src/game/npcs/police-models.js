@@ -89,8 +89,10 @@ var COP3D={U:{value:new THREE.Vector4(0,0,-1e6,5)},N:LOWQ?8:14,pool:[],L:[],T:ne
   const dp=Math.hypot(px-c.x,pz-c.z);
   if(CRIME.state==='arrested'&&dp<3.2){fr=7;tx=px-c.x;tz=pz-c.z}   /* the arrest: reach out and cuff */
   const beat=CRIME.state==='arrested'&&CRIME.hard&&dp<4.2&&(CRIME.stT||0)>.8;if(beat){fr=13;tx=px-c.x;tz=pz-c.z}
-  const sp=c.spd||0,moving=fr<6;let cat=moving?0:fr;
-  if(moving){const ph=(((c.wd||0)/1.5)%1)*Math.PI*2,run=Math.min(1,Math.max(0,(sp-2)/4.5)),A=.48+.4*run,sw=Math.sin(ph);
+  /* 2.35 (bug #49): the legs go by how far the officer really moved, whatever else he is doing (reaching out, aiming, being pushed along) */
+  const mvd=s.mc===c&&dt>0?Math.min(9,Math.hypot(c.x-s.mx,c.z-s.mz)/dt):0;if(s.mc!==c)s.wk=c.wd||0;s.mc=c;s.mx=c.x;s.mz=c.z;s.mv=(s.mv||0)+(mvd-(s.mv||0))*Math.min(1,dt*10);
+  const sp=c.spd||0,moving=fr<6,wlk=!moving&&fr!==13&&s.mv>.5;s.wk+=(moving?Math.max(s.mv,sp):s.mv)*dt;s.wkT=wlk?(s.wkT||0)+dt:0;let cat=moving?0:fr;
+  if(moving){const ph=((s.wk/1.5)%1)*Math.PI*2,run=Math.min(1,Math.max(0,(sp-2)/4.5)),A=.48+.4*run,sw=Math.sin(ph);
    T[0]=sw*A;T[2]=-T[0];T[4]=-sw*(.42+.45*run)-.3*run;T[7]=sw*(.42+.45*run)-.3*run;T[6]=.06;T[9]=-.06;
    T[10]=.05+.16*run;T[12]=Math.abs(Math.cos(ph))*(.035+.06*run);
    if(c.gun&&!c.sec){T[4]=-1.05-.1*run;T[5]=0;T[6]=.12;T[14]=1;cat=12}}
@@ -103,9 +105,10 @@ var COP3D={U:{value:new THREE.Vector4(0,0,-1e6,5)},N:LOWQ?8:14,pool:[],L:[],T:ne
   else if(fr===11){T[4]=-1.62;T[6]=.04;T[7]=-1.2;T[9]=-.45;T[11]=-.42;T[13]=.13;T[0]=-.47;T[2]=.25}
   else{const b=Math.sin(tt*1.7+(c.ph||0)*6.283);T[12]=b*.008;T[6]=.05+b*.02;T[9]=-.05-b*.02;T[4]=b*.03;T[7]=-b*.03;
    if(c.gun&&!c.sec){T[4]=-.35;T[6]=.08;T[14]=1}}
+  if(wlk){const ph=((s.wk/1.5)%1)*Math.PI*2,run=Math.min(1,Math.max(0,(s.mv-2)/4.5)),A=.34+.54*run;T[0]=Math.sin(ph)*A;T[2]=-T[0];T[12]=Math.abs(Math.cos(ph))*(.03+.06*run)}
   if(cat!==s.cat){s.cat=cat;s.catT=0}else s.catT+=dt;
   if(s.fresh){s.fresh=false;J.set(T)}
-  else{const k=(cat===0||cat===12)&&s.catT>.18?1:1-Math.exp(-dt*14);for(let i=0;i<14;i++)J[i]+=(T[i]-J[i])*k;J[14]=T[14]}
+  else{const k=(cat===0||cat===12)&&s.catT>.18?1:1-Math.exp(-dt*14);for(let i=0;i<14;i++)J[i]+=(T[i]-J[i])*k;J[14]=T[14];if(s.wkT>.15){J[0]=T[0];J[2]=T[2];J[12]=T[12]}}
   const ty=Math.atan2(tx,tz);let dy=ty-s.yaw;dy-=Math.round(dy/(Math.PI*2))*Math.PI*2;s.yaw+=dy*Math.min(1,dt*12);
   P.legs[0].rotation.set(J[0],0,J[1]);P.legs[1].rotation.set(J[2],0,J[3]);
   P.arms[0].rotation.set(J[4],J[5],J[6]);P.arms[1].rotation.set(J[7],J[8],J[9]);

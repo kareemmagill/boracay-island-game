@@ -4,7 +4,19 @@
 //@@ 0040 BUILD, DEMO, newsRender
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.34',d:'30 Dec 2026',notes:[
+var BUILD={v:'Beta 2.35',d:'30 Dec 2026',notes:[
+  ['Trees and houses stay solid when you drive past them, no more dotted see-through patches','drive'],
+  ['Hit another vehicle and you bounce off it: thrown back, swung round, with a moment to recover. The damage is the same as before','drive'],
+  ['Put your suitcases on the tricycle and they come off with you when you get out, and the rack is left empty','drive'],
+  ['The wormhole has its own sound, and the road is clear when you come out the other side','drive'],
+  ['Holding the bug button pauses the game, so nobody can cuff you while you report, and the police give you 3 seconds afterwards','drive'],
+  ['Police always move their legs when they move, also while reaching out to grab you','drive'],
+  ['Dinner looks like dinner: everyone rests their hands on the table, eats, drinks, talks with their hands and looks at whoever is speaking, and the waiter writes on his pad','level2'],
+  ['The Nigi Nigi beach sign and the hotel gate have proper little thatched roofs','level2'],
+  ['A slim gold pointer and small gold marks on the ground instead of the big yellow arrow in Level 2','level2'],
+  ['Swimming: Shannon does the breaststroke, Tox does the crawl, a little apart, and each leaves a wake','level2'],
+  ['The yellow marker over the sunbed goes away as soon as you lie down','level2'],
+  ['Going from one level to the next uses about 40% less memory, to stop phones cutting the game off in between','drive'],
   ['Crashing and reloading: the game now needs far less memory, above all while it loads, which is when phones were closing it. If your phone still cuts it off, the next run starts by itself with lighter graphics','drive'],
   ['Boats leave a real wake: churned white water behind the stern, two foamy arms spreading out and ripples between them, on bangkas, ferries, catamarans, dinghies and speedboats, and on the bangka that brings you in','level1'],
   ['Catamarans leave two trails of foam, one behind each hull','catwake'],

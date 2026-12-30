@@ -24,7 +24,15 @@ const R=new THREE.WebGLRenderer({canvas:cv,antialias:false});
 /* the phone's graphics memory ran out (Chrome drops the 3D and the page goes white): switch to Light mode and reload, once */
 function gpuName(){try{const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');return x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)}catch(_){return '?'}}
 var GPU_NAME='';
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();console.error('webgl context lost');const was=LITE;try{if(was<2)localStorage.setItem('boracay.lite',String(was+1))}catch(_){}
+/* 2.35: going from one level to the next loads the page again, and the phone kept the old level in memory while the new one was
+   loading: two at once was enough to have the page cut off. So the old one lets go of everything the moment it is left */
+/* and it takes the old page's place instead of following it: a page left behind for Safari's Back button stays in memory whole (measured:
+   1,285 MB after the change, 900 MB this way) */
+function goPage(q){location.replace(location.pathname+q)}
+window.LEAVING=false;function letGo(){if(window.LEAVING)return;window.LEAVING=true;try{scene.traverse(o=>{const g=o.geometry;if(g&&g.attributes){for(const k in g.attributes){const a=g.attributes[k];if(a.array)a.array=new Float32Array(0);if(a.data)a.data.array=new Float32Array(0)}if(g.index)g.index.array=new Uint16Array(0)}})}catch(_){}
+ try{const x=R.getContext().getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(_){}try{cv.width=cv.height=1}catch(_){}try{if(SFX.ctx)SFX.ctx.close()}catch(_){}}
+addEventListener('pagehide',letGo);addEventListener('pageshow',()=>{if(window.LEAVING)location.reload()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.LEAVING)location.reload()});
+cv.addEventListener('webglcontextlost',e=>{if(window.LEAVING)return;e.preventDefault();console.error('webgl context lost');const was=LITE;try{if(was<2)localStorage.setItem('boracay.lite',String(was+1))}catch(_){}
  const info=' · '+(GPU_NAME||'?')+' · light '+was+' · '+(typeof STORY!=='undefined'&&STORY.on?'L1 '+STORY.st:'')+' · '+(navigator.deviceMemory||'?')+' GB';
  const box=document.createElement('div');box.id='loadFail';box.innerHTML=(was>=2?'<b>Graphics trouble</b><p>Your phone\'s graphics stopped, even in Extra-light mode. Close other browser tabs and apps, then tap TRY AGAIN. If it keeps happening, send a screenshot of this box.</p><button>TRY AGAIN</button><small>'+info.replace(/[<>&]/g,'')+'</small>':'<b>Switching to '+(was?'Extra-light':'Light')+' mode</b><p>Your phone ran out of graphics memory. Reloading with lighter graphics…</p><small>'+info.replace(/[<>&]/g,'')+'</small>');(document.getElementById('frame')||document.body).appendChild(box);
  const b=box.querySelector('button');if(b)b.onclick=()=>location.reload();else setTimeout(()=>location.reload(),1800)},false);

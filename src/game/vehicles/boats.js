@@ -32,7 +32,7 @@ const _so=new THREE.Object3D();_so.rotation.order='YZX';const SEA_M0=new THREE.M
 // foam discs, rings and spray drops: one instanced mesh each, used as a ring buffer; particles shrink away instead of fading
 function seaPool(geo,n,col,op){const m=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false}),n),a=m.instanceMatrix.array;
  a.fill(0);for(let i=0;i<n;i++)a[i*16+15]=1;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.renderOrder=3;m.visible=false;scene.add(m);return {m,n,i:0,on:0,d:new Float32Array(n*10)}}
-const SEA_FX={disc:seaPool(new THREE.CircleGeometry(1,8).rotateX(-Math.PI/2),240,'#f2fbff',.8),ring:seaPool(new THREE.RingGeometry(.8,1,14).rotateX(-Math.PI/2),48,'#e8f8ff',.75),drop:seaPool(new THREE.BoxGeometry(.14,.14,.14),120,'#ffffff',.9)};
+const SEA_FX={disc:seaPool(new THREE.CircleGeometry(1,8).rotateX(-Math.PI/2),240,'#f2fbff',.8),ring:seaPool(new THREE.RingGeometry(.9,1,36).rotateX(-Math.PI/2),48,'#e8f8ff',.42),drop:seaPool(new THREE.BoxGeometry(.14,.14,.14),120,'#ffffff',.9)};
 function seaFx(P,x,y,z,vx,vy,vz,s,gs,life){const o=P.i*10,d=P.d;d[o]=x;d[o+1]=y;d[o+2]=z;d[o+3]=vx;d[o+4]=vy;d[o+5]=vz;d[o+6]=s;d[o+7]=gs;d[o+8]=0;d[o+9]=life;P.i=(P.i+1)%P.n;P.on=1}
 function seaFxStep(P,dt,g){if(!P.on)return;const d=P.d,a=P.m.instanceMatrix.array;let live=0;
  for(let i=0;i<P.n;i++){const o=i*10;if(d[o+9]<=0)continue;const q=i*16;d[o+8]+=dt;
@@ -45,15 +45,20 @@ function seaSplash(x,z,n,sp){for(let i=0;i<n;i++){const a=Math.random()*6.283,r=
   seaFx(SEA_FX.drop,x+Math.cos(a)*r*.6,.15,z+Math.sin(a)*r*.6,Math.cos(a)*v*.6,2+Math.random()*2.5+sp*.5,Math.sin(a)*v*.6,.8+Math.random()*.7,0,2)}
  seaFx(SEA_FX.ring,x,.07,z,0,0,0,.4,2+sp*.4,1.2);seaFx(SEA_FX.disc,x,.06,z,0,0,0,.5,1+sp*.3,1.6)}
 
+/* 2.35 (bug #56): the water round a swimmer: a soft V and a line of broken water behind (the boats' wake, person-sized), drops where a hand
+   goes in and where the feet kick. Two of them at once, 'swim1' the player and 'swim2' the partner */
+const SWIM_D={cx:.35,hl:.75,hw:.2,man:1};
+function swimWater(key,x,z,h,v,br,ph,dt){const s=Math.sin(h),c=Math.cos(h);if(v>.7)WAKE.boat(key,x,z,Math.atan2(-c,s),v,SWIM_D);
+ const o=swimWater[key]||(swimWater[key]={n:0}),drop=(a,q,n,up)=>{for(let i=0;i<n;i++)seaFx(SEA_FX.drop,x+s*a+c*q+(Math.random()-.5)*.2,.08,z+c*a-s*q+(Math.random()-.5)*.2,s*v*.5+(Math.random()-.5)*.5,up*(.6+Math.random()*.6),c*v*.5+(Math.random()-.5)*.5,.22+Math.random()*.22,0,.9)};
+ if(v>.45){const n=Math.floor(br?ph+.18:ph*2.3+.1);if(n!==o.n){o.n=n;if(br)drop(-1,0,3,.9);else drop(1.05,n%2?.24:-.24,4,1.2)}if(!br&&Math.random()<dt*9)drop(-1,(Math.random()-.5)*.3,2,1.3)}}
 // ---- swimming (called from the walking code): hulls push the player aside, ripples round him, the swim pose
 function seaFoot(dt,wd,sw,mv){const p=player.position;
  if(sw)pAnim.pose='swim';else if(pAnim.pose==='swim')pAnim.pose=undefined;
  if(where!=='island'||!ISL.ready)return;
  const ex=ISL.SX/2-50.5,ez=ISL.SY/2-50.5;if(Math.abs(p.x)>ex)p.x=Math.sign(p.x)*ex;if(Math.abs(p.z)>ez)p.z=Math.sign(p.z)*ez;   // the map edge, out at sea
  if(wd>.1)seaHull(p,.45);
- if(wd>.2&&(sw||mv)){SEA.rip-=dt;if(SEA.rip<=0){SEA.rip=sw?(mv?.42:1.25):.32;seaFx(SEA_FX.ring,p.x,.07,p.z,0,0,0,sw?.35:.3,sw?1.1:1.3,sw?1.4:1);
-   if(sw&&SEA.sv>1)seaFx(SEA_FX.disc,p.x-Math.sin(SEA.sh)*.7,.06,p.z-Math.cos(SEA.sh)*.7,0,0,0,.22,.3,1.2)}
-  if(sw&&SEA.sv>2.4&&Math.random()<dt*5)seaFx(SEA_FX.drop,p.x-Math.sin(SEA.sh)*.9,.12,p.z-Math.cos(SEA.sh)*.9,0,1.5+Math.random(),0,.8,0,1)}
+ if(sw){swimWater('swim1',p.x,p.z,SEA.sh,SEA.sv>.35?SEA.sv:0,!!PL3D.swB,PL3D.swP||0,dt);SEA.rip=0}
+ else if(wd>.2&&mv){SEA.rip-=dt;if(SEA.rip<=0){SEA.rip=.34;seaFx(SEA_FX.ring,p.x,.07,p.z,0,0,0,.22,.9,.9)}}
  else SEA.rip=0}
 // after getting out of something: standing (or wading) on the bottom, or swimming at the surface
 function seaLand(){const p=player.position,d=seaDepth(p.x,p.z);SEA.sw=d>1.1;SEA.sv=0;if(SEA.sw){p.y=.05;pAnim.pose='swim'}else{p.y=heightAt(p.x,p.z);if(pAnim.pose==='swim')pAnim.pose=undefined}}

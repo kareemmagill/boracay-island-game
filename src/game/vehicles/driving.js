@@ -67,7 +67,7 @@ var ROADAS={on:true,dl:0,w:0,
   if(av>10)this.dl=vL*(1-Math.min(.5,dt*2.2*w));
  }};
 function stepCar(dt){
- const I=car.driving?driveInput():{acc:0,brk:0,steer:0,hand:true};
+ const I=car.driving?driveInput():{acc:0,brk:0,steer:0,hand:true};if(car.bnc>0){car.bnc-=dt;I.acc=I.brk=0;I.hand=false}   /* 2.35: just bounced off something: no drive for a moment */
  const sub=4,h=dt/sub;
  for(let n=0;n<sub;n++){
   const fx=Math.cos(car.yaw),fz=-Math.sin(car.yaw),lx=Math.sin(car.yaw),lz=Math.cos(car.yaw);

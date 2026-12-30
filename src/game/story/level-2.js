@@ -26,7 +26,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   const posts=[[-RW/2+.3,-RD/2+.3],[RW/2-.3,-RD/2+.3],[-RW/2+.3,RD/2-.3],[RW/2-.3,RD/2-.3],[0,-RD/2+.3],[0,RD/2-.3]];
   for(const [x,z] of posts){bx(.28,3.3,.28,'#5a3a24',x,1.65,z);addCirc(P[0]+rx*(-x)+fx*z,P[1]+rz*(-x)+fz*z,.3,0)}
   bx(RW+.4,.25,.3,'#5a3a24',0,3.3,RD/2-.3);bx(RW+.4,.25,.3,'#5a3a24',0,3.3,-RD/2+.3);
-  const roof=new THREE.Mesh(new THREE.ConeGeometry(RW*.82,2.8,4),Mt('#b89a5e'));roof.rotation.y=Math.PI/4;roof.scale.set(1,1,RD/RW);roof.position.y=4.75;roof.castShadow=true;roof.material.transparent=true;g.add(roof);this.roof=roof;
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(RW*.82,2.8,4).rotateY(Math.PI/4),Mt('#b89a5e'));roof.scale.set(1,1,RD/RW);roof.position.y=4.75;roof.castShadow=true;roof.material.transparent=true;g.add(roof);this.roof=roof;
   /* the bar along the back, bottles on it, and a board over the front */
   bx(4.2,1.1,.7,'#4a2e1c',-2.2,.6,-RD/2+1);bx(4.4,.08,.9,'#d8b56a',-2.2,1.18,-RD/2+1);
   for(let k=0;k<9;k++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.34,6),Mt(['#3a8a3c','#8a5a24','#d8d2c4'][k%3]));b.position.set(-3.8+k*.4,1.38,-RD/2+.82);g.add(b)}
@@ -65,7 +65,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   DEMO._put(s0[0],s0[1],Math.atan2(m0[0]-s0[0],m0[1]-s0[1]));player.visible=true;
   this.mate=sbPerson(STORY.lk(mk),null);Object.assign(this.mate,{x:s0[0]+1,z:s0[1]+.6,st:'walk',hd:0,mk});this.mate.R.mesh.visible=true;STORY.mate=this.mate;
   this.mike=sbPerson(this.MIKE,null);Object.assign(this.mike,{x:m0[0],z:m0[1],hd:Math.atan2(fc[0]-m0[0],fc[1]-m0[1])});this.mike.R.mesh.visible=true;try{CASES.couple(this.mate)}catch(e){}
-  const mk2=new THREE.Mesh(new THREE.ConeGeometry(.42,.8,4),new THREE.MeshBasicMaterial({color:'#ffd34d'}));mk2.rotation.x=Math.PI;scene.add(mk2);this.mark=mk2;this.target=null;
+  const mk2=new THREE.Mesh(new THREE.ConeGeometry(.2,.42,20),new THREE.MeshBasicMaterial({color:'#ffce4a',transparent:true,opacity:.92}));mk2.rotation.x=Math.PI;scene.add(mk2);this.mark=mk2;this.target=null;
   this.st='meet';if(this.lvl===3)this.day3().catch(e=>console.warn('day3',e));else this.run()},
  goTo(p){this.target=p?{x:p[0],z:p[1]}:null;if(this.bc){this.bc.visible=!!p;if(p)this.bc.position.set(p[0],heightAt(p[0],p[1]),p[1])}},
  until(f){return new Promise(r=>{this.wait={f,r}})},
@@ -109,10 +109,36 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
  standUp(){for(const g of this.seated||[])scene.remove(g);this.seated=[];const s=this.L2W(-1.2,2.8),m=this.L2W(1,3);DEMO._put(s[0],s[1],0);player.visible=true;Object.assign(this.mate,{x:m[0],z:m[1]});this.mate.R.mesh.visible=true;
   const mk=this.L2W(0,.75);Object.assign(this.mike,{x:mk[0],z:mk[1]});this.mike.R.mesh.visible=true;this.mikeTo=null},
  /* the Nigi Nigi waiter (blue shirt, like his portrait) stands at the open end of the table while you order */
+ /* 2.35 (bug #53): at the table. Everybody rests their hands on it and does one thing at a time: a forkful, a sip, a word with the hands
+    going, or just sitting back and listening, looking at whoever is talking. The hands are placed by point (metres in the figure's own
+    frame: x to their left, y up, z forward), the elbows follow */
+ dine(dt){const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),din=this.st==='dinner'||this.st==='sunset',G=this.guests||[],gn=G[0]&&Math.hypot(G[0].position.x-pcam.position.x,G[0].position.z-pcam.position.z)<32;if(!din&&!gn)return;
+  this.sip=Math.max(0,(this.sip||0)-dt);const own=(din?this.seated:this.mikeSeat)||[],who=din?[this.lead,this.mk,'mike']:['mike'],food=!!(this.props&&this.props.length),spk=DLG.typing?DLG.cur:null,E=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+  const sg=spk==='waiter'&&this.wtr?this.wtr:own[who.indexOf(spk)]||null;
+  [...own,...G].forEach((g,i)=>{const M=g.userData.M;if(!M||!M.head)return;const me=i<own.length,k=me?who[i]:'g'+(i-own.length),talk=me?!!spk&&spk===k:(this.t*.19+i*.5)%1<.42&&i-own.length<2;
+   let S=M.dn;if(!S){S=M.dn={a:'rest',t:0,d:.6+i*.55,R:[-.2,1.1,.42],L:[.17,1.1,.44],hy:0,hx:0,b:0,ph:i*2.1,n:0};const T=c=>toon({color:c}),hold=(a,geo,c,x,y,z,rx)=>{const m=new THREE.Mesh(geo,T(c));m.position.set(x,y,z);m.rotation.x=rx;m.userData.noCut=1;M.arms[a].elbow.add(m);return m};
+    S.fork=hold(0,new THREE.CylinderGeometry(.007,.013,.2,5),'#d9dde2',.02,-.36,.09,1.25);S.cup=hold(1,new THREE.CylinderGeometry(.034,.038,.2,8),i%2?'#8a5a24':'#3a8a3c',-.01,-.37,.06,.5);S.cup.visible=false}
+   S.t+=dt;if(S.a!=='talk'&&talk){S.a='talk';S.t=0;S.d=9}else if(S.a==='talk'&&!talk){S.a='rest';S.t=0;S.d=.8+Math.random()}
+   else if(me&&this.sip>2.6&&!S.sp&&S.a!=='talk'){S.a='sip';S.t=-i*.25;S.d=2.4;S.sp=1}
+   else if(S.t>S.d){S.t=0;const q=Math.random();S.n++;if(S.a!=='rest'){S.a='rest';S.d=1.4+Math.random()*2.6}else if(q<.55&&(food||!me)){S.a='bite';S.d=2.1}else if(q<.78){S.a='sip';S.d=2.4}else{S.a='back';S.d=2.5+Math.random()*2.5}}
+   if(this.sip<=0)S.sp=0;const u=Math.max(0,S.t)/S.d,T=this.t+S.ph;let r=[-.2,1.1,.42],l=[.17,1.1,.44],hx=.06,b=.05+.012*Math.sin(T*1.6),sp=9;
+   if(S.a==='bite'){const m=E((u-.32)/.2)*(1-E((u-.68)/.24)),d=E(u/.2)*(1-E((u-.3)/.12));r=[-.2+.15*m+.08*d,1.1+.47*m+.03*d,.42-.2*m+.09*d];hx=.2*d+.16*m;b+=.07*d+.05*m}
+   else if(S.a==='sip'){const m=E((u-.12)/.26)*(1-E((u-.68)/.24));l=[.17-.13*m,1.12+.42*m,.44-.17*m];hx=.06-.2*m;b-=.05*m}
+   else if(S.a==='talk'){const w=Math.sin(T*3.1),v=Math.sin(T*4.3+1);r=[-.27-.05*w,1.24+.07*v,.42+.03*w];if((T*.21)%1<.45)l=[.27+.05*v,1.22+.06*w,.42];hx=.02+.05*v;b+=.03}
+   else if(S.a==='back'){r=[-.15,1.02,.27];l=[.13,1.03,.28];b-=.07}
+   const q=1-Math.exp(-dt*sp);for(let j=0;j<3;j++){S.R[j]+=(r[j]-S.R[j])*q;S.L[j]+=(l[j]-S.L[j])*q}S.b+=(b-S.b)*q*.6;
+   /* eyes on whoever speaks; otherwise the plate, a neighbour, the sea */
+   const tg=sg&&sg!==g?sg.position:me?own[(i+1+(S.n>>1)%2)%own.length].position:G[(i-own.length)^1]&&i-own.length<2?G[(i-own.length)^1].position:null;let hy=.35*Math.sin(T*.31);
+   if(tg&&tg!==g.position&&(sg||S.a!=='bite'))hy=clamp(wrapA(Math.atan2(tg.x-g.position.x,tg.z-g.position.z)-g.rotation.y-Math.PI/2),-.95,.95)*(sg||talk?1:.6);if(S.a==='bite')hy*=.25;
+   S.hy+=(hy-S.hy)*(1-Math.exp(-dt*4));S.hx+=(hx-S.hx)*(1-Math.exp(-dt*7));
+   M.body.rotation.x=S.b;M.head.rotation.set(S.hx+(talk?.04*Math.sin(T*5):0),S.hy,0);for(const a of M.arms){a.rotation.set(0,0,0);a.elbow.rotation.set(0,0,0)}
+   FIG.reach(M,0,S.R[0],S.R[1],S.R[2],-.75,-.7,-.15,1);FIG.reach(M,1,S.L[0],S.L[1],S.L[2],.75,-.7,-.15,1);S.fork.visible=S.a==='bite';S.cup.visible=S.a==='sip'&&u>.06&&u<.95});
+  const W=this.wtrM;if(this.wtr&&W&&din){const wr=!!DLG.el&&!spk?1:0;this.wW=(this.wW||0)+(wr-(this.wW||0))*(1-Math.exp(-dt*6));const k=this.wW,s=Math.sin(this.t*9)*.018*k;for(const a of W.arms){a.rotation.set(0,0,0);a.elbow.rotation.set(0,0,0)}
+   FIG.reach(W,1,.13,1.06,.26,.8,-.7,-.2,1);FIG.reach(W,0,-.02-.12*(1-k)+s,1.17-.1*(1-k),.34-.06*(1-k),-.8,-.7,-.2,1);W.head.rotation.set(.1+.26*k,(1-k)*.2*Math.sin(this.t*.6),0);W.body.rotation.x=.03}},
  waiterOn(on){if(this.wtr){scene.remove(this.wtr);this.wtr=null}if(!on)return;const R=this.R,bk=on==='back',w=bk?this.L2W(-2.3,-.2):this.L2W(-.95,.45),t=this.L2W(-.3,1.5);
   const P=personModel({skin:'#9a6a44',top:'#2a5ad0',topKind:'tee',bottom:'#2a2a30',bottomKind:'pants',hair:'#111',hat:null});
-  P.g.position.set(w[0],R.y+.02,w[1]);P.g.rotation.y=Math.atan2(t[0]-w[0],t[1]-w[1]);
-  const pad=new THREE.Mesh(B(.26,.34,.03),toon({color:'#f2ede0'}));pad.position.set(.12,1.05,.3);pad.rotation.x=-.6;P.g.add(pad);
+  P.g.position.set(w[0],R.y+.02,w[1]);P.g.rotation.y=Math.atan2(t[0]-w[0],t[1]-w[1]);P.still=true;this.wtrM=P;
+  const pad=new THREE.Mesh(B(.26,.34,.03),toon({color:'#f2ede0'}));pad.position.set(.10,1.12,.33);pad.rotation.x=-.95;P.g.add(pad);
   P.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noCut=1}});scene.add(P.g);this.wtr=P.g},
  food(i){const R=this.R,Mt=c=>toon({color:c});for(const x of[-.5,.5,0]){const w=this.L2W(x,x?1.6:1.25),p=new THREE.Mesh(new THREE.CylinderGeometry(.17,.15,.04,10),Mt('#f4f1ea'));p.position.set(w[0],R.y+.84,w[1]);scene.add(p);(this.props=this.props||[]).push(p);
   const f=new THREE.Mesh(B(.18,.06,.12),Mt(['#d9a066','#6a3a1c','#e8b04a'][i]));f.position.set(w[0],R.y+.88,w[1]);scene.add(f);this.props.push(f)}},
@@ -282,8 +308,9 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   const bedNear=(x0,z0,mn)=>{let b=null,bd=400;try{for(const w of LOUNGE.list){if(!w.xs||w.off)continue;for(const x of w.xs){if(x==null)continue;const X=w.x+w.ux*x+w.fx*.75,Z=w.z+w.uz*x+w.fz*.75,d=Math.hypot(X-x0,Z-z0);if(d<bd&&d>(mn||0)){bd=d;b=[X,Z]}}}}catch(e){}return b};
   const q0=player.position;let sb=bedNear(q0.x,q0.z,0);if(!sb)sb=this.land(drop[0]+3,drop[1]-25,1);this.st='sunbed';this.goTo(sb);
   STORY.card('Sunburnt!','The midday sun is fierce and your health is low. Lie on a sunbed to get it back.',1,8);
-  await this.until(()=>{if(this.near(sb,3)&&!LOUNGE.slot()){const q=player.position,nb=bedNear(q.x,q.z,0);if(nb&&Math.hypot(nb[0]-sb[0],nb[1]-sb[1])>1){sb=nb;this.goTo(sb)}}return !!LOUNGE.slot()||!!LOUNGE.lie});STORY.card('Sunbathe',(usedTouch||APP?'Tap the yellow SUNBATHE button':'Press E')+' to rent the sunbed (₱150) and lie down. Resting brings your health back.',1,10);this.lieT=0;
-  await this.until(()=>{if(LOUNGE.lie)this.lieT+=1/60;return LOUNGE.lie&&(FIGHT.hp>=99||this.lieT>4)});this.goTo(null);FIGHT.hp=100;this.setT(1,14);STORY.card(null);toast('Health full: lekker!',1.8);this.talk(true);
+  await this.until(()=>{if(this.near(sb,3)&&!LOUNGE.slot()){const q=player.position,nb=bedNear(q.x,q.z,0);if(nb&&Math.hypot(nb[0]-sb[0],nb[1]-sb[1])>1){sb=nb;this.goTo(sb)}}return !!LOUNGE.slot()||!!LOUNGE.lie});if(!LOUNGE.lie)STORY.card('Sunbathe',(usedTouch||APP?'Tap the yellow SUNBATHE button':'Press E')+' to rent the sunbed (₱150) and lie down. Resting brings your health back.',1,10);
+  /* 2.35 (bug #57): the yellow marker goes the moment you lie down; getting up early no longer leaves you stuck under it */
+  await this.until(()=>!!LOUNGE.lie);this.goTo(null);STORY.card(null);{const l0=performance.now();await this.until(()=>FIGHT.hp>=99||!LOUNGE.lie||performance.now()-l0>3500)}FIGHT.hp=100;this.setT(1,14);STORY.card(null);toast('Health full: lekker!',1.8);this.talk(true);
   /* trouble: a police officer walks up the beach */
   const p=player.position,c1p=this.land(p.x+2,p.z-24,1),cop=this.npc(this.COP,c1p[0],c1p[1]);this.talkTo=cop;this.npcTo(cop,[p.x+.8,p.z-2.2],1.5);this.st='cop';const cT0=performance.now();
   await this.until(()=>{const d=Math.hypot(cop.x-p.x,cop.z-p.z);if(d<2.6)return true;if(performance.now()-cT0>12000){cop.x=p.x+.8;cop.z=p.z-2.2;return true}const o=(this.npcs||[]).find(q=>q.P===cop);if(o&&!o.to&&d>=2.6)o.to=[p.x+.8,p.z-2.2];return false});   /* never wait forever: after 12 s he is simply there */
@@ -312,7 +339,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   const fe=document.getElementById('fate');if(!fe)return;fe.className='win l1w';fe.querySelector('b').textContent='LEVEL 2 COMPLETE';const sp=Math.max(0,this.spent0-CRIME.cash);
   fe.querySelector('small').innerHTML=STORY.C[this.mk].n+' is in jail!<br>Spent ₱'+sp.toLocaleString('en-US')+' · Beach cred '+(this.cred?'★'.repeat(this.cred):'none')+' · Mike\'s tips '+Object.keys(this.tips).length+' of 4<br><i>Next: get the bail money and break '+STORY.C[this.mk].n+' out</i>'+UNLOCK.html([['bangka','Bangkas'],['paraw','Sailing bangkas']],'Free roam is open too')+'<span class="sBtns"><button id="sNext3">LEVEL 3: BAIL ▸</button><button id="sAgain">PLAY AGAIN</button><button id="sFree">FREE-FOR-ALL ▸</button></span>';
   const tl=document.getElementById('tally');if(tl)tl.hidden=true;fe.hidden=false;
-  document.getElementById('sAgain').onclick=e=>{e.stopPropagation();location.search='?level2'};document.getElementById('sNext3').onclick=e=>{e.stopPropagation();location.search='?level3'};document.getElementById('sFree').onclick=e=>{e.stopPropagation();this.free()}},
+  document.getElementById('sAgain').onclick=e=>{e.stopPropagation();goPage('?level2')};document.getElementById('sNext3').onclick=e=>{e.stopPropagation();goPage('?level3')};document.getElementById('sFree').onclick=e=>{e.stopPropagation();this.free()}},
  rideStep(dt){const m=this.bm,P=this.bpath;if(!m||!P)return;this.rideT+=dt;const T=24,k=Math.min(1,this.rideT/T),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,f=e*(P.length-1),i=Math.min(P.length-2,Math.floor(f)),u=f-i;
   const x=P[i][0]+(P[i+1][0]-P[i][0])*u,z=P[i][1]+(P[i+1][1]-P[i][1])*u;let wv=0;try{wv=seaWave(x,z)*.6}catch(e){}m.position.set(x,-.15+wv,z);const yw=Math.atan2(-(P[i+1][1]-P[i][1]),P[i+1][0]-P[i][0]);this.byaw+=(yw-this.byaw)*Math.min(1,dt*2);m.rotation.set(0,this.byaw,Math.sin(this.rideT*1.1)*.02);
   try{let G=null;m.traverse(o=>{if(!G&&o.isMesh&&o.geometry.attributes.position.count>300)G=o.geometry});const h=this.wkP;if(G&&h&&dt>0){const D=WAKE.dim(G),v=Math.hypot(x-h[0],z-h[1])/dt;WAKE.boat(m,x,z,this.byaw,v,D,D.out)}this.wkP=[x,z]}catch(e){}},
@@ -350,20 +377,25 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
    const T=this.target;this.bc.visible=!!T&&!STORY.lock;if(T)this.bc.position.set(T.x,heightAt(T.x,T.z),T.z)}catch(e){}
   if((this.cT=(this.cT||0)-dt)<=0){this.cT=2;try{this.clearSpot()}catch(e){}}
   /* at dinner they eat and drink: forks up to the mouth, glasses raised after every round */
-  if(this.st==='dinner'||this.st==='sunset'){this.sip=Math.max(0,(this.sip||0)-dt);let i=0;for(const g of this.seated||[]){const M=g.userData.M;if(!M)continue;const ph=(this.t*.55+i*.37)%1,bite=this.props&&this.props.length?Math.max(0,Math.sin(Math.min(1,ph/.3)*Math.PI)):0;
-    M.arms[1].rotation.x=-1.2-bite*.95;M.arms[0].rotation.x=-1.2-(this.sip>0?Math.max(0,Math.sin((this.sip/3)*Math.PI))*1.5:0);if(M.head)M.head.rotation.x=-bite*.15;i++}}
+  try{this.dine(dt)}catch(e){if(!this.dineE){this.dineE=1;console.warn('dine',e)}}
   /* the restaurant roof fades away while you sit and eat, so it never blocks the view */
   if(this.roof){const want=(this.st==='dinner'||this.st==='sunset'||this.st==='eat'&&this.near(this.L2W(0,1.6),9))?.0:1,m=this.roof.material;m.opacity+=(want-m.opacity)*Math.min(1,dt*3);this.roof.visible=m.opacity>.03;m.depthWrite=m.opacity>.9}
   /* the target arrow bobs over where to go */
   if(this.mark){const T=this.target;this.mark.visible=!!T;if(T)this.mark.position.set(T.x,heightAt(T.x,T.z)+2.4+Math.sin(this.t*3)*.25,T.z)}
   /* lost? a big arrow over your head points the way, and a trail of dots on the ground leads there */
-  try{const T=this.target||(this.st!=='done'&&STORY.HG?{x:STORY.HG.cx,z:STORY.HG.cz}:null),q=player.position,dd=T?Math.hypot(T.x-q.x,T.z-q.z):0,show=!!T&&dd>10&&player.visible&&!STORY.lock;
-   if(!this.wayA){const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:'#ffd34d',depthTest:false}),k=new THREE.MeshBasicMaterial({color:'#1b1622',depthTest:false});
-    const h=new THREE.Mesh(new THREE.ConeGeometry(.55,1,4),m);h.rotation.x=Math.PI/2;h.position.z=.55;const st=new THREE.Mesh(B(.36,.12,1),m);st.position.z=-.3;const o=new THREE.Mesh(new THREE.ConeGeometry(.66,1.15,4),k);o.rotation.x=Math.PI/2;o.position.z=.55;o.scale.set(1,1,1);o.renderOrder=998;h.renderOrder=st.renderOrder=999;g.add(o,h,st);scene.add(g);this.wayA=g;
-    this.wayD=[];for(let i=0;i<10;i++){const d=new THREE.Mesh(new THREE.CircleGeometry(.28,10),m);d.rotation.x=-Math.PI/2;d.renderOrder=997;scene.add(d);this.wayD.push(d)}}
+  try{const T=this.target||(this.st!=='done'&&!this.d2&&!LOUNGE.lie&&STORY.HG?{x:STORY.HG.cx,z:STORY.HG.cz}:null),q=player.position,dd=T?Math.hypot(T.x-q.x,T.z-q.z):0,show=!!T&&dd>10&&player.visible&&!STORY.lock;
+   /* 2.35 (bug #55): a slim folded pointer like a compass needle, light and dark gold with a fine cream edge, instead of the big block arrow */
+   if(!this.wayA){const g=new THREE.Group(),mt=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthTest:false,depthWrite:false,fog:false,side:THREE.DoubleSide}),
+     half=(s,e)=>{const h=new THREE.Shape();h.moveTo(0,.60+e*1.7);h.quadraticCurveTo(s*(.07+e),.50,s*(.10+e),.38);h.lineTo(s*(.33+e),-.30);h.quadraticCurveTo(s*(.36+e),-.43-e,s*(.24+e*.4),-.38-e);h.lineTo(0,-.23-e);h.closePath();return new THREE.ShapeGeometry(h,8).rotateX(-Math.PI/2).rotateY(Math.PI)},
+     add=(geo,m,r)=>{const q=new THREE.Mesh(geo,m);q.renderOrder=r;q.frustumCulled=false;g.add(q)};
+    const ed=mt('#fff6dc',.95);add(half(1,.035),ed,998);add(half(-1,.035),ed,998);add(half(1,0),mt('#ffd766',1),999);add(half(-1,0),mt('#f0ac2b',1),999);scene.add(g);this.wayA=g;
+    const cv=new THREE.Shape();cv.moveTo(-.2,-.1);cv.lineTo(0,.12);cv.lineTo(.2,-.1);cv.lineTo(.2,-.2);cv.lineTo(0,.02);cv.lineTo(-.2,-.2);cv.closePath();const cg=new THREE.ShapeGeometry(cv).rotateX(-Math.PI/2).rotateY(Math.PI),m=new THREE.MeshBasicMaterial({color:'#ffd766',transparent:true,opacity:.8,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+    this.wayD=[];for(let i=0;i<10;i++){const d=new THREE.Mesh(cg,m);d.renderOrder=5;scene.add(d);this.wayD.push(d)}}
    this.wayA.visible=show;for(const d of this.wayD)d.visible=false;
-   if(show){const ux=(T.x-q.x)/dd,uz=(T.z-q.z)/dd;this.wayA.position.set(q.x,q.y+3.1+Math.sin(this.t*4)*.15,q.z);this.wayA.rotation.y=Math.atan2(ux,uz);
-    const n=Math.min(this.wayD.length,Math.floor((dd-3)/3));for(let i=0;i<n;i++){const s2=3+i*3+((this.t*2)%3),x=q.x+ux*s2,z=q.z+uz*s2,d=this.wayD[i];d.position.set(x,heightAt(x,z)+.08,z);d.visible=true;d.scale.setScalar(1-i*.06)}}}catch(e){}
+   if(show){const ux=(T.x-q.x)/dd,uz=(T.z-q.z)/dd;this.wayA.position.set(q.x,q.y+2.75+Math.sin(this.t*2.4)*.05,q.z);
+    /* laid flat it points the way; tipped a little toward the camera so its shape shows */
+    {const cx=pcam.position.x-q.x,cz=pcam.position.z-q.z,cl=Math.hypot(cx,cz)||1,Q=this.wQ||(this.wQ=new THREE.Quaternion()),A=this.wV||(this.wV=new THREE.Vector3());this.wYw=this.wYw==null?Math.atan2(ux,uz):this.wYw+wrapA(Math.atan2(ux,uz)-this.wYw)*Math.min(1,dt*8);this.wayA.quaternion.setFromAxisAngle(A.set(cz/cl,0,-cx/cl),.62).multiply(Q.setFromAxisAngle(A.set(0,1,0),this.wYw))}
+    const n=Math.min(this.wayD.length,Math.floor((dd-3)/3));for(let i=0;i<n;i++){const s2=3+i*3+((this.t*2)%3),x=q.x+ux*s2,z=q.z+uz*s2,d=this.wayD[i];d.position.set(x,heightAt(x,z)+.08,z);d.visible=true;d.rotation.y=Math.atan2(ux,uz);d.scale.setScalar(1.25-i*.07)}}}catch(e){}
   /* stay near the resort tonight */
   const H=STORY.HG,p=player.position;if(H&&this.st!=='done'&&!this.d2&&!['shop','swim','sail','sunbed','asleep'].includes(this.st)){const d=Math.hypot(p.x-H.cx,p.z-H.cz);if(d>85){const k=85/d;p.x=H.cx+(p.x-H.cx)*k;p.z=H.cz+(p.z-H.cz)*k;if(!(this.fT>this.t)){this.fT=this.t+4;toast("Mike's waiting for you at Nigi Nigi: follow the yellow arrow",2)}}}
   /* a few beers: a wobbly walk */
@@ -374,7 +406,7 @@ var LV2={on:false,st:'',t:0,beers:0,tips:{},spent0:0,
   if(this.dipCam){const c=this.dipCam;pcam.position.set(c.px,c.py,c.pz);pcam.lookAt(c.lx,c.ly,c.lz);return}
   if(this.st==='ride'&&this.bm){const b=this.bm.position,a=this.byaw+ORB.a,fx=Math.cos(a),fz=-Math.sin(a);pcam.position.set(b.x-fx*13+fz*9,b.y+5.5,b.z-fz*13-fx*9);pcam.lookAt(b.x+fx*4,b.y+1.2,b.z+fz*4);return}
   if((this.st==='dinner'||this.st==='sunset')&&R){const T=this.L2W(0,1.4),y=R.y;
-   if(this.st==='dinner'){const c=this.L2W(.6,4.4),a=ORB.a,ox=c[0]-T[0],oz=c[1]-T[1],ca=Math.cos(a),sa=Math.sin(a);pcam.position.set(T[0]+ox*ca-oz*sa,y+2.1,T[1]+ox*sa+oz*ca);pcam.lookAt(T[0],y+.95,T[1])}
+   if(this.st==='dinner'){const c=this.L2W(1.5,4.3),a=ORB.a,ox=c[0]-T[0],oz=c[1]-T[1],ca=Math.cos(a),sa=Math.sin(a);pcam.position.set(T[0]+ox*ca-oz*sa,y+2.1,T[1]+ox*sa+oz*ca);pcam.lookAt(T[0],y+.95,T[1])}
    else{const k=Math.min(1,this.t/6),B0=STORY.BEACH||{x:R.P[0]-70,z:R.P[1]},bx=B0.x+9,gy=Math.max(0,heightAt(bx,B0.z));pcam.position.set(bx,gy+2.4+k*1.2,B0.z+6-k*12);pcam.lookAt(B0.x-200,gy+1-k*3,B0.z)}}   /* a cut to the beach, looking west into the sunset over White Beach */
   /* asleep on the sunbeds: a slow, steady shot from the side and above, so the Zzz and the thief creeping in are both in view */
   else if(this.st==='asleep'&&this.bedCam){const C=this.bedCam,k=Math.min(1,(this.t-C.t0)/8),a=ORB.a,ca=Math.cos(a),sa=Math.sin(a),ox=C.ux*6.5-C.fx*4,oz=C.uz*6.5-C.fz*4,gy=Math.max(0,heightAt(C.x,C.z));

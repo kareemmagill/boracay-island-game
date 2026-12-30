@@ -17,14 +17,14 @@ var DLG={el:null,typing:null,next:null,voice:{},
  open(){if(this.el)return this.el;if(!this._any){this._any=1;document.addEventListener('click',e=>this.any(e),true)}const d=document.createElement('div');d.id='dlg';const stop=e=>e.stopPropagation();for(const ev of['pointerdown','pointerup','touchstart','touchend','mousedown'])d.addEventListener(ev,stop);
   d.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('button'))return;if(this.typing){this.typing();return}if(this.next){const f=this.next;this.next=null;f()}});
   (document.getElementById('frame')||document.body).appendChild(d);this.el=d;return d},
- close(){if(this.el)this.el.remove();this.el=null;this.typing=this.next=null},
+ close(){this.cur=null;if(this.el)this.el.remove();this.el=null;this.typing=this.next=null},
  blip(k){try{const S=SFX;if(!S||!S.on||!S.ctx)return;const c=S.ctx,W=this.who[k]||this.who.mike,o=c.createOscillator(),g=c.createGain(),t0=c.currentTime;o.type=W.w;o.frequency.value=W.f[0]+Math.random()*(W.f[1]-W.f[0]);
   g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.05,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+.07);o.connect(g);g.connect(S.master||c.destination);o.start(t0);o.stop(t0+.08)}catch(e){}},
  /* one line: resolves when the player taps after the text has finished typing */
- line(k,txt){const d=this.open(),W=this.who[k]||{n:k};
+ line(k,txt){this.cur=k;const d=this.open(),W=this.who[k]||{n:k};
   d.classList.toggle('dBig',!!this.big);d.innerHTML=this.face(k)+'<div class="dBody"><b>'+W.n+'</b><p></p><em class="dNext">NEXT ▶</em></div>';const p=d.querySelector('p'),m=d.querySelector('.dMouth'),em=d.querySelector('em');em.style.visibility='hidden';
   return new Promise(res=>{let i=0;const iv=setInterval(()=>{i++;p.textContent=txt.slice(0,i);if(m)m.classList.toggle('o',i%4<2&&/[a-z]/i.test(txt[i-1]||''));if(i%3===1&&/\S/.test(txt[i-1]||''))this.blip(k);if(i>=txt.length)done()},30);
    const done=()=>{clearInterval(iv);p.textContent=txt;if(m)m.classList.remove('o');this.typing=null;em.style.visibility='visible';this.next=res};this.typing=done})},
  /* answer buttons under the last line: resolves with the index picked */
- ask(k,opts){const d=this.open();d.classList.toggle('dBig',!!this.big);d.innerHTML=this.face(k)+'<div class="dBody"><b>'+((this.who[k]||{}).n||'')+'</b><div class="dOpts"></div></div>';const o=d.querySelector('.dOpts');
+ ask(k,opts){this.cur=null;const d=this.open();d.classList.toggle('dBig',!!this.big);d.innerHTML=this.face(k)+'<div class="dBody"><b>'+((this.who[k]||{}).n||'')+'</b><div class="dOpts"></div></div>';const o=d.querySelector('.dOpts');
   return new Promise(res=>{opts.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();this.blip(k);res(i)};o.appendChild(b)})})}};

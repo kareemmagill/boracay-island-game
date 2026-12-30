@@ -100,6 +100,8 @@ var SFX=(function(){
   boom(x,z){const o=out(x,z,1.6,2.6,240);nz(o,2.2,1.4,'lowpass',1100,50,.6,0,true,.01);tone(o,'sine',75,26,1.4,1.1);nz(o,.35,.9,'lowpass',4500,500);nz(o,1.2,.25,'highpass',2500,4000,.7,.2,false,.05)},
   thud(x,z,v){const o=out(x,z,v||1,.5);tone(o,'sine',95,38,.3,.8);nz(o,.18,.5,'lowpass',500,120)},
   crash(x,z,k){const o=out(x,z,Math.min(1.4,.4+k*.08),.9);nz(o,.45,.9,'lowpass',2600,200,.8);tone(o,'sine',80,35,.35,.8);nz(o,.6,.3,'highpass',3000,5000,2,.05)},
+  /* 2.35 (bug #52): through a wormhole: sucked in, a rising warble, a thump as you come out, and a shimmer dying away */
+  worm(){const o=out(null,null,1.3,1.9);if(!o)return;nz(o,.55,.75,'bandpass',260,4200,2.4,0,false,.32);tone(o,'sine',80,920,.52,.42,0);tone(o,'triangle',121,1390,.52,.2,.02);tone(o,'sine',560,46,.42,.85,.5);nz(o,.8,.55,'lowpass',4600,220,1,.5);[1568,2093,2637,3136].forEach((f,i)=>tone(o,'sine',f,f*.99,.5,.11,.58+i*.08))},
   way(){const o=out(null,null,.8,1);tone(o,'triangle',1319,1319,.12,.24,0);tone(o,'triangle',1976,1976,.22,.22,.09)},
 coin(n){const o=out(null,null,.8,1);const f=[1568,2093,2637];const k=n>300?3:n>80?2:1;for(let i=0;i<k;i++)tone(o,'triangle',f[i],f[i],.16,.28,i*.07);nz(o,.05,.08,'highpass',6000,6000,1)},
   till(){const o=out(null,null,1,1.4);nz(o,.12,.4,'bandpass',900,400,1.2);tone(o,'triangle',2093,2093,.5,.35,.12);tone(o,'triangle',2637,2637,.7,.3,.2);for(let i=0;i<5;i++)tone(o,'triangle',rnd(1800,3200),0,.08,.12,.3+i*.05)},

@@ -123,7 +123,7 @@ Object.assign(LV2,{BAIL:30000,
   const how={bail:'paid the bail',bribe:'bribed the desk officer',break:'broke '+STORY.C[this.mk].n+' out'}[this.how]||'got '+STORY.C[this.mk].n+' out';
   fe.querySelector('small').innerHTML=STORY.C[this.mk].n+' is free: you '+how+'.<br>Dogs in your pack '+PET.pets().length+' · Banked ₱'+Math.round(SHOPS.bank||0).toLocaleString('en-US')+'<br><i>Next: the Bulabog Bullies</i><p class="ffa" style="margin:.6em 0;color:#ffe9a8;font-size:.95em"><b>No Level 4 yet.</b> The island is yours: a free-for-all, at your own risk.</p><span class="sBtns"><button id="sAgain">PLAY AGAIN</button><button id="sFree">FREE-FOR-ALL ▸</button></span>';
   const tl=document.getElementById('tally');if(tl)tl.hidden=true;fe.hidden=false;
-  document.getElementById('sAgain').onclick=e=>{e.stopPropagation();location.search='?level3'};document.getElementById('sFree').onclick=e=>{e.stopPropagation();this.free()}}
+  document.getElementById('sAgain').onclick=e=>{e.stopPropagation();goPage('?level3')};document.getElementById('sFree').onclick=e=>{e.stopPropagation();this.free()}}
 });
 Object.assign(LV2.CALL,{morning3:'I am at the Nigi Nigi gate, boet. Follow the marker.',bank3:'Walk into the bank by the yellow marker and tap DEPOSIT.',dogs3:'Walk up to a beach dog and give it a pat. Three of them.',
  pick3:'Creep up behind a tourist and lift the wallet. Sunbathers on their fronts are easiest.',gun3:'Nonoy is by the yellow marker. Five thousand cash for the pistol.',holdup3:'Gun out, stand at the restaurant till and hold ROB TILL.',

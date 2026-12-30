@@ -98,6 +98,13 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   scene.add(g);this.portG=g},
  /* Nigi Nigi Nu Noos: a Balinese-style garden resort. The map already has its footprint (a 6 m block): dress it as two
     storeys of dark timber and white render under a tall, steep thatched roof, with a carved entrance gate and its name board */
+ /* 2.35 (bug #54): a small thatched roof: two slopes of three overlapping layers of cogon grass, a bundled ridge, crossed bamboo at each end.
+    w along the ridge, d front to back, h high; it sits on y=0. One mesh */
+ thatch(w,d,h,mat){const G=new THREE.Group(),a=Math.atan2(h,d/2),L=Math.hypot(h,d/2),put=(geo,c,x,y,z,rx,rz)=>{const m=new THREE.Mesh(geo,toon({color:c}));m.position.set(x,y,z);m.rotation.set(rx||0,0,rz||0);G.add(m)},CY=(r,l)=>new THREE.CylinderGeometry(r,r,l,7);
+  for(const s of[-1,1]){for(let i=0;i<3;i++){const u=(i+.5)/3,l=L/3*1.42;put(B(w-i*.05,.1,l),['#a3854c','#b4965a','#c4a86c'][i],0,h*u+.05+i*.012,s*(d/2)*(1-u),s*(a-.09));put(B(w-i*.05+.02,.045,.05),'#8a6e3e',0,h*(i/3)+.055+i*.012,s*((d/2)*(1-i/3)+.015),0)}
+   for(const e of[-1,1])put(CY(.04,L+.5),'#7a5a30',e*(w/2+.02),h/2+.1,s*d/4*.92,s*(a-Math.PI/2))}
+  put(CY(.1,w+.12),'#8a6e3e',0,h+.1,0,0,Math.PI/2);const n=Math.max(3,Math.round(w/.9));for(let i=0;i<n;i++)put(B(.07,.17,.3),'#6e5228',-w/2+.25+i*(w-.5)/(n-1),h+.1,0);
+  const r=new THREE.Mesh(mergeGroup(G),mat||kitMat);r.castShadow=true;return r},
  hotel(){const D=ISL.D;if(!D)return;const b=D.buildings.find(q=>/Nigi Nigi Nu Noos/i.test(q.n||''));if(!b)return;
   const n=b.p.length/2,P=[];for(let i=0;i<n;i++)P.push([b.p[2*i],-b.p[2*i+1]]);let cx=0,cz=0;for(const q of P){cx+=q[0]/n;cz+=q[1]/n}
   const e0=[P[1][0]-P[0][0],P[1][1]-P[0][1]],e1=[P[2][0]-P[1][0],P[2][1]-P[1][1]],L0=Math.hypot(...e0),L1=Math.hypot(...e1);let ry=Math.atan2(-e0[1],e0[0]);
@@ -108,13 +115,13 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   for(const sx of[-1,1])for(const sz of[-1,1])bx(.32,6.2,.32,'#4a2e1c',sx*(W/2+.05),3.1,sz*(Dp/2+.05));
   for(let k=-2;k<=2;k++){bx(.9,1.3,.06,'#3b2a20',k*(W/5),4.8,Dp/2+.03);bx(.9,1.6,.06,'#3b2a20',k*(W/5),1.6,Dp/2+.03)}
   /* the steep thatch: a four-sided pyramid, the eaves well out past the walls, with a second little roof cap on top */
-  const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(W,Dp)*.86,5.2,4,1),M('#b89a5e'));roof.rotation.y=Math.PI/4;roof.scale.set(W/Math.max(W,Dp),1,Dp/Math.max(W,Dp));roof.position.y=6.1+2.6;g.add(roof);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(W,Dp)*.86,5.2,4,1).rotateY(Math.PI/4),M('#b89a5e'));roof.scale.set(W/Math.max(W,Dp),1,Dp/Math.max(W,Dp));roof.position.y=6.1+2.6;g.add(roof);
   const cap=new THREE.Mesh(new THREE.ConeGeometry(.9,1.2,4),M('#8a6e3e'));cap.rotation.y=Math.PI/4;cap.position.y=11.6;g.add(cap);
   /* the gate and name board on the path side, and frangipani and palms in the garden */
   const nt=this.tex(512,128,(c,w,h)=>{c.fillStyle='#3b2a20';c.fillRect(0,0,w,h);c.strokeStyle='#d8b56a';c.lineWidth=6;c.strokeRect(6,6,w-12,h-12);c.fillStyle='#f6e7c2';c.textAlign='center';c.textBaseline='middle';
    c.font='bold 46px Georgia,serif';c.fillText('Nigi Nigi Nu Noos',w/2,52);c.font='italic 26px Georgia,serif';c.fillText('"e" Nu Nu Noos · Beach Resort',w/2,98)});
   const gz=Dp/2+3.2;for(const sx of[-1,1])bx(.7,3,.7,'#7a6a58',sx*2.2,1.5,gz);bx(5.4,.5,.9,'#5a3a24',0,3.2,gz);
-  const gr=new THREE.Mesh(new THREE.ConeGeometry(3.6,1.6,4),M('#b89a5e'));gr.rotation.y=Math.PI/4;gr.scale.set(1,1,.45);gr.position.set(0,4.2,gz);gr.material=gr.material.clone();gr.material.transparent=true;g.add(gr);this.gateRoof=gr;
+  const gr=this.thatch(6.2,2.3,1.15,toon({vertexColors:true,flatShading:true,side:THREE.DoubleSide,transparent:true}));gr.position.set(0,3.42,gz);g.add(gr);this.gateRoof=gr;
   const nb=new THREE.Mesh(new THREE.PlaneGeometry(3.6,.9),new THREE.MeshBasicMaterial({map:nt}));nb.position.set(0,2.5,gz+.4);g.add(nb);
   const nb2=nb.clone();nb2.rotation.y=Math.PI;nb2.position.z=gz-.4;g.add(nb2);
   for(const [x,z] of[[-W/2-2,Dp/2+1.5],[W/2+2,Dp/2+1.2],[-W/2-1.5,-Dp/2-1],[W/2+1.8,-Dp/2-1.4]]){bx(.18,1.6,.18,'#6a5a4a',x,.8,z);const f=new THREE.Mesh(new THREE.IcosahedronGeometry(.9,0),M('#3f8a3c'));f.position.set(x,1.9,z);g.add(f);
@@ -125,7 +132,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   /* more Nigi Nigi signs wherever you come into the resort: at the road entrance and at the beach entrance */
   this.signs=[];const post=(x,z,face)=>{if(pushOutB(x,z,1.4))return;const sg=new THREE.Group(),y=heightAt(x,z);sg.position.set(x,y,z);sg.rotation.y=face;
    const p=(w,h,d,col,px,py,pz)=>{const m=new THREE.Mesh(B(w,h,d),M(col));m.position.set(px,py,pz);m.castShadow=true;sg.add(m)};for(const sx of[-1,1])p(.22,2.6,.22,'#4a2e1c',sx*1.75,1.3,0);p(4,.14,.4,'#5a3a24',0,2.65,0);
-   const r=new THREE.Mesh(new THREE.ConeGeometry(2.6,.9,4),M('#b89a5e'));r.rotation.y=Math.PI/4;r.scale.set(1,1,.3);r.position.y=3.15;sg.add(r);
+   const r=this.thatch(4.5,1.35,.6);r.position.y=2.7;sg.add(r);
    for(const k of[1,-1]){const b=new THREE.Mesh(new THREE.PlaneGeometry(3.3,.82),new THREE.MeshBasicMaterial({map:nt}));b.position.set(0,1.95,k*.13);if(k<0)b.rotation.y=Math.PI;sg.add(b)}
    p(3.4,.9,.2,'#3b2a20',0,1.95,0);scene.add(sg);this.signs.push(sg);try{addCirc(x+Math.cos(face)*1.75,z-Math.sin(face)*1.75,.25,0);addCirc(x-Math.cos(face)*1.75,z+Math.sin(face)*1.75,.25,0)}catch(e){}};
   try{const q=navSnap(navGraph('veh'),cx,cz);if(q){const dx=q.x-cx,dz=q.z-cz,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;let x=q.x-ux*3.2,z=q.z-uz*3.2;
@@ -246,15 +253,17 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   if(P.ride){if(P.ride!==1&&P.rideOn)P.rideOn.remove(P.ride);P.ride=null;P.R.mesh.visible=true;const s=Math.sin(car.yaw),c=Math.cos(car.yaw);P.x=car.x+s*1.8;P.z=car.z+c*1.8}
   /* side by side on the lead's right, holding hands: the partner matches the lead's own steps, then closes the gap */
   const p=player.position,hd=pAnim.head||0,tx=p.x-Math.cos(hd)*.62,tz=p.z+Math.sin(hd)*.62,dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);
-  const lp=this.lp||[p.x,p.z],vx=(p.x-lp[0])/Math.max(dt,1e-3),vz=(p.z-lp[1])/Math.max(dt,1e-3);this.lp=[p.x,p.z];const lv=Math.min(9,Math.hypot(vx,vz));
-  if(d>25){P.x=tx;P.z=tz}else{const k=Math.min(1,dt*(d>3?2:5));let nx=P.x+(lv<9?vx*dt:0)+dx*k,nz=P.z+(lv<9?vz*dt:0)+dz*k;const o=pushOutB(nx,nz,.25);if(o){nx+=o[0];nz+=o[1]}P.x=nx;P.z=nz}
-  const walking=lv>.3||d>.6;P.hd=d>1.5?Math.atan2(dx,dz):hd;if(walking)P.ph+=dt*Math.max(lv,1.2)*2.6;
-  const M=P.M,swim=typeof SEA!=='undefined'&&SEA.sw&&seaDepth(P.x,P.z)>.9;
-  if(swim){/* in the sea: side by side with the lead, a metre and a half to the right, doing the crawl */
-   const sh=SEA.sh||hd,sx=p.x-Math.cos(sh)*1.5,sz=p.z+Math.sin(sh)*1.5;P.x+=(sx-P.x)*Math.min(1,dt*3);P.z+=(sz-P.z)*Math.min(1,dt*3);P.hd=sh;P.ph+=dt*(1.5+(SEA.sv||0)*1.6);this.hold=false;
-   M.g.position.set(P.x,-.62+Math.sin(P.ph*2)*.04,P.z);M.g.rotation.set(0,sh,0);M.body.rotation.x=1.32;M.body.position.y=.55;
-   const a=P.ph*2.2;M.arms[0].rotation.set(-Math.PI+Math.sin(a)*2.4,0,0);M.arms[1].rotation.set(-Math.PI-Math.sin(a)*2.4,0,0);M.legs[0].rotation.x=Math.sin(a*2)*.35;M.legs[1].rotation.x=-Math.sin(a*2)*.35;P.R.pose();return}
-  if(M.body.rotation.x){M.body.rotation.x=0;M.body.position.y=0}
+  const lp=this.lp||[p.x,p.z],vx=(p.x-lp[0])/Math.max(dt,1e-3),vz=(p.z-lp[1])/Math.max(dt,1e-3);this.lp=[p.x,p.z];const lv=Math.min(9,Math.hypot(vx,vz)),swim=typeof SEA!=='undefined'&&SEA.sw&&seaDepth(P.x,P.z)>.9;
+  if(d>25){P.x=tx;P.z=tz}else if(!swim){const k=Math.min(1,dt*(d>3?2:5));let nx=P.x+(lv<9?vx*dt:0)+dx*k,nz=P.z+(lv<9?vz*dt:0)+dz*k;const o=pushOutB(nx,nz,.25);if(o){nx+=o[0];nz+=o[1]}P.x=nx;P.z=nz}
+  const walking=lv>.3||d>.6;if(!swim)P.hd=d>1.5?Math.atan2(dx,dz):hd;if(walking)P.ph+=dt*Math.max(lv,1.2)*2.6;
+  const M=P.M;
+  if(swim){/* 2.35 (bug #56): in the sea, each with their own water: about two and a half metres off the lead's right, drifting a little nearer and
+     further, ahead and behind. Shannon does the breaststroke, Tox the crawl */
+   const sh=SEA.sh||hd,T=this.t+(LV2.t||0),of=2.5+.35*Math.sin(T*.37),al=-.35+.55*Math.sin(T*.23+1),sx=p.x-Math.cos(sh)*of+Math.sin(sh)*al,sz=p.z+Math.sin(sh)*of+Math.cos(sh)*al,ox=P.x,oz=P.z,q=Math.min(1,dt*1.8);
+   P.x+=(lv<9?vx*dt*.9:0)+(sx-P.x)*q;P.z+=(lv<9?vz*dt*.9:0)+(sz-P.z)*q;const pv=Math.min(5,Math.hypot(P.x-ox,P.z-oz)/Math.max(dt,1e-3));P.sv=(P.sv||0)+(pv-(P.sv||0))*Math.min(1,dt*4);
+   P.hd=P.swm?P.hd+wrapA(sh-P.hd)*Math.min(1,dt*2.5):sh;P.swm=1;this.hold=false;const br=P.mk==='sharon',mv=P.sv>.45;P.sw=(P.sw||1.3)+dt*(mv?.75+P.sv*.2:.8);
+   M.g.position.set(P.x,p.y+Math.sin(T*1.9)*.03,P.z);M.g.rotation.set(0,P.hd,0);swimStroke(M,br,P.sw,mv);P.R.pose();swimWater('swim2',P.x,P.z,P.hd,mv?P.sv:0,br,P.sw,dt);return}
+  if(P.swm){P.swm=0;for(const o of [...M.arms,...M.legs,...M.arms.map(a=>a.elbow),...M.legs.map(l=>l.knee),M.body,M.head])if(o)o.rotation.set(0,0,0);M.body.position.set(0,0,0)}
   this.hold=d<1;M.arms[1].rotation.z=this.hold?.42:0;sbPose(P,walking,near);if(this.hold)M.arms[1].rotation.x*=.3;P.R.pose()},
  /* the lead's right hand reaches for the partner's (after the player model has been posed this frame) */
  hands(){if(!(this.on||typeof LV2!=='undefined'&&LV2.on)||!this.mate||car.driving||!this.hold||!PL3D.cur||!PL3D.cur.arms)return;const A=PL3D.cur.arms[0];A.rotation.z=-.42;A.rotation.x*=.3;if(PL3D.cur.rig&&PL3D.cur.rig.pose)PL3D.cur.rig.pose()},
@@ -386,7 +395,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   const tl=document.getElementById('tally');if(tl)tl.hidden=true;f.hidden=false;
   /* a proper congratulations moment: the buttons only come up after a few seconds, so a tap that was walking you in can't skip it */
   {const sb=f.querySelector('.sBtns');if(sb){sb.style.visibility='hidden';sb.style.opacity='0';setTimeout(()=>{sb.style.visibility='';sb.style.transition='opacity .6s';sb.style.opacity='1'},5000)}}
-  try{this.l1send()}catch(e){console.warn('l1 board',e)}document.getElementById('sNext').onclick=e=>{e.stopPropagation();location.search='?level2'};document.getElementById('sAgain').onclick=e=>{e.stopPropagation();location.search='?level1'};document.getElementById('sFree').onclick=e=>{e.stopPropagation();if(PROG.n<PROG.FREE){toast(PROG.why(null),3);return}this.free()}}},
+  try{this.l1send()}catch(e){console.warn('l1 board',e)}document.getElementById('sNext').onclick=e=>{e.stopPropagation();goPage('?level2')};document.getElementById('sAgain').onclick=e=>{e.stopPropagation();goPage('?level1')};document.getElementById('sFree').onclick=e=>{e.stopPropagation();if(PROG.n<PROG.FREE){toast(PROG.why(null),3);return}this.free()}}},
  /* back to the tricycle terminal at the jetty, ready to get a ride */
  /* Level 1 steering helper: the ride is steered toward a point a little way ahead along the route; your own steering still wins,
     and the further you drift off the route the harder it pulls you back */
@@ -452,7 +461,7 @@ const STORY={on:false,lock:false,st:'',t:0,lead:null,mate:null,seen:{},HOTEL:{x:
   try{for(const v of VEH)if(v){v.burnT=null;if(v.broke&&v!==this.cpV){v.broke=0;v.hp=dmgMax(v)}}}catch(e){}
   try{for(const o of BFIRE.on)bfxEnd(o);BFIRE.on.length=0;BFIRE.heat.clear()}catch(e){}try{DMG.n=0;DMG.mesh.count=0}catch(e){}try{SARI.fixAll()}catch(e){}},
  fail(why){if(!this.on||this.st==='done')return;this.st='done';this.card(null);setTimeout(()=>{const f=document.getElementById('fate');if(!f)return;const sm=f.querySelector('small');if(sm)sm.innerHTML=(sm.innerHTML||'')+'<br><span class="sBtns"><button id="sAgain">TRY AGAIN</button></span>';
-  const b=document.getElementById('sAgain');if(b)b.onclick=e=>{e.stopPropagation();location.search='?level1'}},600)},
+  const b=document.getElementById('sAgain');if(b)b.onclick=e=>{e.stopPropagation();goPage('?level1')}},600)},
  free(){try{WORM.clear()}catch(e){}try{navGraph('veh').blockCh=null}catch(e){}try{NET.fr=true;NET.event('ffa')}catch(e){}const f=document.getElementById('fate');if(f)f.hidden=true;this.on=false;PEACE=false;this.lock=false;document.body.classList.remove('story','stickHint');
   for(const g of this.bars||[])scene.remove(g);for(const r of this.closedR||[])r.closed=0;this.pts=null;if(this.mate){if(this.mate.ride&&this.mate.ride!==1&&this.mate.rideOn)this.mate.rideOn.remove(this.mate.ride);scene.remove(this.mate.R.mesh)}this.mate=null;toast('Free roam: the whole island is open',2.5)},
  /* ---- HUD: a tutorial card (title, text, OK) and a corner button ---- */

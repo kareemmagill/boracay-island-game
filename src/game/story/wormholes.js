@@ -33,9 +33,13 @@ var WORM={g:[],dbg:null,tex:null,
  step(dt){if(!this.g.length)return;const veh=car.driving&&car.spawned,p=player.position,x=veh?car.x:p.x,z=veh?car.z:p.z;
   for(const g of this.g){g.ra.disc.rotation.z-=dt*2.6;g.rb.disc.rotation.z+=dt*1.4;g.cd=Math.max(0,g.cd-dt);
    if(g.cd>0)continue;const dx=x-g.a[0],dz=z-g.a[1];if(dx*dx+dz*dz<4.6*4.6)this.warp(g,veh)}},
- warp(g,veh){g.cd=4;const [x,z]=g.b,[ux,uz]=g.db,ox=x+ux*6,oz=z+uz*6;
+ /* 2.35 (bug #52): nothing to run into on the far side: traffic is taken off the road 80 m ahead of the exit and 35 m behind, anything
+    left standing in the lane too, and no new traffic turns up there for 6 seconds */
+ clearExit(ox,oz,ux,uz){let n=0;for(const v of VEH.slice()){if(v===car||v.pol||v.story)continue;const dx=v.x-ox,dz=v.z-oz,al=dx*ux+dz*uz,la=Math.abs(dz*ux-dx*uz);
+   if(v.mode==='ai'?al>-35&&al<80&&la<14:!v.wk&&al>-5&&al<32&&la<2){removeVeh(v);n++}}TRAF.quiet={x:ox+ux*25,z:oz+uz*25,r:70,t:t+6};return n},
+ warp(g,veh){g.cd=4;const [x,z]=g.b,[ux,uz]=g.db,ox=x+ux*6,oz=z+uz*6;try{this.cleared=this.clearExit(ox,oz,ux,uz)}catch(e){console.warn('worm exit',e)}
   if(veh){const sp=Math.max(4,Math.hypot(car.vx,car.vz));car.x=ox;car.z=oz;car.yaw=Math.atan2(-uz,ux);car.yr=0;car.vx=ux*sp;car.vz=uz*sp}
   else{player.position.x=ox;player.position.z=oz;try{TAPGO.stop()}catch(e){}}
   try{const f=document.createElement('div');f.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none;background:radial-gradient(circle,#fff 0%,#c9b6ff 45%,#5fd3f0 100%);opacity:.95;transition:opacity .7s';document.body.appendChild(f);requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.opacity='0'}));setTimeout(()=>f.remove(),900)}catch(e){}
-  try{SFX.P.way()}catch(e){}toast('WORMHOLE! '+Math.round(g.sb-g.sa)+' m of empty road skipped',2.4)},
+  try{SFX.P.worm()}catch(e){}toast('WORMHOLE! '+Math.round(g.sb-g.sa)+' m of empty road skipped',2.4)},
  clear(){for(const g of this.g)for(const r of [g.ra,g.rb]){scene.remove(r.G);r.G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}this.g.length=0}};

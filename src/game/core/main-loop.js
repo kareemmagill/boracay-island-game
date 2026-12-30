@@ -14,6 +14,8 @@ function loopBody(){
  if(AO.busy){clock.getDelta();(loop.q=1,requestAnimationFrame(loop));return}   /* 2.25: the shading is being worked out behind the loading screen: drawing the game as well made that ten times slower */
  if(window.__SIDE){clock.getDelta();(loop.q=1,requestAnimationFrame(loop));return}   /* 2.11: device held sideways: paused behind the turn-upright screen */
  if(typeof SVC!=='undefined'&&SVC.hold){clock.getDelta();(loop.q=1,requestAnimationFrame(loop));return}   /* a hotel / hospital / pharmacy card or the check-in fade is up: paused */
+ /* 2.35 (bug #49): reporting a bug pauses the game, from the moment the button is held: nobody can cuff you while you type */
+ if(typeof BUGREP!=='undefined'&&BUGREP&&BUGREP.hold()){clock.getDelta();const k=R.domElement.width*1e4+R.domElement.height;if(BUGREP.want||k!==BUGREP.rk){BUGREP.rk=k;R.render(scene,curCam());if(BUGREP.want)BUGREP.shot(R.domElement)}(loop.q=1,requestAnimationFrame(loop));return}
  if(MAP.open){clock.getDelta();if(R.domElement.width!==WP.rw){WP.rw=R.domElement.width;R.render(scene,curCam())}drawMap(0);(loop.q=1,requestAnimationFrame(loop));return}   /* paused: only the map runs */
  const rdt0=Math.max(1e-3,Math.min(clock.getDelta(),0.05)),dt=rdt0*(WHEEL.open?.3:1)*PRAG.scale(rdt0)*(typeof POLES!=='undefined'&&POLES.slow||typeof STORY!=='undefined'&&STORY.dying?.35:1);t+=dt;FIG.before();
  if(camMode==='map')az+=(tAz-az)*Math.min(1,dt*8);
@@ -102,7 +104,7 @@ function loopBody(){
 
 /* 2.18 (bugs #38/#41): a safety net round each frame. Any error inside a frame used to stop the frames for good: the picture froze
    while the sound, the horn and the buttons carried on. Now the error is still logged (and shows in bug reports), and the game keeps going */
-function loop(){loop.q=loop.capped=FMETER.drew=0;const f0=performance.now();try{loopBody();FMETER.end(f0,loop.capped)}catch(e){loop.err=(loop.err|0)+1;if(loop.err<=5)setTimeout(()=>{throw e},0);try{R.render(scene,curCam())}catch(_){}}if(!loop.q)requestAnimationFrame(loop)}
+function loop(){if(window.LEAVING)return;loop.q=loop.capped=FMETER.drew=0;const f0=performance.now();try{loopBody();FMETER.end(f0,loop.capped)}catch(e){loop.err=(loop.err|0)+1;if(loop.err<=5)setTimeout(()=>{throw e},0);try{R.render(scene,curCam())}catch(_){}}if(!loop.q)requestAnimationFrame(loop)}
 size();setView(48);loop();
 // warm-up, a vehicle type per idle moment once the island is up, so taking one later does not stall a frame
 setTimeout(function warm(){if(!ISL.ready){setTimeout(warm,2000);return}let ti=0;const idle=window.requestIdleCallback||(f=>setTimeout(f,120));

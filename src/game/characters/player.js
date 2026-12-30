@@ -2,6 +2,21 @@
 // Each //@@ line starts a part; its number is its place in the game. How this works: src/README.md
 
 //@@ 1060 PL3D
+/* 2.35 (bug #56): the two strokes, face down in the water with the body's own up pointing ahead. ph counts strokes.
+   br: breaststroke (Shannon): a long glide, the hands sweep out and round under the chin while the head comes up to breathe, the heels are
+   drawn up and the legs kick round and together. Otherwise the crawl (Tox): one arm reaching over the water while the other pulls, the
+   body rolling with it and the feet fluttering. Not moving: upright, treading water */
+const SWIM_A=[[0,.07,1.93,.07],[.26,.07,1.95,.05],[.46,.50,1.70,.13],[.60,.40,1.40,.30],[.70,.11,1.34,.30],[.84,.07,1.66,.18],[1,.07,1.93,.07]];
+function swimStroke(M,br,ph,mv){const {body,legs,arms,head}=M,E=x=>x<=0?0:x>=1?1:x*x*(3-2*x),P2=Math.PI/2;
+ for(const o of [body,head,...arms,...legs])if(o)o.rotation.set(0,0,0);for(const a of arms)a.elbow.rotation.set(0,0,0);for(const l of legs)l.knee.rotation.set(0,0,0);
+ if(!mv){const s=Math.sin(ph*5),c=Math.cos(ph*5);body.position.set(0,-1.28+.03*s,0);body.rotation.x=.12;
+  arms.forEach((a,i)=>{const q=i?1:-1;a.rotation.set(-.75+.14*c,0,q*(.95+.3*s));a.elbow.rotation.x=-.55});legs.forEach((l,i)=>{const w=Math.sin(ph*5+i*Math.PI);l.rotation.set(-.55+.3*w,0,(i?1:-1)*.22);l.knee.rotation.x=.8-.45*w});if(head)head.rotation.x=-.12;return}
+ if(br){const u=ph%1;let k=0;while(u>SWIM_A[k+1][0])k++;const A=SWIM_A[k],N=SWIM_A[k+1],f=E((u-A[0])/(N[0]-A[0])),g=j=>A[j]+(N[j]-A[j])*f,up=E((u-.40)/.2)*(1-E((u-.66)/.22)),dr=E((u-.52)/.2)*(1-E((u-.76)/.13)),sp=E((u-.62)/.12)*(1-E((u-.84)/.14));
+  body.rotation.x=P2-.05-.17*up;body.position.set(0,-.04-.05*up,-.95);if(head)head.rotation.x=-.42-.35*up;
+  for(const i of [0,1]){const q=i?1:-1;FIG.reach(M,i,q*g(1),g(2),g(3),q,.1,-.35,1);legs[i].rotation.set(-.85*dr,0,q*(.42*dr+.5*sp));legs[i].knee.rotation.x=1.45*dr}}
+ else{const a=(ph*1.15%1)*Math.PI*2;body.position.set(0,-.02,-.95);body.rotation.set(P2-.03,.34*Math.sin(a),0);if(head)head.rotation.set(-.3,-.5*Math.max(0,Math.sin(a)),0);
+  arms.forEach((m,i)=>{const w=(a+(i?Math.PI:0))%(Math.PI*2);m.rotation.set(-Math.PI+w,0,(i?1:-1)*(w>Math.PI?.28*Math.sin(w-Math.PI):.05));m.elbow.rotation.x=w>Math.PI?-1.25*Math.sin(w-Math.PI):-.55*Math.sin(w)});
+  legs.forEach((l,i)=>{const w=Math.sin(a*3+i*Math.PI);l.rotation.x=.2*w;l.knee.rotation.x=.16+.14*Math.cos(a*3+i*Math.PI)})}}
 // the player as a real 3D figure: the sprite sheet's model (straw hat, teal shirt with yellow flowers, shades), one
 // merged draw call per weapon variant (rigModel), posed every frame from pAnim / FIGHT
 const PL3D={ok:null,v:{},cur:null,
@@ -33,8 +48,7 @@ const PL3D={ok:null,v:{},cur:null,
   M.fig.asleep=ko;M.fig.still=cuf||ko||pAnim.pose==='zap';M.fig.busy=!!(pAnim.pose||w||atk>=0||pAnim.pat||pAnim.pick||pAnim.guard>t||(typeof SNIPE!=='undefined'&&SNIPE.on));
   SPR.blob.visible=!sw&&!ko&&!bt&&pAnim.pose!=='horse'&&pAnim.pose!=='wbike';
   if(pAnim.pose==='zap'&&typeof zapPose==='function')zapPose(body,legs,arms,man);else if(cuf)PL3D.cuffPose(body,legs,arms);else if(ko){body.rotation.x=-Math.PI/2;body.position.set(0,.13,.95);arms[0].rotation.z=-1.25;arms[1].rotation.z=1.1;legs[0].rotation.z=-.18;legs[1].rotation.z=.12}
-  else if(sw){if(pAnim.walk){body.rotation.x=Math.PI/2;body.position.set(0,0,-.95);const a=-Math.PI+(t*3%4)*Math.PI/2*1;arms[0].rotation.x=a;arms[1].rotation.x=a+Math.PI;legs[0].rotation.x=Math.sin(t*9)*.25;legs[1].rotation.x=-legs[0].rotation.x}
-   else{const k=(Math.sin(t*3.2)+1)/2;body.position.y=-1.25;arms[0].rotation.z=-(1.15+k*.3);arms[1].rotation.z=1.15+k*.3;arms[0].rotation.x=arms[1].rotation.x=-.35;legs[0].rotation.x=-.2+k*.55;legs[1].rotation.x=.35-k*.55}}
+  else if(sw){const d=Math.max(0,Math.min(.1,t-(PL3D.swT||0)));PL3D.swT=t;PL3D.swP=(PL3D.swP||0)+d*(pAnim.walk?.75+SEA.sv*.2:.8);PL3D.swB=(typeof LV2!=='undefined'&&LV2.on?LV2.lead:typeof STORY!=='undefined'&&STORY.on?STORY.lead:null)==='sharon';swimStroke(M.fig,PL3D.swB,PL3D.swP,pAnim.walk)}
   else if(typeof SNIPE!=='undefined'&&SNIPE.on){body.rotation.x=Math.PI/2;body.position.set(0,.18,-.85);arms[0].rotation.set(-2.95,0,.12);arms[1].rotation.set(-2.75,0,-.25);legs[0].rotation.z=-.1;legs[1].rotation.z=.1}
   else if(kt){const k=pAnim.walk?1:0;body.rotation.x=-(.3+k*.14);arms[0].rotation.x=arms[1].rotation.x=-1.15-k*.1;legs[0].rotation.x=-.35;legs[1].rotation.x=.3}
   else if(pAnim.pose==='horse'||pAnim.pose==='skate')ridePose(body,legs,arms,man);

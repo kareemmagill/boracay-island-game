@@ -206,6 +206,7 @@ let grab=0,pull=false,seen=false;
   else if(c.cs==='leave'){if(heat>0&&c.sees&&(!CRIME.solo||c===CRIME.soloCop)){c.cs='resp'}else{c.gun=false;copMove(c,-dx+Math.cos(c.wa)*.3,-dz+Math.sin(c.wa)*.3,2.2,dt);sp=c.spd;if(d>60&&!polView(c.x,c.z)||d>150){dropCop(c);continue}}}
   if(Math.hypot(c.x-px,c.z-pz)>420&&c.cs!=='resp'&&!c.beat){dropCop(c);continue}
   {const h=heightAt(c.x,c.z);c.y=(h<0?islandElev(c.x,c.z):h)+.02}
+  /* 2.35: and the flat ones far away: whoever is moving is walking */{const mv=c.qx!=null&&dt>0?Math.hypot(c.x-c.qx,c.z-c.qz)/dt:0;c.qx=c.x;c.qz=c.z;if(fr<0&&sp<=.3&&mv>.8&&mv<12){c.wd+=mv*dt;sp=mv}}
   if(fr<0)fr=sp>.3?Math.floor(((c.wd/1.5)%1)*6):c.gun&&c.cs==='resp'?6:9;
   if(c.pT>0){c.pT-=dt;fr=11}else if(fr===7&&heat>=2&&!car.driving&&FIGHT.downT<=0)fr=c.pc!=null&&c.pc<.22?8:10;   // guard, a lean back to wind up, the jab
   c.fr=fr;if(n<24){IA.set([c.x,c.y,c.z],n*3);IB.set([c.dx,0,c.dz],n*3);IP.set([c.ph,fr,c.vk||0,1],n*4);n++}
@@ -396,10 +397,11 @@ function policeStep(dt){
  // cuffs: an officer holding on to you on foot (sprinting breaks free); at the door of a car that has stopped
  const need=heat>=3?3:2;S.grabN=R.grab;if(S.shoutT>0)S.shoutT-=dt;
  if(S.tackleT>0){S.tackleT-=dt;FIGHT.downT=Math.max(FIGHT.downT,.3);if(S.tackleT<=0&&!CRIME.state){if(S.cops.some(c=>c.hp>0&&c.st!=='down'&&Math.hypot(c.x-px,c.z-pz)<3)){S.busts++;bust()}else{S.arrestT=0;FIGHT.downT=0}}}
- else if(R.grab>=need&&!CRIME.state&&S.pv<5.8){   /* sprinting (7 m/s) breaks free */S.arrestT+=dt*(FIGHT.downT>0?3:1);if(S.arrestT>=1.1){S.arrestT=0;S.tackleT=1.3;FIGHT.downT=1.6;pAnim.walk=false;
+ else if(R.grab>=need&&!CRIME.state&&S.pv<5.8&&!(S.graceT>0)){   /* sprinting (7 m/s) breaks free */S.arrestT+=dt*(FIGHT.downT>0?3:1);if(S.arrestT>=1.1){S.arrestT=0;S.tackleT=1.3;FIGHT.downT=1.6;pAnim.walk=false;
    if(typeof knockDownPlayer==='function')knockDownPlayer();toast('Tackled! Face down in the sand',1.6);const fr=document.getElementById('frame');if(fr){fr.classList.remove('shake');void fr.offsetWidth;fr.classList.add('shake')}}}
  else S.arrestT=Math.max(0,S.arrestT-dt*2);
- if(R.pull&&!CRIME.state){if(S.pullT===0)toast('Police at the door: drive off or get pulled out',1.6);S.pullT+=dt;if(S.pullT>=1.6){S.pullT=0;S.busts++;bust()}}else S.pullT=Math.max(0,S.pullT-dt);
+ if(S.graceT>0)S.graceT-=dt;   /* 2.35: a breath after a bug report */
+ if(R.pull&&!CRIME.state&&!(S.graceT>0)){if(S.pullT===0)toast('Police at the door: drive off or get pulled out',1.6);S.pullT+=dt;if(S.pullT>=1.6){S.pullT=0;S.busts++;bust()}}else S.pullT=Math.max(0,S.pullT-dt);
  // the helicopter: searchlight on the player, a marksman firing down
  polHeliStep(dt,px,pz);
  if(heat>=5&&S.shotAt&&HELI.mode==='police'&&!CRIME.state&&(S.heliShot-=dt)<=0){S.heliShot=1.8+Math.random()*1.5;const d=Math.hypot(HELI.x-px,HELI.z-pz);if(d<45){POLICE.fw='uzi';polFire(HELI.x,HELI.y-1.2,HELI.z,d*.6,car.driving,12)}}

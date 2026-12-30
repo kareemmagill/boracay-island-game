@@ -48,15 +48,18 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
   b.style.cssText='position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 92px);z-index:60;font:900 11px system-ui;padding:5px 8px;border:2px solid #1b1622;border-radius:10px;background:#fff;color:#1b1622;box-shadow:2px 2px 0 #1b1622;opacity:.8;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none';
   let t0=0,raf=0,snap=null;const HOLD=1000,paint=k=>{b.style.background=k>0?'linear-gradient(90deg,#ff5a5a '+Math.round(k*100)+'%,#fff '+Math.round(k*100)+'%)':'#fff'},
    stop=e=>{e.stopPropagation();e.preventDefault&&e.cancelable&&e.preventDefault()},
-   end=done=>{cancelAnimationFrame(raf);const held=t0&&performance.now()-t0;t0=0;paint(0);if(!done&&held>0&&held<HOLD)try{toast('Hold the 🐞 button for a second to report a bug',1.6)}catch(e){}},
+   end=done=>{cancelAnimationFrame(raf);const held=t0&&performance.now()-t0;t0=0;this.down=0;paint(0);if(!done&&held>0&&held<HOLD)try{toast('Hold the 🐞 button for a second to report a bug',1.6)}catch(e){}},
    tick=()=>{if(!t0)return;const k=(performance.now()-t0)/HOLD;paint(Math.min(1,k));if(k>=1){end(true);this.press(snap);return}raf=requestAnimationFrame(tick)};
-  b.addEventListener('pointerdown',e=>{stop(e);snap=this.snap();t0=performance.now();try{b.setPointerCapture(e.pointerId)}catch(_){}raf=requestAnimationFrame(tick)});
+  b.addEventListener('pointerdown',e=>{stop(e);snap=this.snap();t0=performance.now();this.down=1;try{b.setPointerCapture(e.pointerId)}catch(_){}raf=requestAnimationFrame(tick)});
   b.addEventListener('pointerup',e=>{stop(e);end(false)});b.addEventListener('pointercancel',()=>end(true));b.addEventListener('pointerleave',()=>end(true));
   for(const ev of['touchstart','touchend','mousedown','mouseup','click','contextmenu'])b.addEventListener(ev,stop);
   (document.getElementById('frame')||document.body).appendChild(b)},
  /* the canvas is only readable right after it is drawn, so the frame loop calls shot() when want is set */
  shot(cv){this.want=0;try{const w=480,h=Math.round(w*cv.height/cv.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(cv,0,0,w,h);this.shotURL=c.toDataURL('image/jpeg',.6)}catch(e){this.shotURL=null}
   if(this.pend){const f=this.pend;this.pend=null;f()}},
+ /* true while the button is held or the report is open: the game stands still and goes quiet. Afterwards the police give you 3 seconds */
+ hold(){const on=!!(this.down||this.want||this.pend||document.getElementById('bugBox'));if(on!==!!this.hd){this.hd=on;try{const S=SFX;if(S.master&&S.ctx)S.master.gain.setTargetAtTime(on?0:S.on?S.vol:0,S.ctx.currentTime,.05)}catch(e){}
+   if(!on){this.rk=0;try{POLICE.arrestT=POLICE.pullT=0;POLICE.graceT=3}catch(e){}}}return on},
  press(s0){if(document.getElementById('bugBox'))return;const s=s0||this.snap();this.want=1;this.pend=()=>this.box(s);setTimeout(()=>{if(this.pend){const f=this.pend;this.pend=null;f()}},600)},
  /* what you typed is kept on the phone until it is sent, so a restart doesn't lose it */
  draft(v){try{if(v&&v.trim())localStorage.setItem('boracay.bugDraft',v);else localStorage.removeItem('boracay.bugDraft')}catch(e){}},

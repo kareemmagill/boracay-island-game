@@ -50,7 +50,7 @@ void main(){float d=abs(vA.x),b=vA.y,arm=vA.z,st=vA.w,hw=vB.x,ou=vB.y,ln=vB.z,tw
    let o=null;for(const q of S)if(q.key===key){o=q;break}
    if(!o){let bs=1e9;for(const q of S){const sc=q.key?(q.live?1e6-Math.hypot(q.x-focus.x,q.z-focus.z):1e3+q.t):0;if(sc<bs){bs=sc;o=q}}if(o.key&&o.live&&Math.hypot(hx-focus.x,hz-focus.z)>Math.hypot(o.x-focus.x,o.z-focus.z))return;o.key=key;o.n=0;o.h=0}
    if(o.n&&Math.hypot(hx-o.x,hz-o.z)>12)o.n=0;   /* it was moved, not sailed */
-   o.x=hx;o.z=hz;o.nx=s;o.nz=c;o.v=sp;o.hw=Math.max(.35,D.hw||.8);o.out=out||0;o.tw=tw||0;o.ln=D.hl*1.88;o.life=Math.min(13,6.5+D.hl*.22);o.live=1;o.t=this.T;this.on=1},
+   o.x=hx;o.z=hz;o.nx=s;o.nz=c;o.v=sp;o.man=D.man?1:0;o.hw=D.man?D.hw:Math.max(.35,D.hw||.8);o.out=out||0;o.tw=tw||0;o.ln=D.hl*1.88;o.life=D.man?4.2:Math.min(13,6.5+D.hl*.22);o.live=1;o.t=this.T;this.on=1},
   put(o,x,z,nx,nz,v,t){const i=o.h*6,q=o.q;q[i]=x;q[i+1]=z;q[i+2]=nx;q[i+3]=nz;q[i+4]=v;q[i+5]=t;o.h=(o.h+1)%M;if(o.n<M-1)o.n++},
   step(dt){this.T+=dt;if(!this.on)return;const T=this.T;let vi=0,rows=0,ii=0,any=0;
    for(const o of S){if(!o.key)continue;
@@ -59,7 +59,7 @@ void main(){float d=abs(vA.x),b=vA.y,arm=vA.z,st=vA.w,hw=vB.x,ou=vB.y,ln=vB.z,tw
     while(o.n&&T-o.q[((o.h-o.n+M)%M)*6+5]>o.life)o.n--;
     if(!o.n){if(!o.live)o.key=null;o.live=0;continue}any=1;const r0=rows;let cnt=0;
     for(let j=o.live?-1:0;j<o.n;j++){let x,z,nx,nz,v,age;if(j<0){x=o.x;z=o.z;nx=o.nx;nz=o.nz;v=o.v;age=0}else{const i=((o.h-1-j+M)%M)*6,q=o.q;x=q[i];z=q[i+1];nx=q[i+2];nz=q[i+3];v=q[i+4];age=T-q[i+5]}
-     const b=v*age,sp=.36*Math.pow(Math.min(1,8/v),.45),arm=o.hw*.55+b*sp,half=Math.max(arm+.3+b*.05,o.out+.5,o.tw+o.hw*.5),f=1-age/o.life,st=Math.min(1,Math.max(0,(v-.5)/3.2))*Math.min(1,f*1.7);
+     const b=v*age,sp=.36*Math.pow(Math.min(1,8/v),.45),arm=o.hw*.55+b*sp*(o.man?.62:1),half=Math.max(arm+.3+b*.05,o.out+.5,o.tw+o.hw*.5),f=1-age/o.life,st=Math.min(1,Math.max(0,(v-.5)/3.2))*Math.min(1,f*1.7)*(o.man?.62*f:1);   /* a swimmer's wake: narrower, thinner, gone sooner */
      for(let k=0;k<K;k++){const d=U[k]*half;V[vi]=x+nx*d;V[vi+1]=.075;V[vi+2]=z+nz*d;V[vi+3]=d;V[vi+4]=b;V[vi+5]=arm;V[vi+6]=st;V[vi+7]=o.hw;V[vi+8]=o.out;V[vi+9]=o.ln;V[vi+10]=o.tw;vi+=F}
      rows++;cnt++}
     for(let r=r0;r<r0+cnt-1;r++)for(let k=0;k<K-1;k++){const a=r*K+k,c=a+K;I[ii++]=a;I[ii++]=c;I[ii++]=a+1;I[ii++]=a+1;I[ii++]=c;I[ii++]=c+1}

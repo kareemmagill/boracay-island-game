@@ -74,6 +74,7 @@ const TRAF=(()=>{
  function spawn(warp){if(!cand.length)return false;const q=cand[Math.floor(Math.random()*cand.length)];if(Math.random()*.28>q.w)return false;
   const r=q.r,d=r.one||(Math.random()<.5?1:-1),ti=pick(r.rank>=2?MAIN:LANE),T=VT[ti];if(tooBig(T,r))return false;
   const kq=(Math.random()-.3)*.6,ph=Math.random()*6.3,off=pref(ti,r,kq,ph)*d;at(r,q.s);const px=X-TZ*off,pz=Z+TX*off,yaw=Math.atan2(-TZ*d,TX*d);
+  if(S.quiet&&t<S.quiet.t&&Math.hypot(px-S.quiet.x,pz-S.quiet.z)<S.quiet.r)return false;   /* 2.35: just out of a wormhole */
   if(!warp&&Math.hypot(px-CX,pz-CZ)<300&&seen(px,pz,T.len/2+2))return false;
   if(islandElev(px,pz)<.3||ISL.onSand(px,pz))return false;
   const fx=Math.cos(yaw),fz=-Math.sin(yaw),hl=Math.max(0,T.len/2-T.wid/2);for(let k=-1;k<=1;k++)if(pushOutB(px+fx*hl*k,pz+fz*hl*k,T.wid/2+.3))return false;
