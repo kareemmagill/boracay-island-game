@@ -34,7 +34,7 @@ addEventListener('keydown',e=>{
  if(typeof SVC!=='undefined'&&SVC.hold){if(SVC.card&&!e.repeat)SVC.key(k);e.preventDefault();return}
  if(MAP.open){if(k==='m'||k==='escape')toggleBigMap(false);else if(k==='='||k==='+')wpZoomBtn(1.8);else if(k==='-'||k==='_')wpZoomBtn(1/1.8);return}if(k==='tab')e.preventDefault();if(e.repeat&&K[k])return;K[k]=true;
  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&document.activeElement.tagName!=='BUTTON')e.preventDefault();
- if(k==='c')camCycle(); if(k==='p')togglePix(); if(k==='q'){tAz=snapAz(tAz-Math.PI/2);chase.off=snapOff(chase.off-Math.PI/2)} if(k==='z'){tAz=snapAz(tAz+Math.PI/2);chase.off=snapOff(chase.off+Math.PI/2)}
+ if(k==='c')camCycle(); if(k==='v')FPV.set(!FPV.on); if(k==='p')togglePix(); if(k==='q'){tAz=snapAz(tAz-Math.PI/2);chase.off=snapOff(chase.off-Math.PI/2)} if(k==='z'){tAz=snapAz(tAz+Math.PI/2);chase.off=snapOff(chase.off+Math.PI/2)}
  if(k==='e'||k==='enter'&&document.activeElement.tagName!=='BUTTON')useKey();
  if(k==='f')attack(); if(k==='m')toggleBigMap(); if(k==='escape'&&MAP.open)toggleBigMap(false); if(k==='1')equip(0);if(k==='2')equip(3); if(k==='tab'){e.preventDefault();if(!e.repeat)armToggle()}
  if(k==='t')travel(); if(k==='-'||k==='_')zoomBy(1.25); if(k==='='||k==='+')zoomBy(1/1.25);

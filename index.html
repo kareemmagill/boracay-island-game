@@ -610,7 +610,8 @@ const APP=LOWQ||/[?&]app\b/.test(location.search)||!/[?&]keys\b/.test(location.s
 document.documentElement.classList.remove('app','desk');document.documentElement.classList.add(APP?'app':'desk');
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.35',d:'30 Dec 2026',notes:[
+var BUILD={v:'Beta 2.36',d:'30 Dec 2026',notes:[
+  ['First-person view: tap the new VIEW button under the bug button to see through your own eyes, on foot, swimming and at the wheel of every vehicle. Tap it again to go back. On foot, your thumb up and down walks and left and right turns you; tapping the ground still works','fpv'],
   ['Trees and houses stay solid when you drive past them, no more dotted see-through patches','drive'],
   ['Hit another vehicle and you bounce off it: thrown back, swung round, with a moment to recover. The damage is the same as before','drive'],
   ['Put your suitcases on the tricycle and they come off with you when you get out, and the rack is left empty','drive'],
@@ -968,6 +969,7 @@ const DEMO={
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined'){pAnim.head=face;if(typeof chase!=='undefined'){chase.walkBehind=face+Math.PI;chase.off=0;az=chase.walkBehind}}},
  _st(){let b=null,bd=1e9;for(const c of LIFEG.list){const e=Math.hypot(c.x+524.9,c.z-1384.5);if(e<bd){bd=e;b=c}}return b},
  _out(c,minD){for(let o=12;o<140;o+=2){const x=c.x+c.fx*o,z=c.z+c.fz*o;if(seaDepth(x,z)>minD)return[x,z]}return null},
+ fpv(){this._wait(()=>{this._put(-432,1272,2.6);FPV.set(true);toast('DEMO: first person. Walk, then take any ride. VIEW swaps back',6)},()=>ISL.ready&&ISL.crowd&&typeof FPV!=='undefined'&&TOD.base)},
  rain(){this._wait(()=>{RAIN.next=1;RAIN.hold=0;this._put(-432,1272,2.6);toast('DEMO: clouds roll in, then the rain. Watch the puddles, and the people',6)},()=>ISL.ready&&ISL.crowd&&typeof RAIN!=='undefined'&&TOD.base)},
  life(){this._wait(()=>{TOD.go(2,true);DAILY.first=0;let b=null,bd=1e9,x=0,z=0;/* a court with room round it for the camera */for(const q of ISL.crowd.walkers)if(q[4]===9){const d=Math.hypot(q[0][0]-ISL.start.x,q[0][2]-ISL.start.z);if(d>=bd)continue;for(let k=0;k<9;k++){const a=q[5]+1.5+k*.4;let ok=true;for(let r=2;r<17&&ok;r+=1.5)if(pushOutB(q[0][0]+Math.sin(a)*r,q[0][2]+Math.cos(a)*r,1.2))ok=false;if(ok){bd=d;b=q;x=q[0][0]+Math.sin(a)*5;z=q[0][2]+Math.cos(a)*5;break}}}if(!b)return;this._put(x,z,Math.atan2(b[0][0]-x,b[0][2]-z));toast('DEMO: a few baskets before dark. Listen for the karaoke',6)},()=>ISL.ready&&ISL.crowd&&typeof DAILY!=='undefined'&&DAILY.ids&&TOD.base)},
  yards(){this._wait(()=>{let b=null,bd=1e9;for(const B of ISL.bl)if(B.low){const x=(B.x0+B.x1)/2,z=(B.z0+B.z1)/2,d=Math.hypot(x-ISL.start.x,z-ISL.start.z);if(d<bd){bd=d;b=[x,z]}}for(let r=5;r<14;r++)for(let a=0;a<6.28;a+=.4){const x=b[0]+Math.sin(a)*r,z=b[1]+Math.cos(a)*r;if(!blocked(x,z)&&ISL.roadClr(x,-z)<2){this._put(x,z,Math.atan2(b[0]-x,b[1]-z));toast('DEMO: garden walls with a gate',6);return}}this._put(b[0]+7,b[1]+7,-2.4)},()=>ISL.ready&&ISL.bl.some(b=>b.low))},
@@ -9187,7 +9189,7 @@ function dmgFire(x,y,z,sz){dmgFx(x+dmgRnd(.5*sz),y,z+dmgRnd(.5*sz),dmgRnd(.5),2+
 function dmgSpark(x,y,z,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=2+Math.random()*4;dmgFx(x,y,z,Math.cos(a)*s,1.5+Math.random()*3,Math.sin(a)*s,.25+Math.random()*.25,.06,.03,1,.95,.6,1,.55,.15,1)}}
 function dmgParts(dt){
  const P=DMG.P,V=DMG.V,L=DMG.L,ML=DMG.ML,S0=DMG.S0,S1=DMG.S1,C0=DMG.C0,C1=DMG.C1,G=DMG.G,R=DMG.R,m=DMG.mesh,c=DMG._c;
- const wx=typeof BOAT!=='undefined'&&BOAT.W?BOAT.W.x*.9:.5,wz=typeof BOAT!=='undefined'&&BOAT.W?BOAT.W.z*.9:.2;let n=DMG.n;
+ const wx=typeof BOAT!=='undefined'&&BOAT.W?BOAT.W.x*.9:.5,wz=typeof BOAT!=='undefined'&&BOAT.W?BOAT.W.z*.9:.2;let n=DMG.n;const fp=typeof FPV!=='undefined'&&FPV&&FPV.act()?pcam.position:null;
  for(let i=0;i<n;i++){
   L[i]-=dt;
   if(L[i]<=0){const k=--n;if(k!==i){const j=i*3,q=k*3;for(let a=0;a<3;a++){P[j+a]=P[q+a];V[j+a]=V[q+a];C0[j+a]=C0[q+a];C1[j+a]=C1[q+a]}L[i]=L[k];ML[i]=ML[k];S0[i]=S0[k];S1[i]=S1[k];G[i]=G[k];R[i]=R[k]}i--;continue}
@@ -9195,7 +9197,7 @@ function dmgParts(dt){
   if(g>0){V[j+1]-=9.8*g*dt;P[j]+=V[j]*dt;P[j+1]+=V[j+1]*dt;P[j+2]+=V[j+2]*dt;
    const gr=gy(P[j],P[j+2]);if(P[j+1]<gr+.05){P[j+1]=gr+.05;if(V[j+1]<0)V[j+1]*=-.3;V[j]*=.6;V[j+2]*=.6}}
   else{const k=Math.max(0,1-dt*1.4);V[j]=V[j]*k+wx*dt*-g*.6;V[j+2]=V[j+2]*k+wz*dt*-g*.6;V[j+1]=V[j+1]*Math.max(0,1-dt*.5)-g*.5*dt;P[j]+=V[j]*dt;P[j+1]+=V[j+1]*dt;P[j+2]+=V[j+2]*dt}
-  const f=1-L[i]/ML[i],s=S0[i]+(S1[i]-S0[i])*f;
+  const f=1-L[i]/ML[i];let s=S0[i]+(S1[i]-S0[i])*f;if(fp){const d=Math.hypot(P[j]-fp.x,P[j+1]-fp.y,P[j+2]-fp.z);if(d<4.5)s*=.1+.9*Math.pow(Math.max(0,(d-.8)/3.7),1.6)}   /* 2.36: first person: a puff right in front of your eyes stays a wisp, so you can see past your own smoking engine */
   DMG._p.set(P[j],P[j+1],P[j+2]);DMG._q.setFromAxisAngle(DMG._ax,R[i]+f*1.5);DMG._s.set(s,s,s);DMG._m.compose(DMG._p,DMG._q,DMG._s);m.setMatrixAt(i,DMG._m);
   c.setRGB(C0[j]+(C1[j]-C0[j])*f,C0[j+1]+(C1[j+1]-C0[j+1])*f,C0[j+2]+(C1[j+2]-C0[j+2])*f);m.setColorAt(i,c)}
  DMG.n=n;m.count=n;if(n){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
@@ -13318,7 +13320,7 @@ addEventListener('keydown',e=>{
  if(typeof SVC!=='undefined'&&SVC.hold){if(SVC.card&&!e.repeat)SVC.key(k);e.preventDefault();return}
  if(MAP.open){if(k==='m'||k==='escape')toggleBigMap(false);else if(k==='='||k==='+')wpZoomBtn(1.8);else if(k==='-'||k==='_')wpZoomBtn(1/1.8);return}if(k==='tab')e.preventDefault();if(e.repeat&&K[k])return;K[k]=true;
  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)&&document.activeElement.tagName!=='BUTTON')e.preventDefault();
- if(k==='c')camCycle(); if(k==='p')togglePix(); if(k==='q'){tAz=snapAz(tAz-Math.PI/2);chase.off=snapOff(chase.off-Math.PI/2)} if(k==='z'){tAz=snapAz(tAz+Math.PI/2);chase.off=snapOff(chase.off+Math.PI/2)}
+ if(k==='c')camCycle(); if(k==='v')FPV.set(!FPV.on); if(k==='p')togglePix(); if(k==='q'){tAz=snapAz(tAz-Math.PI/2);chase.off=snapOff(chase.off-Math.PI/2)} if(k==='z'){tAz=snapAz(tAz+Math.PI/2);chase.off=snapOff(chase.off+Math.PI/2)}
  if(k==='e'||k==='enter'&&document.activeElement.tagName!=='BUTTON')useKey();
  if(k==='f')attack(); if(k==='m')toggleBigMap(); if(k==='escape'&&MAP.open)toggleBigMap(false); if(k==='1')equip(0);if(k==='2')equip(3); if(k==='tab'){e.preventDefault();if(!e.repeat)armToggle()}
  if(k==='t')travel(); if(k==='-'||k==='_')zoomBy(1.25); if(k==='='||k==='+')zoomBy(1/1.25);
@@ -13355,7 +13357,7 @@ var COMBAT={on:false,skip:false,a:0,aim:null,P:{n:'Gunfight',pitch:66,d:15,yaw:'
  near(g){for(const a of FIGHT.actors)if(a.st!=='down'&&a.hp>0&&Math.hypot(a.x-g.x,a.z-g.z)<6)return true;if(typeof POLICE!=='undefined')for(const c of POLICE.cops)if(c.hp>0&&Math.hypot(c.x-g.x,c.z-g.z)<6)return true;return false},
  ground(cx,cy){const r=cv.getBoundingClientRect(),v=new THREE.Vector2((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);this.ray=this.ray||new THREE.Raycaster();this.ray.setFromCamera(v,pcam);
   const o=this.ray.ray.origin,d=this.ray.ray.direction,py=player.position.y+1;if(Math.abs(d.y)<1e-3)return null;const k=(py-o.y)/d.y;if(k<0)return null;return{x:o.x+d.x*k,z:o.z+d.z*k}},
- step(dt){const w=this.want();if(w&&!this.on){this.on=true;this.a=CAMX.az||az;toast('Gunfight view: '+(APP?'press':'click')+' on an officer to shoot that way',2.4)}else if(!w&&this.on){this.on=false;this.aim=null}
+ step(dt){const w=this.want()&&!(typeof FPV!=='undefined'&&FPV&&FPV.on);if(w&&!this.on){this.on=true;this.a=CAMX.az||az;toast('Gunfight view: '+(APP?'press':'click')+' on an officer to shoot that way',2.4)}else if(!w&&this.on){this.on=false;this.aim=null}
   if(!this.on||!this.aim||FIGHT.cd>0||FIGHT.downT>0)return;const p=player.position,A=this.aim;let tx=A.x,tz=A.z,bd=5;
   for(const a of FIGHT.actors)if(a.st!=='down'&&a.hp>0){const e=Math.hypot(a.x-A.x,a.z-A.z);if(e<bd){bd=e;tx=a.x;tz=a.z}}
   pAnim.head=Math.atan2(tx-p.x,tz-p.z);attack()}};const ptrs=new Map();
@@ -16463,7 +16465,7 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
  /* everything about this moment */
  snap(){const p=player.position,L=typeof LV2!=='undefined'?LV2:{},S=typeof STORY!=='undefined'?STORY:{},q=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&e.offsetParent!==null?e.innerText.slice(0,600):null};
   const o={v:BUILD.v,at:new Date().toISOString(),url:location.href,ua:navigator.userAgent,scr:[innerWidth,innerHeight,devicePixelRatio],fps:FMETER.now(),hz:this.hz|0,perf:(()=>{try{return FMETER.snap()}catch(_){return null}})(),touch:!!(usedTouch||APP),
-   level:this.lvl(),lead:L.lead||S.lead||null,where,x:p.x,z:p.z,y:p.y,head:typeof pAnim!=='undefined'?pAnim.head:0,cam:{az:MV.az,zoom:chase.zoom,mode:camMode},
+   level:this.lvl(),lead:L.lead||S.lead||null,where,x:p.x,z:p.z,y:p.y,head:typeof pAnim!=='undefined'?pAnim.head:0,cam:{az:MV.az,zoom:chase.zoom,mode:camMode,fp:typeof FPV!=='undefined'&&FPV?+FPV.on:0},
    tod:{ph:TOD.ph,t:TOD.t,clock:TOD.clock()},cash:CRIME.cash,bank:Math.round((typeof SHOPS!=='undefined'&&SHOPS.bank)||0),heat:CRIME.heat,crime:CRIME.state||null,hp:FIGHT.hp,down:FIGHT.downT,weapon:FIGHT.w,
    mode:typeof MODE!=='undefined'&&MODE?MODE.name:null,car:car.driving?{type:car.type,x:car.x,z:car.z}:null,dogs:(()=>{try{return PET.pets().length}catch(e){return 0}})(),
    lock:!!S.lock,story:S.on?{st:S.st}:null,lv2:L.on?{st:L.st,lvl:L.lvl||2,d2:!!L.d2,d3:!!L.d3,target:L.target||null,talkTo:L.talkTo?[L.talkTo.x,L.talkTo.z]:null,mate:L.mate&&L.mate.R?[L.mate.x,L.mate.z,L.mate.R.mesh.visible]:null,arrest:!!L.arrest,wait:!!L.wait,raised:L.raised?L.raised():null}:null,
@@ -16695,6 +16697,42 @@ var TOPV={k:0,ZMAX:3.4,
   const want=Math.max(0,Math.min(1,(chase.zoom-1.15)/.9));this.k+=(want-this.k)*Math.min(1,dt*4);const k=this.k*this.k*(3-2*this.k);if(k<.01)return;
   const p=pcam.position,dx=p.x-tx,dz=p.z-tz,dh=Math.hypot(dx,dz)||1,H=8+chase.zoom*8,back=Math.max(H*.18,(1-k)*dh);
   const gx=tx+dx/dh*back,gz=tz+dz/dh*back,gy=ty+H;p.set(p.x+(gx-p.x)*k,p.y+(gy-p.y)*k,p.z+(gz-p.z)*k);pcam.lookAt(tx,ty,tz)}};
+/* 2.36 (Kareem: "Can we add a first-person view?"): through your own eyes. The VIEW button (or V) swaps, and the choice is kept.
+   On foot the eyes are in your head: the thumb forward and back walks, sideways turns you; a tap still walks you there and you look
+   where you are going. Driving, the eyes are at the driver's seat, or just past the windscreen in anything with a closed cab, and they
+   pitch and roll with the ride. Dialogues, cutscenes, arrests, boats, horses and lying down keep their own cameras: it blends out and
+   back by itself. What is closer than 40 cm is not drawn, so your own head is never in the way */
+var FPV={on:false,k:0,yaw:0,hand:0,ey:new Map(),p:new THREE.Vector3(),d:new THREE.Vector3(),v:new THREE.Vector3(),q:new THREE.Quaternion(),q2:new THREE.Quaternion(),
+ init(){try{this.on=localStorage.getItem('boracay.fpv')==='1'}catch(e){}const b=this.b=document.createElement('button');b.id='fpvBtn';
+  b.style.cssText='position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 134px);z-index:59;font:900 11px system-ui;min-height:34px;padding:5px 8px;border:2px solid #1b1622;border-radius:10px;background:#fff;color:#1b1622;box-shadow:2px 2px 0 #1b1622;opacity:.8;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none';
+  const stop=e=>{e.stopPropagation();if(e.cancelable)e.preventDefault()};b.addEventListener('pointerdown',e=>{stop(e);this.set(!this.on)});
+  for(const ev of['pointerup','touchstart','touchend','mousedown','mouseup','click','contextmenu'])b.addEventListener(ev,stop);(document.getElementById('frame')||document.body).appendChild(b);this.lab()},
+ lab(){this.b.textContent='\u{1F441} VIEW';this.b.style.background=this.on?'#ffd34d':'#fff';this.b.setAttribute('aria-label',this.on?'First-person view is on':'First-person view is off')},
+ set(on){this.on=on;try{localStorage.setItem('boracay.fpv',on?'1':'0')}catch(e){}this.lab();toast(on?(this.ok()?'First-person view':'First-person view: on foot and driving'):'Third-person view',1.4);chase.off=0},
+ /* when it can be used at all */
+ ok(){return camMode==='chase'&&where==='island'&&!MODE&&!CRIME.state&&!(FIGHT.downT>0)&&!STORY.dying&&!ORB.on&&!(typeof LOUNGE!=='undefined'&&LOUNGE.lie)&&!(typeof SNIPE!=='undefined'&&SNIPE.on)&&!(typeof ATTRACT!=='undefined'&&ATTRACT.on)&&!(typeof INTRO!=='undefined'&&INTRO.t>=0&&INTRO.t<INTRO.dur)},
+ act(){return this.k>.5},
+ /* the driver's eyes in the body's own frame (x ahead, y up, z right). A closed cab: just past the furthest bit of windscreen in front of the face */
+ eye(){const T=VT[car.type];let e=this.ey.get(car.type);if(e)return e;const two=T.wh.length<3,open=two||TRIKES[car.type]||/ATV|pedicab/.test(T.n);e=[T.seat[0]+(two?-.06:.1),T.seat[1]+(two?.78:.74)-T.rideH,T.seat[2]];
+  const m=car.body.children[0];if(!open&&m&&m.isMesh){const R=new THREE.Raycaster(),g=new THREE.Mesh(m.geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));g.position.copy(m.position);g.updateMatrixWorld(true);let far=-9;
+   for(const dy of[.12,0,-.14,-.28]){R.set(new THREE.Vector3(e[0],e[1]+dy,e[2]),new THREE.Vector3(1,0,0));R.far=3.2;for(const h of R.intersectObject(g))far=Math.max(far,h.point.x)}g.material.dispose();if(far>-9)e[0]=Math.max(e[0],far-.34)}
+  this.ey.set(car.type,e);return e},
+ cam(dt,behind){const S=CAMX,go=this.on&&this.ok();if(!go&&this.k<=0){this.hand=0;return}
+  const k0=this.k;this.k=go?Math.min(1,this.k+dt*3.2):Math.max(0,this.k-dt*3.2);const e=this.k*this.k*(3-2*this.k),P=this.p,D=this.d,V=this.v,want=behind+chase.off;
+  if(k0<=0||(!!car.driving)!==this.wasD)this.yaw=k0<=0?S.az:this.yaw;this.wasD=!!car.driving;
+  this.yaw+=wrapA(want-this.yaw)*(1-Math.exp(-dt*(car.driving?11:this.hand?30:7)));
+  const sx=-Math.sin(this.yaw),sz=-Math.cos(this.yaw);
+  if(car.driving&&car.spawned){const a=this.eye();car.body.updateWorldMatrix(true,false);P.set(a[0],a[1],a[2]).applyMatrix4(car.body.matrixWorld);V.set(1,0,0).transformDirection(car.body.matrixWorld);this.sl=(this.sl||0)+(Math.max(-.5,Math.min(.5,V.y))-(this.sl||0))*Math.min(1,dt*9);D.set(sx,this.sl-(VT[car.type].wh.length<3||VT[car.type].n==='ATV'?.24:.09),sz)}
+  else{const p=player.position,sw=SEA.sw,h=sw?.42:1.62+(pAnim.walk?Math.sin(bob*2)*.022:0);this.hy=this.hy==null||k0<=0?h:this.hy+(h-this.hy)*Math.min(1,dt*(sw?5:14));P.set(p.x+sx*(sw?1.1:.06),p.y+this.hy,p.z+sz*(sw?1.1:.06));D.set(sx,-.1,sz);this.sl=0}
+  /* the view itself, blended from the follow camera */
+  this.q.copy(pcam.quaternion);V.copy(pcam.position);pcam.up.set(0,1,0);pcam.position.copy(P);dmgShake(pcam);P.copy(pcam.position);pcam.lookAt(P.x+D.x,P.y+D.y,P.z+D.z);
+  if(e<1){this.q2.copy(pcam.quaternion);pcam.quaternion.copy(this.q).slerp(this.q2,e);pcam.position.lerpVectors(V,P,e)}
+  pcam.fov+=((car.driving?74:78)-pcam.fov)*e;pcam.updateProjectionMatrix();
+  if(this.k>.5){az=S.az=this.yaw;MV.az=this.yaw;S.cut.P.value.w=S.cut.PB.value.w=0;chase.y=pcam.position.y}
+  /* the pointer that floats over your head moves in front of you */
+  if(typeof LV2!=='undefined'&&LV2.wayA){const A=LV2.wayA;if(A.visible&&e>.5){A.position.set(P.x+sx*3.4,P.y+.95,P.z+sz*3.4);A.scale.setScalar(.6)}else A.scale.setScalar(1)}
+  if(WP.arrow&&WP.arrow.visible&&e>.5)WP.arrow.scale.multiplyScalar(car.driving?.62:.8)}};
+try{FPV.init()}catch(e){console.warn('fpv',e)}
 var BMK={sp:[],tex:null,T:0,L:[],
  sprite(i){if(this.sp[i])return this.sp[i];if(!this.tex){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
    g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(66,50,42,0,7);g.fill();
@@ -18376,6 +18414,8 @@ function loopBody(){
   if(touch&&!APP){mx+=touch.x;my+=touch.y}
   mx+=pad.x;my+=pad.y;
   if(typeof SNIPE!=='undefined'&&SNIPE.on){SNIPE.aim(mx,my,dt);mx=my=0}
+  /* 2.36: first person: sideways turns you, forward and back walk (a tap to go steers by itself) */
+  const fp=typeof FPV!=='undefined'&&FPV&&FPV.act()?FPV:null;if(fp){fp.hand=TAPGO.g||TAPGO.c?0:1;if(fp.hand){chase.walkBehind-=Math.sign(mx)*Math.pow(Math.min(1,Math.abs(mx)),1.5)*2.5*dt;mx=0;if(SEA.sw&&my>0)my=0}}
   const m=Math.min(1,Math.hypot(mx,my)),p=player.position;
   // the sea: wade slower as it deepens, swim past about 1.1 m (turning smoothly, gliding on). For the player only,
   // deep water no longer blocks (seaPB: buildings, vehicles and the map edge still do)
@@ -18388,10 +18428,11 @@ function loopBody(){
   if(mv&&!sw&&typeof ROCKW!=='undefined'&&ROCKW.move(p,dx,dz)){bob+=dt*11;pAnim.head=Math.atan2(dx,dz)}
   else if(mv){
    if(seaPB(p.x,p.z)){const o=pushOut(p.x,p.z,0.5);if(o&&!seaPB(p.x+o[0],p.z+o[1])){p.x+=o[0];p.z+=o[1]}else if(o||islandElev(p.x+dx,p.z+dz)>=islandElev(p.x,p.z)-.05){p.x+=dx;p.z+=dz}}else{if(!seaPB(p.x+dx,p.z))p.x+=dx;if(!seaPB(p.x,p.z+dz))p.z+=dz}
-   /* the camera trails round behind whichever way you walk, even straight back toward it */chase.walkBehind+=wrapA(Math.atan2(-dx,-dz)-chase.walkBehind)*Math.min(1,dt*1.8*m);
+   /* the camera trails round behind whichever way you walk, even straight back toward it */chase.walkBehind+=wrapA(Math.atan2(-dx,-dz)-chase.walkBehind)*Math.min(1,dt*(fp?fp.hand?0:5:1.8)*m);
    if(car.spawned){const o=capsulePush(p.x,p.z,.45,car.x,car.z,car.yaw,car.P.len,car.P.wid);if(o){p.x+=o[0];p.z+=o[1]}}
    bob+=dt*(sw?1.5+SEA.sv:K.shift?12:8.5);pAnim.head=sw?SEA.sh:Math.atan2(dx,dz);
   }
+  if(fp&&fp.hand&&!sw)pAnim.head=fp.yaw+Math.PI;   /* facing where you look, also standing or backing up */
   pAnim.walk=sw?SEA.sv>.35:m>0.1;
   seaFoot(dt,wd,sw,mv);   // boat hulls push him aside, ripples and foam, the swim pose
   p.y=sw?p.y+(.05-p.y)*Math.min(1,dt*5):wd>.05?p.y+(heightAt(p.x,p.z)-p.y)*Math.min(1,dt*10):heightAt(p.x,p.z);if(typeof ROCKW!=='undefined'&&ROCKW.on&&!sw)p.y=ROCKW.py(p,dt,p.y);
@@ -18428,7 +18469,7 @@ function loopBody(){
   else if(MODE&&MODE.focus){const p=MODE.focus;tx=p.x;tz=p.z;ty=p.y+1.5;behind=MODE.yaw!=null?MODE.yaw-Math.PI/2:chase.walkBehind;D=MODE.camD||10.5;Hh=MODE.camH||3.6;chase.walkBehind=behind}
   else{const p=player.position;tx=p.x;tz=p.z;ty=p.y+1.5;behind=chase.walkBehind;D=9;Hh=3.4}
   try{CAMX.place(dt,tx,ty,tz,behind)}catch(e){SAFE.e('camx',e)}   // camera presets (V): see CAMX
-  try{introCam(dt,tx,ty,tz)}catch(e){SAFE.e('intro',e)}try{TOPV.cam(dt,tx,ty,tz)}catch(e){}try{ATTRACT.cam(dt)}catch(e){console.warn('attract',e);ATTRACT.end()}try{STORY.cam(dt)}catch(e){}try{LV2.cam(dt)}catch(e){}try{PRAG.cam(pcam)}catch(e){SAFE.e('pragcam',e)}
+  try{introCam(dt,tx,ty,tz)}catch(e){SAFE.e('intro',e)}try{TOPV.cam(dt,tx,ty,tz)}catch(e){}try{FPV.cam(dt,behind)}catch(e){SAFE.e('fpv',e)}try{ATTRACT.cam(dt)}catch(e){console.warn('attract',e);ATTRACT.end()}try{STORY.cam(dt)}catch(e){}try{LV2.cam(dt)}catch(e){}try{PRAG.cam(pcam)}catch(e){SAFE.e('pragcam',e)}
   {const sx=tx-Math.sin(az)*40,sz=tz-Math.cos(az)*40;sunAt(sx,ty,sz)}
   try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}if(CASES.l.length&&(STORY.on||LV2.on))try{CASES.step(dt)}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(pcam)}catch(e){SAFE.e('polecam',e)}try{if(typeof SNIPE!=='undefined')SNIPE.cam()}catch(e){SAFE.e('snipecam',e)}try{PROPCULL.refresh(pcam)}catch(e){SAFE.e('cull',e)}try{FIG.after()}catch(e){SAFE.e('figures',e)}R.render(scene,pcam);FMETER.draw();if(BUGREP.want)BUGREP.shot(R.domElement);drawFlare();(loop.q=1,requestAnimationFrame(loop));return;
  }

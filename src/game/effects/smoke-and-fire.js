@@ -15,7 +15,7 @@ function dmgFire(x,y,z,sz){dmgFx(x+dmgRnd(.5*sz),y,z+dmgRnd(.5*sz),dmgRnd(.5),2+
 function dmgSpark(x,y,z,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=2+Math.random()*4;dmgFx(x,y,z,Math.cos(a)*s,1.5+Math.random()*3,Math.sin(a)*s,.25+Math.random()*.25,.06,.03,1,.95,.6,1,.55,.15,1)}}
 function dmgParts(dt){
  const P=DMG.P,V=DMG.V,L=DMG.L,ML=DMG.ML,S0=DMG.S0,S1=DMG.S1,C0=DMG.C0,C1=DMG.C1,G=DMG.G,R=DMG.R,m=DMG.mesh,c=DMG._c;
- const wx=typeof BOAT!=='undefined'&&BOAT.W?BOAT.W.x*.9:.5,wz=typeof BOAT!=='undefined'&&BOAT.W?BOAT.W.z*.9:.2;let n=DMG.n;
+ const wx=typeof BOAT!=='undefined'&&BOAT.W?BOAT.W.x*.9:.5,wz=typeof BOAT!=='undefined'&&BOAT.W?BOAT.W.z*.9:.2;let n=DMG.n;const fp=typeof FPV!=='undefined'&&FPV&&FPV.act()?pcam.position:null;
  for(let i=0;i<n;i++){
   L[i]-=dt;
   if(L[i]<=0){const k=--n;if(k!==i){const j=i*3,q=k*3;for(let a=0;a<3;a++){P[j+a]=P[q+a];V[j+a]=V[q+a];C0[j+a]=C0[q+a];C1[j+a]=C1[q+a]}L[i]=L[k];ML[i]=ML[k];S0[i]=S0[k];S1[i]=S1[k];G[i]=G[k];R[i]=R[k]}i--;continue}
@@ -23,7 +23,7 @@ function dmgParts(dt){
   if(g>0){V[j+1]-=9.8*g*dt;P[j]+=V[j]*dt;P[j+1]+=V[j+1]*dt;P[j+2]+=V[j+2]*dt;
    const gr=gy(P[j],P[j+2]);if(P[j+1]<gr+.05){P[j+1]=gr+.05;if(V[j+1]<0)V[j+1]*=-.3;V[j]*=.6;V[j+2]*=.6}}
   else{const k=Math.max(0,1-dt*1.4);V[j]=V[j]*k+wx*dt*-g*.6;V[j+2]=V[j+2]*k+wz*dt*-g*.6;V[j+1]=V[j+1]*Math.max(0,1-dt*.5)-g*.5*dt;P[j]+=V[j]*dt;P[j+1]+=V[j+1]*dt;P[j+2]+=V[j+2]*dt}
-  const f=1-L[i]/ML[i],s=S0[i]+(S1[i]-S0[i])*f;
+  const f=1-L[i]/ML[i];let s=S0[i]+(S1[i]-S0[i])*f;if(fp){const d=Math.hypot(P[j]-fp.x,P[j+1]-fp.y,P[j+2]-fp.z);if(d<4.5)s*=.1+.9*Math.pow(Math.max(0,(d-.8)/3.7),1.6)}   /* 2.36: first person: a puff right in front of your eyes stays a wisp, so you can see past your own smoking engine */
   DMG._p.set(P[j],P[j+1],P[j+2]);DMG._q.setFromAxisAngle(DMG._ax,R[i]+f*1.5);DMG._s.set(s,s,s);DMG._m.compose(DMG._p,DMG._q,DMG._s);m.setMatrixAt(i,DMG._m);
   c.setRGB(C0[j]+(C1[j]-C0[j])*f,C0[j+1]+(C1[j+1]-C0[j+1])*f,C0[j+2]+(C1[j+2]-C0[j+2])*f);m.setColorAt(i,c)}
  DMG.n=n;m.count=n;if(n){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}

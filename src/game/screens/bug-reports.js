@@ -34,7 +34,7 @@ var BUGREP={on:false,want:0,shotURL:null,log:[],errs:[],frames:0,fps:0,last:'',
  /* everything about this moment */
  snap(){const p=player.position,L=typeof LV2!=='undefined'?LV2:{},S=typeof STORY!=='undefined'?STORY:{},q=(id)=>{const e=document.getElementById(id);return e&&!e.hidden&&e.offsetParent!==null?e.innerText.slice(0,600):null};
   const o={v:BUILD.v,at:new Date().toISOString(),url:location.href,ua:navigator.userAgent,scr:[innerWidth,innerHeight,devicePixelRatio],fps:FMETER.now(),hz:this.hz|0,perf:(()=>{try{return FMETER.snap()}catch(_){return null}})(),touch:!!(usedTouch||APP),
-   level:this.lvl(),lead:L.lead||S.lead||null,where,x:p.x,z:p.z,y:p.y,head:typeof pAnim!=='undefined'?pAnim.head:0,cam:{az:MV.az,zoom:chase.zoom,mode:camMode},
+   level:this.lvl(),lead:L.lead||S.lead||null,where,x:p.x,z:p.z,y:p.y,head:typeof pAnim!=='undefined'?pAnim.head:0,cam:{az:MV.az,zoom:chase.zoom,mode:camMode,fp:typeof FPV!=='undefined'&&FPV?+FPV.on:0},
    tod:{ph:TOD.ph,t:TOD.t,clock:TOD.clock()},cash:CRIME.cash,bank:Math.round((typeof SHOPS!=='undefined'&&SHOPS.bank)||0),heat:CRIME.heat,crime:CRIME.state||null,hp:FIGHT.hp,down:FIGHT.downT,weapon:FIGHT.w,
    mode:typeof MODE!=='undefined'&&MODE?MODE.name:null,car:car.driving?{type:car.type,x:car.x,z:car.z}:null,dogs:(()=>{try{return PET.pets().length}catch(e){return 0}})(),
    lock:!!S.lock,story:S.on?{st:S.st}:null,lv2:L.on?{st:L.st,lvl:L.lvl||2,d2:!!L.d2,d3:!!L.d3,target:L.target||null,talkTo:L.talkTo?[L.talkTo.x,L.talkTo.z]:null,mate:L.mate&&L.mate.R?[L.mate.x,L.mate.z,L.mate.R.mesh.visible]:null,arrest:!!L.arrest,wait:!!L.wait,raised:L.raised?L.raised():null}:null,

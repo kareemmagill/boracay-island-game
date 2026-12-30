@@ -235,7 +235,7 @@ var COMBAT={on:false,skip:false,a:0,aim:null,P:{n:'Gunfight',pitch:66,d:15,yaw:'
  near(g){for(const a of FIGHT.actors)if(a.st!=='down'&&a.hp>0&&Math.hypot(a.x-g.x,a.z-g.z)<6)return true;if(typeof POLICE!=='undefined')for(const c of POLICE.cops)if(c.hp>0&&Math.hypot(c.x-g.x,c.z-g.z)<6)return true;return false},
  ground(cx,cy){const r=cv.getBoundingClientRect(),v=new THREE.Vector2((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);this.ray=this.ray||new THREE.Raycaster();this.ray.setFromCamera(v,pcam);
   const o=this.ray.ray.origin,d=this.ray.ray.direction,py=player.position.y+1;if(Math.abs(d.y)<1e-3)return null;const k=(py-o.y)/d.y;if(k<0)return null;return{x:o.x+d.x*k,z:o.z+d.z*k}},
- step(dt){const w=this.want();if(w&&!this.on){this.on=true;this.a=CAMX.az||az;toast('Gunfight view: '+(APP?'press':'click')+' on an officer to shoot that way',2.4)}else if(!w&&this.on){this.on=false;this.aim=null}
+ step(dt){const w=this.want()&&!(typeof FPV!=='undefined'&&FPV&&FPV.on);if(w&&!this.on){this.on=true;this.a=CAMX.az||az;toast('Gunfight view: '+(APP?'press':'click')+' on an officer to shoot that way',2.4)}else if(!w&&this.on){this.on=false;this.aim=null}
   if(!this.on||!this.aim||FIGHT.cd>0||FIGHT.downT>0)return;const p=player.position,A=this.aim;let tx=A.x,tz=A.z,bd=5;
   for(const a of FIGHT.actors)if(a.st!=='down'&&a.hp>0){const e=Math.hypot(a.x-A.x,a.z-A.z);if(e<bd){bd=e;tx=a.x;tz=a.z}}
   pAnim.head=Math.atan2(tx-p.x,tz-p.z);attack()}};
@@ -274,10 +274,46 @@ function camBlock(tx,ty,tz,cx,cy,cz){   // fraction of the way to the camera tha
  return 1}
 let az=Math.PI/4+0.25,tAz=az;var camReady=true;const EL=0.78,DIST=400;let placeT=0;   // az sits on the snapAz grid: 0.25 + k·45°
 const focus=new THREE.Vector3().copy(player.position);
-//@@ 2060 TOPV
+//@@ 2060 TOPV, FPV
 /* zoom right out and the follow camera tips over into a straight-down view, handy in narrow alleys */
 var TOPV={k:0,ZMAX:3.4,
  cam(dt,tx,ty,tz){if(typeof chase==='undefined'||camMode!=='chase'||where!=='island'||MODE&&MODE.name!=='horse'||(typeof ATTRACT!=='undefined'&&ATTRACT.on))return void(this.k=0);
   const want=Math.max(0,Math.min(1,(chase.zoom-1.15)/.9));this.k+=(want-this.k)*Math.min(1,dt*4);const k=this.k*this.k*(3-2*this.k);if(k<.01)return;
   const p=pcam.position,dx=p.x-tx,dz=p.z-tz,dh=Math.hypot(dx,dz)||1,H=8+chase.zoom*8,back=Math.max(H*.18,(1-k)*dh);
   const gx=tx+dx/dh*back,gz=tz+dz/dh*back,gy=ty+H;p.set(p.x+(gx-p.x)*k,p.y+(gy-p.y)*k,p.z+(gz-p.z)*k);pcam.lookAt(tx,ty,tz)}};
+/* 2.36 (Kareem: "Can we add a first-person view?"): through your own eyes. The VIEW button (or V) swaps, and the choice is kept.
+   On foot the eyes are in your head: the thumb forward and back walks, sideways turns you; a tap still walks you there and you look
+   where you are going. Driving, the eyes are at the driver's seat, or just past the windscreen in anything with a closed cab, and they
+   pitch and roll with the ride. Dialogues, cutscenes, arrests, boats, horses and lying down keep their own cameras: it blends out and
+   back by itself. What is closer than 40 cm is not drawn, so your own head is never in the way */
+var FPV={on:false,k:0,yaw:0,hand:0,ey:new Map(),p:new THREE.Vector3(),d:new THREE.Vector3(),v:new THREE.Vector3(),q:new THREE.Quaternion(),q2:new THREE.Quaternion(),
+ init(){try{this.on=localStorage.getItem('boracay.fpv')==='1'}catch(e){}const b=this.b=document.createElement('button');b.id='fpvBtn';
+  b.style.cssText='position:absolute;left:8px;top:calc(env(safe-area-inset-top,0px) + 134px);z-index:59;font:900 11px system-ui;min-height:34px;padding:5px 8px;border:2px solid #1b1622;border-radius:10px;background:#fff;color:#1b1622;box-shadow:2px 2px 0 #1b1622;opacity:.8;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none';
+  const stop=e=>{e.stopPropagation();if(e.cancelable)e.preventDefault()};b.addEventListener('pointerdown',e=>{stop(e);this.set(!this.on)});
+  for(const ev of['pointerup','touchstart','touchend','mousedown','mouseup','click','contextmenu'])b.addEventListener(ev,stop);(document.getElementById('frame')||document.body).appendChild(b);this.lab()},
+ lab(){this.b.textContent='\u{1F441} VIEW';this.b.style.background=this.on?'#ffd34d':'#fff';this.b.setAttribute('aria-label',this.on?'First-person view is on':'First-person view is off')},
+ set(on){this.on=on;try{localStorage.setItem('boracay.fpv',on?'1':'0')}catch(e){}this.lab();toast(on?(this.ok()?'First-person view':'First-person view: on foot and driving'):'Third-person view',1.4);chase.off=0},
+ /* when it can be used at all */
+ ok(){return camMode==='chase'&&where==='island'&&!MODE&&!CRIME.state&&!(FIGHT.downT>0)&&!STORY.dying&&!ORB.on&&!(typeof LOUNGE!=='undefined'&&LOUNGE.lie)&&!(typeof SNIPE!=='undefined'&&SNIPE.on)&&!(typeof ATTRACT!=='undefined'&&ATTRACT.on)&&!(typeof INTRO!=='undefined'&&INTRO.t>=0&&INTRO.t<INTRO.dur)},
+ act(){return this.k>.5},
+ /* the driver's eyes in the body's own frame (x ahead, y up, z right). A closed cab: just past the furthest bit of windscreen in front of the face */
+ eye(){const T=VT[car.type];let e=this.ey.get(car.type);if(e)return e;const two=T.wh.length<3,open=two||TRIKES[car.type]||/ATV|pedicab/.test(T.n);e=[T.seat[0]+(two?-.06:.1),T.seat[1]+(two?.78:.74)-T.rideH,T.seat[2]];
+  const m=car.body.children[0];if(!open&&m&&m.isMesh){const R=new THREE.Raycaster(),g=new THREE.Mesh(m.geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));g.position.copy(m.position);g.updateMatrixWorld(true);let far=-9;
+   for(const dy of[.12,0,-.14,-.28]){R.set(new THREE.Vector3(e[0],e[1]+dy,e[2]),new THREE.Vector3(1,0,0));R.far=3.2;for(const h of R.intersectObject(g))far=Math.max(far,h.point.x)}g.material.dispose();if(far>-9)e[0]=Math.max(e[0],far-.34)}
+  this.ey.set(car.type,e);return e},
+ cam(dt,behind){const S=CAMX,go=this.on&&this.ok();if(!go&&this.k<=0){this.hand=0;return}
+  const k0=this.k;this.k=go?Math.min(1,this.k+dt*3.2):Math.max(0,this.k-dt*3.2);const e=this.k*this.k*(3-2*this.k),P=this.p,D=this.d,V=this.v,want=behind+chase.off;
+  if(k0<=0||(!!car.driving)!==this.wasD)this.yaw=k0<=0?S.az:this.yaw;this.wasD=!!car.driving;
+  this.yaw+=wrapA(want-this.yaw)*(1-Math.exp(-dt*(car.driving?11:this.hand?30:7)));
+  const sx=-Math.sin(this.yaw),sz=-Math.cos(this.yaw);
+  if(car.driving&&car.spawned){const a=this.eye();car.body.updateWorldMatrix(true,false);P.set(a[0],a[1],a[2]).applyMatrix4(car.body.matrixWorld);V.set(1,0,0).transformDirection(car.body.matrixWorld);this.sl=(this.sl||0)+(Math.max(-.5,Math.min(.5,V.y))-(this.sl||0))*Math.min(1,dt*9);D.set(sx,this.sl-(VT[car.type].wh.length<3||VT[car.type].n==='ATV'?.24:.09),sz)}
+  else{const p=player.position,sw=SEA.sw,h=sw?.42:1.62+(pAnim.walk?Math.sin(bob*2)*.022:0);this.hy=this.hy==null||k0<=0?h:this.hy+(h-this.hy)*Math.min(1,dt*(sw?5:14));P.set(p.x+sx*(sw?1.1:.06),p.y+this.hy,p.z+sz*(sw?1.1:.06));D.set(sx,-.1,sz);this.sl=0}
+  /* the view itself, blended from the follow camera */
+  this.q.copy(pcam.quaternion);V.copy(pcam.position);pcam.up.set(0,1,0);pcam.position.copy(P);dmgShake(pcam);P.copy(pcam.position);pcam.lookAt(P.x+D.x,P.y+D.y,P.z+D.z);
+  if(e<1){this.q2.copy(pcam.quaternion);pcam.quaternion.copy(this.q).slerp(this.q2,e);pcam.position.lerpVectors(V,P,e)}
+  pcam.fov+=((car.driving?74:78)-pcam.fov)*e;pcam.updateProjectionMatrix();
+  if(this.k>.5){az=S.az=this.yaw;MV.az=this.yaw;S.cut.P.value.w=S.cut.PB.value.w=0;chase.y=pcam.position.y}
+  /* the pointer that floats over your head moves in front of you */
+  if(typeof LV2!=='undefined'&&LV2.wayA){const A=LV2.wayA;if(A.visible&&e>.5){A.position.set(P.x+sx*3.4,P.y+.95,P.z+sz*3.4);A.scale.setScalar(.6)}else A.scale.setScalar(1)}
+  if(WP.arrow&&WP.arrow.visible&&e>.5)WP.arrow.scale.multiplyScalar(car.driving?.62:.8)}};
+try{FPV.init()}catch(e){console.warn('fpv',e)}

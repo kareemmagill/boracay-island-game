@@ -32,6 +32,8 @@ function loopBody(){
   if(touch&&!APP){mx+=touch.x;my+=touch.y}
   mx+=pad.x;my+=pad.y;
   if(typeof SNIPE!=='undefined'&&SNIPE.on){SNIPE.aim(mx,my,dt);mx=my=0}
+  /* 2.36: first person: sideways turns you, forward and back walk (a tap to go steers by itself) */
+  const fp=typeof FPV!=='undefined'&&FPV&&FPV.act()?FPV:null;if(fp){fp.hand=TAPGO.g||TAPGO.c?0:1;if(fp.hand){chase.walkBehind-=Math.sign(mx)*Math.pow(Math.min(1,Math.abs(mx)),1.5)*2.5*dt;mx=0;if(SEA.sw&&my>0)my=0}}
   const m=Math.min(1,Math.hypot(mx,my)),p=player.position;
   // the sea: wade slower as it deepens, swim past about 1.1 m (turning smoothly, gliding on). For the player only,
   // deep water no longer blocks (seaPB: buildings, vehicles and the map edge still do)
@@ -44,10 +46,11 @@ function loopBody(){
   if(mv&&!sw&&typeof ROCKW!=='undefined'&&ROCKW.move(p,dx,dz)){bob+=dt*11;pAnim.head=Math.atan2(dx,dz)}
   else if(mv){
    if(seaPB(p.x,p.z)){const o=pushOut(p.x,p.z,0.5);if(o&&!seaPB(p.x+o[0],p.z+o[1])){p.x+=o[0];p.z+=o[1]}else if(o||islandElev(p.x+dx,p.z+dz)>=islandElev(p.x,p.z)-.05){p.x+=dx;p.z+=dz}}else{if(!seaPB(p.x+dx,p.z))p.x+=dx;if(!seaPB(p.x,p.z+dz))p.z+=dz}
-   /* the camera trails round behind whichever way you walk, even straight back toward it */chase.walkBehind+=wrapA(Math.atan2(-dx,-dz)-chase.walkBehind)*Math.min(1,dt*1.8*m);
+   /* the camera trails round behind whichever way you walk, even straight back toward it */chase.walkBehind+=wrapA(Math.atan2(-dx,-dz)-chase.walkBehind)*Math.min(1,dt*(fp?fp.hand?0:5:1.8)*m);
    if(car.spawned){const o=capsulePush(p.x,p.z,.45,car.x,car.z,car.yaw,car.P.len,car.P.wid);if(o){p.x+=o[0];p.z+=o[1]}}
    bob+=dt*(sw?1.5+SEA.sv:K.shift?12:8.5);pAnim.head=sw?SEA.sh:Math.atan2(dx,dz);
   }
+  if(fp&&fp.hand&&!sw)pAnim.head=fp.yaw+Math.PI;   /* facing where you look, also standing or backing up */
   pAnim.walk=sw?SEA.sv>.35:m>0.1;
   seaFoot(dt,wd,sw,mv);   // boat hulls push him aside, ripples and foam, the swim pose
   p.y=sw?p.y+(.05-p.y)*Math.min(1,dt*5):wd>.05?p.y+(heightAt(p.x,p.z)-p.y)*Math.min(1,dt*10):heightAt(p.x,p.z);if(typeof ROCKW!=='undefined'&&ROCKW.on&&!sw)p.y=ROCKW.py(p,dt,p.y);
@@ -84,7 +87,7 @@ function loopBody(){
   else if(MODE&&MODE.focus){const p=MODE.focus;tx=p.x;tz=p.z;ty=p.y+1.5;behind=MODE.yaw!=null?MODE.yaw-Math.PI/2:chase.walkBehind;D=MODE.camD||10.5;Hh=MODE.camH||3.6;chase.walkBehind=behind}
   else{const p=player.position;tx=p.x;tz=p.z;ty=p.y+1.5;behind=chase.walkBehind;D=9;Hh=3.4}
   try{CAMX.place(dt,tx,ty,tz,behind)}catch(e){SAFE.e('camx',e)}   // camera presets (V): see CAMX
-  try{introCam(dt,tx,ty,tz)}catch(e){SAFE.e('intro',e)}try{TOPV.cam(dt,tx,ty,tz)}catch(e){}try{ATTRACT.cam(dt)}catch(e){console.warn('attract',e);ATTRACT.end()}try{STORY.cam(dt)}catch(e){}try{LV2.cam(dt)}catch(e){}try{PRAG.cam(pcam)}catch(e){SAFE.e('pragcam',e)}
+  try{introCam(dt,tx,ty,tz)}catch(e){SAFE.e('intro',e)}try{TOPV.cam(dt,tx,ty,tz)}catch(e){}try{FPV.cam(dt,behind)}catch(e){SAFE.e('fpv',e)}try{ATTRACT.cam(dt)}catch(e){console.warn('attract',e);ATTRACT.end()}try{STORY.cam(dt)}catch(e){}try{LV2.cam(dt)}catch(e){}try{PRAG.cam(pcam)}catch(e){SAFE.e('pragcam',e)}
   {const sx=tx-Math.sin(az)*40,sz=tz-Math.cos(az)*40;sunAt(sx,ty,sz)}
   try{updateSprite()}catch(e){SAFE.e('sprite',e)}try{STORY.hands()}catch(e){}if(CASES.l.length&&(STORY.on||LV2.on))try{CASES.step(dt)}catch(e){}try{updateSky()}catch(e){SAFE.e('sky',e)}try{drawMap(dt)}catch(e){SAFE.e('map',e)}try{drawBars()}catch(e){SAFE.e('bars',e)}try{drawCrimeHud(dt)}catch(e){SAFE.e('crimehud',e)}try{if(typeof poleCam==='function')poleCam(pcam)}catch(e){SAFE.e('polecam',e)}try{if(typeof SNIPE!=='undefined')SNIPE.cam()}catch(e){SAFE.e('snipecam',e)}try{PROPCULL.refresh(pcam)}catch(e){SAFE.e('cull',e)}try{FIG.after()}catch(e){SAFE.e('figures',e)}R.render(scene,pcam);FMETER.draw();if(BUGREP.want)BUGREP.shot(R.domElement);drawFlare();(loop.q=1,requestAnimationFrame(loop));return;
  }

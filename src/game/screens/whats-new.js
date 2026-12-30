@@ -4,7 +4,8 @@
 //@@ 0040 BUILD, DEMO, newsRender
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.35',d:'30 Dec 2026',notes:[
+var BUILD={v:'Beta 2.36',d:'30 Dec 2026',notes:[
+  ['First-person view: tap the new VIEW button under the bug button to see through your own eyes, on foot, swimming and at the wheel of every vehicle. Tap it again to go back. On foot, your thumb up and down walks and left and right turns you; tapping the ground still works','fpv'],
   ['Trees and houses stay solid when you drive past them, no more dotted see-through patches','drive'],
   ['Hit another vehicle and you bounce off it: thrown back, swung round, with a moment to recover. The damage is the same as before','drive'],
   ['Put your suitcases on the tricycle and they come off with you when you get out, and the rack is left empty','drive'],
@@ -362,6 +363,7 @@ const DEMO={
  _put(x,z,face){player.position.set(x,heightAt(x,z),z);if(typeof focus!=='undefined')focus.set(x,player.position.y,z);if(face!=null&&typeof pAnim!=='undefined'){pAnim.head=face;if(typeof chase!=='undefined'){chase.walkBehind=face+Math.PI;chase.off=0;az=chase.walkBehind}}},
  _st(){let b=null,bd=1e9;for(const c of LIFEG.list){const e=Math.hypot(c.x+524.9,c.z-1384.5);if(e<bd){bd=e;b=c}}return b},
  _out(c,minD){for(let o=12;o<140;o+=2){const x=c.x+c.fx*o,z=c.z+c.fz*o;if(seaDepth(x,z)>minD)return[x,z]}return null},
+ fpv(){this._wait(()=>{this._put(-432,1272,2.6);FPV.set(true);toast('DEMO: first person. Walk, then take any ride. VIEW swaps back',6)},()=>ISL.ready&&ISL.crowd&&typeof FPV!=='undefined'&&TOD.base)},
  rain(){this._wait(()=>{RAIN.next=1;RAIN.hold=0;this._put(-432,1272,2.6);toast('DEMO: clouds roll in, then the rain. Watch the puddles, and the people',6)},()=>ISL.ready&&ISL.crowd&&typeof RAIN!=='undefined'&&TOD.base)},
  life(){this._wait(()=>{TOD.go(2,true);DAILY.first=0;let b=null,bd=1e9,x=0,z=0;/* a court with room round it for the camera */for(const q of ISL.crowd.walkers)if(q[4]===9){const d=Math.hypot(q[0][0]-ISL.start.x,q[0][2]-ISL.start.z);if(d>=bd)continue;for(let k=0;k<9;k++){const a=q[5]+1.5+k*.4;let ok=true;for(let r=2;r<17&&ok;r+=1.5)if(pushOutB(q[0][0]+Math.sin(a)*r,q[0][2]+Math.cos(a)*r,1.2))ok=false;if(ok){bd=d;b=q;x=q[0][0]+Math.sin(a)*5;z=q[0][2]+Math.cos(a)*5;break}}}if(!b)return;this._put(x,z,Math.atan2(b[0][0]-x,b[0][2]-z));toast('DEMO: a few baskets before dark. Listen for the karaoke',6)},()=>ISL.ready&&ISL.crowd&&typeof DAILY!=='undefined'&&DAILY.ids&&TOD.base)},
  yards(){this._wait(()=>{let b=null,bd=1e9;for(const B of ISL.bl)if(B.low){const x=(B.x0+B.x1)/2,z=(B.z0+B.z1)/2,d=Math.hypot(x-ISL.start.x,z-ISL.start.z);if(d<bd){bd=d;b=[x,z]}}for(let r=5;r<14;r++)for(let a=0;a<6.28;a+=.4){const x=b[0]+Math.sin(a)*r,z=b[1]+Math.cos(a)*r;if(!blocked(x,z)&&ISL.roadClr(x,-z)<2){this._put(x,z,Math.atan2(b[0]-x,b[1]-z));toast('DEMO: garden walls with a gate',6);return}}this._put(b[0]+7,b[1]+7,-2.4)},()=>ISL.ready&&ISL.bl.some(b=>b.low))},
