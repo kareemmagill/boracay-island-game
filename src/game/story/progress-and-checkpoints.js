@@ -73,7 +73,7 @@ var JUMP={want:null,ff:false,skip:null,
   this.done()},
  boot(){let j=null;try{j=JSON.parse(sessionStorage.getItem('boracay.jump')||'null');sessionStorage.removeItem('boracay.jump')}catch(e){}
   {const m=/[?&]jump=(\d):([a-z0-9#%]+)/i.exec(location.search);if(m)j={lv:+m[1],cp:decodeURIComponent(m[2])}}   /* or straight from the address: ?level2&jump=2:dinner */
-  if(!j||!new RegExp('[?&]level'+j.lv+'\\b').test(location.search))return;this.want=j;this.ff=true;
+  if(!j||!new RegExp('[?&]level'+j.lv+'\\b').test(location.search))return;this.want=j;this.ff=true;LVL.jump(this.label(j.lv,j.cp).replace(/^Level \d · /,''));
   if(j.lv===1){this.l1(j.cp).catch(e=>{console.warn('jump',e);this.done('Jump stopped: '+e)});return}
   const [st,n]=j.cp.split('#');this.skip={st,n:+(n||1),c:0};if(st==='meet'){this.ff=false;this.skip=null;setTimeout(()=>this.done(),1500)}}};
 try{JUMP.hook();JUMP.boot()}catch(e){console.warn('jump',e)}

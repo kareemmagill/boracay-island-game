@@ -1,11 +1,15 @@
 // The start button, and where on the island a game begins.
 // Each //@@ line starts a part; its number is its place in the game. How this works: src/README.md
 
-//@@ 0050 startReady, startGame, STARTED, LOADSTEP, ISLAND_FAIL, newsRender()
+//@@ 0050 bootLevel, startReady, startGame, STARTED, LOADSTEP, ISLAND_FAIL, newsRender()
+/* the level this page will open in by itself, or null for the title screen and free roam. Worked out once, before anything loads, so the
+   loading screen can say it (2.37). For now (Kareem, 20 Dec) a plain address opens straight into a level: new players in Level 1 until they
+   finish it, everybody in Level 1 once after a new version, and after that the next level they have reached. ?menu shows the title screen */
+const BOOTLV=(()=>{const s=location.search,m=/[?&](level[123])\b/.exec(s);if(m)return m[1];if(/[?&][a-z]/.test(s))return null;
+ let nv=false;try{nv=localStorage.getItem('boracay.bootV')!==BUILD.v}catch(e){}return nv||PROG.n<1?'level1':PROG.n<2?'level2':'level3'})();
+if(BOOTLV)LVL.set(BOOTLV);
 /* loading finished: wait for START (or a Try it) unless the page asks to start by itself (?nostart test pages, ?autostart) */
-function startReady(){if(/[?&]level1\b/.test(location.search)){startGame('level1');return}if(/[?&]level2\b/.test(location.search)){startGame('level2');return}if(/[?&]level3\b/.test(location.search)){startGame('level3');return}if(/[?&](nostart|autostart)\b/.test(location.search)){startGame(null);return}
- /* for now (Kareem, 20 Dec): the game opens straight into Level 2. ?level1 plays Level 1, ?menu shows the title screen */
- if(!/[?&](menu|unlock|demo|test)\b/.test(location.search)&&!/[?&][a-z]/.test(location.search)){let nv=false;try{nv=localStorage.getItem('boracay.bootV')!==BUILD.v;localStorage.setItem('boracay.bootV',BUILD.v)}catch(e){}startGame(nv||PROG.n<1?'level1':PROG.n<2?'level2':'level3');return}   /* new players always start in Level 1 until they finish it; a new version online opens in Level 1 once for everybody; after that, straight to Level 2 */
+function startReady(){if(BOOTLV){if(!/[?&][a-z]/.test(location.search))try{localStorage.setItem('boracay.bootV',BUILD.v)}catch(e){}startGame(BOOTLV);return}if(/[?&](nostart|autostart)\b/.test(location.search)){startGame(null);return}
  const L=document.getElementById('load'),A=document.createElement('div');A.id='attract';A.innerHTML='<div id="attCap"><small>WELCOME TO</small>BORACAY</div>';
  for(const id of ['news','loadVer','startBtn','lvlBtn','lvl2Btn']){const e=document.getElementById(id);if(e)A.appendChild(e)}(document.getElementById('frame')||document.body).appendChild(A);if(L)L.remove();if(CUT.n&&CUT.ago!=null)setTimeout(()=>{try{toast('Your phone ran short of memory, so this run uses lighter graphics',4)}catch(e){}},2500);const fr=document.getElementById('frame');if(fr)fr.classList.add('attr');
  document.querySelectorAll('#news button').forEach(b=>b.disabled=false);const go=(id,k)=>{const b=document.getElementById(id);if(!b)return;const L=PROG.lockBtn(b,k);if(!L&&k&&PROG.n>PROG.need(k))b.insertAdjacentHTML('beforeend',' <i class="dn">✔</i>');if(L)b.insertAdjacentHTML('beforeend','<small>'+(k==='level2'?'Finish Level 1 first':'Finish Levels 1 and 2 first')+'</small>');
@@ -14,7 +18,7 @@ function startReady(){if(/[?&]level1\b/.test(location.search)){startGame('level1
  /* the big pulsing button is always the next thing to play */
  {const nx=PROG.n<1?'lvlBtn':PROG.n<2?'lvl2Btn':'startBtn';for(const id of['startBtn','lvlBtn','lvl2Btn']){const b=document.getElementById(id);if(b)b.classList.toggle('nextUp',id===nx)}}
  ATTRACT.begin();addEventListener('keydown',function k(e){if(e.key==='Enter'||e.key===' '){removeEventListener('keydown',k);startGame(PROG.n<1?'level1':PROG.n<2?'level2':null)}})}
-function startGame(demo){if(STARTED)return;STARTED=true;try{NET.fr=!/^level\d/.test(demo||'')}catch(e){}const L=document.getElementById('load');if(L)L.remove();const bz=document.createElement('div');bz.id='busy';bz.innerHTML='<i></i><b>Loading…</b>';const lvStart=/^level\d/.test(demo||'');if(lvStart)bz.style.background='#1b1622';   /* 2.04: a story level hides the island fully until its own camera is in place (no flash of the beach first) */(document.getElementById('frame')||document.body).appendChild(bz);
+function startGame(demo){if(STARTED)return;STARTED=true;try{NET.fr=!/^level\d/.test(demo||'')}catch(e){}const L=document.getElementById('load');if(L)L.remove();const bz=document.createElement('div');bz.id='busy';const lvStart=/^level\d/.test(demo||'');if(lvStart)LVL.set(demo);bz.innerHTML=(lvStart?'<div class="lvlCard">'+LVL.html()+'</div>':'')+'<i></i><b>Loading…</b>';if(lvStart)bz.style.background='#1b1622';   /* 2.04: a story level hides the island fully until its own camera is in place (no flash of the beach first) */(document.getElementById('frame')||document.body).appendChild(bz);
  /* paint the spinner first, then set the level up; it stays until a few frames have drawn (the shaders compile on the first) */
  setTimeout(()=>{try{ATTRACT.end();INTRO.t=/[?&]nostart\b/.test(location.search)?0:INTRO.dur;if(demo&&DEMO[demo])DEMO[demo]()}finally{let n=0;const T0=performance.now(),f=()=>{if(++n<(lvStart?20:6)&&!(lvStart&&performance.now()-T0>1500))requestAnimationFrame(f);else if(lvStart){bz.style.transition='opacity .45s';bz.style.opacity='0';setTimeout(()=>bz.remove(),480)}else bz.remove()};requestAnimationFrame(f)}},60)}
 var STARTED=false,LOADSTEP='get',ISLAND_FAIL=0;/* 2.10 (Kareem): no thumb stick on foot any more; tap to go is the only way to walk on a phone (the footstick class is never set) */

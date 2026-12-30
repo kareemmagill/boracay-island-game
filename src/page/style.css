@@ -18,6 +18,13 @@ border:3px solid #1b1028;box-shadow:0 6px 24px rgba(0,0,0,.6)}
 #loadUI{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:min(84%,460px);text-align:center;color:#fffaf0;font:800 14px system-ui;text-shadow:2px 2px 0 #1b1622}
 #loadBar{height:10px;border:2px solid #fffaf0;background:#1b1622;margin:6px 0;box-shadow:2px 2px 0 #1b1622}#loadBar s{display:block;height:100%;width:3%;background:#ffd34d;transition:width .2s}
 #news,#loadTip,body:has(#load) #toast,body:has(#load) #hint,body:has(#attract) #toast,body:has(#attract) #hint{display:none!important}
+.lvlCard,#lvlCard{margin:0 auto 10px;padding:9px 12px 10px;background:rgba(20,14,34,.88);border:3px solid #1b1622;outline:2px solid #ffd34d;outline-offset:-5px;border-radius:12px;box-sizing:border-box;color:#fffaf0;text-align:center;text-shadow:none;font:700 14px/1.3 system-ui}#lvlCard[hidden]{display:none}
+.lvlCard small,#lvlCard small{display:block;font:800 11px system-ui;letter-spacing:.18em;opacity:.8}#busy .lvlCard b,#lvlCard b{display:block;font:900 26px/1.1 system-ui;color:#ffd34d;letter-spacing:.03em;text-shadow:2px 2px 0 #1b1622}.lvlCard u,#lvlCard u{display:block;text-decoration:none;font:800 13px system-ui;color:#8fe3ff;margin-top:2px}
+.lvlCard p,#lvlCard p{margin:5px 0 6px;font:800 15px/1.25 system-ui}.lvlCard ul,#lvlCard ul{list-style:none;margin:0;padding:0;display:inline-block;text-align:left}.lvlCard li,#lvlCard li{display:flex;gap:8px;margin:3px 0;align-items:baseline}#busy .lvlCard i,#lvlCard i{all:unset;flex:0 0 20px;text-align:center}
+#busy .lvlCard{width:min(84%,460px);margin:0}
+/* with a level card up, the cover picture moves out of its way: above it on a phone held upright, beside it on a wide screen */
+#load:has(#lvlCard:not([hidden])) #loadPoster{top:calc(44px + env(safe-area-inset-top,0px));transform:translate(-50%,0);max-height:calc(100% - 400px - env(safe-area-inset-top,0px))}
+@media (orientation:landscape){#load:has(#lvlCard:not([hidden])) #loadPoster{left:27%;top:50%;transform:translate(-50%,-50%);max-width:46%;max-height:84%}#load:has(#lvlCard:not([hidden])) #loadUI{left:75%;width:min(44%,460px)}}
 #betaCall{margin:0 auto 10px;padding:7px 10px;background:rgba(20,14,34,.82);border:2px solid #ffd34d;border-radius:10px;font:700 13px/1.35 system-ui;color:#fffaf0;text-shadow:none}
 #betaCall b{display:block;font:900 15px system-ui;color:#ffd34d;letter-spacing:.06em;margin-bottom:2px}
 #betaCall i{font-style:normal;font-weight:900;background:#ffd34d;color:#1b1622;padding:0 5px;border-radius:5px;white-space:nowrap}

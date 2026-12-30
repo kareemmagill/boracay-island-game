@@ -4,7 +4,8 @@
 //@@ 0040 BUILD, DEMO, newsRender
 /* BUILD: the version on the loading screen and what changed in it, for beta testers. Each note can carry a demo key:
    its "Try it" button starts the game skipping the intro and puts you where that change shows (DEMO below). */
-var BUILD={v:'Beta 2.36',d:'30 Dec 2026',notes:[
+var BUILD={v:'Beta 2.37',d:'30 Dec 2026',notes:[
+  ['The loading screen says which level is coming, whether it is a reload, which checkpoint you jumped to, and what you will learn in that level','level2'],
   ['First-person view: tap the new VIEW button under the bug button to see through your own eyes, on foot, swimming and at the wheel of every vehicle. Tap it again to go back. On foot, your thumb up and down walks and left and right turns you; tapping the ground still works','fpv'],
   ['Trees and houses stay solid when you drive past them, no more dotted see-through patches','drive'],
   ['Hit another vehicle and you bounce off it: thrown back, swung round, with a moment to recover. The damage is the same as before','drive'],

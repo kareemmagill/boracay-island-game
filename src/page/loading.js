@@ -1,3 +1,22 @@
+ /* 2.37 (Kareem): the loading screens say which level is coming, whether it is a reload of the level you were just in, and what you
+    will learn in it. Runs before the big game script, so it is there from the first paint. The game asks for the level itself when the
+    address does not name one (startReady), and adds the checkpoint's name when you jump to one */
+ var LVL={k:null,again:false,sub:'',
+  L:{level1:{n:'LEVEL 1 · INTRO',t:'Today you\'ll learn to drive',
+     h:[['👆','Drag your thumb up to go, sideways to steer'],['✋','Pull it back to brake and reverse'],['🛺','Tap a tricycle to get in, EXIT to get out']],
+     d:[['⌨️','W to go, A and D to steer'],['✋','S to brake and reverse'],['🛺','E to get in and out']]},
+    level2:{n:'LEVEL 2 · DAY 1',t:'Today you\'ll learn to deal with beach sellers and sail a paraw',
+     h:[['👒','Walk up to a beach seller and tap what you want to buy'],['⛵','Tap RENT to take the helm of the paraw'],['👆','Stick sideways to steer, up to fill the sail']],
+     d:[['👒','Walk up to a beach seller and pick what you want to buy'],['⛵','E to take the helm of the paraw'],['⌨️','A and D to steer, W to fill the sail']]},
+    level3:{n:'LEVEL 3 · BAIL',t:'Today you\'ll learn to raise bail money',
+     h:[['🐾','Tap PET DOG to build your pack'],['✋','Creep up behind a tourist and tap ROB'],['🏦','Bank your cash so nobody can take it']],
+     d:[['🐾','Walk up to a dog and press E'],['✋','Creep up behind a tourist and press E'],['🏦','Bank your cash so nobody can take it']]}},
+  html(){const q=this.L[this.k];if(!q)return '';const desk=document.documentElement.classList.contains('desk');
+   return '<small>'+(this.again?'RELOADING':'LOADING')+'</small><b>'+q.n+'</b>'+(this.sub?'<u>⏭ '+this.sub+'</u>':'')+'<p>'+q.t+'</p><ul>'+(desk?q.d:q.h).map(a=>'<li><i>'+a[0]+'</i><span>'+a[1]+'</span></li>').join('')+'</ul>'},
+  draw(){const e=document.getElementById('lvlCard');if(e){e.innerHTML=this.html();e.hidden=!this.L[this.k]}},
+  set(k){if(k===this.k||!this.L[k])return;let was=null;try{was=sessionStorage.getItem('boracay.lastLv');sessionStorage.setItem('boracay.lastLv',k)}catch(e){}this.k=k;this.again=was===k;this.draw()},
+  jump(s){this.sub=String(s).replace(/[<>&]/g,'');this.draw()}};
+ {const m=/[?&](level[123])\b/.exec(location.search);if(m)LVL.set(m[1])}
  // the loading card: a pixel sunset over White Beach with Willy's Rock and paraw sailboats, painted before anything else loads
  (()=>{const c=document.getElementById('loadC'),x=c.getContext('2d'),W=320,H=180,HZ=112;
   const TIPS=['People you punch will punch back'];
